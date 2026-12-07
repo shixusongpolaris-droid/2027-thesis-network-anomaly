@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 import os, sys, json
-sys.path.insert(0, r"D:\工作区\_pylibs")
 
 import numpy as np
 import pandas as pd
