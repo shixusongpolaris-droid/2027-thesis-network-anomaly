@@ -1,0 +1,273 @@
+# 交接文档：换电脑后如何继续
+
+更新日期：2026-12-07  
+适用对象：史栩菘本人 / 后续接手的人  
+仓库：https://github.com/shixusongpolaris-droid/2027-thesis-network-anomaly
+
+---
+
+## 0. 先看这一句
+
+这个 GitHub 仓库保存的是：
+
+> **文档 + 结果表 + 脚本 + 开题材料**
+
+**不包含**原始数据、清洗后的数据、`.pt` 图数据和训练好的模型。  
+换电脑后可以继续做，但需要把数据重新下载/拷贝，或按脚本重新生成。
+
+---
+
+## 1. 仓库里有什么、没有什么
+
+### 有
+
+| 目录/文件 | 内容 |
+|---|---|
+| `README.md` | 当前进度总汇总 |
+| `docs/01` | 开题答辩意见与整改计划 |
+| `docs/02` | 数据质量检查报告 |
+| `docs/03` | 实验记录（R0—R14） |
+| `docs/04` | 实验总报告 |
+| `docs/05` | CICIDS2018 验证 |
+| `docs/06` | 开题报告 PPT（含参考文献） |
+| `docs/07` | 开题答辩逐页讲稿与含义说明 |
+| `docs/08` | 开题答辩补充材料（数据集与攻击类型） |
+| `docs/09` | 毕设工作清单 Excel |
+| `scripts/` | 17 个关键实验脚本 |
+| `results/` | 9 个主要结果 CSV |
+| `requirements.txt` | Python 依赖版本 |
+
+### 没有（在本机）
+
+| 内容 | 本机路径 | 大小 |
+|---|---|---:|
+| CICIDS2017 原始 CSV | `D:\毕设材料\GeneratedLabelledFlows\TrafficLabelling\` | 1,147.4 MB |
+| CICIDS2017 清洗版 | `D:\工作区\datasets\CICIDS2017_clean\` | 约 276 MB |
+| CICIDS2018 验证 CSV | `D:\工作区\datasets\CICIDS2018\Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv` | 4.05 GB |
+| UNSW-NB15 | `D:\工作区\datasets\UNSW-NB15\UNSW_Flow.parquet` | 175.3 MB |
+| NSL-KDD | `D:\工作区\datasets\NSL-KDD\` | 约 45 MB |
+| 7 类图数据 | `D:\工作区\datasets\experiments\window_graphs_7class\seven_window_graphs.pt` | 约 290 MB |
+| 周五特征 | `D:\工作区\datasets\experiments\friday_features.csv.gz` | 约 55 MB |
+| 各轮指标 JSON/模型 | `D:\工作区\datasets\experiments\` | 小文件，未全部上传 |
+
+> 这些大文件不建议直接塞进 Git。换电脑用移动硬盘/网盘拷贝，或按脚本重新生成。
+
+---
+
+## 2. 换电脑后的恢复步骤
+
+### 2.1 安装基础环境
+
+- Git
+- Python 3.12（本机为 3.12.14）
+- 建议 16 GB 以上内存；CPU 可以跑，GPU 可选
+- 不需要 Anaconda；用 `venv` 即可
+
+### 2.2 配置 GitHub SSH
+
+```powershell
+ssh-keygen -t ed25519 -C "your_email@example.com"
+Get-Content $env:USERPROFILE\.ssh\id_ed25519.pub
+```
+
+把公钥加到 GitHub：Settings → SSH and GPG keys → New SSH key。
+
+测试：
+
+```powershell
+ssh -T git@github.com
+```
+
+### 2.3 克隆仓库
+
+```powershell
+cd D:\
+git clone git@github.com:shixusongpolaris-droid/2027-thesis-network-anomaly.git
+cd 2027-thesis-network-anomaly
+```
+
+### 2.4 安装 Python 依赖
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+如果 PyTorch 安装慢或版本不对，先单独装 CPU 版：
+
+```powershell
+pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+验证：
+
+```powershell
+python -c "import torch, torch_geometric, xgboost, sklearn; print(torch.__version__, torch_geometric.__version__, xgboost.__version__)"
+```
+
+### 2.5 准备数据
+
+两种方式：
+
+#### 方式 A：从旧电脑拷贝（最快）
+
+把旧电脑的以下目录整体拷到新电脑，保持目录结构：
+
+```text
+D:\毕设材料\GeneratedLabelledFlows\TrafficLabelling\
+D:\工作区\datasets\CICIDS2017_clean\
+D:\工作区\datasets\CICIDS2018\
+D:\工作区\datasets\UNSW-NB15\
+D:\工作区\datasets\NSL-KDD\
+D:\工作区\datasets\experiments\
+```
+
+#### 方式 B：重新下载
+
+| 数据 | 来源 |
+|---|---|
+| CICIDS2017 | https://www.unb.ca/cic/datasets/ids-2017.html |
+| CICIDS2018 | https://www.unb.ca/cic/datasets/ids-2018.html |
+| UNSW-NB15 | https://research.unsw.edu.au/projects/unsw-nb15-dataset |
+| NSL-KDD | https://www.unb.ca/cic/datasets/nsl.html |
+
+CICIDS2018 的 Tuesday 文件（带 IP）直链：
+
+```text
+https://cse-cic-ids2018.s3.ca-central-1.amazonaws.com/Processed%20Traffic%20Data%20for%20ML%20Algorithms/Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv
+```
+
+注意文件名是 `Thuesday`（数据集原始拼写），不是 `Tuesday`。
+
+---
+
+## 3. 脚本怎么跑
+
+先看：`scripts/README.md`
+
+核心顺序：
+
+```text
+_clean_cicids.py
+  → _build_window_graphs_4class.py / _build_7class.py
+  → _friday_baseline.py
+  → _train_window_gnn.py / _train_7class.py
+  → _seven_class_seeds.py
+  → _run_ablation.py / _temporal_ablation.py
+  → _cross_dataset.py / _nsl_baseline.py
+  → _check_cicids2018_ddos.py
+```
+
+**重要：** 所有脚本里都有绝对路径，换电脑后先改每个脚本顶部的：
+
+- `BASE`
+- `SRC`
+- `OUT`
+- `P`
+- `CIC` / `UNSW` / `CLEAN`
+
+否则会报“找不到文件”。
+
+---
+
+## 4. 当前实验状态
+
+完整记录：`docs/03-实验记录.md`
+
+### 主结果
+
+| 内容 | 结果 |
+|---|---|
+| CICIDS2017 清洗版 | 2,830,540 条 flow |
+| 4 类 GAT | Macro-F1 0.9843（无类别权重） |
+| 4 类 XGBoost | 0.9912 |
+| 7 类 GAT（3 seeds） | 0.7814 ± 0.0731 |
+| 7 类 XGBoost（加权） | 0.9300 ± 0.0024 |
+| 异构 vs 同构 | 0.968 vs 0.754（约 +21 点） |
+| 时序 vs 静态 | 0.874 vs 0.810（+6.4 点） |
+| CICIDS→UNSW | AUC 0.548（负迁移） |
+| CICIDS2018 DDoS | 10 源 IP → 1 目的 IP |
+
+### 结论
+
+- 图结构有价值，但端到端 GNN 不稳定；
+- XGBoost 仍是最强基线；
+- DoS/DDoS 在 CICIDS2017 不可分；
+- 跨数据集直接迁移失败，作为限制与后续工作。
+
+---
+
+## 5. 导师整改待办（优先）
+
+导师意见：**“异构一定要在项目中体现出来。”**
+
+待办：
+
+1. 补异构图表 + 结构图；
+2. 在代码 README 中指出 `HeteroData`、`edge_types`、`HeteroConv`；
+3. 补边类型消融（只用 flow→host / 只用 flow→service / 两者）；
+4. 补“类型特定参数 vs 共享参数”；
+5. 画 Scan 扇出、DDoS 扇入、Botnet 周期外联案例图；
+6. 写进论文第 3/4 章。
+
+详见：`docs/01-开题答辩意见与整改计划.md`
+
+---
+
+## 6. Git 工作流
+
+```powershell
+git status
+git add .
+git commit -m "说明这次改了什么"
+git push
+```
+
+建议：
+
+- 每次跑完实验，先把结果 CSV/图复制到 `results/`，再 commit；
+- 大文件不要 `git add`；
+- 如果误加了大文件：`git reset HEAD 文件名`，然后加到 `.gitignore`。
+
+---
+
+## 7. 常见问题
+
+### Q1：只 clone 仓库，能直接跑吗？
+
+不能直接跑完整实验。仓库有脚本，但没有数据和 `.pt` 文件；需要先准备数据，再按顺序跑。
+
+### Q2：旧电脑的数据要不要全部拷？
+
+至少拷：
+
+- `CICIDS2017_clean`
+- `CICIDS2018` 的 Tuesday CSV
+- `UNSW-NB15/UNSW_Flow.parquet`
+- `NSL-KDD`
+- 如果需要复现图结果，再拷 `datasets/experiments/window_graphs_*`
+
+### Q3：模型文件要不要拷？
+
+不一定要。`scripts/` 可以重新训练；如果只想看结果，`results/` 和 `docs/` 已经够。
+
+### Q4：GitHub 仓库是私有的吗？
+
+是 Private。新电脑要先加 SSH key，否则 clone 会 404/权限失败。
+
+### Q5：数据路径又变了怎么办？
+
+改脚本顶部路径 + 更新 `README.md` 第 2 节 + commit/push。
+
+---
+
+## 8. 联系与来源
+
+- 论文题目：基于时序异构图神经网络的网络流量异常检测与攻击类型识别研究
+- 学生：史栩菘（F23016227）
+- 学校：上海杉达学院
+- 数据来源：CICIDS2017 / CSE-CIC-IDS2018 / UNSW-NB15 / NSL-KDD
+- 引用要求：使用数据集时按各数据集页面要求引用
