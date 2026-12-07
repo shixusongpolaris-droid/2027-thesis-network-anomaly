@@ -37,6 +37,7 @@
 
 | 数据 | 当前路径 | 说明 |
 |---|---|---|
+| CICIDS2017 原始 CSV | `D:\毕设材料\GeneratedLabelledFlows\TrafficLabelling\` | 8 个 CSV，1,147.4 MB；2026-12-07 已移动到此 |
 | CICIDS2017 清洗版 | `D:\工作区\datasets\CICIDS2017_clean\` | 8 个 `.csv.gz`、2,830,540 条 flow |
 | CICIDS2018 验证 | `D:\工作区\datasets\CICIDS2018\Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv` | 4.05 GB，带 Src/Dst IP |
 | UNSW-NB15 | `D:\工作区\datasets\UNSW-NB15\UNSW_Flow.parquet` | 2,059,415 条 |
