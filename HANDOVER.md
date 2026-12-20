@@ -26,6 +26,8 @@
 | `README.md` | 当前进度总汇总 |
 | `docs/01` | 开题答辩意见与整改计划 |
 | `docs/02` | 数据质量检查报告 |
+| `docs/02b` | GeneratedLabelledFlows 完整审计 |
+| `docs/02c` | 数据集适配性审计（历史结论 + 后续更新） |
 | `docs/03` | 实验记录（R0—R14） |
 | `docs/04` | 实验总报告 |
 | `docs/05` | CICIDS2018 验证 |
