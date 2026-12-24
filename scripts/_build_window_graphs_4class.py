@@ -6,12 +6,13 @@ import pandas as pd
 import torch
 from torch_geometric.data import HeteroData
 from torch_geometric.transforms import ToUndirected
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN
 
-BASE = r"D:\工作区\datasets\experiments"
+BASE = str(EXPERIMENTS)
 OUT = os.path.join(BASE, "window_graphs_4class")
 os.makedirs(OUT, exist_ok=True)
 
-meta = json.load(open(r"D:\工作区\datasets\CICIDS2017_clean\clean_summary.json", encoding="utf-8"))
+meta = json.load(open(os.path.join(str(CICIDS2017_CLEAN), "clean_summary.json"), encoding="utf-8"))
 base_features = [c for c in meta["features"] if c != "hour"]
 CLASSES = ["Normal", "Scan", "DDoS", "Botnet"]
 C2I = {c: i for i, c in enumerate(CLASSES)}

@@ -5,10 +5,11 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score, precision_recall_fscore_support, confusion_matrix
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN, UNSW_PARQUET
 
-CIC = r"D:\工作区\datasets\CICIDS2017_clean"
-UNSW = r"D:\工作区\datasets\UNSW-NB15\UNSW_Flow.parquet"
-OUT = r"D:\工作区\datasets\experiments\cross_dataset"
+CIC = str(CICIDS2017_CLEAN)
+UNSW = str(UNSW_PARQUET)
+OUT = str(EXPERIMENTS / "cross_dataset")
 os.makedirs(OUT, exist_ok=True)
 
 CIC_COLS = [

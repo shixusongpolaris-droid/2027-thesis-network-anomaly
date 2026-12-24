@@ -6,9 +6,10 @@ import pandas as pd
 import torch
 from torch_geometric.data import HeteroData
 from torch_geometric.transforms import ToUndirected
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN
 
-BASE = r"D:\工作区\datasets\experiments"
-CLEAN = r"D:\工作区\datasets\CICIDS2017_clean"
+BASE = str(EXPERIMENTS)
+CLEAN = str(CICIDS2017_CLEAN)
 OUT = os.path.join(BASE, "window_graphs_7class")
 os.makedirs(OUT, exist_ok=True)
 

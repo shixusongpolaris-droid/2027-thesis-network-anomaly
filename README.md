@@ -4,7 +4,7 @@
 **学生**：史栩菘（F23016227）  
 **专业**：数据科学与大数据技术  
 **开题答辩**：2026-12-02  
-**当前日期**：2026-12-20
+**当前日期**：2026-12-24
 
 ---
 
@@ -12,6 +12,24 @@
 
 开题答辩已完成。导师反馈：**“异构一定要在项目中体现出来。”**  
 目前已有异构图数据、HeteroGAT/GraphSAGE、异构 vs 同构消融、时序消融、4 类/7 类实验、跨数据集与 CICIDS2018 验证；下一步重点是把“异构”从概念变成**代码、图表、消融、案例图**四类可检查产物。
+
+**2026-12-24 补充**：已在本机重新下载并校验 CICIDS2017，恢复原数据、7 类图与重训流程；完成 CIC-DDoS2019 外部验证。全部 131 个外部窗口上 AUROC 约 0.666–0.675，跨数据集泛化仍弱；详见 [CIC-DDoS2019 外部验证](docs/11-CICDDoS2019外部验证.md)。
+
+**图结构探针**：16 个图拓扑统计特征单独用 XGBoost 即可达到 Macro-F1 0.9827；把同样特征加入 GAT（76→92 维 flow 输入，seed42）后 Macro-F1 从 0.6784 升到 0.8804，但仍低于加结构特征后的 XGBoost 0.9878。详见 [图结构信号与 GAT 结构特征实验](docs/14-图结构信号与GAT结构特征实验.md)。
+
+**六类合并（2026-12-24）**：CICIDS2017 的 flow CSV 无法从源 IP 区分 DoS/DDoS，已将两类合并为 `DoS/DDoS` 并按原切分重训。3 seeds 结果：GAT plain Macro-F1 **0.8443±0.0146**、Accuracy 0.9813±0.0072；XGBoost plain **0.9548±0.0069**、XGBoost weighted **0.9550±0.0010**。原七类结果保留作对照。详见 [DoS/DDoS 合并六类实验](docs/16-DoS_DDoS合并六类实验.md)。
+
+**六类结构增强**：把 16 个图结构特征加入 GAT 后，3 seeds Macro-F1 0.8750±0.0728（方差偏大）；3 seed 概率集成达到 **0.9337**，但 XGBoost + 同结构特征为 **0.989 左右**，GAT 仍落后。详见 [六类结构增强与集成实验](docs/17-六类结构增强与集成实验.md)。
+
+**时序持续性（2026-12-24）**：补上因果跨窗口 host–service 重复访问、活跃窗口数、last gap、streak 等 23 个时序特征后，六类 GAT 的 3-seed 静态基线 Macro-F1 0.8443±0.0146、Accuracy 0.9813±0.0072；时序版 **5 seeds Macro-F1 0.9630±0.0163**、Accuracy 0.9977±0.0011、Botnet F1 0.8506±0.1149；5-seed 概率集成为 **0.9913**。同特征 XGBoost 单模型 0.9883；XGBoost+时序+结构 0.9937（GAT 集成与 XGB 单模型不可直接横比）。最初 3 seeds 的 0.9740 偏乐观；追加 seeds 后均值下降。注意这是热启动结果，不等于冷启动泛化。详见 [时序持续性特征实验](docs/18-时序持续性特征实验.md)。
+
+**冷启动检查**：52/52 个 test 窗口都带有时序历史，当前切分无法做真正的冷启动测试；把 5-seed 时序 GAT 的时序特征改成无历史输入后，Macro-F1 0.9913→0.4217，证明它强依赖历史。真正无历史时应用静态六类 GAT（0.8443），不能把 0.4217 当作冷启动最优值。结果见 [six_class_temporal_coldstart_metrics.csv](results/six_class_temporal_coldstart_metrics.csv)。
+
+**严格活动留出（2026-12-24）**：按时间间隔切成互不重叠的 episode，Botnet 只有 1 个 episode 被排除，其余 4 类 + Normal：train/val/test = 136/43/105 窗口。静态 GAT Macro-F1 0.5896±0.1357，时序 GAT 0.6980±0.0319，仍远低于原切分的 0.9630。但被留出的 episode 同时换了攻击子类型（FTP vs SSH、DDoS vs 慢速 DoS、XSS vs Web-BruteForce），因此这是“跨活动 + 跨子类型”的分布外测试，不能纯归因于时序失败。详见 [严格活动留出实验](docs/20-严格活动留出实验.md)。
+
+**方案 B 跨天零样本（2026-12-24）**：CICIDS2018 处理后 CSV 无 IP，不能构图；改用 CIC-DDoS2019 用 **03-11 训练、01-12 未见日测试**（284 窗口 / 114,944 flow，含 6 个源训练未见攻击族）。目标日 Normal/Attack 二分类：静态 GAT AUROC **0.9990±0.0008**、Recall 0.9805±0.0072、FPR 0.0032；时序 GAT AUROC 0.9992±0.0005、Recall 0.9847、FPR 0.0069，**时序特征无增益**。3-seed 静态集成 AUROC 0.99977。目标日 first10 AUROC 0.9931。说明同实验床跨日二分类已饱和，但不等于跨环境或攻击类型泛化。详见 [方案B跨天泛化实验](docs/21-方案B跨天泛化实验.md)。
+
+**收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
 > **运行脚本**：先看 [scripts/README.md](scripts/README.md)，换机器后需要改脚本顶部路径。
@@ -36,16 +54,16 @@
 
 ## 2. 数据位置
 
-当前实际可用路径：
+当前实际可用路径（macOS 本机；旧 Windows 路径是交接前的历史记录）：
 
 | 数据 | 当前路径 | 说明 |
 |---|---|---|
-| CICIDS2017 原始 CSV | `D:\毕设材料\GeneratedLabelledFlows\TrafficLabelling\` | 8 个 CSV，1,147.4 MB；2026-12-07 已移动到此 |
-| CICIDS2017 清洗版 | `D:\工作区\datasets\CICIDS2017_clean\` | 8 个 `.csv.gz`、2,830,540 条 flow |
-| CICIDS2018 验证 | `D:\工作区\datasets\CICIDS2018\Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv` | 4.05 GB，带 Src/Dst IP |
-| UNSW-NB15 | `D:\工作区\datasets\UNSW-NB15\UNSW_Flow.parquet` | 2,059,415 条 |
-| NSL-KDD | `D:\工作区\datasets\NSL-KDD\` | KDDTrain+/KDDTest+ |
-| 实验结果 | `D:\工作区\datasets\experiments\` | 各轮指标、图数据、模型 |
+| CICIDS2017 原始 CSV | `datasets/raw/CICIDS2017/extracted/TrafficLabelling/` | 8 个 CSV；下载记录见 docs/11、docs/12 |
+| CICIDS2017 清洗版 | `datasets/CICIDS2017_clean/` | 8 个 `.csv.gz`、2,830,540 条 flow |
+| CIC-DDoS2019 | `datasets/raw/CIC-DDoS2019/` | 03-11 / 01-12；跨天实验见 docs/21 |
+| 实验结果与图 | `datasets/experiments/` | 六类图、时序特征、跨天图、指标与模型；不进 Git |
+| CICIDS2018 | 本机无原始文件 | 只用过历史验证文件做多源口径核查；其 Hugging Face 处理后 CSV 无 IP，不能构图 |
+| UNSW-NB15 / NSL-KDD | 本机无原始文件 | 早先环境的 in-domain 结果，仅作历史对照，不进当前主线 |
 
 > 说明：本仓库**不包含原始数据和大图文件**（CICIDS2018 4GB、seven_window_graphs.pt 300MB 等），只保留汇总、文档和小的结果表。  
 > 如果数据已移动到其他目录，以本文件记录为准并同步修改路径。
@@ -60,6 +78,8 @@
 | UNSW-NB15 | 独立验证 | 2,059,415 flow | 50 列 | normal + 9 类攻击 |
 | NSL-KDD | 传统基线 | 125,973 / 22,544 | 43 列 | 23/38 个标签 |
 | CSE-CIC-IDS2018 | DDoS 多源性验证 | 7,948,748 flow | 84 列 | Benign + DDoS |
+
+> 说明：UNSW-NB15、NSL-KDD、CICIDS2018 是早先环境的历史验证/口径核查，当前本机没有原始数据；当前可复现主线是 CICIDS2017 与 CIC-DDoS2019。不要把它们与当前主结果放在同一张“跨数据集验证”表里。
 
 CICIDS2017 清洗后标签：
 
@@ -97,28 +117,37 @@ CICIDS2017 清洗后标签：
 | R11 | 7 类 3 seeds | GAT 0.7814±0.0731；XGBoost 加权 0.9300±0.0024 |
 | R12 | GAT embedding 融合 | seed42 0.9563；3 seeds 均值 0.8912（不稳定） |
 | R13 | 层次分类 + DoS/DDoS 专家 | 0.8940，低于 flat 0.9300；stage3 全判 DDoS |
-| R14 | CICIDS2018 多源性验证 | DDoS 10 源 → 1 目的；CICIDS2017 仅 1 源 |
+| R14 | CICIDS2018 多源性验证 | DDoS 10 源 → 1 目的；CICIDS2017 flow CSV 只见单网关源（官方称 3 台攻击机，可能被 NAT 折叠）；CIC-DDoS2019 03-11/01-12 CSV 也都只有两端 IP |
+| R15 | CIC-DDoS2019 外部验证 | 同 76 特征、131 个混合窗口；全部窗口 AUROC GAT 0.666 / XGB 0.666；时间留出 Syn-only XGB 0.969；目标域内 XGB 0.9999，目标域内 GAT 0.989；跨数据集泛化仍弱 |
+| R16 | 图结构信号诊断 | 16 个拓扑统计特征单独 XGBoost Macro-F1 0.9827；GAT 加结构特征 0.6784→0.8804（seed42），结构信号强但 GAT 仍未达到结构 XGBoost 0.9878 |
+| R17 | DoS/DDoS 合并六类实验 | 3 seeds：GAT plain 0.8443±0.0146、XGB plain 0.9548±0.0069、XGB weighted 0.9550±0.0010；GAT Accuracy 高但 Botnet F1 仅 0.377 |
+| R18 | 六类结构增强与集成 | GAT 加 16 结构特征 0.8750±0.0728；3 seed 集成 0.9337；同特征 XGB 约 0.989，GAT 仍低于强基线，Botnet 仍是瓶颈 |
+| R19 | 时序持续性特征 | GAT + 23 个因果时序特征（5 seeds）：Macro-F1 0.9630±0.0163、Accuracy 0.9977、Botnet 0.851；5seed 集成 0.9913；同特征 XGB 0.9883；叠加 16 结构特征反而 0.9074 |
+| R20 | 结构入节点 / Focal 负结果 | 时序 GAT + host/service 结构特征 0.9418±0.0381；时序 GAT + Focal γ=2 0.9449±0.0311；都低于时序 GAT 的 0.9630，未采用 |
+| R21 | 冷启动边界检查 | 52/52 个 test 窗口都有时序历史；5seed 时序 GAT 在无历史输入下 0.9913→0.4217（分布外，不是重训冷启动模型）；无历史应回退静态 GAT 0.8443；真正冷启动仍待新活动留出验证 |
+| R22 | 严格活动留出 | 排除仅一个 episode 的 Botnet，4 类 + Normal，按 episode 留出：静态 0.5896±0.1357、时序 0.6980±0.0319；留出 episode 同时换子类型，属跨活动+跨子类型分布外测试 |
+| R23 | 方案 B 跨天零样本 | CIC-DDoS2019 03-11→01-12 二分类：静态 GAT AUROC 0.9990±0.0008 / Recall 0.9805 / FPR 0.0032；时序无增益；目标日含 6 个源未见攻击族但只验证了 Normal/Attack 检出 |
 
 ---
 
-## 5. 当前结论
+## 5. 当前结论（2026-12-24，口径以 docs/16–22 为准）
 
-### 正向
+### 支持（必须带限定）
 
-1. 数据、清洗、图构建、GNN、XGBoost、消融、外部验证全部跑通；
-2. 异构结构有增益：异构 vs 同构约 +21 个点；
-3. host/service 节点有贡献：去 host -11 个点、去 service -5 个点；
-4. 时序边有增益：+6.4 个点；
-5. 三个公开数据集都用上：CICIDS、UNSW、NSL；CICIDS2018 做 DDoS 多源验证。
+1. **六类同活动准在线（warm-start）**：3-seed 静态 GAT 0.8443；5-seed 时序 GAT 0.9630±0.0163，集成 0.9913；Botnet 0.851。限定：test 紧邻同类 val，同子类型在 train 中出现，52/52 个 test 窗口有历史。
+2. **时序特征确实是主要增益来源**：但它是挂在 flow 上的 23 个因果跨窗口统计特征，不是“时序边”；早期 4 类单 seed 的 +6.4 不能当最终六类结论。
+3. **数据、图与工程流程可复现**：清洗/构图/GAT/XGBoost/外部验证跑通，检查记录见 docs/12。
+4. **跨天二分类**：CIC-DDoS2019 03-11→01-12，静态 GAT AUROC 0.9990、源 val 阈值下 Recall 0.9805/FPR 0.0032；目标日 6 个源未见攻击族能被检出为 Attack。限定见 docs/21。
 
-### 反向 / 限制
+### 不支持 / 不能这样写
 
-1. GNN 没有超过 XGBoost：7 类 3 seeds 均值 0.781 vs 0.930；
-2. Botnet/WebAttack/R2L/U2R 等稀有类仍难；
-3. DoS/DDoS 在 CICIDS2017 中不可分：DDoS 只有 1 个源 IP；CICIDS2018 才是 10 源；
-4. 跨数据集直接迁移失败，作为负迁移分析；
-5. GAT embedding 融合、层次分类均未稳定提升；
-6. 当前是离线/准在线检测，不是完整实时系统。
+1. **不能说冷启动**：0.9630/0.9913 是 warm-start；无历史输入 0.4217 是分布外诊断，不是重训冷启动模型；严格活动留出 0.6980 还混有子类型变化。
+2. **不能说 GNN 超过 XGBoost**：同特征 XGB 单模型 0.9883 > GAT 5-seed 均值 0.9630；GAT 集成 0.9913 与 XGB 单模型不可比；XGB+时序+结构 0.9937 最高。
+3. **不能说跨天 0.999 是跨环境或攻击类型泛化**：这是同一实验床、预筛混合窗口、flow 级 Normal/Attack 二分类；跨数据集 AUROC 仍约 0.666–0.675；目标日新攻击族只验证了“检出”，没有验证“命名类型”。
+4. **不能说已有多源 DDoS 模型**：CICIDS2018 只做过 10 源→1 目的口径核查；CICIDS2017/CIC-DDoS2019 flow CSV 的源 IP 被折叠，完整说明见 docs/15。
+5. **不能把旧 7 类/4 类/in-domain 结果当主证据**：7 类、UNSW/NSL、融合、层次分类等只在附录作历史对照。
+6. **不是完整实时系统**，当前是离线/准在线、窗口预筛的评测。
+7. **异构图结构贡献尚未在最终六类协议上证明**，需补 docs/22 §2B 的消融。
 
 ---
 
@@ -129,7 +158,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 17 个实验脚本 + 运行顺序
+├─ scripts/                   # 40 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -142,7 +171,19 @@ CICIDS2017 清洗后标签：
 │  ├─ 07-开题答辩逐页讲稿与含义说明.docx
 │  ├─ 08-开题答辩补充材料_数据集与攻击类型说明.docx
 │  ├─ 09-毕设工作清单.xlsx
-│  └─ 10-开题报告_史栩菘_正式.docx
+│  ├─ 10-开题报告_史栩菘_正式.docx
+│  ├─ 11-CICDDoS2019外部验证.md
+│  ├─ 12-本机数据恢复与运行记录.md
+│  ├─ 13-隔离虚拟机实验床方案.md
+│  ├─ 14-图结构信号与GAT结构特征实验.md
+│  ├─ 15-DoS与DDoS命名及源IP口径核对.md
+│  ├─ 16-DoS_DDoS合并六类实验.md
+│  ├─ 17-六类结构增强与集成实验.md
+│  ├─ 18-时序持续性特征实验.md
+│  ├─ 19-结构入节点与长尾损失实验.md
+│  ├─ 20-严格活动留出实验.md
+│  ├─ 21-方案B跨天泛化实验.md
+│  └─ 22-毕业设计完成路线.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -152,20 +193,55 @@ CICIDS2017 清洗后标签：
 │  ├─ hierarchical_summary.csv
 │  ├─ cross_dataset_all.csv
 │  ├─ external_validation_comparison.csv
-│  └─ cicids2018_ddos_windows_1min.csv
+│  ├─ cicids2018_ddos_windows_1min.csv
+│  ├─ cicddos2019_transfer_metrics.csv
+│  ├─ cicddos2019_subtype_recall.csv
+│  ├─ cicddos2019_in_domain_gnn.csv
+│  ├─ ddos_source_ip_audit.csv
+│  ├─ cicids2017_reproduction_check.csv
+│  ├─ cicids2017_seeds_reproduction_check.csv
+│  ├─ cicids2017_graph_structure_probe.csv
+│  ├─ cicids2017_graph_structure_gat.csv
+│  ├─ seven_class_merged_dos_ddos_posthoc.csv
+│  ├─ six_class_comparison.csv
+│  ├─ six_class_seed_summary.csv
+│  ├─ six_class_seed_runs.csv
+│  ├─ six_class_struct_gat_runs.csv
+│  ├─ six_class_struct_gat_seed_summary.csv
+│  ├─ six_class_struct_xgb.csv
+│  ├─ six_class_gat_ensemble.csv
+│  ├─ six_class_temporal_gat_runs.csv
+│  ├─ six_class_temporal_gat_seed_summary.csv
+│  ├─ six_class_temporal_struct_gat_runs.csv
+│  ├─ six_class_temporal_struct_gat_summary.csv
+│  ├─ six_class_temporal_xgb.csv
+│  ├─ six_class_temporal_gat_ensemble.csv
+│  ├─ six_class_temporal_hoststruct_gat_runs.csv
+│  ├─ six_class_temporal_hoststruct_gat_summary.csv
+│  ├─ six_class_temporal_focal_gat_runs.csv
+│  ├─ six_class_temporal_focal_gat_summary.csv
+│  ├─ six_class_temporal_coldstart_metrics.csv
+│  ├─ activity_holdout_split.csv
+│  ├─ activity_holdout_runs.csv
+│  ├─ activity_holdout_summary.csv
+│  ├─ activity_holdout_metrics.json
+│  ├─ cicddos2019_crossday_summary.csv
+│  ├─ cicddos2019_crossday_runs.csv
+│  ├─ cicddos2019_crossday_target_subtype_recall.csv
+│  ├─ cicddos2019_crossday_early_windows.csv
+│  └─ cicddos2019_crossday_metrics.json
 └─ .gitignore
 ```
 
 ---
 
-## 7. 下一步（按导师意见）
+## 7. 下一步（2026-12-24 会商后，详见 docs/22）
 
-1. **补异构图表 + 结构图**：节点/边类型、特征、标签；
-2. **代码说明**：`HeteroData`、`edge_types`、`HeteroConv` 三处能指出；
-3. **边类型消融**：只用 flow→host、只用 flow→service、两者都用；
-4. **类型特定参数 vs 共享参数**；
-5. **异构案例图**：Scan 扇出、DDoS 扇入、Botnet 周期外联；
-6. 以上结果写进论文第 3/4 章，中期前完成。
+1. **P0 跨天攻击类型识别 + 新族开放集**（最优先；只需现有跨天图）：源 03-11 训练 Normal+7 族 8 类模型；目标 01-12 对 4 个共享族做闭集识别，对 6 个新族用 MSP/energy 做开放集拒识；静态 vs 时序 3–5 seeds。
+2. **P0 六类异构消融**：full hetero vs homogeneous、flow→host only / flow→service only、类型特定 vs 共享参数，≥3 seeds。
+3. **P1 评测公平性**：静态/XGB 补到 5 seeds 或全表标注 n；窗口级 cluster bootstrap CI；披露 host/service 标准化的轻微 transductive 问题。
+4. **P0 论文正文与图表**：目前只有开题材料；需写正文并补 schema、案例图、特征示意、主结果/消融/跨天图。
+5. **清理**：历史 docs/03、04 注明“历史版本”；README/HANDOVER 与本表保持一致；所有“零样本/跨天/冷启动”措辞按 docs/22 §5。
 
 ---
 

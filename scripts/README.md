@@ -1,6 +1,7 @@
 # 脚本说明
 
-这些脚本是毕设实验的“可复现入口”。它们是从本机 `D:\工作区` 复制过来的，**路径是 Windows 绝对路径**；换电脑后，先修改每个脚本顶部的 `BASE / SRC / OUT / P` 等变量。
+这些脚本是毕设实验的“可复现入口”。原来的 Windows 版本使用 `D:\工作区` 等绝对路径。
+2026-12-24 已把全部脚本改为默认使用仓库内 `datasets/`，统一路径在 `_paths.py` 中，可用环境变量覆盖（`THESIS_DATA_ROOT`、`CICIDS2017_RAW`、`CICIDS2017_CLEAN`、`THESIS_EXPERIMENTS`、`UNSW_PARQUET`、`CICIDS2018_CSV`、`NSL_KDD`）。
 
 > 仓库里的脚本已移除本机 `_pylibs` 路径注入；运行前请先按 `requirements.txt` 安装依赖，或激活虚拟环境。
 
@@ -24,6 +25,28 @@
 | 14 | `_cross_dataset.py` | CICIDS → UNSW 跨数据集 | `cross_dataset/*` |
 | 15 | `_nsl_baseline.py` | NSL-KDD 基线 | `external_validation/*` |
 | 16 | `_check_cicids2018_ddos.py` | CICIDS2018 DDoS 多源性验证 | `cicids2018_validation/*` |
+| 17 | `_prepare_cicddos2019.py` | CIC-DDoS2019 去重、选窗、70/15/15 时间切分 | `datasets/experiments/cicddos2019/*` |
+| 18 | `_build_cicddos2019_graphs.py` | 复用 CICIDS2017 特征顺序/scaler 构建 2 类异构图 | `cicddos2019/window_graphs/*` |
+| 19 | `_eval_cicddos2019_transfer.py` | 在 CIC-DDoS2019 上验证 CICIDS2017 训练模型 | `cicddos2019_transfer_metrics.*` |
+| 20 | `_train_cicddos2019_gnn.py` | 目标域内二分类 HeteroGAT 基线（诊断） | `cicddos2019/gnn_in_domain/*` |
+| 21 | `_graph_structure_probe.py` | 从图边构造 16 个结构特征并做 structure-only XGBoost | `graph_structure_features.pkl` |
+| 22 | `_graph_structure_probe_ablate.py` | 分特征组检查图结构信号来源 | 终端输出 |
+| 23 | `_train_7class_struct_gat.py` | 给 GAT 增加图结构特征后的七类探索 | `seven_class_struct_gat/*` |
+| 24 | `_build_6class.py` | 由七类图合并 DoS/DDoS 为六类图 | `window_graphs_6class/*` |
+| 25 | `_train_6class.py` | 六类 GAT / XGBoost 单次（seed 42） | `six_class/*` |
+| 26 | `_six_class_seeds.py` | 六类 3 seeds | `six_class_seeds/*` |
+| 27 | `_train_6class_struct_gat.py` | 六类 GAT + 16 个图结构特征，3 seeds | `six_class_struct_gat/*` |
+| 28 | `_train_6class_struct_xgb.py` | 六类 XGBoost + 同结构特征对照 | `six_class_struct_xgb/*` |
+| 29 | `_build_temporal_features.py` | 跨窗口 host-service 因果时序特征（23 维） | `window_graphs_7class/temporal_features.pkl` |
+| 30 | `_train_6class_temporal_gat.py` | 六类 GAT + 时序特征；可选 `--with-struct` / `--with-host-struct` / `--focal`；`THESIS_SEEDS` 可指定种子 | `six_class_temporal_*_gat/*` |
+| 31 | `_train_6class_temporal_xgb.py` | 同时序特征的 XGBoost 对照 | `six_class_temporal_*_xgb/*` |
+| 32 | `_eval_6class_temporal_cold_start.py` | 真实历史 vs 无历史输入的冷启动代理评估 | `six_class_temporal_coldstart/*` |
+| 33 | `_eval_activity_holdout.py` | 按 episode 严格活动留出（跨活动+跨子类型，排除 Botnet） | `activity_holdout/*` |
+| 34 | `_scan_cicddos2019_0112.py` | 扫描 01-12 的标签/分钟计数，选混合窗口 | `cicddos2019_0112/*` |
+| 35 | `_prepare_cicddos2019_0112.py` | 从 zip 抽取 01-12 选中窗口的 flow，去重并复核阈值 | `cicddos2019_0112/selected_flows.csv.gz` |
+| 36 | `_build_cicddos2019_crossday.py` | 用 03-11 train 拟合 scaler，构建两天 flow/host/service 图 | `cicddos2019_crossday/crossday_window_graphs.pt` |
+| 37 | `_build_cicddos2019_crossday_temporal.py` | 两天的因果时序特征（基于所选混合窗口） | `cicddos2019_crossday/temporal_features.pkl` |
+| 38 | `_train_cicddos2019_crossday.py` | 03-11 训练，01-12 未见日零样本测试（静态 vs 时序 GAT） | `cicddos2019_crossday/gat_results/*` |
 
 ## 注意
 
@@ -31,3 +54,7 @@
 - `_cross_dataset.py` 依赖 `CICIDS2017_clean` 和 `UNSW_Flow.parquet`。
 - `_check_cicids2018_ddos.py` 依赖 4GB 的 CICIDS2018 CSV，运行前确认路径。
 - 这些脚本是本机实验版本，不是生产级代码；换机器后先改路径，再用小数据跑通。
+- 当前 macOS 环境中 XGBoost 需要 `DYLD_LIBRARY_PATH` 指向 `libomp`；完整的环境和数据路径见 `docs/12-本机数据恢复与运行记录.md`。
+- `_train_7class_struct_gat.py` 依赖 `_graph_structure_probe.py` 生成的 `window_graphs_7class/graph_structure_features.pkl`。
+- 六类实验需先运行 `_build_7class.py`，再跑 `_build_6class.py`；其余流程与七类相同。
+- 时序实验须先运行 `_build_temporal_features.py`；正式主结果使用不带结构扩展和 Focal 的普通 CE。

@@ -1,8 +1,10 @@
 # 交接文档：换电脑后如何继续
 
-更新日期：2026-12-20  
+更新日期：2026-12-24
 适用对象：史栩菘本人 / 后续接手的人  
 仓库：https://github.com/shixusongpolaris-droid/2027-thesis-network-anomaly
+
+> **2026-12-24 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–22 为准；当前仓库已有 40 个脚本、46 个结果文件、24 个 docs 条目。六类 + 时序 + 跨天结果见 docs/18–21，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
 
 ---
 
@@ -28,19 +30,20 @@
 | `docs/02` | 数据质量检查报告 |
 | `docs/02b` | GeneratedLabelledFlows 完整审计 |
 | `docs/02c` | 数据集适配性审计（历史结论 + 后续更新） |
-| `docs/03` | 实验记录（R0—R14） |
-| `docs/04` | 实验总报告 |
+| `docs/03` | 实验记录（R0—R14，历史版本） |
+| `docs/04` | 实验总报告（历史版本） |
 | `docs/05` | CICIDS2018 验证 |
 | `docs/06` | 开题报告 PPT（含参考文献） |
 | `docs/07` | 开题答辩逐页讲稿与含义说明 |
 | `docs/08` | 开题答辩补充材料（数据集与攻击类型） |
 | `docs/09` | 毕设工作清单 Excel |
 | `docs/10` | 正式开题报告（五章结构，已填学生信息/目的/方案/提纲/15 篇文献/进度） |
-| `scripts/` | 17 个关键实验脚本 |
-| `results/` | 9 个主要结果 CSV |
+| `docs/11`–`docs/22` | CIC-DDoS 外部验证、图结构、六类、时序、活动留出、跨天、收尾路线 |
+| `scripts/` | 40 个实验/数据/评估脚本 |
+| `results/` | 46 个结果表/指标文件 |
 | `requirements.txt` | Python 依赖版本 |
 
-### 没有（在本机）
+### 没有（在本机，旧 Windows 交接记录）
 
 | 内容 | 本机路径 | 大小 |
 |---|---|---:|
@@ -164,15 +167,16 @@ _clean_cicids.py
   → _check_cicids2018_ddos.py
 ```
 
-**重要：** 所有脚本里都有绝对路径，换电脑后先改每个脚本顶部的：
+**路径约定（2026-12-24 更新）：** 全部脚本已改为默认在仓库内 `datasets/` 下找数据/写实验结果，统一路径在 `scripts/_paths.py`。换电脑后把数据放到对应子目录即可，也可以用环境变量覆盖：
 
-- `BASE`
-- `SRC`
-- `OUT`
-- `P`
-- `CIC` / `UNSW` / `CLEAN`
+- `THESIS_DATA_ROOT`
+- `CICIDS2017_RAW` / `CICIDS2017_CLEAN`
+- `THESIS_EXPERIMENTS`
+- `UNSW_PARQUET`
+- `CICIDS2018_CSV`
+- `NSL_KDD`
 
-否则会报“找不到文件”。
+若数据准备在其他盘符，优先设置环境变量，不要逐个改脚本。当前 macOS 环境的复现步骤见 `docs/12-本机数据恢复与运行记录.md`。
 
 ---
 

@@ -6,8 +6,9 @@ import torch.nn.functional as F
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score, accuracy_score, precision_recall_fscore_support, confusion_matrix
 from torch_geometric.nn import HeteroConv, SAGEConv, GATConv
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN
 
-BASE = r"D:\工作区\datasets\experiments"
+BASE = str(EXPERIMENTS)
 WD = os.path.join(BASE, "window_graphs")
 OUT = os.path.join(BASE, "window_gnn")
 torch.set_num_threads(4)
@@ -93,7 +94,7 @@ for name, cls, path in [
                  "val_auc": float(roc_auc_score(yv, pv))}
 
 # XGBoost threshold tuning
-meta = json.load(open(r"D:\工作区\datasets\CICIDS2017_clean\clean_summary.json", encoding="utf-8"))
+meta = json.load(open(os.path.join(str(CICIDS2017_CLEAN), "clean_summary.json"), encoding="utf-8"))
 feats = [c for c in meta["features"] if c != "hour"]
 df = pd.read_csv(os.path.join(BASE, "friday_features.csv.gz"), low_memory=False)
 df["window_1min"] = pd.to_datetime(df["window_1min"])

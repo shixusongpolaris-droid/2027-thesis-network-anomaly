@@ -2,9 +2,10 @@
 import os, json
 import numpy as np
 import pandas as pd
+from _paths import EXPERIMENTS, CICIDS2018_CSV
 
-P = r"D:\工作区\datasets\CICIDS2018\Thuesday-20-02-2018_TrafficForML_CICFlowMeter.csv"
-OUT = r"D:\工作区\datasets\experiments\cicids2018_validation"
+P = str(CICIDS2018_CSV)
+OUT = str(EXPERIMENTS / "cicids2018_validation")
 os.makedirs(OUT, exist_ok=True)
 
 COLS = ["Src IP", "Dst IP", "Src Port", "Dst Port", "Protocol", "Timestamp", "Label",

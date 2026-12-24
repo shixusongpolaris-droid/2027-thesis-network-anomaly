@@ -5,8 +5,9 @@ import numpy as np
 import pandas as pd
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score, precision_recall_fscore_support, confusion_matrix
+from _paths import EXPERIMENTS, NSL_KDD
 
-OUT = r"D:\工作区\datasets\experiments\external_validation"
+OUT = str(EXPERIMENTS / "external_validation")
 os.makedirs(OUT, exist_ok=True)
 
 COLS = [
@@ -27,8 +28,8 @@ def load(path):
     df["label"] = df["label"].astype(str).str.strip().str.rstrip(".")
     return df
 
-train = load(r"D:\工作区\datasets\NSL-KDD\KDDTrain+.txt")
-test = load(r"D:\工作区\datasets\NSL-KDD\KDDTest+.txt")
+train = load(os.path.join(str(NSL_KDD), "KDDTrain+.txt"))
+test = load(os.path.join(str(NSL_KDD), "KDDTest+.txt"))
 print("train", train.shape, "test", test.shape)
 print("train labels", train["label"].value_counts().to_dict())
 

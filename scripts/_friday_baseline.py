@@ -8,9 +8,10 @@ from sklearn.metrics import (
     roc_auc_score, accuracy_score, f1_score,
     precision_recall_fscore_support, confusion_matrix,
 )
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN
 
-BASE = r"D:\工作区\datasets\CICIDS2017_clean"
-OUT = r"D:\工作区\datasets\experiments"
+BASE = str(CICIDS2017_CLEAN)
+OUT = str(EXPERIMENTS)
 os.makedirs(OUT, exist_ok=True)
 
 FILES = [

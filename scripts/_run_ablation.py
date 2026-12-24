@@ -9,8 +9,9 @@ from sklearn.metrics import f1_score, accuracy_score, precision_recall_fscore_su
 from torch_geometric.data import HeteroData, Data
 from torch_geometric.transforms import ToUndirected
 from torch_geometric.nn import HeteroConv, GATConv
+from _paths import EXPERIMENTS
 
-BASE = r"D:\工作区\datasets\experiments"
+BASE = str(EXPERIMENTS)
 WD = os.path.join(BASE, "window_graphs_4class")
 OUT = os.path.join(BASE, "ablation")
 os.makedirs(OUT, exist_ok=True)

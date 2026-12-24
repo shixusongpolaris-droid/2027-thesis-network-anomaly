@@ -6,15 +6,16 @@ import pandas as pd
 import torch
 import xgboost as xgb
 from sklearn.metrics import roc_auc_score, accuracy_score, f1_score, precision_recall_fscore_support, confusion_matrix
+from _paths import EXPERIMENTS, CICIDS2017_CLEAN
 
-BASE = r"D:\工作区\datasets\experiments"
+BASE = str(EXPERIMENTS)
 WD = os.path.join(BASE, "window_graphs_7class")
 OUT = os.path.join(BASE, "hierarchical")
 os.makedirs(OUT, exist_ok=True)
 SEEDS = [42, 2027, 3407]
 CLASSES = ["Normal", "Scan", "DoS", "DDoS", "BruteForce", "WebAttack", "Botnet"]
 
-meta = json.load(open(r"D:\工作区\datasets\CICIDS2017_clean\clean_summary.json", encoding="utf-8"))
+meta = json.load(open(os.path.join(str(CICIDS2017_CLEAN), "clean_summary.json"), encoding="utf-8"))
 feat_names = [c for c in meta["features"] if c != "hour"]
 graphs = torch.load(os.path.join(WD, "seven_window_graphs.pt"), weights_only=False)
 split_df = pd.read_csv(os.path.join(WD, "window_split_7class.csv"))

@@ -3,8 +3,15 @@ import os, glob, json
 import numpy as np
 import pandas as pd
 
-SRC = r"D:\Edge Download\GeneratedLabelledFlows\TrafficLabelling"
-OUT = r"D:\工作区\datasets\CICIDS2017_clean"
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.environ.get(
+    "CICIDS2017_RAW",
+    os.path.join(REPO_ROOT, "datasets", "raw", "CICIDS2017", "extracted", "TrafficLabelling"),
+)
+OUT = os.environ.get(
+    "CICIDS2017_CLEAN",
+    os.path.join(REPO_ROOT, "datasets", "CICIDS2017_clean"),
+)
 os.makedirs(OUT, exist_ok=True)
 
 LABEL_MAP = {
