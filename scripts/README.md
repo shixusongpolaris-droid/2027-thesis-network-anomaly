@@ -56,6 +56,7 @@
 | 45 | `_build_cicids2018_botnet_graphs.py` | 构建 317 个 flow–host–service 图，按时间 70/15/15 | `cicids2018_improved_botnet/window_graphs.pt` |
 | 46 | `_build_cicids2018_botnet_temporal.py` | 2018 Botnet 窗口的 23 个因果时序特征 | `cicids2018_improved_botnet/temporal_features.pkl` |
 | 47 | `_train_cicids2018_botnet_gat.py` | 2018 Botnet+Normal 静态/时序 GAT 训练与审计 | `cicids2018_improved_botnet/gat_results/*` |
+| 48 | `_train_cicids2018_botnet_gat_noport.py` | 端口隐藏版（无 service 节点/端口时序）GAT 复训与 C2 IP 审计 | `cicids2018_improved_botnet/gat_noport_results/*` |
 
 ## 注意
 

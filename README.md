@@ -39,6 +39,8 @@
 
 **2018 Botnet 训练与端口捷径（2026-12-25）**：在 317 窗口上训练 3-seed 时序 GAT，test AUROC 1.0、默认 F1 1.0；但审计发现 **Botnet 126,073 条 100% 是目的端口 8080/TCP，BENIGN 仅 48 条用 8080**。单一规则 `dst_port==8080` 在 test 上 Recall 1.0、FPR 2e-6、F1 0.99997；不给端口时 XGBoost(76 特征) 也有 AUC 0.992。故这个“完美结果”几乎全是端口捷径，**不能作为异构图/主模型证据**；详见 [2018Botnet训练与端口捷径审计](docs/26-2018Botnet训练与端口捷径审计.md)。
 
+**隐藏端口复训（2026-12-25）**：删除 service 节点及端口相关时序特征后，时序 GAT 3-seed test AUROC 0.999998、F1 0.99963；但全部 Botnet 只去往唯一 C2 IP `18.219.211.138`，BENIGN 去往该 IP 为 **0**，`dst_ip==C2` 规则三份切分均完美。端口隐藏后仍是 C2 IP 捷径；详见 [隐藏端口后仍存在C2-IP捷径](docs/27-隐藏端口后仍存在C2-IP捷径.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -170,7 +172,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 49 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 50 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -199,7 +201,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 23-跨天攻击类型与开放集实验.md
 │  ├─ 24-六类异构消融实验.md
 │  ├─ 25-外部数据集候选-CICIDS2018-improved.md
-│  └─ 26-2018Botnet训练与端口捷径审计.md
+│  ├─ 26-2018Botnet训练与端口捷径审计.md
+│  └─ 27-隐藏端口后仍存在C2-IP捷径.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -265,7 +268,11 @@ CICIDS2017 清洗后标签：
 │  ├─ cicids2018_botnet_gat_ensemble.csv
 │  ├─ cicids2018_botnet_port_audit.csv
 │  ├─ cicids2018_botnet_window_split.csv
-│  └─ cicids2018_botnet_gat_metrics.json
+│  ├─ cicids2018_botnet_gat_metrics.json
+│  ├─ cicids2018_botnet_gat_noport_runs.csv
+│  ├─ cicids2018_botnet_gat_noport_ensemble.csv
+│  ├─ cicids2018_botnet_gat_noport_metrics.json
+│  └─ cicids2018_botnet_ip_audit.csv
 └─ .gitignore
 ```
 
