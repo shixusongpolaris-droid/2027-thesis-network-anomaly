@@ -45,6 +45,8 @@
 
 **CTU-13 跨家族 pilot（2026-12-25）**：训练 Neris/Rbot/Virut，测试 Menti/Murlo/NsisAy/Sogou 4 个未见家族（300/121/312 窗口）。时序 GAT 集成 test AUROC **0.9654**、AP 0.8205、F1 0.8038；高于 XGB（0.9420/0.6817/0.5621）和静态 GAT（0.9071/0.6718/0.6399）。但仅 Menti/Murlo 成功，NsisAy/Sogou 默认阈值 recall 0；raw SrcAddr 规则可几乎完美（IP 不能入特征）。详见 [CTU13跨家族pilot实验](docs/29-CTU13跨家族pilot实验.md)。
 
+**CTU-13 失败家族诊断（2026-12-25）**：NsisAy 用其他家族训练时 AUC 0.8136、AP 0.0442、oracle F1 0.0976；但把 NsisAy 自己按时间切分，XGB 可达 AUC 0.9956、最佳 F1 0.91。说明不是标签噪声或阈值问题，而是跨家族行为差异（训练集 95% 是 Menti 25 端口 spam / Murlo 135 端口扫描，NsisAy 是 UDP/P2P/Web）。Sogou 只有 1 窗口/49 条，样本不足。详见 [CTU13失败家族诊断](docs/30-CTU13失败家族诊断.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -208,7 +210,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 26-2018Botnet训练与端口捷径审计.md
 │  ├─ 27-隐藏端口后仍存在C2-IP捷径.md
 │  ├─ 28-多C2数据集调研.md
-│  └─ 29-CTU13跨家族pilot实验.md
+│  ├─ 29-CTU13跨家族pilot实验.md
+│  └─ 30-CTU13失败家族诊断.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -286,7 +289,10 @@ CICIDS2017 清洗后标签：
 │  ├─ ctu13_pilot_xgb_metrics.json
 │  ├─ ctu13_pilot_per_family.csv
 │  ├─ ctu13_pilot_shortcut_audit.csv
-│  └─ ctu13_pilot_window_split.csv
+│  ├─ ctu13_pilot_window_split.csv
+│  ├─ ctu13_pilot_family_failure_analysis.csv
+│  ├─ ctu13_pilot_nsisay_label_diagnosis.csv
+│  └─ ctu13_pilot_nsisay_indomain.csv
 └─ .gitignore
 ```
 
