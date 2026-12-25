@@ -59,6 +59,8 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
+**VM 模型优化（2026-12-25 23:12–23:43）**：只做模型、不采新数据。①标签效率：campaign1+2 全图保留（transductive），只标注 1%（111 条 flow）时从头训练也能在 campaign3 到 1.0；5–10% 的预训练微调约 0.988；说明标签不是瓶颈。②跨攻击形态：全 99 维模型从 hping SYN→ab HTTP 时 DoS F1=0；temporal-only 能跨形态识别 DoS 但 Scan 不稳定；**级联模型（temporal-only DoS 专家 + 全特征通用分类器）**在 campaign2/3 均 **0.9998 Macro-F1**，反向 ab→hping 为 0.968（全特征仅 0.573）。仍是 VM 域内/跨攻击形态优化，不是零样本泛化。详见 [模型优化](docs/39-模型优化-标签效率与跨攻击形态级联.md)。
+
 **GAT + 结构特征复验（2026-12-25）**：把同样的 16 个结构特征加给 GAT 后反而变差：时序 GAT AUROC 0.9654→0.9203、AP 0.8205→0.7074、F1 0.8038→0.5739；静态 GAT F1 0.6399→0.7087 但 AP 0.6718→0.4238。训练验证集很高、测试下降，属于对训练家族结构统计的过拟合；仍不如 XGBoost+结构+时序。详见 [CTU13-GAT加结构特征复验](docs/32-CTU13-GAT加结构特征复验.md)。
 
 **加结构特征失败原因（2026-12-25）**：结构特征跨家族明显偏移（`dst_unique_src` 训练均值 494.5，test 家族 135.8–282.1；`dst_over_src_deg` 486.8→127.7–273.6），且与标签的相关在 test 上变弱或变号。GAT 的消息传递已包含部分结构信息，再加大手工统计既冗余又放大训练家族特有拓扑；XGBoost 反而更会用这些表格统计。详见 [CTU13加结构特征失败原因分析](docs/33-CTU13加结构特征失败原因分析.md)。
@@ -236,7 +238,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 35-真时序异构图第二轮与go-no-go结论.md
 │  ├─ 36-GAT与XGBoost概率融合.md
 │  ├─ 37-VM实验床首轮-端到端跑通但零样本识别失败.md
-│  └─ 38-VM实验床第二轮-域内训练成功.md
+│  ├─ 38-VM实验床第二轮-域内训练成功.md
+│  └─ 39-模型优化-标签效率与跨攻击形态级联.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -347,7 +350,15 @@ CICIDS2017 清洗后标签：
 │  ├─ indomain_metrics_c1_to_c2.json
 │  ├─ indomain_metrics_c1c2_to_c3.json
 │  ├─ indomain_metrics_c1c2_to_c3_s2027.json
-│  └─ indomain_metrics_c1c2_to_c3_s3407.json
+│  ├─ indomain_metrics_c1c2_to_c3_s3407.json
+│  ├─ label_efficiency_summary.csv
+│  ├─ label_efficiency_metrics.json
+│  ├─ feature_subset_transfer.json
+│  ├─ feature_group_transfer.json
+│  ├─ cross_form_c1_to_c3.json
+│  ├─ cross_form_c2_to_c1.json
+│  ├─ cascade_metrics.json
+│  └─ cascade_metrics_reverse.json
 └─ .gitignore
 ```
 
