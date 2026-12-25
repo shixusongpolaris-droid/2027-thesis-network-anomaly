@@ -1,0 +1,2211 @@
+{
+ "classes": [
+  "Normal",
+  "UDP",
+  "MSSQL",
+  "Syn",
+  "UDPLag",
+  "Portmap",
+  "LDAP",
+  "NetBIOS"
+ ],
+ "target_known_map": {
+  "BENIGN": 0,
+  "DrDoS_UDP": 1,
+  "DrDoS_MSSQL": 2,
+  "UDP-lag": 4,
+  "DrDoS_NetBIOS": 7
+ },
+ "seeds": [
+  42,
+  2027,
+  3407
+ ],
+ "protocol": "train 03-11 with stratified window val; test 01-12 unseen day; target labels never used in training or threshold; sqrt-balanced CE for GAT",
+ "variants": {
+  "static": {
+   "runs": [
+    {
+     "seed": 42,
+     "best_epoch": 14,
+     "best_val_macro_f1": 0.27598768765813325,
+     "val": {
+      "accuracy": 0.8110909988481159,
+      "balanced_accuracy": 0.3744336357521576,
+      "macro_f1": 0.27598768765813325,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9995034756703078,
+        "recall": 0.9980168567178979,
+        "f1": 0.9987596129992558,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.444633730834753,
+        "recall": 0.9974522292993631,
+        "f1": 0.615082482325216,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.4225352112676056,
+        "recall": 1.0,
+        "f1": 0.594059405940594,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        4026,
+        0,
+        3,
+        4,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        115,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        261,
+        0,
+        0,
+        135,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        783,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        458,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        110,
+        0,
+        0,
+        29,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        120,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.7652172087261427,
+      "balanced_accuracy": 0.2124493870197825,
+      "macro_f1": 0.204867308621257,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9997254858899748,
+        "recall": 0.9963339899321515,
+        "f1": 0.9980268566730611,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 1.0,
+        "recall": 0.010740531373657434,
+        "f1": 0.021252796420581657,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.002649884067572044,
+        "recall": 0.05517241379310345,
+        "f1": 0.0050568900126422255,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        36418,
+        0,
+        7,
+        0,
+        0
+       ],
+       [
+        0,
+        19,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        8,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        3004,
+        0,
+        0
+       ],
+       [
+        10,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.0024379232505643343,
+      "balanced_accuracy": 0.01647823629169022,
+      "macro_f1": 0.006580224762414974,
+      "per_class": {
+       "UDP": {
+        "precision": 1.0,
+        "recall": 0.010740531373657434,
+        "f1": 0.021252796420581657,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0026560424966799467,
+        "recall": 0.05517241379310345,
+        "f1": 0.005068102629078239,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        19,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        8,
+        0,
+        0
+       ],
+       [
+        0,
+        3004,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.8773064233136473,
+      "average_precision": 0.867082091396048,
+      "unknown_recall_at_known_fpr5": 0.2731405142831677
+     },
+     "target_open_attack_only": {
+      "auroc": 0.513499382373703,
+      "average_precision": 0.8737659390320994,
+      "unknown_recall_at_known_fpr5": 0.08023233358586984
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.010436874814331532,
+       "mean_max_prob": 0.9895631074905396
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.026888269931077957,
+       "mean_max_prob": 0.9731117486953735
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.045808836817741394,
+       "mean_max_prob": 0.9541912078857422
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 0.197814479470253,
+       "mean_max_prob": 0.8021855354309082
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.4273907542228699,
+       "mean_max_prob": 0.5726092457771301
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.26786890625953674,
+       "mean_max_prob": 0.7321311831474304
+      }
+     }
+    },
+    {
+     "seed": 2027,
+     "best_epoch": 7,
+     "best_val_macro_f1": 0.37654819905540216,
+     "val": {
+      "accuracy": 0.8206351818331413,
+      "balanced_accuracy": 0.4526407279861543,
+      "macro_f1": 0.37654819905540216,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9994997498749375,
+        "recall": 0.9905800694100149,
+        "f1": 0.9950199203187251,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.45682613768961494,
+        "recall": 0.9974522292993631,
+        "f1": 0.6266506602641057,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 1.0,
+        "recall": 0.6330935251798561,
+        "f1": 0.775330396475771,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.4444444444444444,
+        "recall": 1.0,
+        "f1": 0.6153846153846154,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        3996,
+        0,
+        0,
+        38,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        115,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        261,
+        0,
+        0,
+        135,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        783,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        458,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        7,
+        0,
+        29,
+        0,
+        88,
+        15,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        120,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.7536271442669075,
+      "balanced_accuracy": 0.19843832295234146,
+      "macro_f1": 0.20158543298827403,
+      "per_class": {
+       "Normal": {
+        "precision": 1.0,
+        "recall": 0.9814510833880499,
+        "f1": 0.9906387209013338,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 0.04428904428904429,
+        "recall": 0.010740531373657434,
+        "f1": 0.017288444040036398,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        35874,
+        5,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        19,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        405,
+        14,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.0017155756207674943,
+      "balanced_accuracy": 0.0026851328434143585,
+      "macro_f1": 0.004331965344277246,
+      "per_class": {
+       "UDP": {
+        "precision": 0.04481132075471698,
+        "recall": 0.010740531373657434,
+        "f1": 0.017327861377108983,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        19,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        405,
+        14,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.5582557924734409,
+      "average_precision": 0.6001295041132848,
+      "unknown_recall_at_known_fpr5": 0.03661779342513778
+     },
+     "target_open_attack_only": {
+      "auroc": 0.11704663870757914,
+      "average_precision": 0.7312492800812886,
+      "unknown_recall_at_known_fpr5": 0.005332976811206679
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.004191095009446144,
+       "mean_max_prob": 0.9958088994026184
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.024491777643561363,
+       "mean_max_prob": 0.9755082130432129
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.07561063021421432,
+       "mean_max_prob": 0.9243893027305603
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 6.065441993996501e-06,
+       "mean_max_prob": 0.9999939799308777
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.06609659641981125,
+       "mean_max_prob": 0.9339033961296082
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.34839311242103577,
+       "mean_max_prob": 0.6516068577766418
+      }
+     }
+    },
+    {
+     "seed": 3407,
+     "best_epoch": 1,
+     "best_val_macro_f1": 0.19382091914154467,
+     "val": {
+      "accuracy": 0.774066151061379,
+      "balanced_accuracy": 0.24747514200932041,
+      "macro_f1": 0.19382091914154467,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9690747154873824,
+        "recall": 0.9709965294992563,
+        "f1": 0.9700346706290243,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 1.0,
+        "recall": 0.012626262626262626,
+        "f1": 0.02493765586034913,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.3852216748768473,
+        "recall": 0.9961783439490446,
+        "f1": 0.555595026642984,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        3917,
+        0,
+        0,
+        117,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        115,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        7,
+        0,
+        5,
+        384,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        0,
+        0,
+        782,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        458,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        114,
+        0,
+        0,
+        25,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        120,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        29,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.7434228483843198,
+      "balanced_accuracy": 0.19373495294375137,
+      "macro_f1": 0.19319846672214114,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9633247177254796,
+        "recall": 0.9686747647187568,
+        "f1": 0.9659923336107057,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        35407,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        270,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        31,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1047,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.0,
+      "balanced_accuracy": 0.0,
+      "macro_f1": 0.0,
+      "per_class": {
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.6511550121154278,
+      "average_precision": 0.6421180910251696,
+      "unknown_recall_at_known_fpr5": 0.004738773266782536
+     },
+     "target_open_attack_only": {
+      "auroc": 0.4016279218794027,
+      "average_precision": 0.7975163280737856,
+      "unknown_recall_at_known_fpr5": 0.002956162633510109
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.009462341666221619,
+       "mean_max_prob": 0.9905376434326172
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.02228383533656597,
+       "mean_max_prob": 0.9777161478996277
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.006560914684087038,
+       "mean_max_prob": 0.9934390783309937
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 0.025238187983632088,
+       "mean_max_prob": 0.9747618436813354
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.005206136032938957,
+       "mean_max_prob": 0.9947938323020935
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.04350772127509117,
+       "mean_max_prob": 0.9564921855926514
+      }
+     }
+    }
+   ],
+   "ensemble": {
+    "target_known": {
+     "accuracy": 0.7614798328679111,
+     "balanced_accuracy": 0.2004847226021554,
+     "macro_f1": 0.20287517913671502,
+     "per_class": {
+      "Normal": {
+       "precision": 0.9945673050540526,
+       "recall": 0.9916830816371197,
+       "f1": 0.9931230992629935,
+       "support": 36552
+      },
+      "UDP": {
+       "precision": 1.0,
+       "recall": 0.010740531373657434,
+       "f1": 0.021252796420581657,
+       "support": 1769
+      },
+      "MSSQL": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 145
+      },
+      "UDPLag": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 8876
+      },
+      "NetBIOS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       36248,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       53,
+       19,
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       139,
+       0,
+       554,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "target_known_attack_only": {
+     "accuracy": 0.0017155756207674943,
+     "balanced_accuracy": 0.0026851328434143585,
+     "macro_f1": 0.005313199105145414,
+     "per_class": {
+      "UDP": {
+       "precision": 1.0,
+       "recall": 0.010740531373657434,
+       "f1": 0.021252796420581657,
+       "support": 1769
+      },
+      "MSSQL": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 145
+      },
+      "UDPLag": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 8876
+      },
+      "NetBIOS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       19,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       554,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "target_open_all": {
+     "auroc": 0.8334119450324892,
+     "average_precision": 0.8217946391719801,
+     "unknown_recall_at_known_fpr5": 0.2618655020277196
+    },
+    "target_open_attack_only": {
+     "auroc": 0.3464495798340462,
+     "average_precision": 0.8310575021698775,
+     "unknown_recall_at_known_fpr5": 0.05811310664468113
+    }
+   }
+  },
+  "temporal": {
+   "runs": [
+    {
+     "seed": 42,
+     "best_epoch": 16,
+     "best_val_macro_f1": 0.7359306874276487,
+     "val": {
+      "accuracy": 0.8948494322856673,
+      "balanced_accuracy": 0.7634819920802841,
+      "macro_f1": 0.7359306874276487,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9995044598612488,
+        "recall": 1.0,
+        "f1": 0.9997521685254027,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 1.0,
+        "recall": 0.8956521739130435,
+        "f1": 0.944954128440367,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 1.0,
+        "recall": 0.6590909090909091,
+        "f1": 0.7945205479452054,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.6093385214007782,
+        "recall": 0.9974522292993631,
+        "f1": 0.7565217391304347,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 1.0,
+        "recall": 0.002183406113537118,
+        "f1": 0.004357298474945534,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 1.0,
+        "recall": 0.8201438848920863,
+        "f1": 0.9011857707509882,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.47058823529411764,
+        "recall": 1.0,
+        "f1": 0.64,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 1.0,
+        "recall": 0.7333333333333333,
+        "f1": 0.8461538461538461,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        4034,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        103,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        261,
+        0,
+        0,
+        0,
+        135,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        783,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        457,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        25,
+        0,
+        114,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        120,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0,
+        22
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.767358851071871,
+      "balanced_accuracy": 0.1999726417159116,
+      "macro_f1": 0.19922864112732871,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9924507807196198,
+        "recall": 0.9998632085795579,
+        "f1": 0.9961432056366436,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        36547,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        126,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        278,
+        2595,
+        766,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.0,
+      "balanced_accuracy": 0.0,
+      "macro_f1": 0.0,
+      "per_class": {
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        0,
+        126,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2595,
+        766,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.6884819018592138,
+      "average_precision": 0.7072997353677614,
+      "unknown_recall_at_known_fpr5": 0.16086575456422597
+     },
+     "target_open_attack_only": {
+      "auroc": 0.20481308626671874,
+      "average_precision": 0.7968915127884724,
+      "unknown_recall_at_known_fpr5": 0.08706567434674747
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.01720312237739563,
+       "mean_max_prob": 0.982796847820282
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.008661327883601189,
+       "mean_max_prob": 0.9913386702537537
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.01072416827082634,
+       "mean_max_prob": 0.9892758131027222
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 0.42237919569015503,
+       "mean_max_prob": 0.577620804309845
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.02782013639807701,
+       "mean_max_prob": 0.9721798896789551
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.19995523989200592,
+       "mean_max_prob": 0.8000447750091553
+      }
+     }
+    },
+    {
+     "seed": 2027,
+     "best_epoch": 13,
+     "best_val_macro_f1": 0.5682920501644853,
+     "val": {
+      "accuracy": 0.8943557676485108,
+      "balanced_accuracy": 0.5918493727351017,
+      "macro_f1": 0.5682920501644853,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9997521070897373,
+        "recall": 0.9997521070897373,
+        "f1": 0.9997521070897373,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 0.9849246231155779,
+        "recall": 0.98989898989899,
+        "f1": 0.9874055415617129,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.5543785310734464,
+        "recall": 1.0,
+        "f1": 0.7133121308496138,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 1.0,
+        "recall": 0.8201438848920863,
+        "f1": 0.9011857707509882,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.9652173913043478,
+        "recall": 0.925,
+        "f1": 0.9446808510638298,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        4033,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        115,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        392,
+        0,
+        0,
+        0,
+        4,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        785,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        458,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        25,
+        0,
+        114,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        6,
+        2,
+        0,
+        0,
+        111,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        30,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.7663720158733491,
+      "balanced_accuracy": 0.1997154738454804,
+      "macro_f1": 0.19728929908246964,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9746068195775813,
+        "recall": 0.998577369227402,
+        "f1": 0.9864464954123482,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        36500,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        45,
+        0,
+        1396,
+        0,
+        0
+       ],
+       [
+        5,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        901,
+        2648,
+        3432,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.0,
+      "balanced_accuracy": 0.0,
+      "macro_f1": 0.0,
+      "per_class": {
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        0,
+        1396,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2648,
+        3432,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.6651099229662304,
+      "average_precision": 0.6637783131631985,
+      "unknown_recall_at_known_fpr5": 0.10293090898287208
+     },
+     "target_open_attack_only": {
+      "auroc": 0.18151718809201345,
+      "average_precision": 0.7635578144296258,
+      "unknown_recall_at_known_fpr5": 0.005748919292303579
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.0015394672518596053,
+       "mean_max_prob": 0.9984605312347412
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.00719629880040884,
+       "mean_max_prob": 0.9928037524223328
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.026846231892704964,
+       "mean_max_prob": 0.9731537699699402
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 0.22372201085090637,
+       "mean_max_prob": 0.776278018951416
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.06090391427278519,
+       "mean_max_prob": 0.9390960931777954
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.17008322477340698,
+       "mean_max_prob": 0.8299168348312378
+      }
+     }
+    },
+    {
+     "seed": 3407,
+     "best_epoch": 8,
+     "best_val_macro_f1": 0.48773933423358684,
+     "val": {
+      "accuracy": 0.8486095112720092,
+      "balanced_accuracy": 0.5044949837825298,
+      "macro_f1": 0.48773933423358684,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9995033523714925,
+        "recall": 0.9977689638076351,
+        "f1": 0.998635405036596,
+        "support": 4034
+       },
+       "UDP": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 115
+       },
+       "MSSQL": {
+        "precision": 0.9618320610687023,
+        "recall": 0.3181818181818182,
+        "f1": 0.4781783681214421,
+        "support": 396
+       },
+       "Syn": {
+        "precision": 0.4731442365721183,
+        "recall": 0.9987261146496815,
+        "f1": 0.6420966420966421,
+        "support": 785
+       },
+       "UDPLag": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 458
+       },
+       "Portmap": {
+        "precision": 1.0,
+        "recall": 0.8129496402877698,
+        "f1": 0.8968253968253969,
+        "support": 139
+       },
+       "LDAP": {
+        "precision": 0.8650793650793651,
+        "recall": 0.9083333333333333,
+        "f1": 0.8861788617886179,
+        "support": 120
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 30
+       }
+      },
+      "confusion": [
+       [
+        4025,
+        0,
+        0,
+        9,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        115,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        126,
+        252,
+        0,
+        0,
+        17,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        784,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        458,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        25,
+        0,
+        113,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        4,
+        7,
+        0,
+        0,
+        109,
+        0
+       ],
+       [
+        0,
+        23,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known": {
+      "accuracy": 0.7606609696180738,
+      "balanced_accuracy": 0.19916273986455274,
+      "macro_f1": 0.1994897302492018,
+      "per_class": {
+       "Normal": {
+        "precision": 0.9914017360825872,
+        "recall": 0.9905066754213175,
+        "f1": 0.9909540036402951,
+        "support": 36552
+       },
+       "UDP": {
+        "precision": 0.0022034520749173708,
+        "recall": 0.0033917467495760316,
+        "f1": 0.0026714158504007124,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 1.0,
+        "recall": 0.0019152771518702119,
+        "f1": 0.0038232317553131678,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        36205,
+        8,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        6,
+        730,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        314,
+        2709,
+        433,
+        17,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_known_attack_only": {
+      "accuracy": 0.002076749435665914,
+      "balanced_accuracy": 0.0013267559753615608,
+      "macro_f1": 0.0016248534339219581,
+      "per_class": {
+       "UDP": {
+        "precision": 0.0022099447513812156,
+        "recall": 0.0033917467495760316,
+        "f1": 0.0026761819803746653,
+        "support": 1769
+       },
+       "MSSQL": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 145
+       },
+       "UDPLag": {
+        "precision": 1.0,
+        "recall": 0.0019152771518702119,
+        "f1": 0.0038232317553131678,
+        "support": 8876
+       },
+       "NetBIOS": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 285
+       }
+      },
+      "confusion": [
+       [
+        6,
+        730,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2709,
+        433,
+        17,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     },
+     "target_open_all": {
+      "auroc": 0.8430827310763299,
+      "average_precision": 0.7899471767556087,
+      "unknown_recall_at_known_fpr5": 0.10293090898287208
+     },
+     "target_open_attack_only": {
+      "auroc": 0.3879009213206435,
+      "average_precision": 0.8044139104893762,
+      "unknown_recall_at_known_fpr5": 0.0005199281013711247
+     },
+     "target_unknown_by_family": {
+      "DrDoS_DNS": {
+       "flows": 16306,
+       "mean_unknown_score": 0.031561046838760376,
+       "mean_max_prob": 0.9684389233589172
+      },
+      "DrDoS_NTP": {
+       "flows": 9513,
+       "mean_unknown_score": 0.0212404765188694,
+       "mean_max_prob": 0.9787594079971313
+      },
+      "DrDoS_SNMP": {
+       "flows": 442,
+       "mean_unknown_score": 0.04264577105641365,
+       "mean_max_prob": 0.9573542475700378
+      },
+      "DrDoS_SSDP": {
+       "flows": 11710,
+       "mean_unknown_score": 0.01666143350303173,
+       "mean_max_prob": 0.9833385348320007
+      },
+      "TFTP": {
+       "flows": 28954,
+       "mean_unknown_score": 0.0692821741104126,
+       "mean_max_prob": 0.9307178258895874
+      },
+      "WebDDoS": {
+       "flows": 392,
+       "mean_unknown_score": 0.21206533908843994,
+       "mean_max_prob": 0.7879346609115601
+      }
+     }
+    }
+   ],
+   "ensemble": {
+    "target_known": {
+     "accuracy": 0.7668969282129884,
+     "balanced_accuracy": 0.19985226526592254,
+     "macro_f1": 0.1988783316544608,
+     "per_class": {
+      "Normal": {
+       "precision": 0.989569222432945,
+       "recall": 0.9992613263296126,
+       "f1": 0.994391658272304,
+       "support": 36552
+      },
+      "UDP": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 1769
+      },
+      "MSSQL": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 145
+      },
+      "UDPLag": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 8876
+      },
+      "NetBIOS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       36525,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       717,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       385,
+       2661,
+       627,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "target_known_attack_only": {
+     "accuracy": 0.0,
+     "balanced_accuracy": 0.0,
+     "macro_f1": 0.0,
+     "per_class": {
+      "UDP": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 1769
+      },
+      "MSSQL": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 145
+      },
+      "UDPLag": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 8876
+      },
+      "NetBIOS": {
+       "precision": 0.0,
+       "recall": 0.0,
+       "f1": 0.0,
+       "support": 285
+      }
+     },
+     "confusion": [
+      [
+       0,
+       717,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       2661,
+       627,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ]
+    },
+    "target_open_all": {
+     "auroc": 0.8650463195633094,
+     "average_precision": 0.8518713765645289,
+     "unknown_recall_at_known_fpr5": 0.20051398606592688
+    },
+    "target_open_attack_only": {
+     "auroc": 0.4509486067251434,
+     "average_precision": 0.856445748026724,
+     "unknown_recall_at_known_fpr5": 0.1560229956771692
+    }
+   }
+  }
+ }
+}

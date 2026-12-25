@@ -4,7 +4,7 @@
 适用对象：史栩菘本人 / 后续接手的人  
 仓库：https://github.com/shixusongpolaris-droid/2027-thesis-network-anomaly
 
-> **2026-12-24 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–22 为准；当前仓库已有 40 个脚本、46 个结果文件、24 个 docs 条目。六类 + 时序 + 跨天结果见 docs/18–21，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
+> **2026-12-25 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–23 为准；当前仓库已有 43 个脚本、53 个结果文件、25 个 docs 条目。六类 + 时序 + 跨天结果见 docs/18–21、23，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
 
 ---
 

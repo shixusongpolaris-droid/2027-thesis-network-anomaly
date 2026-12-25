@@ -29,6 +29,8 @@
 
 **方案 B 跨天零样本（2026-12-24）**：CICIDS2018 处理后 CSV 无 IP，不能构图；改用 CIC-DDoS2019 用 **03-11 训练、01-12 未见日测试**（284 窗口 / 114,944 flow，含 6 个源训练未见攻击族）。目标日 Normal/Attack 二分类：静态 GAT AUROC **0.9990±0.0008**、Recall 0.9805±0.0072、FPR 0.0032；时序 GAT AUROC 0.9992±0.0005、Recall 0.9847、FPR 0.0069，**时序特征无增益**。3-seed 静态集成 AUROC 0.99977。目标日 first10 AUROC 0.9931。说明同实验床跨日二分类已饱和，但不等于跨环境或攻击类型泛化。详见 [方案B跨天泛化实验](docs/21-方案B跨天泛化实验.md)。
 
+**跨天攻击类型 / 开放集（2026-12-25，负结果）**：把目标日 4 个名称对应的族当“已知族”、6 个新族当 unknown。已知攻击族 Macro-F1：GAT 静态 0.004、GAT 时序 0.001、XGBoost 静态 0.015、XGBoost 时序 0.083；`open-attack` AUROC：GAT 0.34/0.26，XGBoost 0.70/0.43。目标日 in-domain 诊断 macro-F1 也只有 0.423。**跨天类型识别与开放集未解决，GAT 仍低于 XGBoost**；`DrDoS_*` 与源域同名族是否同一口径本身也需审计。详见 [跨天攻击类型与开放集实验](docs/23-跨天攻击类型与开放集实验.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -127,6 +129,7 @@ CICIDS2017 清洗后标签：
 | R21 | 冷启动边界检查 | 52/52 个 test 窗口都有时序历史；5seed 时序 GAT 在无历史输入下 0.9913→0.4217（分布外，不是重训冷启动模型）；无历史应回退静态 GAT 0.8443；真正冷启动仍待新活动留出验证 |
 | R22 | 严格活动留出 | 排除仅一个 episode 的 Botnet，4 类 + Normal，按 episode 留出：静态 0.5896±0.1357、时序 0.6980±0.0319；留出 episode 同时换子类型，属跨活动+跨子类型分布外测试 |
 | R23 | 方案 B 跨天零样本 | CIC-DDoS2019 03-11→01-12 二分类：静态 GAT AUROC 0.9990±0.0008 / Recall 0.9805 / FPR 0.0032；时序无增益；目标日含 6 个源未见攻击族但只验证了 Normal/Attack 检出 |
+| R24 | 跨天类型/开放集 | 4 已知族+6 新族：known-attack Macro-F1 GAT 时序 0.001、XGB 时序 0.083；open-attack AUROC GAT 0.26–0.34、XGB 0.43–0.70；in-domain 目标 macro-F1 0.423；类型/开放集泛化失败 |
 
 ---
 
@@ -158,7 +161,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 40 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 43 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -183,7 +186,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 19-结构入节点与长尾损失实验.md
 │  ├─ 20-严格活动留出实验.md
 │  ├─ 21-方案B跨天泛化实验.md
-│  └─ 22-毕业设计完成路线.md
+│  ├─ 22-毕业设计完成路线.md
+│  └─ 23-跨天攻击类型与开放集实验.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -229,7 +233,14 @@ CICIDS2017 清洗后标签：
 │  ├─ cicddos2019_crossday_runs.csv
 │  ├─ cicddos2019_crossday_target_subtype_recall.csv
 │  ├─ cicddos2019_crossday_early_windows.csv
-│  └─ cicddos2019_crossday_metrics.json
+│  ├─ cicddos2019_crossday_metrics.json
+│  ├─ cicddos2019_crossday_family_summary.csv
+│  ├─ cicddos2019_crossday_family_runs.csv
+│  ├─ cicddos2019_crossday_family_ensemble.csv
+│  ├─ cicddos2019_crossday_family_metrics.json
+│  ├─ cicddos2019_crossday_family_xgb_metrics.json
+│  ├─ cicddos2019_crossday_family_indomain_diagnostic.json
+│  └─ cicddos2019_crossday_family_source_windows.csv
 └─ .gitignore
 ```
 

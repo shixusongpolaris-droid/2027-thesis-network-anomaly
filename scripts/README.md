@@ -47,6 +47,9 @@
 | 36 | `_build_cicddos2019_crossday.py` | 用 03-11 train 拟合 scaler，构建两天 flow/host/service 图 | `cicddos2019_crossday/crossday_window_graphs.pt` |
 | 37 | `_build_cicddos2019_crossday_temporal.py` | 两天的因果时序特征（基于所选混合窗口） | `cicddos2019_crossday/temporal_features.pkl` |
 | 38 | `_train_cicddos2019_crossday.py` | 03-11 训练，01-12 未见日零样本测试（静态 vs 时序 GAT） | `cicddos2019_crossday/gat_results/*` |
+| 39 | `_train_cicddos2019_crossday_family.py` | 跨天 8 类族分类 + 新族开放集测试（GAT 静态/时序） | `cicddos2019_crossday/family_results/*` |
+| 40 | `_train_cicddos2019_crossday_family_xgb.py` | 同任务 XGBoost 基线，同源域窗口划分与权重 | `cicddos2019_crossday/family_results_xgb/*` |
+| 41 | `_diag_cicddos2019_family_indomain.py` | 目标日 11 类 in-domain 可学性诊断（XGBoost） | `.../family_results/target_indomain_xgb_diagnostic.json` |
 
 ## 注意
 
