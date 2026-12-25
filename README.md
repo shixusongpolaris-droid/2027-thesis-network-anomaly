@@ -360,7 +360,8 @@ CICIDS2017 清洗后标签：
 │  ├─ cascade_metrics.json
 │  ├─ cascade_metrics_reverse.json
 │  ├─ label_efficiency_summary_permuted.csv
-│  └─ label_efficiency_metrics_permuted.json
+│  ├─ label_efficiency_metrics_permuted.json
+│  └─ inductive_label_efficiency.json
 └─ .gitignore
 ```
 
