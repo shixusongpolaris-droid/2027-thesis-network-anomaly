@@ -50,6 +50,7 @@
 | 39 | `_train_cicddos2019_crossday_family.py` | 跨天 8 类族分类 + 新族开放集测试（GAT 静态/时序） | `cicddos2019_crossday/family_results/*` |
 | 40 | `_train_cicddos2019_crossday_family_xgb.py` | 同任务 XGBoost 基线，同源域窗口划分与权重 | `cicddos2019_crossday/family_results_xgb/*` |
 | 41 | `_diag_cicddos2019_family_indomain.py` | 目标日 11 类 in-domain 可学性诊断（XGBoost） | `.../family_results/target_indomain_xgb_diagnostic.json` |
+| 42 | `_ablate_6class_hetero.py` | 最终六类时序 GAT 的异构图/边类型/共享参数/MLP 消融，3 seeds | `six_class_hetero_ablation/*` |
 
 ## 注意
 

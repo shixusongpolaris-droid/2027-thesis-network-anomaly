@@ -31,6 +31,8 @@
 
 **跨天攻击类型 / 开放集（2026-12-25，负结果）**：把目标日 4 个名称对应的族当“已知族”、6 个新族当 unknown。已知攻击族 Macro-F1：GAT 静态 0.004、GAT 时序 0.001、XGBoost 静态 0.015、XGBoost 时序 0.083；`open-attack` AUROC：GAT 0.34/0.26，XGBoost 0.70/0.43。目标日 in-domain 诊断 macro-F1 也只有 0.423。**跨天类型识别与开放集未解决，GAT 仍低于 XGBoost**；`DrDoS_*` 与源域同名族是否同一口径本身也需审计。详见 [跨天攻击类型与开放集实验](docs/23-跨天攻击类型与开放集实验.md)。
 
+**六类异构消融（2026-12-25）**：在最终 99 维时序 GAT、3 seeds、同协议下：full hetero **Macro-F1 0.9740±0.0069**；homogeneous 0.8172±0.0710；shared_params 0.9084±0.0224；no_host 0.7068；no_service 0.7552；flow-only MLP 0.6603。异构图结构、host/service 两类关系、类型特定参数和消息传递都有贡献。详见 [六类异构消融实验](docs/24-六类异构消融实验.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -130,6 +132,7 @@ CICIDS2017 清洗后标签：
 | R22 | 严格活动留出 | 排除仅一个 episode 的 Botnet，4 类 + Normal，按 episode 留出：静态 0.5896±0.1357、时序 0.6980±0.0319；留出 episode 同时换子类型，属跨活动+跨子类型分布外测试 |
 | R23 | 方案 B 跨天零样本 | CIC-DDoS2019 03-11→01-12 二分类：静态 GAT AUROC 0.9990±0.0008 / Recall 0.9805 / FPR 0.0032；时序无增益；目标日含 6 个源未见攻击族但只验证了 Normal/Attack 检出 |
 | R24 | 跨天类型/开放集 | 4 已知族+6 新族：known-attack Macro-F1 GAT 时序 0.001、XGB 时序 0.083；open-attack AUROC GAT 0.26–0.34、XGB 0.43–0.70；in-domain 目标 macro-F1 0.423；类型/开放集泛化失败 |
+| R25 | 六类异构消融 | 3 seeds：full hetero 0.9740±0.0069、homogeneous 0.8172±0.0710、shared_params 0.9084±0.0224、no_host 0.7068、no_service 0.7552、MLP 0.6603；异构图/两类关系/类型特定参数均有贡献 |
 
 ---
 
@@ -161,7 +164,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 43 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 44 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -187,7 +190,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 20-严格活动留出实验.md
 │  ├─ 21-方案B跨天泛化实验.md
 │  ├─ 22-毕业设计完成路线.md
-│  └─ 23-跨天攻击类型与开放集实验.md
+│  ├─ 23-跨天攻击类型与开放集实验.md
+│  └─ 24-六类异构消融实验.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -240,19 +244,28 @@ CICIDS2017 清洗后标签：
 │  ├─ cicddos2019_crossday_family_metrics.json
 │  ├─ cicddos2019_crossday_family_xgb_metrics.json
 │  ├─ cicddos2019_crossday_family_indomain_diagnostic.json
-│  └─ cicddos2019_crossday_family_source_windows.csv
+│  ├─ cicddos2019_crossday_family_source_windows.csv
+│  ├─ six_class_hetero_ablation_summary.csv
+│  ├─ six_class_hetero_ablation_runs.csv
+│  └─ six_class_hetero_ablation_metrics.json
 └─ .gitignore
 ```
 
 ---
 
-## 7. 下一步（2026-12-24 会商后，详见 docs/22）
+## 7. 下一步（2026-12-25 更新，详见 docs/22）
 
-1. **P0 跨天攻击类型识别 + 新族开放集**（最优先；只需现有跨天图）：源 03-11 训练 Normal+7 族 8 类模型；目标 01-12 对 4 个共享族做闭集识别，对 6 个新族用 MSP/energy 做开放集拒识；静态 vs 时序 3–5 seeds。
-2. **P0 六类异构消融**：full hetero vs homogeneous、flow→host only / flow→service only、类型特定 vs 共享参数，≥3 seeds。
-3. **P1 评测公平性**：静态/XGB 补到 5 seeds 或全表标注 n；窗口级 cluster bootstrap CI；披露 host/service 标准化的轻微 transductive 问题。
-4. **P0 论文正文与图表**：目前只有开题材料；需写正文并补 schema、案例图、特征示意、主结果/消融/跨天图。
-5. **清理**：历史 docs/03、04 注明“历史版本”；README/HANDOVER 与本表保持一致；所有“零样本/跨天/冷启动”措辞按 docs/22 §5。
+已完成（不再作为待办）：
+
+- 跨天攻击类型 + 新族开放集：已执行，负结果（docs/23）；不再继续调；
+- 六类异构消融：已执行，full hetero 0.9740 / homogeneous 0.8172 / shared 0.9084 / no_host 0.7068 / no_service 0.7552 / MLP 0.6603（docs/24）。
+
+接下来：
+
+1. **P1 评测公平性**：静态/XGB 补到 5 seeds 或全表标注 n；窗口级 cluster bootstrap CI；披露 host/service 标准化的轻微 transductive 问题。
+2. **P0 论文正文与图表**：目前只有开题材料；需写正文并补 schema、案例图、特征示意、主结果/消融/跨天图。
+3. **可选**：混合 GAT+XGBoost（若还有时间）；不再追跨天类型泛化。
+4. **清理**：保持 README/HANDOVER 与本表一致；所有“零样本/跨天/冷启动”措辞按 docs/22 §5。
 
 ---
 
