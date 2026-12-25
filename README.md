@@ -43,6 +43,8 @@
 
 **多 C2 数据集调研（2026-12-25）**：没有找到“76 维特征 + IP + 时间 + 多 C2”合一的数据集。已实际验证 **CTU-13**：13 个场景、7 个 Botnet 家族、约 10.6M 双向 flow、有 IP/时间，但只有 15 个 NetFlow 字段；**BH-KSU23**：76 维 CICFlowMeter 特征、7 个 C2 框架，但 CSV 无 IP/时间；**CESNET-CC25**：已完整下载并校验，32 个样本、6 个家族、27 个 C2 IP、160,745 条 Botnet flow + 194M benign flow，但 benign 83GB 解压、特征体系不同。详见 [多C2数据集调研](docs/28-多C2数据集调研.md)。
 
+**CTU-13 跨家族 pilot（2026-12-25）**：训练 Neris/Rbot/Virut，测试 Menti/Murlo/NsisAy/Sogou 4 个未见家族（300/121/312 窗口）。时序 GAT 集成 test AUROC **0.9654**、AP 0.8205、F1 0.8038；高于 XGB（0.9420/0.6817/0.5621）和静态 GAT（0.9071/0.6718/0.6399）。但仅 Menti/Murlo 成功，NsisAy/Sogou 默认阈值 recall 0；raw SrcAddr 规则可几乎完美（IP 不能入特征）。详见 [CTU13跨家族pilot实验](docs/29-CTU13跨家族pilot实验.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -174,7 +176,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 50 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 56 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -205,7 +207,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 25-外部数据集候选-CICIDS2018-improved.md
 │  ├─ 26-2018Botnet训练与端口捷径审计.md
 │  ├─ 27-隐藏端口后仍存在C2-IP捷径.md
-│  └─ 28-多C2数据集调研.md
+│  ├─ 28-多C2数据集调研.md
+│  └─ 29-CTU13跨家族pilot实验.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -275,7 +278,15 @@ CICIDS2017 清洗后标签：
 │  ├─ cicids2018_botnet_gat_noport_runs.csv
 │  ├─ cicids2018_botnet_gat_noport_ensemble.csv
 │  ├─ cicids2018_botnet_gat_noport_metrics.json
-│  └─ cicids2018_botnet_ip_audit.csv
+│  ├─ cicids2018_botnet_ip_audit.csv
+│  ├─ ctu13_pilot_gat_runs.csv
+│  ├─ ctu13_pilot_gat_ensemble.csv
+│  ├─ ctu13_pilot_gat_metrics.json
+│  ├─ ctu13_pilot_xgb_runs.csv
+│  ├─ ctu13_pilot_xgb_metrics.json
+│  ├─ ctu13_pilot_per_family.csv
+│  ├─ ctu13_pilot_shortcut_audit.csv
+│  └─ ctu13_pilot_window_split.csv
 └─ .gitignore
 ```
 

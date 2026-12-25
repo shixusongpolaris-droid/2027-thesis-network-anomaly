@@ -57,6 +57,12 @@
 | 46 | `_build_cicids2018_botnet_temporal.py` | 2018 Botnet 窗口的 23 个因果时序特征 | `cicids2018_improved_botnet/temporal_features.pkl` |
 | 47 | `_train_cicids2018_botnet_gat.py` | 2018 Botnet+Normal 静态/时序 GAT 训练与审计 | `cicids2018_improved_botnet/gat_results/*` |
 | 48 | `_train_cicids2018_botnet_gat_noport.py` | 端口隐藏版（无 service 节点/端口时序）GAT 复训与 C2 IP 审计 | `cicids2018_improved_botnet/gat_noport_results/*` |
+| 49 | `_scan_ctu13.py` | CTU-13 13 个场景的分钟级 Botnet/Background/Normal 计数 | `CTU13/*` |
+| 50 | `_prepare_ctu13_pilot.py` | CTU-13 跨家族切分并抽取 300/121/312 窗口的 flow | `CTU13_pilot/selected_flows.parquet` |
+| 51 | `_build_ctu13_pilot_graphs.py` | CTU-13 pilot 58 维 flow 特征与 flow-host-service 图 | `CTU13_pilot/window_graphs.pt` |
+| 52 | `_build_ctu13_pilot_temporal.py` | CTU-13 pilot 因果时序特征（场景内） | `CTU13_pilot/temporal_features.pkl` |
+| 53 | `_train_ctu13_pilot_gat.py` | CTU-13 pilot 静态/时序 GAT，3 seeds | `CTU13_pilot/gat_results/*` |
+| 54 | `_train_ctu13_pilot_xgb.py` | CTU-13 pilot XGBoost 基线，3 seeds | `CTU13_pilot/xgb_results/*` |
 
 ## 注意
 
