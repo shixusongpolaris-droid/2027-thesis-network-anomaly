@@ -72,6 +72,9 @@
 | 61 | `_build_6class_timeexpanded2_graphs.py` | K 可调（K=2/3）时间扩展六类图 | `timeexpanded2_6class/*`、`timeexpanded3_6class/*` |
 | 62 | `_train_6class_timeexpanded2_gat.py` | 时间扩展 GAT K=2，3 seeds | `six_class_timeexpanded2_gat/*` |
 | 63 | `_train_6class_timeexpanded3_gat.py` | 时间扩展 GAT K=3，seed42 pilot | `six_class_timeexpanded3_gat/*` |
+| 64 | `_build_6class_temporal_edges_graphs.py` | 显式时序边：前窗 host/service 副本→当前节点 | `temporal_edges_6class/*` |
+| 65 | `_train_6class_temporal_edges_gat.py` | 显式时序边 GAT，3 seeds | `six_class_temporal_edges_gat/*` |
+| 66 | `_train_6class_temporal_edges_temporal_gat.py` | 显式时序边 + 23 时序特征，seed42 pilot | `six_class_temporal_edges_temporal_gat/*` |
 
 ## 注意
 
