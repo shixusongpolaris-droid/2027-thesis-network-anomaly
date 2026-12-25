@@ -4,7 +4,7 @@
 适用对象：史栩菘本人 / 后续接手的人  
 仓库：https://github.com/shixusongpolaris-droid/2027-thesis-network-anomaly
 
-> **2026-12-25 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–33 为准；当前仓库已有 59 个脚本、92 个结果文件、35 个 docs 条目。六类 + 时序 + 跨天 + 异构消融结果见 docs/18–21、23、24，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)，外部数据与 2018 Botnet 负结果见 docs/25–27，多 C2 数据集调研见 docs/28，CTU-13 跨家族 pilot/失败诊断/强基线/GAT+结构复验及原因见 docs/29–33。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
+> **2026-12-25 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–34 为准；当前仓库已有 65 个脚本、97 个结果文件、36 个 docs 条目。六类 + 时序 + 跨天 + 异构消融结果见 docs/18–21、23、24，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)，外部数据与 2018 Botnet 负结果见 docs/25–27，多 C2 数据集调研见 docs/28，CTU-13 跨家族 pilot/失败诊断/强基线/GAT+结构复验及原因见 docs/29–33，**真时序异构图第一版 pilot 见 docs/34**。中期 2027-03-10，go/no-go 约 2027-01-22。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
 
 ---
 

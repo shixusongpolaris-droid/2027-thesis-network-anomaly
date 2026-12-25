@@ -66,6 +66,12 @@
 | 55 | `_build_ctu13_pilot_struct_features.py` | CTU-13 pilot 16 个窗口内图结构特征 | `CTU13_pilot/graph_structure_features.npy` |
 | 56 | `_train_ctu13_pilot_xgb_struct.py` | CTU-13 图结构强基线：struct-only / flow+struct / +temporal | `CTU13_pilot/xgb_struct_results/*` |
 | 57 | `_train_ctu13_pilot_gat_struct.py` | CTU-13 GAT 加同样 16 个结构特征的复验 | `CTU13_pilot/gat_struct_results/*` |
+| 58 | `_build_6class_timeexpanded_graphs.py` | 六类时间扩展异构图（当前+前 1 窗，共享 host/service） | `timeexpanded_6class/*` |
+| 59 | `_train_6class_timeexpanded_gat.py` | 时间扩展 GAT K=1（76 flow，前窗无标签上下文） | `six_class_timeexpanded_gat/*` |
+| 60 | `_train_6class_timeexpanded_temporal_gat.py` | 时间扩展 GAT K=1 + 23 时序特征 | `six_class_timeexpanded_temporal_gat/*` |
+| 61 | `_build_6class_timeexpanded2_graphs.py` | K 可调（K=2/3）时间扩展六类图 | `timeexpanded2_6class/*`、`timeexpanded3_6class/*` |
+| 62 | `_train_6class_timeexpanded2_gat.py` | 时间扩展 GAT K=2，3 seeds | `six_class_timeexpanded2_gat/*` |
+| 63 | `_train_6class_timeexpanded3_gat.py` | 时间扩展 GAT K=3，seed42 pilot | `six_class_timeexpanded3_gat/*` |
 
 ## 注意
 
