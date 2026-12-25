@@ -63,6 +63,8 @@
 | 52 | `_build_ctu13_pilot_temporal.py` | CTU-13 pilot 因果时序特征（场景内） | `CTU13_pilot/temporal_features.pkl` |
 | 53 | `_train_ctu13_pilot_gat.py` | CTU-13 pilot 静态/时序 GAT，3 seeds | `CTU13_pilot/gat_results/*` |
 | 54 | `_train_ctu13_pilot_xgb.py` | CTU-13 pilot XGBoost 基线，3 seeds | `CTU13_pilot/xgb_results/*` |
+| 55 | `_build_ctu13_pilot_struct_features.py` | CTU-13 pilot 16 个窗口内图结构特征 | `CTU13_pilot/graph_structure_features.npy` |
+| 56 | `_train_ctu13_pilot_xgb_struct.py` | CTU-13 图结构强基线：struct-only / flow+struct / +temporal | `CTU13_pilot/xgb_struct_results/*` |
 
 ## 注意
 
