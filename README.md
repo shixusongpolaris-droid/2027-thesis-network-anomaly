@@ -35,7 +35,7 @@
 
 **AUC 补充（2026-12-25）**：六类测试集 macro OvR AUROC：时序 GAT 5 seeds **0.999976±0.000034**（集成 0.999999），时序 XGBoost 3 seeds 0.999858±0.000095（集成 0.999841）。GAT 的 AUC 已经更高且接近饱和，不是弱项；目标是 AUC 时无需再优化，差距在阈值化 Macro-F1/Precision（尤其 Botnet 误报）。详见 docs/18 末尾。
 
-**外部数据候选（2026-12-25）**：找到 **Improved CSE-CIC-IDS2018**（CNS 2022），保留 `Src IP/Dst IP/Src&Dst Port/Protocol/Timestamp/Label`，修正了原版标签；300k 样本中 Botnet Ares 680 条、10 个内部源 IP → 1 个 C2:8080，更适合多源 Botnet 图。完整包 9.7GB 下载中；详见 [外部数据集候选](docs/25-外部数据集候选-CICIDS2018-improved.md)。
+**外部数据候选（2026-12-25）**：**Improved CSE-CIC-IDS2018**（CNS 2022）已下载、解压并核对：63,195,145 行/10 日，保留 IP/端口/时间/标签，修正原版标签；`Friday-02-03` 为纯 Botnet+Normal 日，按原规则可选出 **317 个 Botnet 混合窗口 / 3,726,150 flow（Botnet 126,073）**。300k 样本显示 Botnet Ares 为 10 个内部源 IP→1 个 C2:8080。详见 [外部数据集候选](docs/25-外部数据集候选-CICIDS2018-improved.md)。
 
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
@@ -168,7 +168,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 44 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 45 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -254,7 +254,10 @@ CICIDS2017 清洗后标签：
 │  ├─ six_class_hetero_ablation_summary.csv
 │  ├─ six_class_hetero_ablation_runs.csv
 │  ├─ six_class_hetero_ablation_metrics.json
-│  └─ cicids2018_improved_feature_mapping.csv
+│  ├─ cicids2018_improved_feature_mapping.csv
+│  ├─ cicids2018_improved_botnet_windows.csv
+│  ├─ cicids2018_improved_day_label_summary.csv
+│  └─ cicids2018_improved_minute_label_counts.csv
 └─ .gitignore
 ```
 

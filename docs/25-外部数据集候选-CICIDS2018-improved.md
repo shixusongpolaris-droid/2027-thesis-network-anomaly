@@ -39,8 +39,26 @@
 
 这正好是一个“多个内部受害主机 → 同一个外部 C2”的多源 Botnet 图形；比 CICIDS2017 的 Botnet（只有 1 条外网 C2，受害者少、流量仅 1,966 条）更适合检验异构图。
 
-完整包：**`CSECICIDS2018_improved.zip` ≈ 9.7 GB**，据作者 README 约 63.2M flows / 36 GB CSV。
+完整包：**`CSECICIDS2018_improved.zip` = 10,426,851,729 bytes**，已下载并解压为 10 个每日 CSV，约 36 GB。
 样本只有 300k（约 0.5%），其中没有“单分钟 Botnet ≥20”的窗口，因此**需要完整包**才能按原窗口规则选混合窗口。
+
+### 2.1 完整包核对（2026-12-25，已完成）
+
+- 10 个每日 CSV，合计 **63,195,145 行**、25 个原始标签字符串（`BENIGN`、`Botnet Ares`、`Botnet Ares - Attempted`、DoS/DDoS、BruteForce、WebAttack、Infiltration 各组件等）；
+- 每行 91 列，全部包含 `Src IP`/`Dst IP`/`Src Port`/`Dst Port`/`Protocol`/`Timestamp`/`Label`；
+- **`Friday-02-03-2018.csv` 是纯 Botnet+Normal 日**：BENIGN 6,168,188 条、Botnet Ares 142,921 条、Botnet Ares - Attempted 262 条（当日无其他攻击标签）；
+- Botnet Ares 活跃分钟 2018-03-02 14:13–19:54，共 342 个分钟；单分钟 Botnet 数最大 1,241，中位数 268；
+- 按原窗口规则（BENIGN≥20、Botnet≥20、总 flow≤15,000）可选出 **317 个 Botnet/Normal 混合窗口**：
+  - 总 flow **3,726,150**，其中 BENIGN 3,600,077、Botnet 126,073；
+  - 窗口时间 14:14–19:54。
+- `Friday-02-03` 的窗口数/流量远超 CICIDS2017（原六类 test 只有 4 个 Botnet 窗口/238 条）。
+- 注：个别文件包含跨午夜/长流（如 `Friday-23` 有少量早先日期的长 flow），导致 565 个分钟在两个文件中出现少量记录；这属于长 flow，不是简单重复；Botnet 日窗口不受影响。
+
+扫描结果：
+
+- `results/cicids2018_improved_day_label_summary.csv`
+- `results/cicids2018_improved_minute_label_counts.csv`
+- `results/cicids2018_improved_botnet_windows.csv`
 
 ## 3. 其他候选的结论
 
@@ -80,8 +98,7 @@
 
 ## 5. 下一步
 
-- 完整包已经开始下载；下载后先解压检查所有发布日 CSV 的列名、时间范围、标签计数；
-- 确认 Botnet Ares 在完整包中的分钟分布，按原规则（Normal≥20、Attack≥20、≤15000 flow）看能选多少窗口；
+- 完整包已下载/解压/扫描完毕，317 个 Botnet/Normal 窗口可用；
 - 统一 76 维特征名和标签（`Attempted` 类别是否并入攻击需明确）；
 - 写一个 `_prepare_cicids2018_improved.py`，产出 flow/host/service 图和时序特征；
 - **外部测试集必须与 2017 分开**，不能把 2018 的测试窗口混进 2017 训练/调参。
