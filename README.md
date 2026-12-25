@@ -59,6 +59,8 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
+**模型优化阶段结论（2026-12-26 01:00）**：推荐 VM 域内使用“temporal-only DoS 专家 + 全 99 维通用分类器”的级联；5% campaign1 标注（215 条 flow）即可在 c2–c5 达 0.9986–0.9996；CICIDS 零样本、target norm、CORAL 均未解决，不能写成零样本泛化。详见 [模型优化阶段结论与下一步](docs/42-模型优化阶段结论与下一步.md)。
+
 **零样本目标域归一化尝试（2026-12-26 00:19–00:20）**：用目标 campaign 的无标签 flow/temporal 统计重新标准化后，CICIDS2017 模型仍无法正确分类 campaign2 的攻击；campaign5 Slowloris 可检出 120/120 但 258 条 Normal 误报，static AUROC 反而从 0.938 降到 0.844。结论：不是干净的零样本解，不改用。详见 [零样本目标域归一化尝试](docs/41-零样本目标域归一化尝试.md)。另外试了无监督 CORAL 协方差对齐，campaign2/5 的时序 GAT 仍只有 Macro-F1 0.072/0.123，也失败。
 
 **级联新攻击形态验证（2026-12-26 00:06–00:18）**：新增 campaign4（ab HTTP flood 复现）与 campaign5（Slowloris 慢 HTTP DoS）。c1 训练的级联在 c4 **0.9998**、c5 **0.9998** Macro-F1；全 99 维模型 c4 0.617、c5 0.555（Slowloris 120 条全误判 BruteForce）；temporal-only 在 c5 DoS F1=1.0 但 Scan F1=0；零样本 c4/c5 仍全判 Normal。详见 [级联独立验证](docs/40-级联跨攻击形态独立验证-campaign4与Slowloris.md)。
@@ -245,7 +247,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 38-VM实验床第二轮-域内训练成功.md
 │  ├─ 39-模型优化-标签效率与跨攻击形态级联.md
 │  ├─ 40-级联跨攻击形态独立验证-campaign4与Slowloris.md
-│  └─ 41-零样本目标域归一化尝试.md
+│  ├─ 41-零样本目标域归一化尝试.md
+│  └─ 42-模型优化阶段结论与下一步.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
