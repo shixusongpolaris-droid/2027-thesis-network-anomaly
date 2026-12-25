@@ -31,6 +31,7 @@
 - 级联不只对训练时见过的 hping7→ab 组合有效，对 **新 DoS 形态 Slowloris** 也有效：0.9998，远好于全特征的 0.555；
 - 全特征模型把 Slowloris 误判为 BruteForce，说明“慢连接”在 flow 特征上可能像多次短请求；
 - temporal-only 负责跨形态 DoS（hping/ab/Slowloris），全特征负责 Scan/Normal/BruteForce，这个分工在新 campaign 上再次成立；
+- **标签预算也成立**：只用 campaign1 的 5%（215 条 flow）训练，级联在 c2/c3/c4 的 Macro-F1 都是 0.9996，在 Slowloris c5 为 0.9986；1%（48 条）为 0.846–0.930；50%/100% 为 0.9998/0.9996。
 - 注意：Scan 与 BruteForce 的脚本与 campaign2/3 相同；不是跨全新攻击工具的全泛化；campaign5 DoS 只有 120 条 flow，样本小。
 
 ## 3. 文件
