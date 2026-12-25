@@ -51,6 +51,8 @@
 
 **GAT + 结构特征复验（2026-12-25）**：把同样的 16 个结构特征加给 GAT 后反而变差：时序 GAT AUROC 0.9654→0.9203、AP 0.8205→0.7074、F1 0.8038→0.5739；静态 GAT F1 0.6399→0.7087 但 AP 0.6718→0.4238。训练验证集很高、测试下降，属于对训练家族结构统计的过拟合；仍不如 XGBoost+结构+时序。详见 [CTU13-GAT加结构特征复验](docs/32-CTU13-GAT加结构特征复验.md)。
 
+**加结构特征失败原因（2026-12-25）**：结构特征跨家族明显偏移（`dst_unique_src` 训练均值 494.5，test 家族 135.8–282.1；`dst_over_src_deg` 486.8→127.7–273.6），且与标签的相关在 test 上变弱或变号。GAT 的消息传递已包含部分结构信息，再加大手工统计既冗余又放大训练家族特有拓扑；XGBoost 反而更会用这些表格统计。详见 [CTU13加结构特征失败原因分析](docs/33-CTU13加结构特征失败原因分析.md)。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -217,7 +219,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 29-CTU13跨家族pilot实验.md
 │  ├─ 30-CTU13失败家族诊断.md
 │  ├─ 31-CTU13图结构强基线.md
-│  └─ 32-CTU13-GAT加结构特征复验.md
+│  ├─ 32-CTU13-GAT加结构特征复验.md
+│  └─ 33-CTU13加结构特征失败原因分析.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -306,7 +309,9 @@ CICIDS2017 清洗后标签：
 │  ├─ ctu13_pilot_gat_struct_runs.csv
 │  ├─ ctu13_pilot_gat_struct_ensemble.csv
 │  ├─ ctu13_pilot_gat_struct_metrics.json
-│  └─ ctu13_pilot_gat_struct_per_family.csv
+│  ├─ ctu13_pilot_gat_struct_per_family.csv
+│  ├─ ctu13_pilot_struct_shift.csv
+│  └─ ctu13_pilot_struct_correlation_shift.csv
 └─ .gitignore
 ```
 
