@@ -358,7 +358,9 @@ CICIDS2017 清洗后标签：
 │  ├─ cross_form_c1_to_c3.json
 │  ├─ cross_form_c2_to_c1.json
 │  ├─ cascade_metrics.json
-│  └─ cascade_metrics_reverse.json
+│  ├─ cascade_metrics_reverse.json
+│  ├─ label_efficiency_summary_permuted.csv
+│  └─ label_efficiency_metrics_permuted.json
 └─ .gitignore
 ```
 

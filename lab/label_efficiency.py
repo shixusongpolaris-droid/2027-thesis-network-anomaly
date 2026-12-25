@@ -89,10 +89,15 @@ def train_finetune(mask, seed, pretrained):
             opt.zero_grad(); logits=m(g.x_dict,g.edge_index_dict); y=g['flow'].y; loss=lossf(logits[mm],y[mm]); loss.backward(); opt.step()
     y,p=collect(m); return met(y,p)
 
-fracs=[0.01,0.05,0.10,0.25,0.50,1.0]; seeds=[42,2027,3407]; modes=['pretrained_ft','scratch']
+fracs=[float(x) for x in os.environ.get('FRACS','0.01,0.05,0.10,0.25,0.50,1.0').split(',')]; seeds=[42,2027,3407]; modes=['pretrained_ft','scratch']; PERMUTE=os.environ.get('PERMUTE','0')=='1'; OUT_SUFFIX=os.environ.get('OUT_SUFFIX',''); tr_y_orig=[g['flow'].y.clone() for g in tr]
 rows=[]; allres={}
 for frac in fracs:
-    mask=make_label_mask(frac); nm=int(mask.sum()); print('\nFRAC',frac,'labeled',nm,'perclass',np.bincount(ytrain[mask],minlength=4).tolist(),flush=True)
+    for g,orig in zip(tr,tr_y_orig): g['flow'].y=orig.clone()
+    mask=make_label_mask(frac); nm=int(mask.sum()); print('\nFRAC',frac,'labeled',nm,'perclass',np.bincount(ytrain[mask],minlength=4).tolist(),'PERMUTE',PERMUTE,flush=True)
+    if PERMUTE:
+        rng=np.random.RandomState(777); ylab=ytrain.copy(); ylab[mask]=rng.permutation(ytrain[mask]); off=0
+        for g in tr:
+            n=int(g['flow'].num_nodes); ynew=g['flow'].y.clone(); gm=torch.tensor(mask[off:off+n]); ynew[gm]=torch.tensor(ylab[off:off+n][mask[off:off+n]]); g['flow'].y=ynew; off+=n
     for mode in modes:
         runs=[]
         for s in seeds:
@@ -101,6 +106,6 @@ for frac in fracs:
         row={'frac':frac,'n_labeled':nm,'mode':mode,'n_seeds':len(seeds),'acc_mean':float(np.mean(accs)),'acc_std':float(np.std(accs,ddof=1)),'macro_f1_mean':float(np.mean(f1s)),'macro_f1_std':float(np.std(f1s,ddof=1))}
         rows.append(row); allres[f'{frac}_{mode}']={'summary':row,'runs':runs}
         print('SUMMARY',row,flush=True)
-(LAB/'label_efficiency_metrics.json').write_text(json.dumps({'classes':CLASSES,'train_counts':counts_all.tolist(),'results':allres},ensure_ascii=False,indent=1),encoding='utf-8')
-pd.DataFrame(rows).to_csv(LAB/'label_efficiency_summary.csv',index=False)
-print('saved',LAB/'label_efficiency_summary.csv',flush=True)
+(LAB/f'label_efficiency_metrics{OUT_SUFFIX}.json').write_text(json.dumps({'classes':CLASSES,'train_counts':counts_all.tolist(),'results':allres},ensure_ascii=False,indent=1),encoding='utf-8')
+pd.DataFrame(rows).to_csv(LAB/f'label_efficiency_summary{OUT_SUFFIX}.csv',index=False)
+print('saved',LAB/f'label_efficiency_summary{OUT_SUFFIX}.csv',flush=True)
