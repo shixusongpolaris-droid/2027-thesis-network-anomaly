@@ -19,7 +19,8 @@ from _lab_flow_columns import MODEL_FEATURES, MAP
 from _paths import EXPERIMENTS
 
 LAB = Path(EXPERIMENTS) / "vm_lab"
-PCAP = LAB / "lab_campaign.pcap"; RAW = LAB / "lab_campaign_flows_raw.csv"; SCHED = LAB / "lab_campaign_schedule.json"
+TAG = os.environ.get("LAB_TAG", "lab_campaign")
+PCAP = LAB / f"{TAG}.pcap"; RAW = LAB / f"{TAG}_flows_raw.csv"; SCHED = LAB / f"{TAG}_schedule.json"
 CLASSES = ["Normal", "Scan", "DoS/DDoS", "BruteForce", "WebAttack", "Botnet"]
 C2I = {c: i for i, c in enumerate(CLASSES)}
 VICTIM, ATTACKER, NORMAL = "192.168.64.2", "192.168.64.3", "192.168.64.4"
@@ -225,12 +226,12 @@ for g in graphs:
                       "attack_recall":float((pr[a]==ya[a]).mean()) if a.any() else None,
                       "normal_fpr":float((pr[~a]!=0).mean()) if (~a).any() else None,
                       "attack_pred_counts":{CLASSES[i]:int(((pr==i)&a).sum()) for i in range(6)}})
-pd.DataFrame(wrows).to_csv(LAB / "lab_campaign_window_metrics.csv", index=False)
+pd.DataFrame(wrows).to_csv(LAB / f"{TAG}_window_metrics.csv", index=False)
 res["window_rows"]=wrows
 # save predictions
 pred_df=df.copy(); pred_df["pred_static"]=[CLASSES[i] for i in p_static.argmax(1)]; pred_df["pred_temporal"]=[CLASSES[i] for i in p_temporal.argmax(1)]; pred_df["conf_static"]=p_static.max(1); pred_df["conf_temporal"]=p_temporal.max(1)
-pred_df.to_csv(LAB / "lab_campaign_predictions.csv", index=False)
-(LAB / "lab_campaign_metrics.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+pred_df.to_csv(LAB / f"{TAG}_predictions.csv", index=False)
+(LAB / f"{TAG}_metrics.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
 print("STATIC", json.dumps({k:v for k,v in res["static"].items() if k!="per_class"}, ensure_ascii=False), flush=True)
 print("TEMPORAL", json.dumps({k:v for k,v in res["temporal"].items() if k!="per_class"}, ensure_ascii=False), flush=True)
 print("per-class static", {k:round(v["f1"],3) for k,v in res["static"]["per_class"].items()}, flush=True)
