@@ -53,6 +53,8 @@
 
 **真时序异构图第二轮 / go-no-go（2026-12-25）**：第二轮显式时序边（仅前窗 host/service 副本，不含前窗 flow）3-seed Macro-F1 **0.9079±0.0170**，加 23 时序特征 seed42 仅 0.9187；仍未超过手工时序特征 **0.9740**。提前判定 No-Go：**不把真时序图版本保留为论文主模型**，主模型继续用现有 CICIDS2017 六类时序 GAT；两版时间图作为方法探索/边界结果。中期 2027-03-10 前剩余 75 天回到主线收尾。详见 [真时序异构图第二轮与go/no-go结论](docs/35-真时序异构图第二轮与go-no-go结论.md)。
 
+**GAT + XGBoost 概率融合（2026-12-25）**：GAT 5-seed 集成（test 0.9913）与 XGBoost 强基线 3-seed 集成（test 0.9951）做概率晚融合。**固定 α=0.5** 的融合 test Macro-F1 **0.9981**、Accuracy **0.9999**，仅 7 条错误（全是 WebAttack→Normal）；val 选 α=0.6 得 0.9957（val 上 0.5/0.6 只差 0.0002，α 选择不稳）。这是 GAT+XGB 混合系统，不是 GAT 单模型胜出；采用时建议固定 0.5。详见 [GAT与XGBoost概率融合](docs/36-GAT与XGBoost概率融合.md)。
+
 **GAT + 结构特征复验（2026-12-25）**：把同样的 16 个结构特征加给 GAT 后反而变差：时序 GAT AUROC 0.9654→0.9203、AP 0.8205→0.7074、F1 0.8038→0.5739；静态 GAT F1 0.6399→0.7087 但 AP 0.6718→0.4238。训练验证集很高、测试下降，属于对训练家族结构统计的过拟合；仍不如 XGBoost+结构+时序。详见 [CTU13-GAT加结构特征复验](docs/32-CTU13-GAT加结构特征复验.md)。
 
 **加结构特征失败原因（2026-12-25）**：结构特征跨家族明显偏移（`dst_unique_src` 训练均值 494.5，test 家族 135.8–282.1；`dst_over_src_deg` 486.8→127.7–273.6），且与标签的相关在 test 上变弱或变号。GAT 的消息传递已包含部分结构信息，再加大手工统计既冗余又放大训练家族特有拓扑；XGBoost 反而更会用这些表格统计。详见 [CTU13加结构特征失败原因分析](docs/33-CTU13加结构特征失败原因分析.md)。
@@ -188,7 +190,7 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 68 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 69 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -226,7 +228,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 32-CTU13-GAT加结构特征复验.md
 │  ├─ 33-CTU13加结构特征失败原因分析.md
 │  ├─ 34-真时序异构图第一版pilot.md
-│  └─ 35-真时序异构图第二轮与go-no-go结论.md
+│  ├─ 35-真时序异构图第二轮与go-no-go结论.md
+│  └─ 36-GAT与XGBoost概率融合.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -324,7 +327,10 @@ CICIDS2017 清洗后标签：
 │  ├─ six_class_timeexpanded3_gat_runs.csv
 │  ├─ six_class_timeexpanded_summary.csv
 │  ├─ six_class_temporal_edges_gat_runs.csv
-│  └─ six_class_temporal_edges_temporal_gat_runs.csv
+│  ├─ six_class_temporal_edges_temporal_gat_runs.csv
+│  ├─ six_class_gat_xgb_fusion_metrics.json
+│  ├─ six_class_gat_xgb_fusion_summary.csv
+│  └─ six_class_gat_xgb_fusion_alpha_sensitivity.csv
 └─ .gitignore
 ```
 

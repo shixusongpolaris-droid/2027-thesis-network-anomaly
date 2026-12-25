@@ -75,6 +75,7 @@
 | 64 | `_build_6class_temporal_edges_graphs.py` | 显式时序边：前窗 host/service 副本→当前节点 | `temporal_edges_6class/*` |
 | 65 | `_train_6class_temporal_edges_gat.py` | 显式时序边 GAT，3 seeds | `six_class_temporal_edges_gat/*` |
 | 66 | `_train_6class_temporal_edges_temporal_gat.py` | 显式时序边 + 23 时序特征，seed42 pilot | `six_class_temporal_edges_temporal_gat/*` |
+| 67 | `_fuse_6class_gat_xgb.py` | 时序 GAT 5-seed 与 XGBoost 强基线 3-seed 概率融合，val 选 α | `six_class_gat_xgb_fusion/*` |
 
 ## 注意
 
