@@ -33,6 +33,8 @@
 
 **六类异构消融（2026-12-25）**：在最终 99 维时序 GAT、3 seeds、同协议下：full hetero **Macro-F1 0.9740±0.0069**；homogeneous 0.8172±0.0710；shared_params 0.9084±0.0224；no_host 0.7068；no_service 0.7552；flow-only MLP 0.6603。异构图结构、host/service 两类关系、类型特定参数和消息传递都有贡献。详见 [六类异构消融实验](docs/24-六类异构消融实验.md)。
 
+**AUC 补充（2026-12-25）**：六类测试集 macro OvR AUROC：时序 GAT 5 seeds **0.999976±0.000034**（集成 0.999999），时序 XGBoost 3 seeds 0.999858±0.000095（集成 0.999841）。GAT 的 AUC 已经更高且接近饱和，不是弱项；目标是 AUC 时无需再优化，差距在阈值化 Macro-F1/Precision（尤其 Botnet 误报）。详见 docs/18 末尾。
+
 **收尾路线（2026-12-24 会商）**：与子代理 `thesis-co-planner` 会商后，论文定位为“从同活动准在线到跨天冷启动：能力边界与评测协议”。最高优先级缺口是**跨天攻击类型识别 + 新族开放集**，其次为**六类异构消融**、**5-seed 对齐/窗口级 bootstrap CI**、论文正文与图表。详细优先级、口径、答辩问题与禁用表述见 [毕业设计完成路线](docs/22-毕业设计完成路线.md)。
 
 > **换电脑/交接**：先看 [HANDOVER.md](HANDOVER.md)。仓库只含文档、结果表和脚本，不含原始数据/大图/模型。  
@@ -220,6 +222,7 @@ CICIDS2017 清洗后标签：
 │  ├─ six_class_gat_ensemble.csv
 │  ├─ six_class_temporal_gat_runs.csv
 │  ├─ six_class_temporal_gat_seed_summary.csv
+│  ├─ six_class_temporal_auroc.csv
 │  ├─ six_class_temporal_struct_gat_runs.csv
 │  ├─ six_class_temporal_struct_gat_summary.csv
 │  ├─ six_class_temporal_xgb.csv
