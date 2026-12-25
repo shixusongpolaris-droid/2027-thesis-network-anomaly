@@ -55,6 +55,8 @@
 
 **GAT + XGBoost 概率融合（2026-12-25）**：GAT 5-seed 集成（test 0.9913）与 XGBoost 强基线 3-seed 集成（test 0.9951）做概率晚融合。**固定 α=0.5** 的融合 test Macro-F1 **0.9981**、Accuracy **0.9999**，仅 7 条错误（全是 WebAttack→Normal）；val 选 α=0.6 得 0.9957（val 上 0.5/0.6 只差 0.0002，α 选择不稳）。这是 GAT+XGB 混合系统，不是 GAT 单模型胜出；采用时建议固定 0.5。详见 [GAT与XGBoost概率融合](docs/36-GAT与XGBoost概率融合.md)。
 
+**VM 实验床首轮（2026-12-25）**：UTM 5.0.9 + Debian 11 ARM64，搭好 `lab-victim`(.2)/`lab-attacker`(.3)/`lab-normal`(.4) 三台 VM；完成 5 分钟 Normal→Scan→BruteForce→DoS 攻击 campaign、靶机 tcpdump 抓包 3.3MB、cicflowmeter 提取 4,244 条 flow、重算 23 时序特征并送静态/时序 GAT 集成。**工程链路跑通，但 CICIDS2017 模型零样本直接测 VM 全判 Normal（accuracy 0.048，Macro-F1 0.023，AUROC 0.46–0.48）**；另有实现发现：cicflowmeter 0.1.6 错用 IP flags 当 TCP flags、schedule 时区差 8 小时，均已修复。详见 [VM实验床首轮](docs/37-VM实验床首轮-端到端跑通但零样本识别失败.md)。
+
 **GAT + 结构特征复验（2026-12-25）**：把同样的 16 个结构特征加给 GAT 后反而变差：时序 GAT AUROC 0.9654→0.9203、AP 0.8205→0.7074、F1 0.8038→0.5739；静态 GAT F1 0.6399→0.7087 但 AP 0.6718→0.4238。训练验证集很高、测试下降，属于对训练家族结构统计的过拟合；仍不如 XGBoost+结构+时序。详见 [CTU13-GAT加结构特征复验](docs/32-CTU13-GAT加结构特征复验.md)。
 
 **加结构特征失败原因（2026-12-25）**：结构特征跨家族明显偏移（`dst_unique_src` 训练均值 494.5，test 家族 135.8–282.1；`dst_over_src_deg` 486.8→127.7–273.6），且与标签的相关在 test 上变弱或变号。GAT 的消息传递已包含部分结构信息，再加大手工统计既冗余又放大训练家族特有拓扑；XGBoost 反而更会用这些表格统计。详见 [CTU13加结构特征失败原因分析](docs/33-CTU13加结构特征失败原因分析.md)。
@@ -190,7 +192,8 @@ CICIDS2017 清洗后标签：
 ├─ README.md
 ├─ HANDOVER.md                # 换电脑/交接说明
 ├─ requirements.txt           # Python 依赖
-├─ scripts/                   # 69 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ scripts/                   # 70 个 Python 脚本（含外部验证、六类合并、时序特征和路径配置）
+├─ lab/                      # VM 实验床运行与分析脚本（run_campaign.py / analyze_campaign.py）
 ├─ docs/
 │  ├─ 01-开题答辩意见与整改计划.md
 │  ├─ 02-数据质量检查报告.md
@@ -229,7 +232,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 33-CTU13加结构特征失败原因分析.md
 │  ├─ 34-真时序异构图第一版pilot.md
 │  ├─ 35-真时序异构图第二轮与go-no-go结论.md
-│  └─ 36-GAT与XGBoost概率融合.md
+│  ├─ 36-GAT与XGBoost概率融合.md
+│  └─ 37-VM实验床首轮-端到端跑通但零样本识别失败.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -330,7 +334,9 @@ CICIDS2017 清洗后标签：
 │  ├─ six_class_temporal_edges_temporal_gat_runs.csv
 │  ├─ six_class_gat_xgb_fusion_metrics.json
 │  ├─ six_class_gat_xgb_fusion_summary.csv
-│  └─ six_class_gat_xgb_fusion_alpha_sensitivity.csv
+│  ├─ six_class_gat_xgb_fusion_alpha_sensitivity.csv
+│  ├─ vm_lab_campaign_metrics.json
+│  └─ vm_lab_campaign_window_metrics.csv
 └─ .gitignore
 ```
 
