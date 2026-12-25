@@ -47,6 +47,7 @@
 - 10 个每日 CSV，合计 **63,195,145 行**、25 个原始标签字符串（`BENIGN`、`Botnet Ares`、`Botnet Ares - Attempted`、DoS/DDoS、BruteForce、WebAttack、Infiltration 各组件等）；
 - 每行 91 列，全部包含 `Src IP`/`Dst IP`/`Src Port`/`Dst Port`/`Protocol`/`Timestamp`/`Label`；
 - **`Friday-02-03-2018.csv` 是纯 Botnet+Normal 日**：BENIGN 6,168,188 条、Botnet Ares 142,921 条、Botnet Ares - Attempted 262 条（当日无其他攻击标签）；
+- 完整包核对了 IP 结构：Botnet Ares（含 Attempted）143,183 条全部只有 **10 个内部源 IP → 18.219.211.138:8080** 一个外网目的；
 - Botnet Ares 活跃分钟 2018-03-02 14:13–19:54，共 342 个分钟；单分钟 Botnet 数最大 1,241，中位数 268；
 - 按原窗口规则（BENIGN≥20、Botnet≥20、总 flow≤15,000）可选出 **317 个 Botnet/Normal 混合窗口**：
   - 总 flow **3,726,150**，其中 BENIGN 3,600,077、Botnet 126,073；
