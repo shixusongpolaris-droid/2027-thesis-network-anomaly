@@ -65,6 +65,7 @@
 | 54 | `_train_ctu13_pilot_xgb.py` | CTU-13 pilot XGBoost 基线，3 seeds | `CTU13_pilot/xgb_results/*` |
 | 55 | `_build_ctu13_pilot_struct_features.py` | CTU-13 pilot 16 个窗口内图结构特征 | `CTU13_pilot/graph_structure_features.npy` |
 | 56 | `_train_ctu13_pilot_xgb_struct.py` | CTU-13 图结构强基线：struct-only / flow+struct / +temporal | `CTU13_pilot/xgb_struct_results/*` |
+| 57 | `_train_ctu13_pilot_gat_struct.py` | CTU-13 GAT 加同样 16 个结构特征的复验 | `CTU13_pilot/gat_struct_results/*` |
 
 ## 注意
 
