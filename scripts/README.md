@@ -52,6 +52,10 @@
 | 41 | `_diag_cicddos2019_family_indomain.py` | 目标日 11 类 in-domain 可学性诊断（XGBoost） | `.../family_results/target_indomain_xgb_diagnostic.json` |
 | 42 | `_ablate_6class_hetero.py` | 最终六类时序 GAT 的异构图/边类型/共享参数/MLP 消融，3 seeds | `six_class_hetero_ablation/*` |
 | 43 | `_scan_cicids2018_improved.py` | 扫描完整 improved CICIDS2018 的日/分钟标签计数与 Botnet 窗口可行性 | `cicids2018_improved/*` |
+| 44 | `_prepare_cicids2018_botnet.py` | 抽取 2018 Friday-02-03 的 317 个 Botnet+Normal 窗口并按 76 维映射 | `cicids2018_improved_botnet/selected_flows.parquet` |
+| 45 | `_build_cicids2018_botnet_graphs.py` | 构建 317 个 flow–host–service 图，按时间 70/15/15 | `cicids2018_improved_botnet/window_graphs.pt` |
+| 46 | `_build_cicids2018_botnet_temporal.py` | 2018 Botnet 窗口的 23 个因果时序特征 | `cicids2018_improved_botnet/temporal_features.pkl` |
+| 47 | `_train_cicids2018_botnet_gat.py` | 2018 Botnet+Normal 静态/时序 GAT 训练与审计 | `cicids2018_improved_botnet/gat_results/*` |
 
 ## 注意
 
