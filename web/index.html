@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VM 实验床 · 异常流量监测</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div id="alertBanner" class="alert-banner" role="alert" aria-live="assertive">
+    <div class="alert-icon">!</div>
+    <div class="alert-copy">
+      <strong>检测到异常流量</strong>
+      <span id="alertDetail">异常分数超过阈值</span>
+    </div>
+    <div class="alert-time" id="alertBannerTime">--:--</div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="42" height="42">
+          <path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 32 7 22V11L24 4Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <path d="M14 24h6l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>VM 实验床 · 异常流量监测</h1>
+        <p class="subtitle">CICIDS2017 Normal + 目标 VM Normal · Autoencoder 异常检测</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge badge-replay">REPLAY 回放</span>
+      <span class="badge badge-safe">仅正常流量训练</span>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="回放控制">
+    <button id="btnPlay" class="btn btn-primary" type="button">▶ 开始回放</button>
+    <button id="btnPause" class="btn" type="button" disabled>⏸ 暂停</button>
+    <button id="btnReset" class="btn" type="button">↺ 重播</button>
+    <label class="control-group" for="speed">
+      <span>速度</span>
+      <select id="speed">
+        <option value="1">1×</option>
+        <option value="2" selected>2×</option>
+        <option value="4">4×</option>
+      </select>
+    </label>
+    <button id="btnSound" class="btn btn-ghost" type="button" aria-pressed="true">🔔 声音：开</button>
+    <div class="control-spacer"></div>
+    <div class="replay-meta">
+      <span class="dot"></span>
+      <span id="playState">等待开始</span>
+    </div>
+  </section>
+
+  <main class="layout">
+    <section class="col-main">
+      <article id="currentCard" class="card current-card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">当前检测窗口</div>
+            <div class="current-time" id="currentTime">--:--</div>
+          </div>
+          <div id="statusPill" class="status-pill status-idle">
+            <span class="status-dot"></span>
+            <span id="statusText">待机</span>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric">
+            <div class="metric-label">窗口流量</div>
+            <div class="metric-value"><span id="currentFlows">--</span><span class="unit">flows</span></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">异常分数（均值）</div>
+            <div class="metric-value"><span id="currentScore">--</span></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">正常阈值</div>
+            <div class="metric-value"><span id="currentThreshold">--</span></div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">超阈值流量占比</div>
+            <div class="metric-value"><span id="currentFrac">--</span></div>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+          <span id="windowProgress">窗口 0 / 0</span>
+        </div>
+
+        <div class="truth-row">
+          <span class="truth-label">回放标签 <em>（仅供核对，不参与检测）</em></span>
+          <span id="currentTruth" class="truth-value">—</span>
+        </div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">异常分数趋势</div>
+            <h2>窗口级异常分数</h2>
+          </div>
+          <div class="legend">
+            <span><i class="swatch swatch-normal"></i>正常</span>
+            <span><i class="swatch swatch-attack"></i>告警</span>
+            <span><i class="swatch swatch-threshold"></i>阈值线</span>
+          </div>
+        </div>
+        <div id="chartWrap" class="chart-wrap">
+          <svg id="chart" role="img" aria-label="窗口异常分数柱状图"></svg>
+        </div>
+        <p class="chart-note">纵轴为 log10(1 + 异常分数 / 阈值)，便于同时看到正常窗口与攻击窗口；柱顶数字为原始均值。</p>
+      </article>
+
+      <article class="card table-card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">回放明细</div>
+            <h2>窗口检测记录</h2>
+          </div>
+          <span class="muted">1 分钟窗口 · 5 个窗口</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>窗口</th>
+                <th>流量</th>
+                <th>异常分数</th>
+                <th>模型判定</th>
+                <th>回放标签（核对）</th>
+              </tr>
+            </thead>
+            <tbody id="windowTable"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <aside class="col-side">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">告警记录</div>
+            <h2>Alerts</h2>
+          </div>
+          <span id="alertCount" class="count-badge">0</span>
+        </div>
+        <div id="alertList" class="alert-list">
+          <div class="empty-state">尚未触发告警</div>
+        </div>
+      </article>
+
+      <article class="card info-card">
+        <div class="eyebrow">检测配置</div>
+        <h2>模型与阈值</h2>
+        <dl class="info-list">
+          <div><dt>模型</dt><dd id="infoModel">Autoencoder 99 维</dd></div>
+          <div><dt>训练数据</dt><dd id="infoTraining">—</dd></div>
+          <div><dt>阈值校准</dt><dd id="infoCalibration">—</dd></div>
+          <div><dt>攻击标签</dt><dd><span class="tag-no">未使用</span></dd></div>
+          <div><dt>窗口</dt><dd id="infoWindow">—</dd></div>
+        </dl>
+      </article>
+
+      <article class="card note-card">
+        <div class="eyebrow">演示边界</div>
+        <h2>这不是“万能 IDS”</h2>
+        <ul>
+          <li>回放的是 <strong>campaign8</strong>：新 HTTP 80/8080 正常背景 + ab flood。</li>
+          <li>已有新背景含 iperf3 bulk 时，ab flood 会漏报（c6）；本看板不演示该场景。</li>
+          <li>窗口粒度 1 分钟，告警不是瞬时。</li>
+          <li>模型只用正常流量训练/校准；攻击只用于回放核对。</li>
+        </ul>
+      </article>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>VM Lab Demo · campaign8 回放</span>
+    <span>阈值来自目标正常流量 30% 校准 · <span id="footerThreshold">--</span></span>
+    <span>仅用于毕业设计演示</span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

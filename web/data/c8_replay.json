@@ -1,0 +1,78 @@
+{
+ "campaign": "campaign8",
+ "title": "VM Lab · 异常流量监测（回放）",
+ "t0": "2026-12-26T21:01:02",
+ "window_seconds": 60,
+ "model": "Autoencoder 99维（76 flow + 23 temporal）",
+ "training": "CICIDS2017 Normal 30,000 + campaign8 Normal train 853（70%）",
+ "calibration": "campaign8 Normal calibration 366（30%）；flow 阈值=99% 分位",
+ "target_attack_used": false,
+ "flow_threshold": 0.006915,
+ "window_score": "mean(flow anomaly score)",
+ "window_alert_rule": "mean > flow_threshold",
+ "windows": [
+  {
+   "time": "21:00",
+   "flows": 192,
+   "score": 0.006417,
+   "max_score": 0.006996,
+   "frac_above_flow_threshold": 0.0365,
+   "true_attack": false,
+   "true_labels": {
+    "Normal": 192
+   },
+   "alert": false
+  },
+  {
+   "time": "21:01",
+   "flows": 288,
+   "score": 0.002628,
+   "max_score": 0.003184,
+   "frac_above_flow_threshold": 0.0,
+   "true_attack": false,
+   "true_labels": {
+    "Normal": 288
+   },
+   "alert": false
+  },
+  {
+   "time": "21:02",
+   "flows": 1312,
+   "score": 0.74893,
+   "max_score": 0.999781,
+   "frac_above_flow_threshold": 0.7805,
+   "true_attack": true,
+   "true_labels": {
+    "Normal": 288,
+    "Scan": 1024
+   },
+   "alert": true
+  },
+  {
+   "time": "21:03",
+   "flows": 305,
+   "score": 0.011721,
+   "max_score": 0.304753,
+   "frac_above_flow_threshold": 0.0557,
+   "true_attack": true,
+   "true_labels": {
+    "Normal": 288,
+    "BruteForce": 17
+   },
+   "alert": true
+  },
+  {
+   "time": "21:04",
+   "flows": 3349,
+   "score": 0.052977,
+   "max_score": 0.441923,
+   "frac_above_flow_threshold": 0.954,
+   "true_attack": true,
+   "true_labels": {
+    "Normal": 163,
+    "DoS/DDoS": 3186
+   },
+   "alert": true
+  }
+ ]
+}
