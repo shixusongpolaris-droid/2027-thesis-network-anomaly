@@ -4,7 +4,7 @@
 适用对象：史栩菘本人 / 后续接手的人  
 仓库：https://github.com/shixusongpolaris-droid/2027-thesis-network-anomaly
 
-> **2026-12-25 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–41 为准；当前仓库已有 70 个脚本、147 个结果文件、50 个 docs 条目。六类 + 时序 + 跨天 + 异构消融结果见 docs/18–21、23、24，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)，外部数据与 2018 Botnet 负结果见 docs/25–27，多 C2 数据集调研见 docs/28，CTU-13 跨家族 pilot/失败诊断/强基线/GAT+结构复验及原因见 docs/29–33，真时序异构图两版 pilot 与 No-Go 见 docs/34、35，GAT+XGBoost 融合见 docs/36，VM 实验床首轮/第二轮见 docs/37、38，**VM 模型优化见 docs/39、级联新攻击验证见 docs/40、零样本目标域归一化尝试见 docs/41、阶段结论见 docs/42、VM 二分类 baseline 见 docs/43、正常流量异常检测 baseline 见 docs/44、第二层 CICIDS Normal-only 见 docs/45、CICIDS+目标 Normal 见 docs/46、新背景/新工具验证见 docs/47、Web 报警看板见 docs/48**。中期 2027-03-10（剩约 75 天）。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
+> **2026-12-25 状态更新**：本文件仍保留早期交接说明。当前主线以 [README.md](README.md) 和 docs/16–41 为准；当前仓库已有 70 个脚本、147 个结果文件、51 个 docs 条目。六类 + 时序 + 跨天 + 异构消融结果见 docs/18–21、23、24，收尾计划见 [docs/22](docs/22-毕业设计完成路线.md)，外部数据与 2018 Botnet 负结果见 docs/25–27，多 C2 数据集调研见 docs/28，CTU-13 跨家族 pilot/失败诊断/强基线/GAT+结构复验及原因见 docs/29–33，真时序异构图两版 pilot 与 No-Go 见 docs/34、35，GAT+XGBoost 融合见 docs/36，VM 实验床首轮/第二轮见 docs/37、38，**VM 模型优化见 docs/39、级联新攻击验证见 docs/40、零样本目标域归一化尝试见 docs/41、阶段结论见 docs/42、VM 二分类 baseline 见 docs/43、正常流量异常检测 baseline 见 docs/44、第二层 CICIDS Normal-only 见 docs/45、CICIDS+目标 Normal 见 docs/46、新背景/新工具验证见 docs/47、Web 报警看板见 docs/48、VM 内 Tk 报警前台见 docs/49**。中期 2027-03-10（剩约 75 天）。本文件里的旧 Windows 路径只是历史记录，当前 macOS 路径见 README 第 2 节。
 
 ---
 

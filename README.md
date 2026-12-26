@@ -59,7 +59,7 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
-**Web 报警看板（campaign8 回放，2026-12-26 21:12）**：新增本地 Web 前台 `web/` 与 `lab/serve_dashboard.py`；`http://127.0.0.1:8765/` 回放 campaign8，进入 Scan/DoS/Brute 窗口时红色告警 + 声音 + 告警列表。当前是回放模式，实时流式检测待接。详见 [Web报警看板-campaign8回放](docs/48-Web报警看板-campaign8回放.md)。
+**Web 报警看板（宿主机版，campaign8 回放，2026-12-26 21:12；已被 VM 内 Tk 前台取代）**：新增本地 Web 前台 `web/` 与 `lab/serve_dashboard.py`；`http://127.0.0.1:8765/` 回放 campaign8，进入 Scan/DoS/Brute 窗口时红色告警 + 声音 + 告警列表。当前是回放模式，实时流式检测待接。详见 [Web报警看板-campaign8回放](docs/48-Web报警看板-campaign8回放.md)。
 
 **新正常背景/新攻击工具验证（campaign6–8，2026-12-26 21:06）**：换新背景（HTTP80+8080+iperf3）后，旧 ab flood 检出从 1.0 掉到 Recall 0.213（AUROC 0.882，DoS 类 0.001）；同背景换成新工具 slowhttptest 慢 POST，AUROC 0.9983、Recall 0.992；去掉 iperf3 只留 HTTP80+8080 后 ab 恢复 1.0。结论：新攻击工具不是主要障碍，**正常背景中的 bulk 流量是主要迁移难点**；docs/46 的乐观结论只适用于老正常背景。详见 [新正常背景与新攻击工具验证](docs/47-新正常背景与新攻击工具验证-campaign6-7-8.md)。
 
@@ -266,7 +266,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 45-第二层-只用CICIDS正常流量训练的异常检测.md
 │  ├─ 46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md
 │  ├─ 47-新正常背景与新攻击工具验证-campaign6-7-8.md
-│  └─ 48-Web报警看板-campaign8回放.md
+│  ├─ 48-Web报警看板-campaign8回放.md
+│  └─ 49-VM内原生Tk报警前台.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
