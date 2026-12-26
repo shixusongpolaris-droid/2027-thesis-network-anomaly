@@ -63,6 +63,7 @@ class Dashboard:
         self.total = int(DATA.get("total_windows", 5))
         self.windows = list(DATA.get("windows", []))
         self.last_mtime = None
+        self.campaign = DATA.get("campaign")
         self._build()
         self._enter_live()
         self.root.after(500, self.poll_live)
@@ -301,6 +302,26 @@ class Dashboard:
             if self.last_mtime is None or m != self.last_mtime:
                 self.last_mtime = m
                 st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+                camp = st.get("campaign")
+                if camp != self.campaign:
+                    self.campaign = camp
+                    self.windows = []
+                    self.alerts = []
+                    self.processed = set()
+                    self.idx = -1
+                    self.seen = 0
+                    self.hide_banner()
+                    self.render_alerts()
+                    self.time_label.configure(text="--:--")
+                    for k in ("flows", "score", "threshold", "frac"):
+                        self.metric_vals[k].configure(text="--")
+                    self.truth.configure(text="计划标签（仅核对）：—")
+                    for cells in self.rows:
+                        for c in cells:
+                            c.configure(text="—", fg=FAINT)
+                    self.set_status("idle", "等待实时流量")
+                    self.draw_chart()
+                    self._draw_progress()
                 win = st.get("windows", [])
                 self.total = int(st.get("total_windows", self.total))
                 if len(win) > len(self.windows):

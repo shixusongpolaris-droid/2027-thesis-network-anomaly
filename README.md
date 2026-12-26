@@ -268,7 +268,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 47-新正常背景与新攻击工具验证-campaign6-7-8.md
 │  ├─ 48-Web报警看板-campaign8回放.md
 │  ├─ 49-VM内原生Tk报警前台.md
-│  └─ 50-实时检测live_campaign9-抓包到告警.md
+│  ├─ 50-实时检测live_campaign9-抓包到告警.md
+│  └─ 51-实时攻击演示-campaign10-abDoS.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
