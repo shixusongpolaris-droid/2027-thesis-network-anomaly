@@ -59,6 +59,8 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
+**第二层改进：CICIDS Normal + 目标 Normal 联合 AE（2026-12-26 20:38）**：训练= CICIDS2017 Normal 30,000 + 目标 Normal 70%；目标 Normal 留出 30% 只做阈值；目标攻击只用评估。AE 在 c1–c5 全部 AUROC **0.9991–1.000**、Recall@目标FPR1% **1.0**（c1 1.0、c2 0.9991、c3/c4 1.0、c5 0.9999）。解决了 docs/45 中 ab HTTP 失败的问题；仍无攻击标签。接下去需新正常背景/新攻击工具验证。详见 [第二层改进](docs/46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md)。
+
 **第二层：只用 CICIDS2017 Normal 的异常检测（2026-12-26 20:31）**：严格只用 CICIDS2017 train 的 30,000 条 Normal 训练 Autoencoder/IsolationForest；冻结后只用目标 VM 的 Normal 分数定阈值。结果**部分成功**：c1 hping SYN DoS（AUROC 0.996、Recall 0.996）和 c5 Slowloris（0.989、0.992）能检出；c2/c3/c4 的 ab HTTP flood 失败（AUROC 0.27–0.32、Recall 0.21）。若要达到“外部 Normal→VM 可用”，下一步需用目标 Normal 做训练/对齐，仍不使用攻击标签。详见 [第二层-只用CICIDS正常流量训练的异常检测](docs/45-第二层-只用CICIDS正常流量训练的异常检测.md)。
 
 **只用正常流量的异常检测 baseline（2026-12-26 20:22）**：不依赖目标攻击标签，只用 Normal 流量训练 IsolationForest / Autoencoder（99 维）并用目标正常流量分数分位定阈值。固定 c1+c2 正常训练 → c3/c4/c5：Autoencoder AUROC 1.0、AP 1.0、目标 FPR1% 时 Recall 1.0；留一 campaign 训练下 Autoencoder 五个 campaign 均 AUROC≈1、Recall≈1（IsolationForest 较弱）。这是更接近“新机器只需正常流量”的可行路线；尚需接图模型、换正常背景/新攻击工具验证。详见 [只用正常流量训练的异常检测baseline](docs/44-只用正常流量训练的异常检测baseline.md)。
@@ -257,7 +259,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 42-模型优化阶段结论与下一步.md
 │  ├─ 43-VM二分类baseline-正常vs攻击.md
 │  ├─ 44-只用正常流量训练的异常检测baseline.md
-│  └─ 45-第二层-只用CICIDS正常流量训练的异常检测.md
+│  ├─ 45-第二层-只用CICIDS正常流量训练的异常检测.md
+│  └─ 46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -398,7 +401,8 @@ CICIDS2017 清洗后标签：
 │  ├─ binary_baseline_ensemble_summary.csv
 │  ├─ benign_anomaly_metrics.json
 │  ├─ benign_anomaly_loco_metrics.json
-│  └─ cicids_normal_anomaly_metrics.json
+│  ├─ cicids_normal_anomaly_metrics.json
+│  └─ cicids_plus_target_normal_ae_metrics.json
 └─ .gitignore
 ```
 
