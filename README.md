@@ -267,7 +267,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md
 │  ├─ 47-新正常背景与新攻击工具验证-campaign6-7-8.md
 │  ├─ 48-Web报警看板-campaign8回放.md
-│  └─ 49-VM内原生Tk报警前台.md
+│  ├─ 49-VM内原生Tk报警前台.md
+│  └─ 50-实时检测live_campaign9-抓包到告警.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
