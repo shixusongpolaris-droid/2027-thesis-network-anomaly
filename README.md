@@ -59,6 +59,8 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
+**新正常背景/新攻击工具验证（campaign6–8，2026-12-26 21:06）**：换新背景（HTTP80+8080+iperf3）后，旧 ab flood 检出从 1.0 掉到 Recall 0.213（AUROC 0.882，DoS 类 0.001）；同背景换成新工具 slowhttptest 慢 POST，AUROC 0.9983、Recall 0.992；去掉 iperf3 只留 HTTP80+8080 后 ab 恢复 1.0。结论：新攻击工具不是主要障碍，**正常背景中的 bulk 流量是主要迁移难点**；docs/46 的乐观结论只适用于老正常背景。详见 [新正常背景与新攻击工具验证](docs/47-新正常背景与新攻击工具验证-campaign6-7-8.md)。
+
 **第二层改进：CICIDS Normal + 目标 Normal 联合 AE（2026-12-26 20:38）**：训练= CICIDS2017 Normal 30,000 + 目标 Normal 70%；目标 Normal 留出 30% 只做阈值；目标攻击只用评估。AE 在 c1–c5 全部 AUROC **0.9991–1.000**、Recall@目标FPR1% **1.0**（c1 1.0、c2 0.9991、c3/c4 1.0、c5 0.9999）。解决了 docs/45 中 ab HTTP 失败的问题；仍无攻击标签。接下去需新正常背景/新攻击工具验证。详见 [第二层改进](docs/46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md)。
 
 **第二层：只用 CICIDS2017 Normal 的异常检测（2026-12-26 20:31）**：严格只用 CICIDS2017 train 的 30,000 条 Normal 训练 Autoencoder/IsolationForest；冻结后只用目标 VM 的 Normal 分数定阈值。结果**部分成功**：c1 hping SYN DoS（AUROC 0.996、Recall 0.996）和 c5 Slowloris（0.989、0.992）能检出；c2/c3/c4 的 ab HTTP flood 失败（AUROC 0.27–0.32、Recall 0.21）。若要达到“外部 Normal→VM 可用”，下一步需用目标 Normal 做训练/对齐，仍不使用攻击标签。详见 [第二层-只用CICIDS正常流量训练的异常检测](docs/45-第二层-只用CICIDS正常流量训练的异常检测.md)。
@@ -260,7 +262,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 43-VM二分类baseline-正常vs攻击.md
 │  ├─ 44-只用正常流量训练的异常检测baseline.md
 │  ├─ 45-第二层-只用CICIDS正常流量训练的异常检测.md
-│  └─ 46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md
+│  ├─ 46-第二层改进-CICIDS与目标正常流量联合训练的异常检测.md
+│  └─ 47-新正常背景与新攻击工具验证-campaign6-7-8.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -402,7 +405,10 @@ CICIDS2017 清洗后标签：
 │  ├─ benign_anomaly_metrics.json
 │  ├─ benign_anomaly_loco_metrics.json
 │  ├─ cicids_normal_anomaly_metrics.json
-│  └─ cicids_plus_target_normal_ae_metrics.json
+│  ├─ cicids_plus_target_normal_ae_metrics.json
+│  ├─ cicids_plus_target_normal_ae_c6_metrics.json
+│  ├─ cicids_plus_target_normal_ae_c7_metrics.json
+│  └─ cicids_plus_target_normal_ae_c8_metrics.json
 └─ .gitignore
 ```
 
