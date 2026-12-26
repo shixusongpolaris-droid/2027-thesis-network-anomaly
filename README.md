@@ -59,6 +59,8 @@
 
 **VM 实验床第二轮（2026-12-25 22:13–22:43）**：重跑 HTTP-flood DoS 的 campaign2 + 完全留出的 campaign3（各约 6,500 条 flow）；**CICIDS2017 零样本仍全判 Normal**。改为 VM 域内训练：campaign1→campaign2 的 Macro-F1 **0.617**（Scan/BruteForce 正确，DoS 因 hping SYN→ab HTTP 形态不同而全漏报）；**campaign1+campaign2→campaign3 的时序 GAT 达到 Accuracy 1.000、Macro-F1 1.000（3 seeds 均为 1.0）**（静态 GAT 0.611，DoS 全漏）。说明“VM 域内训练+新会话测试”能成功，但不是跨数据集泛化；攻击形态变化仍失败。详见 [VM实验床第二轮](docs/38-VM实验床第二轮-域内训练成功.md)。
 
+**只用正常流量的异常检测 baseline（2026-12-26 20:22）**：不依赖目标攻击标签，只用 Normal 流量训练 IsolationForest / Autoencoder（99 维）并用目标正常流量分数分位定阈值。固定 c1+c2 正常训练 → c3/c4/c5：Autoencoder AUROC 1.0、AP 1.0、目标 FPR1% 时 Recall 1.0；留一 campaign 训练下 Autoencoder 五个 campaign 均 AUROC≈1、Recall≈1（IsolationForest 较弱）。这是更接近“新机器只需正常流量”的可行路线；尚需接图模型、换正常背景/新攻击工具验证。详见 [只用正常流量训练的异常检测baseline](docs/44-只用正常流量训练的异常检测baseline.md)。
+
 **VM 二分类 baseline（2026-12-26 20:15）**：按“先判断有没有攻击、再细分类型”的路线，现有 c1–c5 重标为 Normal/Attack。c1 训练时单 all 模型对 ab DoS 的 Recall 仅 0.214，但 `max(all, temporal)` 在 c2/c3/c4/c5 全到 AUROC 1、Recall 1、FPR 0；c1+c2 训练时 c3/c4 全对，c5 用 temporal-only 或 mean 融合 FPR 0。结论：VM 二分类成立，下一步做新正常背景/新攻击工具验证，再做类型细分。详见 [VM二分类baseline](docs/43-VM二分类baseline-正常vs攻击.md)。
 
 **模型优化阶段结论（2026-12-26 01:00）**：推荐 VM 域内使用“temporal-only DoS 专家 + 全 99 维通用分类器”的级联；5% campaign1 标注（215 条 flow）即可在 c2–c5 达 0.9986–0.9996；CICIDS 零样本、target norm、CORAL 均未解决，不能写成零样本泛化。详见 [模型优化阶段结论与下一步](docs/42-模型优化阶段结论与下一步.md)。
@@ -251,7 +253,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 40-级联跨攻击形态独立验证-campaign4与Slowloris.md
 │  ├─ 41-零样本目标域归一化尝试.md
 │  ├─ 42-模型优化阶段结论与下一步.md
-│  └─ 43-VM二分类baseline-正常vs攻击.md
+│  ├─ 43-VM二分类baseline-正常vs攻击.md
+│  └─ 44-只用正常流量训练的异常检测baseline.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
@@ -389,7 +392,9 @@ CICIDS2017 清洗后标签：
 │  ├─ lab_campaign2_tn_metrics.json
 │  ├─ lab_campaign5_tn_metrics.json
 │  ├─ binary_baseline_metrics.json
-│  └─ binary_baseline_ensemble_summary.csv
+│  ├─ binary_baseline_ensemble_summary.csv
+│  ├─ benign_anomaly_metrics.json
+│  └─ benign_anomaly_loco_metrics.json
 └─ .gitignore
 ```
 
