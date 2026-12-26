@@ -270,7 +270,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 49-VM内原生Tk报警前台.md
 │  ├─ 50-实时检测live_campaign9-抓包到告警.md
 │  ├─ 51-实时攻击演示-campaign10-abDoS.md
-│  └─ 52-c6批量正常背景三方向对比-加正常-去吞吐-少量标签.md
+│  ├─ 52-c6批量正常背景三方向对比-加正常-去吞吐-少量标签.md
+│  └─ 53-新机器独立验证-victim2-normal2.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
