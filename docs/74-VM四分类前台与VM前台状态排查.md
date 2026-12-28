@@ -63,3 +63,5 @@
   - **lab-victim4/5/6/7、lab-victim**：旧 AE 看板/回放可见（画面停在旧录制窗口，不是实时抓包，也不是新模型）；
 - **lab-normal4/8、lab-attacker** 经 CUA 确认为 LightDM 登录框；normal/attacker 是后端机，本来就没有 autologin/看板，属正常现象；
 - 后续除非用户要求，不要停止或重启 VM；victim 上的旧 AE 看板仍是 12-28 16:20 前的冻结状态。
+
+> 2026-12-28 22:00 补充：新的交互式四分类看板与实时流水线另见 [docs/76](76-四分类Web看板与实时流水线.md)。Web 看板在 host 的 `http://127.0.0.1:8765/`，旧 AE 回放页在 `/anomaly.html`；VM 内上述 Tk 画面仍是旧静态/回放，不是新 Web 页。

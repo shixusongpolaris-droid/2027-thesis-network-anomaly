@@ -1,0 +1,111 @@
+{
+ "mode": "live",
+ "title": "VM 实验床 · 攻击类型识别（实时）",
+ "subtitle": "时序异构图 GAT · Normal / Scan / DoS-DDoS / BruteForce",
+ "live": true,
+ "campaign": "live_multiclass_20261228_2157",
+ "model": "时序异构图 GAT（3-seed 集成，full-label）",
+ "training": "c6,c7,c8 + victim2–victim7；199 窗 / 58,303 flow",
+ "window_seconds": 60,
+ "started_at": "2026-12-28T21:56:04+08:00",
+ "updated_at": "2026-12-28T22:01:09+08:00",
+ "status": "completed",
+ "total_windows": 4,
+ "warmup_windows": 0,
+ "target_attack_used": true,
+ "note": "full-label 4 类监督模型（3-seed 集成）；victim8 不参与训练/标准化；窗口类型=预测攻击 flow 的多数类（无攻击预测则 Normal）；plan_label 仅来自 demo schedule 供审计，模型从不使用；目标域标准化 target-normal，flow 特征不使用 CICIDS scaler。",
+ "windows": [
+  {
+   "i": 0,
+   "time": "21:57",
+   "window": "2026-12-28 21:57",
+   "n_flows": 56,
+   "pred_type": "Normal",
+   "pred_counts": {
+    "Normal": 56,
+    "Scan": 0,
+    "DoS/DDoS": 0,
+    "BruteForce": 0
+   },
+   "mean_probs": {
+    "Normal": 1.0,
+    "Scan": 0.0,
+    "DoS/DDoS": 0.0,
+    "BruteForce": 0.0
+   },
+   "attack_flow_share": 0.0,
+   "plan_label": "Normal",
+   "warmup": false,
+   "alert": false
+  },
+  {
+   "i": 1,
+   "time": "21:58",
+   "window": "2026-12-28 21:58",
+   "n_flows": 1069,
+   "pred_type": "Scan",
+   "pred_counts": {
+    "Normal": 45,
+    "Scan": 1024,
+    "DoS/DDoS": 0,
+    "BruteForce": 0
+   },
+   "mean_probs": {
+    "Normal": 0.042096,
+    "Scan": 0.957883,
+    "DoS/DDoS": 2.1e-05,
+    "BruteForce": 0.0
+   },
+   "attack_flow_share": 0.9579,
+   "plan_label": "Scan",
+   "warmup": false,
+   "alert": true
+  },
+  {
+   "i": 2,
+   "time": "21:59",
+   "window": "2026-12-28 21:59",
+   "n_flows": 73,
+   "pred_type": "BruteForce",
+   "pred_counts": {
+    "Normal": 56,
+    "Scan": 0,
+    "DoS/DDoS": 0,
+    "BruteForce": 17
+   },
+   "mean_probs": {
+    "Normal": 0.768123,
+    "Scan": 8e-06,
+    "DoS/DDoS": 1.6e-05,
+    "BruteForce": 0.231852
+   },
+   "attack_flow_share": 0.2329,
+   "plan_label": "BruteForce",
+   "warmup": false,
+   "alert": true
+  },
+  {
+   "i": 3,
+   "time": "22:00",
+   "window": "2026-12-28 22:00",
+   "n_flows": 3049,
+   "pred_type": "DoS/DDoS",
+   "pred_counts": {
+    "Normal": 50,
+    "Scan": 0,
+    "DoS/DDoS": 2999,
+    "BruteForce": 0
+   },
+   "mean_probs": {
+    "Normal": 0.016497,
+    "Scan": 1e-06,
+    "DoS/DDoS": 0.983523,
+    "BruteForce": 1e-06
+   },
+   "attack_flow_share": 0.9836,
+   "plan_label": "DoS/DDoS",
+   "warmup": false,
+   "alert": true
+  }
+ ]
+}

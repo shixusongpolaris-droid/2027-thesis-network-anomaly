@@ -192,7 +192,8 @@ CICIDS2017 清洗后标签：
 - **VM 四分类（victim8 留出）**：36 窗 / 5,825 flow；full / 5% / 1% 攻击标签三档 Macro-F1 均为 **1.0000**、四类 Recall 1.0。但 MLP-99 full 也达 0.9998；GAT 唯一可见优势在 1% 标签的稀有类 Brute（0.941–1.0 vs MLP-76 0.529）。同 lab/day、3 个攻击窗、17 条 Brute，非 open-world。详见 [docs/73](docs/73-vm-multiclass-gnn.md)。
 - **VM few-shot 二分类（victim8 留出，新增）**：Normal vs Attack，用 **full / 5% / 1% 目标攻击标签**（Normal 全可用；1% 仅 444 条 Attack 标签），**不是 normal-only 异常检测**。主模型 GAT 的 3-seed 集成三档 **AUROC 1.0000、AP 1.0000、Recall@train-calibrated 1% = 1.0000**；1% 时 victim8 FPR 0.896%（16/1,785，全部是 DoS 窗内背景 Normal，30 个 `normal_ext` 窗 0 FP）。窗口主规则三档均 **3/0/0/33**（3 攻击窗、33 正常窗）。**同条件基线与 caveat**：MLP-99、XGBoost-99、LogReg-99 三档也是 AUROC/AP/Recall 1.0000（XGB victim8 FPR 0.112%）；GAT 仅在 OR 窗口 FP 上更少（0 vs XGB 2、LogReg 6–7、MLP-99 1–4、MLP-76 3–4），不能宣称 GAT 优于 XGB/MLP；full budget 的 GAT seed 2027 崩塌（AUROC 0.5288，只抓到 Brute），3-seed AUROC 均值 0.8429±0.2221，而 XGB/LogReg/MLP 无崩塌。详见 [docs/75](docs/75-vm-binary-gnn.md)。
 - **多主机 VGAE 复验（条件性结果）**：victim6 良性基线含 normal6 + 良性 attacker `.3`，host/new-source 规则全失效，full hetero **3/0/1/1** vs 简单 `n` 2/0/2/1；victim7 复验 full hetero **3/0/0/2**，但简单 `n` 也 **3/0/0/2**；两 victim 上 homogeneous/no_service 均漏 Brute，no_host 接近打平。结论：异构图相对同构/缺关系可复现地更好；相对简单 `n` 的增益不稳健；margin 很薄。详见 [docs/68 §10–11](docs/68-vgae-prototype-notes.md)。
-- **前台**：victim8 已部署四分类 GAT Tk 看板；victim6/7/8 的 DPMS/light-locker 已修；normal8 密码框是无 autologin 的后端机正常现象。2026-12-28 21:25 用户允许后已重启全部 11 台 VM；复启时 victim4/5/6/7/8 与旧 lab-victim 上的 XFCE “Log out debian” 弹窗已用 Esc 关闭，victim8 看板可见。详见 [docs/74](docs/74-VM四分类前台与VM前台状态排查.md)。
+- **交互式 Web 看板 + 四分类实时流水线（2026-12-28 22:00）**：新增 `web/index.html`（本机入口 `http://127.0.0.1:8765/`），支持**实时监测 / 留出测试 / 回放**三模式，自动轮询（实时 2s、测试 10s）+ 手动刷新 + 预算/范围/类型筛选 + 行点击详情 + 回放播放/步进/速度 + 告警跳转；旧 AE 回放移到 `/anomaly.html`。四分类 live 流水线用 3-seed full-label 时序异构图 GAT，从 victim8 每分钟 pcap 实时推理；回放校验与离线六窗**完全一致**（Normal→Normal→Scan→Brute→DoS→Normal）。真实 4 分钟 live campaign（21:57–22:01）四窗全部预测正确：Normal 56 / Scan 1,069 / BruteForce 73 / DoS/DDoS 3,049 flow；Web 页面无需刷新即从 3 窗自动更新到 4 窗。注意：这是**有目标攻击标签的 full-label 监督实时演示**，不是 normal-only；1 分钟级窗口延迟；网页在 host，VM 内仍是旧 Tk 静态看板。详见 [docs/76](docs/76-四分类Web看板与实时流水线.md)。
+- **前台**：victim8 的旧 Tk 四分类看板仍在；victim6/7/8 的 DPMS/light-locker 已修；normal8 密码框是无 autologin 的后端机正常现象。2026-12-28 21:25 用户允许后已重启全部 11 台 VM；复启时 victim4/5/6/7/8 与旧 lab-victim 上的 XFCE “Log out debian” 弹窗已用 Esc 关闭，victim8 看板可见。详见 [docs/74](docs/74-VM四分类前台与VM前台状态排查.md)。
 
 ---
 
@@ -303,7 +304,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 72-cicids-normal-only-graphs.md
 │  ├─ 73-vm-multiclass-gnn.md
 │  ├─ 74-VM四分类前台与VM前台状态排查.md
-│  └─ 75-vm-binary-gnn.md
+│  ├─ 75-vm-binary-gnn.md
+│  └─ 76-四分类Web看板与实时流水线.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
