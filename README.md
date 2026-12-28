@@ -290,7 +290,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 69-dataset-assessment.md
 │  ├─ 70-vgae-evaluation-plan.md
 │  ├─ 71-victim8盲测预注册-结构重构分数.md
-│  └─ 72-cicids-normal-only-graphs.md
+│  ├─ 72-cicids-normal-only-graphs.md
+│  └─ 73-vm-multiclass-gnn.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
