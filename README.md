@@ -4,7 +4,7 @@
 **学生**：史栩菘（F23016227）  
 **专业**：数据科学与大数据技术  
 **开题答辩**：2026-12-02  
-**当前日期**：2026-12-24
+**当前日期**：2026-12-28
 
 ---
 
@@ -184,9 +184,19 @@ CICIDS2017 清洗后标签：
 | R24 | 跨天类型/开放集 | 4 已知族+6 新族：known-attack Macro-F1 GAT 时序 0.001、XGB 时序 0.083；open-attack AUROC GAT 0.26–0.34、XGB 0.43–0.70；in-domain 目标 macro-F1 0.423；类型/开放集泛化失败 |
 | R25 | 六类异构消融 | 3 seeds：full hetero 0.9740±0.0069、homogeneous 0.8172±0.0710、shared_params 0.9084±0.0224、no_host 0.7068、no_service 0.7552、MLP 0.6603；异构图/两类关系/类型特定参数均有贡献 |
 
+### 2026-12-28 最新补充（最终主模型统一为异构图 GNN）
+
+**口径**：CICIDS 六分类、VM 四分类、VM few-shot 二分类的主模型都是时序异构图 GAT；only-normal 异常检测线用异构图 VGAE。MLP、普通 AE v2.1、`n`/host-count 规则只作 baseline 或消融，不作最终主模型。
+
+- **CICIDS2017 六分类（主结果）**：时序异构图 GAT 5-seed Macro-F1 **0.9630±0.0163**、5-seed 集成 **0.9913**；异构消融 full hetero **0.9740**，homogeneous 0.8172、no_host 0.7068、no_service 0.7552。详见 [docs/18](docs/18-时序持续性特征实验.md)、[docs/24](docs/24-六类异构消融实验.md)。
+- **VM 四分类（victim8 留出）**：36 窗 / 5,825 flow；full / 5% / 1% 攻击标签三档 Macro-F1 均为 **1.0000**、四类 Recall 1.0。但 MLP-99 full 也达 0.9998；GAT 唯一可见优势在 1% 标签的稀有类 Brute（0.941–1.0 vs MLP-76 0.529）。同 lab/day、3 个攻击窗、17 条 Brute，非 open-world。详见 [docs/73](docs/73-vm-multiclass-gnn.md)。
+- **VM few-shot 二分类（victim8 留出，新增）**：Normal vs Attack，用 **full / 5% / 1% 目标攻击标签**（Normal 全可用；1% 仅 444 条 Attack 标签），**不是 normal-only 异常检测**。3-seed 集成三档 **AUROC 1.0000、AP 1.0000、Recall@train-calibrated 1% = 1.0000**；1% 时 victim8 FPR 0.896%（16/1,785，全部是 DoS 窗内背景 Normal，30 个 `normal_ext` 窗 0 FP）。窗口主规则三档均 **3/0/0/33**（3 攻击窗、33 正常窗）。**必须报告的不稳定**：full budget 的 seed 2027 崩塌（AUROC 0.5288，只抓到 Brute），3-seed AUROC 均值 0.8429±0.2221；MLP-99 三档同样 ceiling，GAT 在 flow 级没有可测优势。详见 [docs/75](docs/75-vm-binary-gnn.md)。
+- **多主机 VGAE 复验（条件性结果）**：victim6 良性基线含 normal6 + 良性 attacker `.3`，host/new-source 规则全失效，full hetero **3/0/1/1** vs 简单 `n` 2/0/2/1；victim7 复验 full hetero **3/0/0/2**，但简单 `n` 也 **3/0/0/2**；两 victim 上 homogeneous/no_service 均漏 Brute，no_host 接近打平。结论：异构图相对同构/缺关系可复现地更好；相对简单 `n` 的增益不稳健；margin 很薄。详见 [docs/68 §10–11](docs/68-vgae-prototype-notes.md)。
+- **前台**：victim8 已部署四分类 GAT Tk 看板；victim6/7/8 的 DPMS/light-locker 已修；normal8 密码框是无 autologin 的后端机正常现象。VM 已按用户要求关闭。详见 [docs/74](docs/74-VM四分类前台与VM前台状态排查.md)。
+
 ---
 
-## 5. 当前结论（2026-12-24，口径以 docs/16–22 为准）
+## 5. 当前结论（2026-12-28 更新，口径以 docs/18、24、68、73、75 为准）
 
 ### 支持（必须带限定）
 
@@ -203,7 +213,7 @@ CICIDS2017 清洗后标签：
 4. **不能说已有多源 DDoS 模型**：CICIDS2018 只做过 10 源→1 目的口径核查；CICIDS2017/CIC-DDoS2019 flow CSV 的源 IP 被折叠，完整说明见 docs/15。
 5. **不能把旧 7 类/4 类/in-domain 结果当主证据**：7 类、UNSW/NSL、融合、层次分类等只在附录作历史对照。
 6. **不是完整实时系统**，当前是离线/准在线、窗口预筛的评测。
-7. **异构图结构贡献尚未在最终六类协议上证明**，需补 docs/22 §2B 的消融。
+7. **异构图结构贡献已在最终六类协议上补齐**：full hetero 0.9740 vs homogeneous 0.8172 / no_host 0.7068 / no_service 0.7552（docs/24）；但 VM 异常检测中 VGAE 相对简单 `n` 规则的增益未稳健复现（docs/68 §10–11），不能把 VGAE 写成稳健主创新。
 
 ---
 
@@ -292,7 +302,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 71-victim8盲测预注册-结构重构分数.md
 │  ├─ 72-cicids-normal-only-graphs.md
 │  ├─ 73-vm-multiclass-gnn.md
-│  └─ 74-VM四分类前台与VM前台状态排查.md
+│  ├─ 74-VM四分类前台与VM前台状态排查.md
+│  └─ 75-vm-binary-gnn.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
