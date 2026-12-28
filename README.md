@@ -288,7 +288,9 @@ CICIDS2017 清洗后标签：
 │  ├─ 67-路线1-GNN异常检测pilot-负结果.md
 │  ├─ 68-vgae-prototype-notes.md
 │  ├─ 69-dataset-assessment.md
-│  └─ 70-vgae-evaluation-plan.md
+│  ├─ 70-vgae-evaluation-plan.md
+│  ├─ 71-victim8盲测预注册-结构重构分数.md
+│  └─ 72-cicids-normal-only-graphs.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
