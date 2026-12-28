@@ -67,16 +67,17 @@
   }
 
   function showAlert(row, mode) {
-    const isAttack = row && row.pred_type && row.pred_type !== "Normal";
+    const pred = row && (row.pred_type || row.pred_window_type);
+    const isAttack = pred && pred !== "Normal";
     if (!isAttack) {
       hideAlert();
       return;
     }
-    $("alertTitle").textContent = `检测到 ${row.pred_type} 流量`;
+    $("alertTitle").textContent = `检测到 ${pred} 流量`;
     if (mode === "replay" && row.true_window_type) {
-      $("alertDetail").textContent = `预测 ${row.pred_type} · 真实 ${row.true_window_type} · ${row.window || row.time || ""}`;
+      $("alertDetail").textContent = `预测 ${pred} · 真实 ${row.true_window_type} · ${row.window || row.time || ""}`;
     } else {
-      $("alertDetail").textContent = `窗口 ${row.time || "—"} · 预测 ${row.pred_type} · ${num(row.n_flows || 0)} flow`;
+      $("alertDetail").textContent = `窗口 ${row.time || "—"} · 预测 ${pred} · ${num(row.n_flows || 0)} flow`;
     }
     $("alertTime").textContent = row.time || "--:--";
     $("alertBanner").classList.remove("hidden");
@@ -118,7 +119,7 @@
 
   function windowDetailHtml(row, opts = {}) {
     const mode = opts.mode || "test";
-    const pred = row.pred_type || "—";
+    const pred = row.pred_type || row.pred_window_type || "—";
     const trueType = row.true_window_type || null;
     const n = Number(row.n_flows || 0);
     const predCounts = row.pred_counts || {};
@@ -129,10 +130,11 @@
       : Math.max(0, 1 - Number(predCounts["Normal"] || 0) / Math.max(1, n));
     const isReplay = mode === "replay";
     const isLive = mode === "live";
+    const predictedType = row.pred_type || row.pred_window_type || pred;
     const statusText = isLive
       ? (row.warmup ? "warm-up" : (row.alert ? "预测攻击" : "预测正常"))
-      : (isReplay ? (row.true_window_type === row.pred_window_type ? "✓ 回放命中" : "✗ 回放错误") : (row.true_window_type === row.pred_window_type ? "✓ 预测正确" : "✗ 预测错误"));
-    const statusCls = row.pred_type === "Normal" ? "ok" : (row.true_window_type && row.pred_window_type === row.true_window_type ? "ok" : "bad");
+      : (isReplay ? (row.true_window_type === predictedType ? "✓ 回放命中" : "✗ 回放错误") : (row.true_window_type === predictedType ? "✓ 预测正确" : "✗ 预测错误"));
+    const statusCls = pred === "Normal" ? "ok" : (row.true_window_type && predictedType === row.true_window_type ? "ok" : "bad");
     const planLine = isLive
       ? `<span>计划标签 <b>${esc(row.plan_label || "未提供")}</b>（仅演示核对，不参与模型）</span>`
       : (isReplay && row.true_window_type ? `<span>真实窗口类型 <b>${esc(row.true_window_type)}</b> · 真实多数 <b>${esc(row.true_majority || "—")}</b></span>` : "");
@@ -600,7 +602,7 @@
     renderReplayTimeline(rows, idx);
     renderReplayList(rows, idx);
     updateReplayButtons();
-    if ((row.pred_type || "Normal") !== "Normal") showAlert(row, "replay");
+    if ((row.pred_type || row.pred_window_type || "Normal") !== "Normal") showAlert(row, "replay");
     else hideAlert();
   }
 
@@ -608,7 +610,7 @@
     const maxN = Math.max(1, ...rows.map((r) => Number(r.n_flows || 0)));
     $("replayTimeline").innerHTML = rows.map((r, i) => {
       const h = 8 + 92 * Math.sqrt(Math.max(0, Number(r.n_flows || 0)) / maxN);
-      const type = r.pred_type || "Normal";
+      const type = r.pred_type || r.pred_window_type || "Normal";
       return `<button type="button" class="tl-col ${i === selected ? "selected" : ""}" data-replay-index="${i}" title="${esc(r.time || "")} · 真实 ${esc(r.true_window_type || "")} · 预测 ${esc(type)} · ${num(r.n_flows || 0)} flow">
         <span class="tl-bar-wrap"><span class="tl-bar ${typeClass(type)}" style="height:${h.toFixed(1)}%"></span></span>
         <span class="tl-time">${esc(r.time || "")}</span>
@@ -620,8 +622,8 @@
   function renderReplayList(rows, selected) {
     const attacks = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.capture === "victim8_attack");
     $("replayList").innerHTML = attacks.map(({ r, i }) => {
-      const ok = r.true_window_type === r.pred_window_type;
-      const type = r.pred_type || "Normal";
+      const type = r.pred_type || r.pred_window_type || "Normal";
+      const ok = r.true_window_type === (r.pred_window_type || r.pred_type || type);
       return `<button type="button" class="window-item ${type !== "Normal" ? "is-attack" : ""} ${i === selected ? "selected" : ""}" data-replay-index="${i}">
         <span class="win-time">${esc(r.time || "")}</span>
         <span class="win-main"><span class="win-title"><i class="dot dot-${typeClass(type)}"></i>${esc(type)} <span class="${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"}</span></span><span class="win-sub">真实 ${esc(r.true_window_type)} · ${num(r.n_flows || 0)} flows</span></span>

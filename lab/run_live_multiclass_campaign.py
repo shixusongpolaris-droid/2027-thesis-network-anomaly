@@ -167,6 +167,9 @@ def main() -> None:
     ap.add_argument("--tail-normal", action="store_true", help="append a 5th Normal window (5 min total)")
     ap.add_argument("--tag", default=None, help="campaign name (default live_multiclass_YYYYMMDD_HHMM)")
     ap.add_argument("--state", default=str(REPO / "web" / "data" / "multiclass_live_state.json"))
+    ap.add_argument("--push-state-remote",
+                    default="debian@192.168.64.17:/home/debian/vm_dashboard/web/data/multiclass_live_state.json",
+                    help="scp target for the VM-hosted dashboard state; pass empty string to disable")
     ap.add_argument("--model", default=str(REPO / "lab" / "live_multiclass_state.pt"))
     ap.add_argument("--schedule-out", default=str(REPO / "lab" / "live_multiclass_schedule.json"))
     ap.add_argument("--normal-loop", default=str(REPO / "lab" / "normal15_loop.sh"))
@@ -201,6 +204,8 @@ def main() -> None:
         "--remote-dir", args.remote_dir,
         "--victim", args.victim, "--attacker", args.attacker, "--normal", args.normal,
     ]
+    if args.push_state_remote:
+        monitor_cmd += ["--push-state-remote", args.push_state_remote]
     tcpdump_remote = (
         "sudo -n sh -c 'rm -rf " + args.remote_dir + "; mkdir -p " + args.remote_dir + "; chmod 777 " + args.remote_dir + "; "
         "nohup tcpdump -i " + args.victim_iface + " -G 60 -W 60 -w " + args.remote_dir + "/live_%Y%m%d_%H%M%S.pcap "

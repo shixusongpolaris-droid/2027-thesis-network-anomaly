@@ -115,11 +115,12 @@ def now_iso() -> str:
 
 
 class StateWriter:
-    """Atomic JSON state writer; creates parent dir and replaces via os.replace."""
+    """Atomic JSON state writer; optionally scp every publish to a VM-hosted web dir."""
 
-    def __init__(self, path: str | Path, state: dict):
+    def __init__(self, path: str | Path, state: dict, remote: Optional[str] = None):
         self.path = Path(path)
         self.state = state
+        self.remote = remote or None
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def publish(self, status: Optional[str] = None, error: Optional[str] = None) -> None:
@@ -134,6 +135,22 @@ class StateWriter:
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, self.path)
+        if self.remote:
+            try:
+                r = subprocess.run(
+                    [
+                        "scp", "-q", "-o", "BatchMode=yes",
+                        "-o", "StrictHostKeyChecking=no",
+                        "-o", "UserKnownHostsFile=/dev/null",
+                        "-o", "ConnectTimeout=7",
+                        str(self.path), self.remote,
+                    ],
+                    capture_output=True, text=True, timeout=15,
+                )
+                if r.returncode != 0:
+                    print(f"[state-push] WARN scp rc={r.returncode}: {r.stderr[-200:]}", flush=True)
+            except Exception as exc:
+                print(f"[state-push] WARN {type(exc).__name__}: {exc}", flush=True)
 
 
 def make_state(
@@ -729,6 +746,8 @@ def main() -> None:
     ap.add_argument("--mode", choices=["replay", "dir", "live"], required=True)
     ap.add_argument("--model", default=str(DEFAULT_MODEL))
     ap.add_argument("--state", default=str(DEFAULT_STATE))
+    ap.add_argument("--push-state-remote", default=None,
+                    help="optional scp target (user@host:/path/state.json) pushed after every state publish")
     ap.add_argument("--campaign", default=None)
     ap.add_argument("--schedule", default=None, help="optional demo schedule JSON (t0, windows, segments); plan_label only")
     ap.add_argument("--window-seconds", type=int, default=60)
@@ -788,7 +807,7 @@ def main() -> None:
 
     initial_total = int(args.total_windows or (schedule.get("windows") if schedule else 0) or 0)
     state = make_state(state_mode, campaign, live_flag, initial_total, note_extra=note_extra)
-    writer = StateWriter(args.state, state)
+    writer = StateWriter(args.state, state, remote=args.push_state_remote)
 
     print(f"loading model bundle {args.model} ...", flush=True)
     bundle = load_bundle(args.model)

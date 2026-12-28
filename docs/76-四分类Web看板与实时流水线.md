@@ -1,7 +1,7 @@
 # VM 四分类交互式 Web 看板与实时推理流水线
 
-日期：2026-12-28 21:40–22:05  
-状态：**已实现并跑通真实 live campaign**；网页服务在本机 `http://127.0.0.1:8765/`（host），旧 AE 回放页保留在 `/anomaly.html`。
+日期：2026-12-28 21:40–22:25  
+状态：**已实现并跑通真实 live campaign**；网页服务与 Firefox 看板已搬进 **victim8**，访问 `http://192.168.64.17:8765/`（旧 AE 回放页 `/anomaly.html`）。宿主机 `127.0.0.1:8765` 已停用。
 
 ---
 
@@ -14,8 +14,8 @@
 
 本轮做了两件事：
 
-- **交互式 Web 看板**：三个模式——实时监测 / 留出测试 / 回放；支持自动轮询、手动刷新、标签预算切换、范围/真实类型筛选、搜索、行点击详情、播放/暂停/步进/速度、告警窗口点击、回到最新。
-- **四分类实时流水线**：训练并导出 3-seed full-label 时序异构图 GAT；从 victim8 每分钟 tcpdump 抓包 → cicflowmeter → 99 维特征 → flow/host/service 异构图 → 3-seed 集成 → 写 `web/data/multiclass_live_state.json`；网页每 2 秒轮询。
+- **交互式 Web 看板（现运行在 victim8）**：三个模式——实时监测 / 留出测试 / 回放；支持自动轮询、手动刷新、标签预算切换、范围/真实类型筛选、搜索、行点击详情、播放/暂停/步进/速度、告警窗口点击、回到最新。victim8 已安装 Firefox ESR 并打开看板。
+- **四分类实时流水线**：训练并导出 3-seed full-label 时序异构图 GAT；从 victim8 每分钟 tcpdump 抓包 → cicflowmeter → 99 维特征 → flow/host/service 异构图 → 3-seed 集成 → 写 host 的 `web/data/multiclass_live_state.json`，并通过 `--push-state-remote` **scp 同步到 victim8 的 web 目录**；VM 内网页每 2 秒轮询。
 
 **真实 live campaign 结果**（victim8，`live_multiclass_20261228_2157`，4 个 1 分钟窗口）：
 
@@ -34,8 +34,9 @@
 
 ## 1. 网页体验
 
-入口：`http://127.0.0.1:8765/`  
-旧 AE 回放：`http://127.0.0.1:8765/anomaly.html`
+入口（victim8 本机）：`http://127.0.0.1:8765/`  
+入口（宿主机浏览器）：`http://192.168.64.17:8765/`  
+旧 AE 回放：`http://192.168.64.17:8765/anomaly.html`
 
 ### 1.1 实时监测
 
@@ -71,9 +72,22 @@
 - 留出测试：`web/screenshots/multiclass-web-test.png`
 - 实时采集（最终 DoS 窗口）：`web/screenshots/multiclass-web-live.png`
 
-### 1.5 为什么没有把网页放进 victim8
+### 1.5 网页已经在 victim8 里
 
-victim8 里只有 `xdg-open`，没有 Firefox/Chromium；VM 里的 Tk 前台仍是静态版本。当前方案是 **host 网页 + host 实时流水线**，用户在 Mac 浏览器打开本机 URL；VM 负责抓包/正常流量/攻击。若以后要 VM 全屏浏览器，需要安装浏览器或做显示映射，属于另一步工作。
+最初 Web 服务临时跑在 host `127.0.0.1:8765`，用户指出这不是 VM 前台。现已改为：
+
+1. 把 `web/` 静态资源与数据复制到 victim8 的 `/home/debian/vm_dashboard/web/`；
+2. victim8 上用 `python3 -m http.server 8765 --bind 0.0.0.0` 提供页面（`/home/debian/vm_dashboard/start_web_dashboard.sh`）；
+3. victim8 安装 **Firefox ESR 115.14.0esr**，用独立 profile 和 `--kiosk` 启动本地看板（`start_web_kiosk.sh`）；
+4. 写入 XFCE autostart：`vm-web-server.desktop` + `vm-web-kiosk.desktop`；
+5. host 的 monitor 在每次 `StateWriter.publish()` 后通过 `--push-state-remote` 把 `multiclass_live_state.json` scp 到 victim8；campaign 默认已带该参数。
+
+现在：
+
+- **在 victim8 屏幕上**：Firefox 打开 `http://127.0.0.1:8765/`；
+- **从宿主机访问**：`http://192.168.64.17:8765/`（HTTP 200 已验证）；
+- **宿主机 127.0.0.1:8765 已停掉**，避免再出现“看板在 host”的混淆；
+- host 仍负责实时推理 monitor（需要 `.venv`/PyG/GPU 依赖），只把推理结果 state 同步给 VM；网页面板本身由 VM 提供和显示。
 
 ---
 
@@ -82,7 +96,7 @@ victim8 里只有 `xdg-open`，没有 Firefox/Chromium；VM 里的 Tk 前台仍�
 ```
 victim8 (.17)                                     host (Mac)
 ------------------                                -----------------------------
-tcpdump -G 60 -W 60  每小时分钟一个 pcap             live_monitor_multiclass.py
+tcpdump -G 60 -W 60  每分钟一个 pcap                 live_monitor_multiclass.py
   /tmp/live_multiclass_cap/live_*.pcap    --scp-->  cicflowmeter -> 76 raw
                                                    + 23 causal temporal (CICIDS TMU/TSD)
                                                    -> 99-dim flow + host/service features
@@ -90,10 +104,14 @@ tcpdump -G 60 -W 60  每小时分钟一个 pcap             live_monitor_multicl
                                                    -> per-window hetero graph
                                                    -> 3-seed GAT ensemble
                                                    -> per-flow softmax / window type
-                                                   -> web/data/multiclass_live_state.json
+                                                   -> host web/data/multiclass_live_state.json
                                                                |
+                                                               | scp --push-state-remote
                                                                v
-                                                        Web 看板每 2s 轮询
+victim8 /home/debian/vm_dashboard/web/data/multiclass_live_state.json
+        |
+        v
+victim8 HTTP :8765  <—— Firefox kiosk / host browser at http://192.168.64.17:8765/
 ```
 
 相关脚本：
@@ -105,7 +123,8 @@ tcpdump -G 60 -W 60  每小时分钟一个 pcap             live_monitor_multicl
 | `lab/run_live_multiclass_campaign.py` | 4 分钟 campaign 编排：victim8 HTTP/iperf、normal8 正常循环、tcpdump、攻击脚本；默认 Normal→Scan→Brute→DoS |
 | `web/index.html` / `web/multiclass.js` / `web/multiclass.css` | 交互式网页；旧 AE 页面移到 `web/anomaly.html` |
 | `lab/build_multiclass_dashboard_data.py` | 从 `results/vm_multiclass_gnn.json` 生成 `web/data/multiclass_dashboard.json`（含 per-budget 数据） |
-| `lab/serve_dashboard.py` | 本机 HTTP 服务；所有响应 `Cache-Control: no-store` |
+| `lab/serve_dashboard.py` | host 备用 HTTP 服务（当前已停用；VM 用 `python3 -m http.server`） |
+| victim8 `start_web_dashboard.sh` / `start_web_kiosk.sh` | VM 内启动 HTTP 服务与 Firefox 看板（XFCE autostart） |
 | `web/data/multiclass_live_state.json` | 最近一次 live campaign 的状态（当前为 4 窗完成状态） |
 | `lab/live_multiclass_state.pt` | 3-seed checkpoint，1.82 MB；`.gitignore` 忽略，可由训练脚本重建 |
 
@@ -180,7 +199,7 @@ Web 自动刷新验证：CDP 页面在 22:00 左右已有 3 窗（21:59 BruteFor
 4. **只有一个 live campaign**：victim8、同 lab/day、4 个窗口；不是跨环境/跨攻击类型/开放集泛化。四分类离线结果的 caveat（近可分、17 条 Brute、同 lab/day）同样适用。
 5. **模型与 scaler 仍用 target-normal**：不是跨域零样本；victim8 不在训练/scaler，但 target-normal scaler 来自 c6–c8 + victim2–7 的正常流量。
 6. **full-label 模型**：实时演示使用 100% 训练攻击标签，不是 1%/5% few-shot；few-shot 结果见 docs/75（二分类）/docs/73（四分类）。
-7. **网页在 host，不在 VM 屏幕**：victim8 仍运行旧 Tk 静态看板；要 VM 内全屏网页需安装浏览器/显示映射。旧 AE 页面在 `/anomaly.html`，仍是旧回放状态，不是实时。
+7. **网页面板在 victim8，但实时推理仍在 host**：monitor 需要 host 的 Python/PyG 环境；它只把 state scp 给 VM。VM 内 Firefox 已安装并打开看板；旧 Tk 静态看板进程还在后台（作为 fallback），不再作为主前台。旧 AE 页面 `/anomaly.html` 仍是旧回放状态，不是实时。
 8. **回放状态不会显示在实时页**：`mode=replay` / `live=false` 会被实时页拒绝并提示；实时页只接受 `mode=live` 状态。当前提交的 `multiclass_live_state.json` 是最近一次 live（已结束）状态，不是正在运行。
 9. **plan_label 仅用于演示核对**：来自 campaign schedule，模型输入完全不含标签；模型性能/告警不依赖它。
 10. **单 checkpoint**：`lab/live_multiclass_state.pt` 是 3-seed full-label 模型；训练脚本可重建。`.pt` 被 gitignore，不在仓库里。
@@ -202,17 +221,18 @@ cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-netwo
   --state web/data/multiclass_live_state.json \
   --campaign replay_victim8_attack
 
-# 3) 启动网页（本机 8765；--no-open 不自动打开浏览器）
-.venv/bin/python lab/serve_dashboard.py 8765 --no-open
+# 3) 网页已经由 victim8 的 HTTP 服务提供（http://192.168.64.17:8765/）
+#    如需重启 VM 内服务：在 victim8 运行 /home/debian/vm_dashboard/start_web_dashboard.sh
+#    host 备用：.venv/bin/python lab/serve_dashboard.py 8765 --no-open
 
-# 4) 真实 live campaign（约 4 分钟；会启动 victim8 抓包/攻击脚本和 normal8 正常循环）
+# 4) 真实 live campaign（约 4 分钟；默认会 scp 状态到 victim8）
 .venv/bin/python lab/run_live_multiclass_campaign.py
 
 # 可选：5 窗版本（末尾多一个 Normal 窗）
 .venv/bin/python lab/run_live_multiclass_campaign.py --tail-normal
 ```
 
-旧 AE 回放页：`http://127.0.0.1:8765/anomaly.html`  
+旧 AE 回放页：`http://192.168.64.17:8765/anomaly.html`  
 四分类测试数据重建：`.venv/bin/python lab/build_multiclass_dashboard_data.py`
 
 ---
@@ -231,6 +251,7 @@ cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-netwo
 | `lab/train_live_multiclass.py` | 训练/导出 3-seed live checkpoint |
 | `lab/live_monitor_multiclass.py` | 实时/回放/目录推理 monitor |
 | `lab/run_live_multiclass_campaign.py` | 4 分钟 live campaign 编排 |
+| victim8 `start_web_dashboard.sh` / `start_web_kiosk.sh` | VM 内 HTTP 服务 + Firefox kiosk |
 | `lab/live_multiclass_state.pt` | 3-seed checkpoint（gitignored） |
 | `lab/live_multiclass_schedule.json` | 最近 campaign 的时间表 |
 | `lab/build_multiclass_dashboard_data.py` | 测试数据生成器（增加 per-budget） |

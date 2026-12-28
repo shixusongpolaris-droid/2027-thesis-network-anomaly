@@ -1,4 +1,4 @@
-> **VM 状态（2026-12-28 22:05）**：用户已允许并重启全部 11 台 VM（UTM 运行中）。victim4/5/6/7/8 与旧 lab-victim 的 XFCE “Log out debian” 弹窗已用 Esc 关闭，看板可见；normal/attacker 是后端机，显示 LightDM 登录框属正常。四分类 **live campaign 已真实跑通**（4 窗全部预测正确，状态文件为已完成状态）；`http://127.0.0.1:8765/` 的 Web 看板由 host 的 `lab/serve_dashboard.py` 提供，旧 AE 页在 `/anomaly.html`。除非用户要求，不要停止/重启 VM。
+> **VM 状态（2026-12-28 22:25）**：用户已允许并重启全部 11 台 VM（UTM 运行中）。victim4/5/6/7/8 与旧 lab-victim 的 XFCE “Log out debian” 弹窗已用 Esc 关闭，看板可见；normal/attacker 是后端机，显示 LightDM 登录框属正常。四分类 **live campaign 已真实跑通**（4 窗全部预测正确，状态文件为已完成状态）。Web 看板与 **Firefox ESR 前台已搬进 victim8**：VM 内 `http://127.0.0.1:8765/`，宿主机 `http://192.168.64.17:8765/`；旧 AE 页 `/anomaly.html`。host 仍跑实时 monitor，并通过 `--push-state-remote` 把状态 scp 给 VM。host 的 `127.0.0.1:8765` 已停用。除非用户要求，不要停止/重启 VM。
 
 # 交接文档：换电脑后如何继续
 
