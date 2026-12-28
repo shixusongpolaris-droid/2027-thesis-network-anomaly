@@ -165,6 +165,8 @@ def main() -> None:
     ap.add_argument("--normal", default="192.168.64.18")
     ap.add_argument("--victim-iface", default="enp0s1")
     ap.add_argument("--tail-normal", action="store_true", help="append a 5th Normal window (5 min total)")
+    ap.add_argument("--attack-delay", type=float, default=2.0,
+                    help="seconds after each minute boundary before starting an attack; avoids tcpdump rotation bleed into the previous window")
     ap.add_argument("--tag", default=None, help="campaign name (default live_multiclass_YYYYMMDD_HHMM)")
     ap.add_argument("--state", default=str(REPO / "web" / "data" / "multiclass_live_state.json"))
     ap.add_argument("--push-state-remote",
@@ -225,7 +227,7 @@ def main() -> None:
     print("tcpdump remote:", tcpdump_remote, flush=True)
     for a, b, label, kind in segs:
         if kind:
-            print(f"  attack {label} at t0+{a}s: ssh debian@{args.attacker} {attack_cmd(args.attacker, kind, args.victim)}", flush=True)
+            print(f"  attack {label} at t0+{a}s+{args.attack_delay:g}s: ssh debian@{args.attacker} {attack_cmd(args.attacker, kind, args.victim)}", flush=True)
     print("=" * 78, flush=True)
     if args.dry_run:
         print("DRY RUN: no VM commands executed, no attacks started, no files written.", flush=True)
@@ -280,7 +282,7 @@ def main() -> None:
         print(f"capture started {datetime.datetime.now().isoformat(timespec='seconds')}; waiting for t0 ...", flush=True)
 
         for a, b, label, kind in segs:
-            wait_until(t0 + a)
+            wait_until(t0 + a + (args.attack_delay if kind else 0.0))
             if kind:
                 print("START", label, datetime.datetime.now().isoformat(timespec="seconds"), flush=True)
                 r = ssh(args.attacker, attack_cmd(args.attacker, kind, args.victim), timeout=90)

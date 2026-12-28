@@ -243,18 +243,27 @@
   function renderLive() {
     const data = state.live;
     const isReplayState = !!(data && (data.mode === "replay" || data.live === false));
+    const activeNoWindows = !!(data && !isReplayState && Array.isArray(data.windows) && data.windows.length === 0);
     const has = !!(data && Array.isArray(data.windows) && data.windows.length && !isReplayState);
     $("liveEmpty").classList.toggle("hidden", has);
     $("liveContent").classList.toggle("hidden", !has);
     if (!has) {
-      if (isReplayState) {
+      if (activeNoWindows) {
+        $("liveEmptyTitle").textContent = "实时采集已启动，等待第一个窗口";
+        $("liveToolbarState").textContent = "实时更新中 · 等待第一窗";
+        $("liveEmptyNote").innerHTML = `实时 monitor 已连接（campaign <code>${esc(data.campaign || "—")}</code>），正在等待第一个 1 分钟窗口完成并推理。通常约 1 分钟后出现第一条数据。`;
+        $("liveEmptyHint").textContent = "本页每 2 秒自动查询状态，不需要手动刷新。";
+      } else if (isReplayState) {
+        $("liveEmptyTitle").textContent = "当前为回放状态（非实时）";
         $("liveToolbarState").textContent = "当前为回放状态（非实时）";
         $("liveEmptyNote").innerHTML = `当前状态文件是 <code>mode=replay</code>（campaign ${esc(data.campaign || "—")}），不是实时采集。请启动实时流水线，或到「回放」查看离线结果。`;
         $("liveEmptyHint").textContent = "实时模式只接受 mode=live 的状态；回放数据不会显示在实时页，避免把回放误当成实时。";
       } else if (state.liveError) {
+        $("liveEmptyTitle").textContent = "读取实时状态失败";
         $("liveToolbarState").textContent = "连接失败";
         $("liveEmptyNote").innerHTML = `读取实时状态失败：<code>${esc(state.liveError)}</code>。`;
       } else {
+        $("liveEmptyTitle").textContent = "实时监测未启动";
         $("liveToolbarState").textContent = "等待实时采集";
         $("liveEmptyNote").innerHTML = `当前没有可用的实时状态文件 <code>web/data/multiclass_live_state.json</code>。启动四分类实时流水线后，本页会自动刷新，无需手动刷新浏览器。`;
         $("liveEmptyHint").textContent = "实时模式每 2 秒轮询一次；离线测试请在「留出测试」查看。当前页不会把静态测试结果伪装成实时。";
@@ -859,7 +868,8 @@
     bind();
     // Load both sources in parallel; default to LIVE only if a live state with windows exists.
     await Promise.allSettled([loadTestData(), fetchLive()]);
-    const hasLive = !!(state.live && state.live.mode !== "replay" && state.live.live !== false && Array.isArray(state.live.windows) && state.live.windows.length);
+    const hasLive = !!(state.live && state.live.mode !== "replay" && state.live.live !== false
+      && (state.live.status === "running" || (Array.isArray(state.live.windows) && state.live.windows.length)));
     state.tab = hasLive ? "live" : "test";
     setTab(state.tab);
     updateBudgetUI();
