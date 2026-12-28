@@ -276,7 +276,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 55-afterglow修复-当前窗口聚合规则候选.md
 │  ├─ 56-新机器盲测-victim4-候选规则通过.md
 │  ├─ 57-实时候选规则验证-高计数修正候选v2.md
-│  └─ 58-新机器盲测-victim5-v2通过但正常窗流量偏低.md
+│  ├─ 58-新机器盲测-victim5-v2通过但正常窗流量偏低.md
+│  └─ 59-v3告警后截断历史-离线因果回放失败.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
