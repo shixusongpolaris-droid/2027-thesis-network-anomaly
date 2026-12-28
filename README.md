@@ -281,7 +281,9 @@ CICIDS2017 清洗后标签：
 │  ├─ 60-VM看到密码页原因-light-locker锁屏修复.md
 │  ├─ 61-新机器盲测-victim6-高正常流量-v2失败.md
 │  ├─ 62-VM时间显示21点多-时区PST与旧clone看板状态.md
-│  └─ 63-新机器盲测-victim7-v2.1通过但边界很窄.md
+│  ├─ 63-新机器盲测-victim7-v2.1通过但边界很窄.md
+│  ├─ 64-异常检测冻结-v2.1-未解决问题清单.md
+│  └─ 65-下一阶段-外部数据训练与VM多分类-数据统一计划.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
