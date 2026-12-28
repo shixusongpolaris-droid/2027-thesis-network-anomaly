@@ -1,0 +1,6426 @@
+{
+ "meta": {
+  "script": "lab/vgae_multihost_ablation.py",
+  "created": "2026-12-28 17:25:42",
+  "victim": "victim7",
+  "protocol": "ext-30min: 20 train / 10 cal chronological; first window of the attack campaign skipped; threshold=max(cal); no n-rule in VGAE; 3 seeds; target-only (no CICIDS pretrain)",
+  "normal_tag": "new_machine7_multi_normal",
+  "campaigns": [
+   "new_machine7_multi_attack"
+  ],
+  "ignored_campaigns": [
+   "new_machine7_attack",
+   "new_machine7_attack_ab",
+   "new_machine7_attack_slow"
+  ],
+  "ignored_note": "old single-host-normal victim6 campaigns are not loaded; only the explicit multi-host campaign is used",
+  "modes": [
+   "full_hetero",
+   "homogeneous",
+   "no_service",
+   "no_host"
+  ],
+  "seeds": [
+   42,
+   2027,
+   3407
+  ],
+  "epochs": 200,
+  "script_sha256": "02a6b90be2b5e27e7d0bc608ebae731428ec328b57abf095c4bacd415e99b999",
+  "proto_sha256": "0005553020406578fc5a523755c1cf57a02731f47697df7230f9f6888583781a",
+  "ablation_sha256": "fdc96e6aa280055ef94a737bbb29e0ca51e4180e4f37f6b86c9903b227ed7e3d"
+ },
+ "victim": "victim7",
+ "split": {
+  "n_normal_windows_loaded": 30,
+  "n_normal_windows_used": 30,
+  "n_train": 20,
+  "n_cal": 10,
+  "dropped_edge_windows": [],
+  "dropped_middle_windows": [],
+  "policy": "chronological; first n_train train, last n_cal calibration; no shuffling; no concatenation with 10-min capture",
+  "n_normal_windows_raw": 31,
+  "min_normal_flows_filter": 60,
+  "dropped_low_flow_windows": [
+   [
+    "2026-12-28 17:13",
+    48
+   ]
+  ],
+  "span_min": 29.0,
+  "total_flows": 10029
+ },
+ "campaign_windows": {
+  "new_machine7_multi_attack": [
+   "2026-12-28 17:14",
+   "2026-12-28 17:15",
+   "2026-12-28 17:16",
+   "2026-12-28 17:17",
+   "2026-12-28 17:18",
+   "2026-12-28 17:19"
+  ]
+ },
+ "train_windows": [
+  "2026-12-28 16:43",
+  "2026-12-28 16:44",
+  "2026-12-28 16:45",
+  "2026-12-28 16:46",
+  "2026-12-28 16:47",
+  "2026-12-28 16:48",
+  "2026-12-28 16:49",
+  "2026-12-28 16:50",
+  "2026-12-28 16:51",
+  "2026-12-28 16:52",
+  "2026-12-28 16:53",
+  "2026-12-28 16:54",
+  "2026-12-28 16:55",
+  "2026-12-28 16:56",
+  "2026-12-28 16:57",
+  "2026-12-28 16:58",
+  "2026-12-28 16:59",
+  "2026-12-28 17:00",
+  "2026-12-28 17:01",
+  "2026-12-28 17:02"
+ ],
+ "cal_windows": [
+  "2026-12-28 17:03",
+  "2026-12-28 17:04",
+  "2026-12-28 17:05",
+  "2026-12-28 17:06",
+  "2026-12-28 17:07",
+  "2026-12-28 17:08",
+  "2026-12-28 17:09",
+  "2026-12-28 17:10",
+  "2026-12-28 17:11",
+  "2026-12-28 17:12"
+ ],
+ "reference_sets": {
+  "train_source_hosts": [
+   "192.168.64.10",
+   "192.168.64.14",
+   "192.168.64.15",
+   "192.168.64.16",
+   "192.168.64.18",
+   "192.168.64.3"
+  ],
+  "train_all_hosts": [
+   "192.168.64.1",
+   "192.168.64.10",
+   "192.168.64.14",
+   "192.168.64.15",
+   "192.168.64.16",
+   "192.168.64.18",
+   "192.168.64.3"
+  ],
+  "train_plus_cal_source_hosts": [
+   "192.168.64.10",
+   "192.168.64.14",
+   "192.168.64.15",
+   "192.168.64.16",
+   "192.168.64.18",
+   "192.168.64.3"
+  ],
+  "note": "IPs are used only for evaluation baselines, never as model features."
+ },
+ "baselines": {
+  "n": {
+   "threshold": 355.0,
+   "cal_values": [
+    305.0,
+    348.0,
+    344.0,
+    355.0,
+    306.0,
+    323.0,
+    348.0,
+    351.0,
+    340.0,
+    311.0
+   ],
+   "cal_max": 355.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 3,
+    "fp": 0,
+    "fn": 0,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 2,
+     "recall": 1.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 1,
+     "recall": 1.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 1,
+     "recall": 1.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 221.0,
+     "threshold": 355.0,
+     "margin": -134.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 336.0,
+     "threshold": 355.0,
+     "margin": -19.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 1314.0,
+     "threshold": 355.0,
+     "margin": 959.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 362.0,
+     "threshold": 355.0,
+     "margin": 7.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 3309.0,
+     "threshold": 355.0,
+     "margin": 2954.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 343.0,
+     "threshold": 355.0,
+     "margin": -12.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 221.0,
+     "threshold": 355.0,
+     "margin": -134.0,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  },
+  "n_hosts": {
+   "threshold": 6.0,
+   "cal_values": [
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0,
+    6.0
+   ],
+   "cal_max": 6.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 7.0,
+     "threshold": 6.0,
+     "margin": 1.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 6.0,
+     "threshold": 6.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 6.0,
+     "threshold": 6.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 6.0,
+     "threshold": 6.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 6.0,
+     "threshold": 6.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 6.0,
+     "threshold": 6.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 7.0,
+     "threshold": 6.0,
+     "margin": 1.0,
+     "alert": true,
+     "attack": false
+    }
+   ]
+  },
+  "n_src_hosts": {
+   "threshold": 5.0,
+   "cal_values": [
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0,
+    5.0
+   ],
+   "cal_max": 5.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 6.0,
+     "threshold": 5.0,
+     "margin": 1.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 5.0,
+     "threshold": 5.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 5.0,
+     "threshold": 5.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 5.0,
+     "threshold": 5.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 5.0,
+     "threshold": 5.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 5.0,
+     "threshold": 5.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 6.0,
+     "threshold": 5.0,
+     "margin": 1.0,
+     "alert": true,
+     "attack": false
+    }
+   ]
+  },
+  "n_new_src_hosts": {
+   "threshold": 0.0,
+   "cal_values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_max": 0.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  },
+  "n_new_src_hosts_allnormal": {
+   "threshold": 0.0,
+   "cal_values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_max": 0.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  },
+  "n_new_hosts": {
+   "threshold": 0.0,
+   "cal_values": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_max": 0.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 0,
+    "fp": 0,
+    "fn": 3,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 0.0,
+     "threshold": 0.0,
+     "margin": 0.0,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  },
+  "n_services": {
+   "threshold": 4.0,
+   "cal_values": [
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0,
+    4.0
+   ],
+   "cal_max": 4.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 2,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 1,
+     "recall": 0.5
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 10.0,
+     "threshold": 4.0,
+     "margin": 6.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 4.0,
+     "threshold": 4.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 1026.0,
+     "threshold": 4.0,
+     "margin": 1022.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 4.0,
+     "threshold": 4.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 4.0,
+     "threshold": 4.0,
+     "margin": 0.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 4.0,
+     "threshold": 4.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 10.0,
+     "threshold": 4.0,
+     "margin": 6.0,
+     "alert": true,
+     "attack": false
+    }
+   ]
+  },
+  "port22_flows": {
+   "threshold": 31.0,
+   "cal_values": [
+    27.0,
+    30.0,
+    30.0,
+    31.0,
+    27.0,
+    28.0,
+    30.0,
+    30.0,
+    30.0,
+    28.0
+   ],
+   "cal_max": 31.0,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    },
+    "new_machine7_multi_attack": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    }
+   },
+   "pooled": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 2,
+    "tn": 2
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 1,
+     "recall": 0.5
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 1,
+     "recall": 1.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 19.0,
+     "threshold": 31.0,
+     "margin": -12.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 29.0,
+     "threshold": 31.0,
+     "margin": -2.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 26.0,
+     "threshold": 31.0,
+     "margin": -5.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 47.0,
+     "threshold": 31.0,
+     "margin": 16.0,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 28.0,
+     "threshold": 31.0,
+     "margin": -3.0,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 31.0,
+     "threshold": 31.0,
+     "margin": 0.0,
+     "alert": false
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 19.0,
+     "threshold": 31.0,
+     "margin": -12.0,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  },
+  "port22_share": {
+   "threshold": 0.090032,
+   "cal_values": [
+    0.088525,
+    0.086207,
+    0.087209,
+    0.087324,
+    0.088235,
+    0.086687,
+    0.086207,
+    0.08547,
+    0.088235,
+    0.090032
+   ],
+   "cal_max": 0.090032,
+   "counts_by_campaign": {
+    "pooled": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 2,
+     "tn": 1
+    },
+    "new_machine7_multi_attack": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 2,
+     "tn": 1
+    }
+   },
+   "pooled": {
+    "tp": 1,
+    "fp": 1,
+    "fn": 2,
+    "tn": 1
+   },
+   "recall_by_type": {
+    "Scan": {
+     "windows": 2,
+     "alerts": 1,
+     "recall": 0.5
+    },
+    "DoS": {
+     "windows": 1,
+     "alerts": 0,
+     "recall": 0.0
+    },
+    "BruteForce": {
+     "windows": 1,
+     "alerts": 1,
+     "recall": 1.0
+    }
+   },
+   "rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 0,
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": true,
+     "n": 221,
+     "n_hosts": 7,
+     "n_src_hosts": 6,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 10,
+     "port22_flows": 19,
+     "port22_share": 0.08597285067873303,
+     "value": 0.085973,
+     "threshold": 0.090032,
+     "margin": -0.004059,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 1,
+     "window": "2026-12-28 17:15",
+     "time": "17:15",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 336,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 29,
+     "port22_share": 0.08630952380952381,
+     "value": 0.08631,
+     "threshold": 0.090032,
+     "margin": -0.003723,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 2,
+     "window": "2026-12-28 17:16",
+     "time": "17:16",
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "n": 1314,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 1026,
+     "port22_flows": 26,
+     "port22_share": 0.0197869101978691,
+     "value": 0.019787,
+     "threshold": 0.090032,
+     "margin": -0.070245,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 3,
+     "window": "2026-12-28 17:17",
+     "time": "17:17",
+     "attack": true,
+     "attack_types": [
+      1,
+      3
+     ],
+     "warmup_skipped": false,
+     "n": 362,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 47,
+     "port22_share": 0.1298342541436464,
+     "value": 0.129834,
+     "threshold": 0.090032,
+     "margin": 0.039802,
+     "alert": true
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 4,
+     "window": "2026-12-28 17:18",
+     "time": "17:18",
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "n": 3309,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 28,
+     "port22_share": 0.008461770927772741,
+     "value": 0.008462,
+     "threshold": 0.090032,
+     "margin": -0.08157,
+     "alert": false
+    },
+    {
+     "campaign": "new_machine7_multi_attack",
+     "campaign_window_i": 5,
+     "window": "2026-12-28 17:19",
+     "time": "17:19",
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "n": 343,
+     "n_hosts": 6,
+     "n_src_hosts": 5,
+     "n_new_src_hosts": 0,
+     "n_new_src_hosts_allnormal": 0,
+     "n_new_hosts": 0,
+     "n_services": 4,
+     "port22_flows": 31,
+     "port22_share": 0.09037900874635568,
+     "value": 0.090379,
+     "threshold": 0.090032,
+     "margin": 0.000347,
+     "alert": true
+    }
+   ],
+   "warmup_rows": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "value": 0.085973,
+     "threshold": 0.090032,
+     "margin": -0.004059,
+     "alert": false,
+     "attack": false
+    }
+   ]
+  }
+ },
+ "modes": {
+  "full_hetero": {
+   "mode": "full_hetero",
+   "description": "full hetero: flow+host+service; 4 canonical relations with original weights (0.15/0.15/0.50/0.20).",
+   "config": {
+    "node_types": [
+     "flow",
+     "host",
+     "service"
+    ],
+    "in_dims": {
+     "flow": 99,
+     "host": 8,
+     "service": 2
+    },
+    "relations": [
+     {
+      "name": "flow_from_host",
+      "src": "flow",
+      "dst": "host",
+      "struct_weight": 0.15
+     },
+     {
+      "name": "flow_to_host",
+      "src": "flow",
+      "dst": "host",
+      "struct_weight": 0.15
+     },
+     {
+      "name": "flow_uses",
+      "src": "flow",
+      "dst": "service",
+      "struct_weight": 0.5
+     },
+     {
+      "name": "host_talks_to",
+      "src": "host",
+      "dst": "host",
+      "struct_weight": 0.2
+     }
+    ],
+    "feature_weights": {
+     "flow": 1.0,
+     "host": 0.25,
+     "service": 0.25
+    },
+    "hidden": 64,
+    "latent": 24,
+    "layers": 2,
+    "epochs": 200,
+    "seeds": [
+     42,
+     2027,
+     3407
+    ],
+    "node_mask": 0.2,
+    "feat_mask": 0.15,
+    "edge_drop": 0.2,
+    "kl_weight": 0.1,
+    "neg_k_train": 1,
+    "neg_k_score": 2,
+    "threshold_rule": "max(cal graph structure scores) per seed; raw score, 0 cal alerts by construction",
+    "warmup": "first window of each campaign skipped",
+    "no_n_rule": true,
+    "no_raw_ip_feature": true,
+    "no_service_host_feature_leak_guard": null,
+    "homogeneous_padding": null,
+    "flow_feature_note": "99-dim flow features include 23 temporal ss/ds/sd/sh history features; no_service/no_host remove graph nodes/edges only, not these flow features"
+   },
+   "per_seed": [
+    {
+     "seed": 42,
+     "threshold": 0.168925,
+     "cal_scores": [
+      0.162439,
+      0.163497,
+      0.161105,
+      0.164162,
+      0.161897,
+      0.164653,
+      0.163486,
+      0.168925,
+      0.166315,
+      0.168024
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 5.5885,
+       "feat": 1.6294,
+       "struct": 1.0108,
+       "kl": 29.4826
+      },
+      {
+       "epoch": 50,
+       "loss": 1.3769,
+       "feat": 0.5515,
+       "struct": 0.4652,
+       "kl": 3.6026
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1453,
+       "feat": 0.3877,
+       "struct": 0.3483,
+       "kl": 4.094
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0831,
+       "feat": 0.3297,
+       "struct": 0.344,
+       "kl": 4.095
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9933,
+       "feat": 0.2931,
+       "struct": 0.2985,
+       "kl": 4.0167
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.271374,
+       "struct_by_rel": {
+        "flow_from_host": 0.667061,
+        "flow_to_host": 0.173094,
+        "flow_uses": 0.18714,
+        "host_talks_to": 0.258903
+       },
+       "threshold": 0.168925,
+       "margin": 0.102448,
+       "score_struct": 0.271374,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.163381,
+       "struct_by_rel": {
+        "flow_from_host": 0.638585,
+        "flow_to_host": 0.030966,
+        "flow_uses": 0.11893,
+        "host_talks_to": 0.017418
+       },
+       "threshold": 0.168925,
+       "margin": -0.005544,
+       "score_struct": 0.163381,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.640101,
+       "struct_by_rel": {
+        "flow_from_host": 0.762483,
+        "flow_to_host": 0.838282,
+        "flow_uses": 0.744767,
+        "host_talks_to": 0.138016
+       },
+       "threshold": 0.168925,
+       "margin": 0.471176,
+       "score_struct": 0.640101,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.169479,
+       "struct_by_rel": {
+        "flow_from_host": 0.64535,
+        "flow_to_host": 0.032327,
+        "flow_uses": 0.129013,
+        "host_talks_to": 0.016608
+       },
+       "threshold": 0.168925,
+       "margin": 0.000554,
+       "score_struct": 0.169479,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.469152,
+       "struct_by_rel": {
+        "flow_from_host": 0.587331,
+        "flow_to_host": 0.308734,
+        "flow_uses": 0.645221,
+        "host_talks_to": 0.060662
+       },
+       "threshold": 0.168925,
+       "margin": 0.300227,
+       "score_struct": 0.469152,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.164063,
+       "struct_by_rel": {
+        "flow_from_host": 0.644503,
+        "flow_to_host": 0.027556,
+        "flow_uses": 0.120866,
+        "host_talks_to": 0.014103
+       },
+       "threshold": 0.168925,
+       "margin": -0.004863,
+       "score_struct": 0.164063,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 2027,
+     "threshold": 0.176748,
+     "cal_scores": [
+      0.167374,
+      0.170165,
+      0.168407,
+      0.1723,
+      0.16876,
+      0.171656,
+      0.171818,
+      0.176748,
+      0.175777,
+      0.174604
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 5.2361,
+       "feat": 1.7062,
+       "struct": 1.0046,
+       "kl": 25.2529
+      },
+      {
+       "epoch": 50,
+       "loss": 1.3478,
+       "feat": 0.5311,
+       "struct": 0.4524,
+       "kl": 3.6426
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1772,
+       "feat": 0.4256,
+       "struct": 0.3551,
+       "kl": 3.965
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0565,
+       "feat": 0.3293,
+       "struct": 0.3199,
+       "kl": 4.0729
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9898,
+       "feat": 0.2987,
+       "struct": 0.2861,
+       "kl": 4.0491
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.283282,
+       "struct_by_rel": {
+        "flow_from_host": 0.667627,
+        "flow_to_host": 0.148155,
+        "flow_uses": 0.205377,
+        "host_talks_to": 0.291133
+       },
+       "threshold": 0.176748,
+       "margin": 0.106535,
+       "score_struct": 0.283282,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.167792,
+       "struct_by_rel": {
+        "flow_from_host": 0.642695,
+        "flow_to_host": 0.035119,
+        "flow_uses": 0.122079,
+        "host_talks_to": 0.025402
+       },
+       "threshold": 0.176748,
+       "margin": -0.008956,
+       "score_struct": 0.167792,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.879369,
+       "struct_by_rel": {
+        "flow_from_host": 0.731982,
+        "flow_to_host": 0.573232,
+        "flow_uses": 1.346154,
+        "host_talks_to": 0.052549
+       },
+       "threshold": 0.176748,
+       "margin": 0.702621,
+       "score_struct": 0.879369,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.172371,
+       "struct_by_rel": {
+        "flow_from_host": 0.647707,
+        "flow_to_host": 0.034942,
+        "flow_uses": 0.129378,
+        "host_talks_to": 0.026426
+       },
+       "threshold": 0.176748,
+       "margin": -0.004376,
+       "score_struct": 0.172371,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.437447,
+       "struct_by_rel": {
+        "flow_from_host": 0.67967,
+        "flow_to_host": 0.389512,
+        "flow_uses": 0.524437,
+        "host_talks_to": 0.074256
+       },
+       "threshold": 0.176748,
+       "margin": 0.260699,
+       "score_struct": 0.437447,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.166529,
+       "struct_by_rel": {
+        "flow_from_host": 0.644187,
+        "flow_to_host": 0.03433,
+        "flow_uses": 0.119158,
+        "host_talks_to": 0.025861
+       },
+       "threshold": 0.176748,
+       "margin": -0.010219,
+       "score_struct": 0.166529,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 3407,
+     "threshold": 0.170969,
+     "cal_scores": [
+      0.162928,
+      0.165528,
+      0.164374,
+      0.167855,
+      0.163483,
+      0.164497,
+      0.166115,
+      0.169702,
+      0.170969,
+      0.167436
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 4.9061,
+       "feat": 1.5581,
+       "struct": 0.9281,
+       "kl": 24.1996
+      },
+      {
+       "epoch": 50,
+       "loss": 1.3396,
+       "feat": 0.4916,
+       "struct": 0.4539,
+       "kl": 3.9411
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1699,
+       "feat": 0.3911,
+       "struct": 0.3654,
+       "kl": 4.1348
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0338,
+       "feat": 0.3209,
+       "struct": 0.3264,
+       "kl": 3.8649
+      },
+      {
+       "epoch": 200,
+       "loss": 1.0393,
+       "feat": 0.3111,
+       "struct": 0.3196,
+       "kl": 4.0848
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.289633,
+       "struct_by_rel": {
+        "flow_from_host": 0.673313,
+        "flow_to_host": 0.172213,
+        "flow_uses": 0.200433,
+        "host_talks_to": 0.312938
+       },
+       "threshold": 0.170969,
+       "margin": 0.118664,
+       "score_struct": 0.289633,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.166021,
+       "struct_by_rel": {
+        "flow_from_host": 0.644249,
+        "flow_to_host": 0.036028,
+        "flow_uses": 0.11941,
+        "host_talks_to": 0.021375
+       },
+       "threshold": 0.170969,
+       "margin": -0.004947,
+       "score_struct": 0.166021,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.589741,
+       "struct_by_rel": {
+        "flow_from_host": 0.757357,
+        "flow_to_host": 0.667087,
+        "flow_uses": 0.728286,
+        "host_talks_to": 0.059656
+       },
+       "threshold": 0.170969,
+       "margin": 0.418772,
+       "score_struct": 0.589741,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.17215,
+       "struct_by_rel": {
+        "flow_from_host": 0.647857,
+        "flow_to_host": 0.035373,
+        "flow_uses": 0.131174,
+        "host_talks_to": 0.020392
+       },
+       "threshold": 0.170969,
+       "margin": 0.001181,
+       "score_struct": 0.17215,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.434119,
+       "struct_by_rel": {
+        "flow_from_host": 0.636359,
+        "flow_to_host": 0.157092,
+        "flow_uses": 0.616151,
+        "host_talks_to": 0.03513
+       },
+       "threshold": 0.170969,
+       "margin": 0.263151,
+       "score_struct": 0.434119,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.161822,
+       "struct_by_rel": {
+        "flow_from_host": 0.645252,
+        "flow_to_host": 0.033742,
+        "flow_uses": 0.112499,
+        "host_talks_to": 0.018619
+       },
+       "threshold": 0.170969,
+       "margin": -0.009146,
+       "score_struct": 0.161822,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    }
+   ],
+   "majority": {
+    "rows": [
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 0,
+      "window": "2026-12-28 17:14",
+      "time": "17:14",
+      "n": 221,
+      "n_hosts": 7,
+      "n_src_hosts": 6,
+      "n_services": 10,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "struct": 0.271374,
+      "struct_by_rel": {
+       "flow_from_host": 0.667061,
+       "flow_to_host": 0.173094,
+       "flow_uses": 0.18714,
+       "host_talks_to": 0.258903
+      },
+      "threshold": 0.168925,
+      "margin": 0.102448,
+      "score_struct": 0.271374,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.2814296666666667,
+      "score_struct_std": 0.007568404690260383
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 1,
+      "window": "2026-12-28 17:15",
+      "time": "17:15",
+      "n": 336,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.163381,
+      "struct_by_rel": {
+       "flow_from_host": 0.638585,
+       "flow_to_host": 0.030966,
+       "flow_uses": 0.11893,
+       "host_talks_to": 0.017418
+      },
+      "threshold": 0.168925,
+      "margin": -0.005544,
+      "score_struct": 0.163381,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.16573133333333334,
+      "score_struct_std": 0.0018123944260440533
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 2,
+      "window": "2026-12-28 17:16",
+      "time": "17:16",
+      "n": 1314,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "struct": 0.640101,
+      "struct_by_rel": {
+       "flow_from_host": 0.762483,
+       "flow_to_host": 0.838282,
+       "flow_uses": 0.744767,
+       "host_talks_to": 0.138016
+      },
+      "threshold": 0.168925,
+      "margin": 0.471176,
+      "score_struct": 0.640101,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.7030703333333334,
+      "score_struct_std": 0.12634594651546557
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 3,
+      "window": "2026-12-28 17:17",
+      "time": "17:17",
+      "n": 362,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       1,
+       3
+      ],
+      "warmup_skipped": false,
+      "struct": 0.169479,
+      "struct_by_rel": {
+       "flow_from_host": 0.64535,
+       "flow_to_host": 0.032327,
+       "flow_uses": 0.129013,
+       "host_talks_to": 0.016608
+      },
+      "threshold": 0.168925,
+      "margin": 0.000554,
+      "score_struct": 0.169479,
+      "alert_struct": true,
+      "votes_struct": 2,
+      "score_struct_mean": 0.17133333333333334,
+      "score_struct_std": 0.0013143120718544093
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 4,
+      "window": "2026-12-28 17:18",
+      "time": "17:18",
+      "n": 3309,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "struct": 0.469152,
+      "struct_by_rel": {
+       "flow_from_host": 0.587331,
+       "flow_to_host": 0.308734,
+       "flow_uses": 0.645221,
+       "host_talks_to": 0.060662
+      },
+      "threshold": 0.168925,
+      "margin": 0.300227,
+      "score_struct": 0.469152,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.44690599999999997,
+      "score_struct_std": 0.01578886280473256
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 5,
+      "window": "2026-12-28 17:19",
+      "time": "17:19",
+      "n": 343,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.164063,
+      "struct_by_rel": {
+       "flow_from_host": 0.644503,
+       "flow_to_host": 0.027556,
+       "flow_uses": 0.120866,
+       "host_talks_to": 0.014103
+      },
+      "threshold": 0.168925,
+      "margin": -0.004863,
+      "score_struct": 0.164063,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.164138,
+      "score_struct_std": 0.0019223563665460228
+     }
+    ],
+    "counts_by_campaign": {
+     "pooled": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "new_machine7_multi_attack": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     }
+    },
+    "recall_by_type": {
+     "Scan": {
+      "windows": 2,
+      "alerts": 2,
+      "recall": 1.0
+     },
+     "DoS": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     },
+     "BruteForce": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     }
+    },
+    "auc_3seed_mean": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    }
+   },
+   "warmup": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "n": 221,
+     "attack": false,
+     "struct_votes": 3,
+     "alert_struct_majority": true,
+     "per_seed": [
+      {
+       "seed": 42,
+       "struct": 0.271374,
+       "alert": true
+      },
+      {
+       "seed": 2027,
+       "struct": 0.283282,
+       "alert": true
+      },
+      {
+       "seed": 3407,
+       "struct": 0.289633,
+       "alert": true
+      }
+     ]
+    }
+   ],
+   "elapsed_sec": 140.68
+  },
+  "homogeneous": {
+   "mode": "homogeneous",
+   "description": "flow+host+service collapsed into one node type; host/service zero-padded to 99; all canonical relations collapsed into one edge type.",
+   "config": {
+    "node_types": [
+     "node"
+    ],
+    "in_dims": {
+     "node": 99
+    },
+    "relations": [
+     {
+      "name": "edge",
+      "src": "node",
+      "dst": "node",
+      "struct_weight": 1.0
+     }
+    ],
+    "feature_weights": {
+     "node": 1.0
+    },
+    "hidden": 64,
+    "latent": 24,
+    "layers": 2,
+    "epochs": 200,
+    "seeds": [
+     42,
+     2027,
+     3407
+    ],
+    "node_mask": 0.2,
+    "feat_mask": 0.15,
+    "edge_drop": 0.2,
+    "kl_weight": 0.1,
+    "neg_k_train": 1,
+    "neg_k_score": 2,
+    "threshold_rule": "max(cal graph structure scores) per seed; raw score, 0 cal alerts by construction",
+    "warmup": "first window of each campaign skipped",
+    "no_n_rule": true,
+    "no_raw_ip_feature": true,
+    "no_service_host_feature_leak_guard": null,
+    "homogeneous_padding": "host(8), service(2) zero-padded to 99",
+    "flow_feature_note": "99-dim flow features include 23 temporal ss/ds/sd/sh history features; no_service/no_host remove graph nodes/edges only, not these flow features"
+   },
+   "per_seed": [
+    {
+     "seed": 42,
+     "threshold": 0.076296,
+     "cal_scores": [
+      0.075557,
+      0.061829,
+      0.059812,
+      0.059615,
+      0.07502,
+      0.069693,
+      0.061775,
+      0.068513,
+      0.060183,
+      0.076296
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 3.7646,
+       "feat": 0.9663,
+       "struct": 0.8765,
+       "kl": 19.2183
+      },
+      {
+       "epoch": 50,
+       "loss": 1.1153,
+       "feat": 0.5325,
+       "struct": 0.2238,
+       "kl": 3.59
+      },
+      {
+       "epoch": 100,
+       "loss": 0.9705,
+       "feat": 0.4431,
+       "struct": 0.1779,
+       "kl": 3.4943
+      },
+      {
+       "epoch": 150,
+       "loss": 0.9235,
+       "feat": 0.3987,
+       "struct": 0.1698,
+       "kl": 3.5507
+      },
+      {
+       "epoch": 200,
+       "loss": 0.8745,
+       "feat": 0.3542,
+       "struct": 0.1682,
+       "kl": 3.5209
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.114563,
+       "struct_by_rel": {
+        "edge": 0.114563
+       },
+       "threshold": 0.076296,
+       "margin": 0.038267,
+       "score_struct": 0.114563,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.066495,
+       "struct_by_rel": {
+        "edge": 0.066495
+       },
+       "threshold": 0.076296,
+       "margin": -0.009801,
+       "score_struct": 0.066495,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.636965,
+       "struct_by_rel": {
+        "edge": 0.636965
+       },
+       "threshold": 0.076296,
+       "margin": 0.560669,
+       "score_struct": 0.636965,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.064038,
+       "struct_by_rel": {
+        "edge": 0.064038
+       },
+       "threshold": 0.076296,
+       "margin": -0.012258,
+       "score_struct": 0.064038,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.649373,
+       "struct_by_rel": {
+        "edge": 0.649373
+       },
+       "threshold": 0.076296,
+       "margin": 0.573078,
+       "score_struct": 0.649373,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.075141,
+       "struct_by_rel": {
+        "edge": 0.075141
+       },
+       "threshold": 0.076296,
+       "margin": -0.001155,
+       "score_struct": 0.075141,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 0.6666666666666666,
+      "ap": 0.8666666666666667
+     }
+    },
+    {
+     "seed": 2027,
+     "threshold": 0.080162,
+     "cal_scores": [
+      0.080162,
+      0.068288,
+      0.065302,
+      0.064092,
+      0.077248,
+      0.072588,
+      0.064014,
+      0.06857,
+      0.060884,
+      0.074271
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 6.0914,
+       "feat": 1.1035,
+       "struct": 1.2093,
+       "kl": 37.7858
+      },
+      {
+       "epoch": 50,
+       "loss": 1.1333,
+       "feat": 0.5623,
+       "struct": 0.2162,
+       "kl": 3.5476
+      },
+      {
+       "epoch": 100,
+       "loss": 0.9825,
+       "feat": 0.4576,
+       "struct": 0.1728,
+       "kl": 3.5205
+      },
+      {
+       "epoch": 150,
+       "loss": 0.9222,
+       "feat": 0.3948,
+       "struct": 0.1852,
+       "kl": 3.4215
+      },
+      {
+       "epoch": 200,
+       "loss": 0.8811,
+       "feat": 0.3555,
+       "struct": 0.1778,
+       "kl": 3.4782
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.11166,
+       "struct_by_rel": {
+        "edge": 0.11166
+       },
+       "threshold": 0.080162,
+       "margin": 0.031498,
+       "score_struct": 0.11166,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.072744,
+       "struct_by_rel": {
+        "edge": 0.072744
+       },
+       "threshold": 0.080162,
+       "margin": -0.007418,
+       "score_struct": 0.072744,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.497212,
+       "struct_by_rel": {
+        "edge": 0.497212
+       },
+       "threshold": 0.080162,
+       "margin": 0.41705,
+       "score_struct": 0.497212,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.072027,
+       "struct_by_rel": {
+        "edge": 0.072027
+       },
+       "threshold": 0.080162,
+       "margin": -0.008135,
+       "score_struct": 0.072027,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.646321,
+       "struct_by_rel": {
+        "edge": 0.646321
+       },
+       "threshold": 0.080162,
+       "margin": 0.566159,
+       "score_struct": 0.646321,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.073264,
+       "struct_by_rel": {
+        "edge": 0.073264
+       },
+       "threshold": 0.080162,
+       "margin": -0.006899,
+       "score_struct": 0.073264,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 0.6666666666666666,
+      "ap": 0.8666666666666667
+     }
+    },
+    {
+     "seed": 3407,
+     "threshold": 0.089148,
+     "cal_scores": [
+      0.087465,
+      0.073402,
+      0.071597,
+      0.071872,
+      0.089148,
+      0.081722,
+      0.074858,
+      0.080025,
+      0.072106,
+      0.088522
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 4.8191,
+       "feat": 1.0406,
+       "struct": 0.9942,
+       "kl": 27.8427
+      },
+      {
+       "epoch": 50,
+       "loss": 1.1186,
+       "feat": 0.541,
+       "struct": 0.216,
+       "kl": 3.6153
+      },
+      {
+       "epoch": 100,
+       "loss": 0.9731,
+       "feat": 0.4436,
+       "struct": 0.1826,
+       "kl": 3.4689
+      },
+      {
+       "epoch": 150,
+       "loss": 0.9149,
+       "feat": 0.3985,
+       "struct": 0.1682,
+       "kl": 3.4818
+      },
+      {
+       "epoch": 200,
+       "loss": 0.8698,
+       "feat": 0.3574,
+       "struct": 0.164,
+       "kl": 3.4851
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.11985,
+       "struct_by_rel": {
+        "edge": 0.11985
+       },
+       "threshold": 0.089148,
+       "margin": 0.030702,
+       "score_struct": 0.11985,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.074747,
+       "struct_by_rel": {
+        "edge": 0.074747
+       },
+       "threshold": 0.089148,
+       "margin": -0.014401,
+       "score_struct": 0.074747,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.861805,
+       "struct_by_rel": {
+        "edge": 0.861805
+       },
+       "threshold": 0.089148,
+       "margin": 0.772657,
+       "score_struct": 0.861805,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.071625,
+       "struct_by_rel": {
+        "edge": 0.071625
+       },
+       "threshold": 0.089148,
+       "margin": -0.017523,
+       "score_struct": 0.071625,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.501126,
+       "struct_by_rel": {
+        "edge": 0.501126
+       },
+       "threshold": 0.089148,
+       "margin": 0.411978,
+       "score_struct": 0.501126,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.08142,
+       "struct_by_rel": {
+        "edge": 0.08142
+       },
+       "threshold": 0.089148,
+       "margin": -0.007728,
+       "score_struct": 0.08142,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 0.6666666666666666,
+      "ap": 0.8666666666666667
+     }
+    }
+   ],
+   "majority": {
+    "rows": [
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 0,
+      "window": "2026-12-28 17:14",
+      "time": "17:14",
+      "n": 221,
+      "n_hosts": 7,
+      "n_src_hosts": 6,
+      "n_services": 10,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "struct": 0.114563,
+      "struct_by_rel": {
+       "edge": 0.114563
+      },
+      "threshold": 0.076296,
+      "margin": 0.038267,
+      "score_struct": 0.114563,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.11535766666666668,
+      "score_struct_std": 0.0033904420885122874
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 1,
+      "window": "2026-12-28 17:15",
+      "time": "17:15",
+      "n": 336,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.066495,
+      "struct_by_rel": {
+       "edge": 0.066495
+      },
+      "threshold": 0.076296,
+      "margin": -0.009801,
+      "score_struct": 0.066495,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.07132866666666667,
+      "score_struct_std": 0.0035143754621395937
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 2,
+      "window": "2026-12-28 17:16",
+      "time": "17:16",
+      "n": 1314,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "struct": 0.636965,
+      "struct_by_rel": {
+       "edge": 0.636965
+      },
+      "threshold": 0.076296,
+      "margin": 0.560669,
+      "score_struct": 0.636965,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.6653273333333334,
+      "score_struct_std": 0.15018950335344863
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 3,
+      "window": "2026-12-28 17:17",
+      "time": "17:17",
+      "n": 362,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       1,
+       3
+      ],
+      "warmup_skipped": false,
+      "struct": 0.064038,
+      "struct_by_rel": {
+       "edge": 0.064038
+      },
+      "threshold": 0.076296,
+      "margin": -0.012258,
+      "score_struct": 0.064038,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.06923,
+      "score_struct_std": 0.0036749647617358165
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 4,
+      "window": "2026-12-28 17:18",
+      "time": "17:18",
+      "n": 3309,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "struct": 0.649373,
+      "struct_by_rel": {
+       "edge": 0.649373
+      },
+      "threshold": 0.076296,
+      "margin": 0.573078,
+      "score_struct": 0.649373,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.59894,
+      "score_struct_std": 0.06917616459927993
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 5,
+      "window": "2026-12-28 17:19",
+      "time": "17:19",
+      "n": 343,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.075141,
+      "struct_by_rel": {
+       "edge": 0.075141
+      },
+      "threshold": 0.076296,
+      "margin": -0.001155,
+      "score_struct": 0.075141,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.07660833333333333,
+      "score_struct_std": 0.003487586016462139
+     }
+    ],
+    "counts_by_campaign": {
+     "pooled": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "new_machine7_multi_attack": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     }
+    },
+    "recall_by_type": {
+     "Scan": {
+      "windows": 2,
+      "alerts": 1,
+      "recall": 0.5
+     },
+     "DoS": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     },
+     "BruteForce": {
+      "windows": 1,
+      "alerts": 0,
+      "recall": 0.0
+     }
+    },
+    "auc_3seed_mean": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 0.6666666666666666,
+     "ap": 0.8666666666666667
+    }
+   },
+   "warmup": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "n": 221,
+     "attack": false,
+     "struct_votes": 3,
+     "alert_struct_majority": true,
+     "per_seed": [
+      {
+       "seed": 42,
+       "struct": 0.114563,
+       "alert": true
+      },
+      {
+       "seed": 2027,
+       "struct": 0.11166,
+       "alert": true
+      },
+      {
+       "seed": 3407,
+       "struct": 0.11985,
+       "alert": true
+      }
+     ]
+    }
+   ],
+   "elapsed_sec": 40.91
+  },
+  "no_service": {
+   "mode": "no_service",
+   "description": "service nodes and flow->service edges removed; host n_out_services/n_in_services feature columns zeroed; flow+host edges kept with renormalised weights.",
+   "config": {
+    "node_types": [
+     "flow",
+     "host"
+    ],
+    "in_dims": {
+     "flow": 99,
+     "host": 8
+    },
+    "relations": [
+     {
+      "name": "flow_from_host",
+      "src": "flow",
+      "dst": "host",
+      "struct_weight": 0.3
+     },
+     {
+      "name": "flow_to_host",
+      "src": "flow",
+      "dst": "host",
+      "struct_weight": 0.3
+     },
+     {
+      "name": "host_talks_to",
+      "src": "host",
+      "dst": "host",
+      "struct_weight": 0.4
+     }
+    ],
+    "feature_weights": {
+     "flow": 1.0,
+     "host": 0.25
+    },
+    "hidden": 64,
+    "latent": 24,
+    "layers": 2,
+    "epochs": 200,
+    "seeds": [
+     42,
+     2027,
+     3407
+    ],
+    "node_mask": 0.2,
+    "feat_mask": 0.15,
+    "edge_drop": 0.2,
+    "kl_weight": 0.1,
+    "neg_k_train": 1,
+    "neg_k_score": 2,
+    "threshold_rule": "max(cal graph structure scores) per seed; raw score, 0 cal alerts by construction",
+    "warmup": "first window of each campaign skipped",
+    "no_n_rule": true,
+    "no_raw_ip_feature": true,
+    "no_service_host_feature_leak_guard": "host n_out_services/n_in_services zeroed",
+    "homogeneous_padding": null,
+    "flow_feature_note": "99-dim flow features include 23 temporal ss/ds/sd/sh history features; no_service/no_host remove graph nodes/edges only, not these flow features"
+   },
+   "per_seed": [
+    {
+     "seed": 42,
+     "threshold": 0.202266,
+     "cal_scores": [
+      0.200883,
+      0.202266,
+      0.201655,
+      0.201531,
+      0.200761,
+      0.201123,
+      0.201405,
+      0.201557,
+      0.201124,
+      0.20036
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 5.7742,
+       "feat": 1.3418,
+       "struct": 1.1999,
+       "kl": 32.3262
+      },
+      {
+       "epoch": 50,
+       "loss": 1.2494,
+       "feat": 0.5392,
+       "struct": 0.3711,
+       "kl": 3.3917
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1228,
+       "feat": 0.4661,
+       "struct": 0.3371,
+       "kl": 3.1968
+      },
+      {
+       "epoch": 150,
+       "loss": 1.042,
+       "feat": 0.3974,
+       "struct": 0.3171,
+       "kl": 3.2748
+      },
+      {
+       "epoch": 200,
+       "loss": 1.0075,
+       "feat": 0.3684,
+       "struct": 0.2789,
+       "kl": 3.6015
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.408116,
+       "struct_by_rel": {
+        "flow_from_host": 0.649104,
+        "flow_to_host": 0.102196,
+        "host_talks_to": 0.456816
+       },
+       "threshold": 0.202266,
+       "margin": 0.20585,
+       "score_struct": 0.408116,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.197531,
+       "struct_by_rel": {
+        "flow_from_host": 0.643994,
+        "flow_to_host": 0.010468,
+        "host_talks_to": 0.002981
+       },
+       "threshold": 0.202266,
+       "margin": -0.004735,
+       "score_struct": 0.197531,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.223249,
+       "struct_by_rel": {
+        "flow_from_host": 0.636978,
+        "flow_to_host": 0.088115,
+        "host_talks_to": 0.014302
+       },
+       "threshold": 0.202266,
+       "margin": 0.020982,
+       "score_struct": 0.223249,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.199266,
+       "struct_by_rel": {
+        "flow_from_host": 0.648559,
+        "flow_to_host": 0.011185,
+        "host_talks_to": 0.003357
+       },
+       "threshold": 0.202266,
+       "margin": -0.003,
+       "score_struct": 0.199266,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.351591,
+       "struct_by_rel": {
+        "flow_from_host": 0.67561,
+        "flow_to_host": 0.400538,
+        "host_talks_to": 0.071866
+       },
+       "threshold": 0.202266,
+       "margin": 0.149325,
+       "score_struct": 0.351591,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.199192,
+       "struct_by_rel": {
+        "flow_from_host": 0.648452,
+        "flow_to_host": 0.011886,
+        "host_talks_to": 0.002727
+       },
+       "threshold": 0.202266,
+       "margin": -0.003074,
+       "score_struct": 0.199192,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 2027,
+     "threshold": 0.202388,
+     "cal_scores": [
+      0.200934,
+      0.202388,
+      0.201343,
+      0.201669,
+      0.200833,
+      0.200987,
+      0.201629,
+      0.2017,
+      0.200875,
+      0.200334
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 4.6167,
+       "feat": 1.2768,
+       "struct": 0.9674,
+       "kl": 23.7243
+      },
+      {
+       "epoch": 50,
+       "loss": 1.2835,
+       "feat": 0.5461,
+       "struct": 0.3676,
+       "kl": 3.6982
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1175,
+       "feat": 0.4534,
+       "struct": 0.3182,
+       "kl": 3.4588
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0618,
+       "feat": 0.417,
+       "struct": 0.3128,
+       "kl": 3.3197
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9708,
+       "feat": 0.3477,
+       "struct": 0.2657,
+       "kl": 3.5732
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.412813,
+       "struct_by_rel": {
+        "flow_from_host": 0.648627,
+        "flow_to_host": 0.089688,
+        "host_talks_to": 0.478297
+       },
+       "threshold": 0.202388,
+       "margin": 0.210425,
+       "score_struct": 0.412813,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.202207,
+       "struct_by_rel": {
+        "flow_from_host": 0.645186,
+        "flow_to_host": 0.015625,
+        "host_talks_to": 0.009909
+       },
+       "threshold": 0.202388,
+       "margin": -0.000182,
+       "score_struct": 0.202207,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.278217,
+       "struct_by_rel": {
+        "flow_from_host": 0.675507,
+        "flow_to_host": 0.214586,
+        "host_talks_to": 0.027973
+       },
+       "threshold": 0.202388,
+       "margin": 0.075829,
+       "score_struct": 0.278217,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.203842,
+       "struct_by_rel": {
+        "flow_from_host": 0.648101,
+        "flow_to_host": 0.016595,
+        "host_talks_to": 0.011083
+       },
+       "threshold": 0.202388,
+       "margin": 0.001454,
+       "score_struct": 0.203842,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.422372,
+       "struct_by_rel": {
+        "flow_from_host": 0.715941,
+        "flow_to_host": 0.433653,
+        "host_talks_to": 0.193734
+       },
+       "threshold": 0.202388,
+       "margin": 0.219984,
+       "score_struct": 0.422372,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.203206,
+       "struct_by_rel": {
+        "flow_from_host": 0.648225,
+        "flow_to_host": 0.015967,
+        "host_talks_to": 0.009872
+       },
+       "threshold": 0.202388,
+       "margin": 0.000818,
+       "score_struct": 0.203206,
+       "alert_struct": true
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 1,
+       "fn": 0,
+       "tn": 1
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 1,
+       "fn": 0,
+       "tn": 1
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 3407,
+     "threshold": 0.211479,
+     "cal_scores": [
+      0.21079,
+      0.211479,
+      0.210783,
+      0.21061,
+      0.21037,
+      0.210516,
+      0.210685,
+      0.211301,
+      0.210688,
+      0.210483
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 7.4046,
+       "feat": 1.3382,
+       "struct": 1.4819,
+       "kl": 45.8437
+      },
+      {
+       "epoch": 50,
+       "loss": 1.2348,
+       "feat": 0.527,
+       "struct": 0.3522,
+       "kl": 3.5563
+      },
+      {
+       "epoch": 100,
+       "loss": 1.102,
+       "feat": 0.4526,
+       "struct": 0.3196,
+       "kl": 3.2973
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0601,
+       "feat": 0.3927,
+       "struct": 0.3257,
+       "kl": 3.4174
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9862,
+       "feat": 0.3599,
+       "struct": 0.2875,
+       "kl": 3.3878
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.43044,
+       "struct_by_rel": {
+        "flow_from_host": 0.648653,
+        "flow_to_host": 0.06763,
+        "host_talks_to": 0.538887
+       },
+       "threshold": 0.211479,
+       "margin": 0.218961,
+       "score_struct": 0.43044,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.207389,
+       "struct_by_rel": {
+        "flow_from_host": 0.646122,
+        "flow_to_host": 0.021778,
+        "host_talks_to": 0.017547
+       },
+       "threshold": 0.211479,
+       "margin": -0.00409,
+       "score_struct": 0.207389,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.236662,
+       "struct_by_rel": {
+        "flow_from_host": 0.652707,
+        "flow_to_host": 0.085963,
+        "host_talks_to": 0.037651
+       },
+       "threshold": 0.211479,
+       "margin": 0.025183,
+       "score_struct": 0.236662,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.208148,
+       "struct_by_rel": {
+        "flow_from_host": 0.65024,
+        "flow_to_host": 0.021381,
+        "host_talks_to": 0.016653
+       },
+       "threshold": 0.211479,
+       "margin": -0.003332,
+       "score_struct": 0.208148,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.355838,
+       "struct_by_rel": {
+        "flow_from_host": 0.676799,
+        "flow_to_host": 0.294255,
+        "host_talks_to": 0.161305
+       },
+       "threshold": 0.211479,
+       "margin": 0.144359,
+       "score_struct": 0.355838,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.208046,
+       "struct_by_rel": {
+        "flow_from_host": 0.651336,
+        "flow_to_host": 0.022985,
+        "host_talks_to": 0.014376
+       },
+       "threshold": 0.211479,
+       "margin": -0.003433,
+       "score_struct": 0.208046,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 1,
+       "recall": 0.5
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 0,
+       "recall": 0.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    }
+   ],
+   "majority": {
+    "rows": [
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 0,
+      "window": "2026-12-28 17:14",
+      "time": "17:14",
+      "n": 221,
+      "n_hosts": 7,
+      "n_src_hosts": 6,
+      "n_services": 10,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "struct": 0.408116,
+      "struct_by_rel": {
+       "flow_from_host": 0.649104,
+       "flow_to_host": 0.102196,
+       "host_talks_to": 0.456816
+      },
+      "threshold": 0.202266,
+      "margin": 0.20585,
+      "score_struct": 0.408116,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.41712299999999997,
+      "score_struct_std": 0.0096097977432757
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 1,
+      "window": "2026-12-28 17:15",
+      "time": "17:15",
+      "n": 336,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.197531,
+      "struct_by_rel": {
+       "flow_from_host": 0.643994,
+       "flow_to_host": 0.010468,
+       "host_talks_to": 0.002981
+      },
+      "threshold": 0.202266,
+      "margin": -0.004735,
+      "score_struct": 0.197531,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.20237566666666665,
+      "score_struct_std": 0.004026278458107703
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 2,
+      "window": "2026-12-28 17:16",
+      "time": "17:16",
+      "n": 1314,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "struct": 0.223249,
+      "struct_by_rel": {
+       "flow_from_host": 0.636978,
+       "flow_to_host": 0.088115,
+       "host_talks_to": 0.014302
+      },
+      "threshold": 0.202266,
+      "margin": 0.020982,
+      "score_struct": 0.223249,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.24604266666666666,
+      "score_struct_std": 0.02340039795008243
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 3,
+      "window": "2026-12-28 17:17",
+      "time": "17:17",
+      "n": 362,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       1,
+       3
+      ],
+      "warmup_skipped": false,
+      "struct": 0.199266,
+      "struct_by_rel": {
+       "flow_from_host": 0.648559,
+       "flow_to_host": 0.011185,
+       "host_talks_to": 0.003357
+      },
+      "threshold": 0.202266,
+      "margin": -0.003,
+      "score_struct": 0.199266,
+      "alert_struct": false,
+      "votes_struct": 1,
+      "score_struct_mean": 0.20375200000000002,
+      "score_struct_std": 0.003626619730088429
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 4,
+      "window": "2026-12-28 17:18",
+      "time": "17:18",
+      "n": 3309,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "struct": 0.351591,
+      "struct_by_rel": {
+       "flow_from_host": 0.67561,
+       "flow_to_host": 0.400538,
+       "host_talks_to": 0.071866
+      },
+      "threshold": 0.202266,
+      "margin": 0.149325,
+      "score_struct": 0.351591,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.37660033333333337,
+      "score_struct_std": 0.03241186361332668
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 5,
+      "window": "2026-12-28 17:19",
+      "time": "17:19",
+      "n": 343,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.199192,
+      "struct_by_rel": {
+       "flow_from_host": 0.648452,
+       "flow_to_host": 0.011886,
+       "host_talks_to": 0.002727
+      },
+      "threshold": 0.202266,
+      "margin": -0.003074,
+      "score_struct": 0.199192,
+      "alert_struct": false,
+      "votes_struct": 1,
+      "score_struct_mean": 0.20348133333333332,
+      "score_struct_std": 0.0036198697336905497
+     }
+    ],
+    "counts_by_campaign": {
+     "pooled": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "new_machine7_multi_attack": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     }
+    },
+    "recall_by_type": {
+     "Scan": {
+      "windows": 2,
+      "alerts": 1,
+      "recall": 0.5
+     },
+     "DoS": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     },
+     "BruteForce": {
+      "windows": 1,
+      "alerts": 0,
+      "recall": 0.0
+     }
+    },
+    "auc_3seed_mean": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    }
+   },
+   "warmup": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "n": 221,
+     "attack": false,
+     "struct_votes": 3,
+     "alert_struct_majority": true,
+     "per_seed": [
+      {
+       "seed": 42,
+       "struct": 0.408116,
+       "alert": true
+      },
+      {
+       "seed": 2027,
+       "struct": 0.412813,
+       "alert": true
+      },
+      {
+       "seed": 3407,
+       "struct": 0.43044,
+       "alert": true
+      }
+     ]
+    }
+   ],
+   "elapsed_sec": 78.02
+  },
+  "no_host": {
+   "mode": "no_host",
+   "description": "host nodes and flow->host/host->host edges removed; flow->service edges kept.",
+   "config": {
+    "node_types": [
+     "flow",
+     "service"
+    ],
+    "in_dims": {
+     "flow": 99,
+     "service": 2
+    },
+    "relations": [
+     {
+      "name": "flow_uses",
+      "src": "flow",
+      "dst": "service",
+      "struct_weight": 1.0
+     }
+    ],
+    "feature_weights": {
+     "flow": 1.0,
+     "service": 0.25
+    },
+    "hidden": 64,
+    "latent": 24,
+    "layers": 2,
+    "epochs": 200,
+    "seeds": [
+     42,
+     2027,
+     3407
+    ],
+    "node_mask": 0.2,
+    "feat_mask": 0.15,
+    "edge_drop": 0.2,
+    "kl_weight": 0.1,
+    "neg_k_train": 1,
+    "neg_k_score": 2,
+    "threshold_rule": "max(cal graph structure scores) per seed; raw score, 0 cal alerts by construction",
+    "warmup": "first window of each campaign skipped",
+    "no_n_rule": true,
+    "no_raw_ip_feature": true,
+    "no_service_host_feature_leak_guard": null,
+    "homogeneous_padding": null,
+    "flow_feature_note": "99-dim flow features include 23 temporal ss/ds/sd/sh history features; no_service/no_host remove graph nodes/edges only, not these flow features"
+   },
+   "per_seed": [
+    {
+     "seed": 42,
+     "threshold": 0.109916,
+     "cal_scores": [
+      0.10209,
+      0.101445,
+      0.103662,
+      0.104718,
+      0.103995,
+      0.105958,
+      0.104521,
+      0.10751,
+      0.107847,
+      0.109916
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 6.2637,
+       "feat": 1.432,
+       "struct": 1.0408,
+       "kl": 37.9095
+      },
+      {
+       "epoch": 50,
+       "loss": 1.2993,
+       "feat": 0.5176,
+       "struct": 0.4362,
+       "kl": 3.4551
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1353,
+       "feat": 0.3768,
+       "struct": 0.3506,
+       "kl": 4.0792
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0201,
+       "feat": 0.3132,
+       "struct": 0.2863,
+       "kl": 4.2066
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9733,
+       "feat": 0.282,
+       "struct": 0.2806,
+       "kl": 4.1068
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.189514,
+       "struct_by_rel": {
+        "flow_uses": 0.189514
+       },
+       "threshold": 0.109916,
+       "margin": 0.079598,
+       "score_struct": 0.189514,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.110216,
+       "struct_by_rel": {
+        "flow_uses": 0.110216
+       },
+       "threshold": 0.109916,
+       "margin": 0.0003,
+       "score_struct": 0.110216,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.948065,
+       "struct_by_rel": {
+        "flow_uses": 0.948065
+       },
+       "threshold": 0.109916,
+       "margin": 0.838149,
+       "score_struct": 0.948065,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.120144,
+       "struct_by_rel": {
+        "flow_uses": 0.120144
+       },
+       "threshold": 0.109916,
+       "margin": 0.010229,
+       "score_struct": 0.120144,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.507398,
+       "struct_by_rel": {
+        "flow_uses": 0.507398
+       },
+       "threshold": 0.109916,
+       "margin": 0.397482,
+       "score_struct": 0.507398,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.108942,
+       "struct_by_rel": {
+        "flow_uses": 0.108942
+       },
+       "threshold": 0.109916,
+       "margin": -0.000974,
+       "score_struct": 0.108942,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 1,
+       "fn": 0,
+       "tn": 1
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 1,
+       "fn": 0,
+       "tn": 1
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 2027,
+     "threshold": 0.106977,
+     "cal_scores": [
+      0.095265,
+      0.095039,
+      0.095718,
+      0.099115,
+      0.099472,
+      0.10089,
+      0.099005,
+      0.102979,
+      0.103728,
+      0.106977
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 5.6511,
+       "feat": 1.3281,
+       "struct": 1.077,
+       "kl": 32.4605
+      },
+      {
+       "epoch": 50,
+       "loss": 1.3083,
+       "feat": 0.5298,
+       "struct": 0.4683,
+       "kl": 3.1021
+      },
+      {
+       "epoch": 100,
+       "loss": 1.1036,
+       "feat": 0.3697,
+       "struct": 0.3597,
+       "kl": 3.7418
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0244,
+       "feat": 0.3294,
+       "struct": 0.2932,
+       "kl": 4.0185
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9644,
+       "feat": 0.2925,
+       "struct": 0.2573,
+       "kl": 4.1459
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.184105,
+       "struct_by_rel": {
+        "flow_uses": 0.184105
+       },
+       "threshold": 0.106977,
+       "margin": 0.077128,
+       "score_struct": 0.184105,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.097761,
+       "struct_by_rel": {
+        "flow_uses": 0.097761
+       },
+       "threshold": 0.106977,
+       "margin": -0.009215,
+       "score_struct": 0.097761,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 1.050297,
+       "struct_by_rel": {
+        "flow_uses": 1.050297
+       },
+       "threshold": 0.106977,
+       "margin": 0.943321,
+       "score_struct": 1.050297,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.110866,
+       "struct_by_rel": {
+        "flow_uses": 0.110866
+       },
+       "threshold": 0.106977,
+       "margin": 0.003889,
+       "score_struct": 0.110866,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.571722,
+       "struct_by_rel": {
+        "flow_uses": 0.571722
+       },
+       "threshold": 0.106977,
+       "margin": 0.464745,
+       "score_struct": 0.571722,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.095032,
+       "struct_by_rel": {
+        "flow_uses": 0.095032
+       },
+       "threshold": 0.106977,
+       "margin": -0.011945,
+       "score_struct": 0.095032,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    },
+    {
+     "seed": 3407,
+     "threshold": 0.112058,
+     "cal_scores": [
+      0.104979,
+      0.104915,
+      0.105601,
+      0.10769,
+      0.105908,
+      0.10646,
+      0.105275,
+      0.107868,
+      0.108087,
+      0.112058
+     ],
+     "cal_alerts": 0,
+     "history": [
+      {
+       "epoch": 1,
+       "loss": 7.4669,
+       "feat": 1.4869,
+       "struct": 1.3516,
+       "kl": 46.284
+      },
+      {
+       "epoch": 50,
+       "loss": 1.3266,
+       "feat": 0.5191,
+       "struct": 0.485,
+       "kl": 3.2246
+      },
+      {
+       "epoch": 100,
+       "loss": 1.119,
+       "feat": 0.3902,
+       "struct": 0.3454,
+       "kl": 3.8337
+      },
+      {
+       "epoch": 150,
+       "loss": 1.0474,
+       "feat": 0.3415,
+       "struct": 0.3091,
+       "kl": 3.9679
+      },
+      {
+       "epoch": 200,
+       "loss": 0.9525,
+       "feat": 0.2816,
+       "struct": 0.2629,
+       "kl": 4.0797
+      }
+     ],
+     "rows": [
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 0,
+       "window": "2026-12-28 17:14",
+       "time": "17:14",
+       "n": 221,
+       "n_hosts": 7,
+       "n_src_hosts": 6,
+       "n_services": 10,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": true,
+       "struct": 0.193397,
+       "struct_by_rel": {
+        "flow_uses": 0.193397
+       },
+       "threshold": 0.112058,
+       "margin": 0.08134,
+       "score_struct": 0.193397,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 1,
+       "window": "2026-12-28 17:15",
+       "time": "17:15",
+       "n": 336,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.097719,
+       "struct_by_rel": {
+        "flow_uses": 0.097719
+       },
+       "threshold": 0.112058,
+       "margin": -0.014339,
+       "score_struct": 0.097719,
+       "alert_struct": false
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 2,
+       "window": "2026-12-28 17:16",
+       "time": "17:16",
+       "n": 1314,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 1026,
+       "attack": true,
+       "attack_types": [
+        1
+       ],
+       "warmup_skipped": false,
+       "struct": 0.601005,
+       "struct_by_rel": {
+        "flow_uses": 0.601005
+       },
+       "threshold": 0.112058,
+       "margin": 0.488948,
+       "score_struct": 0.601005,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 3,
+       "window": "2026-12-28 17:17",
+       "time": "17:17",
+       "n": 362,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        1,
+        3
+       ],
+       "warmup_skipped": false,
+       "struct": 0.113162,
+       "struct_by_rel": {
+        "flow_uses": 0.113162
+       },
+       "threshold": 0.112058,
+       "margin": 0.001104,
+       "score_struct": 0.113162,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 4,
+       "window": "2026-12-28 17:18",
+       "time": "17:18",
+       "n": 3309,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": true,
+       "attack_types": [
+        2
+       ],
+       "warmup_skipped": false,
+       "struct": 0.637345,
+       "struct_by_rel": {
+        "flow_uses": 0.637345
+       },
+       "threshold": 0.112058,
+       "margin": 0.525287,
+       "score_struct": 0.637345,
+       "alert_struct": true
+      },
+      {
+       "campaign": "new_machine7_multi_attack",
+       "campaign_window_i": 5,
+       "window": "2026-12-28 17:19",
+       "time": "17:19",
+       "n": 343,
+       "n_hosts": 6,
+       "n_src_hosts": 5,
+       "n_services": 4,
+       "attack": false,
+       "attack_types": [],
+       "warmup_skipped": false,
+       "struct": 0.106416,
+       "struct_by_rel": {
+        "flow_uses": 0.106416
+       },
+       "threshold": 0.112058,
+       "margin": -0.005642,
+       "score_struct": 0.106416,
+       "alert_struct": false
+      }
+     ],
+     "counts_by_campaign": {
+      "pooled": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "new_machine7_multi_attack": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     },
+     "recall_by_type": {
+      "Scan": {
+       "windows": 2,
+       "alerts": 2,
+       "recall": 1.0
+      },
+      "DoS": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      },
+      "BruteForce": {
+       "windows": 1,
+       "alerts": 1,
+       "recall": 1.0
+      }
+     },
+     "auc": {
+      "n_pos": 3,
+      "n_neg": 2,
+      "score": "score_struct",
+      "auroc": 1.0,
+      "ap": 1.0
+     }
+    }
+   ],
+   "majority": {
+    "rows": [
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 0,
+      "window": "2026-12-28 17:14",
+      "time": "17:14",
+      "n": 221,
+      "n_hosts": 7,
+      "n_src_hosts": 6,
+      "n_services": 10,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "struct": 0.189514,
+      "struct_by_rel": {
+       "flow_uses": 0.189514
+      },
+      "threshold": 0.109916,
+      "margin": 0.079598,
+      "score_struct": 0.189514,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.18900533333333333,
+      "score_struct_std": 0.00381045686966217
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 1,
+      "window": "2026-12-28 17:15",
+      "time": "17:15",
+      "n": 336,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.110216,
+      "struct_by_rel": {
+       "flow_uses": 0.110216
+      },
+      "threshold": 0.109916,
+      "margin": 0.0003,
+      "score_struct": 0.110216,
+      "alert_struct": false,
+      "votes_struct": 1,
+      "score_struct_mean": 0.10189866666666665,
+      "score_struct_std": 0.005881267796052894
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 2,
+      "window": "2026-12-28 17:16",
+      "time": "17:16",
+      "n": 1314,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "struct": 0.948065,
+      "struct_by_rel": {
+       "flow_uses": 0.948065
+      },
+      "threshold": 0.109916,
+      "margin": 0.838149,
+      "score_struct": 0.948065,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.8664556666666666,
+      "score_struct_std": 0.19228605042372565
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 3,
+      "window": "2026-12-28 17:17",
+      "time": "17:17",
+      "n": 362,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       1,
+       3
+      ],
+      "warmup_skipped": false,
+      "struct": 0.120144,
+      "struct_by_rel": {
+       "flow_uses": 0.120144
+      },
+      "threshold": 0.109916,
+      "margin": 0.010229,
+      "score_struct": 0.120144,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.11472399999999999,
+      "score_struct_std": 0.00394547876266831
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 4,
+      "window": "2026-12-28 17:18",
+      "time": "17:18",
+      "n": 3309,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "struct": 0.507398,
+      "struct_by_rel": {
+       "flow_uses": 0.507398
+      },
+      "threshold": 0.109916,
+      "margin": 0.397482,
+      "score_struct": 0.507398,
+      "alert_struct": true,
+      "votes_struct": 3,
+      "score_struct_mean": 0.5721550000000001,
+      "score_struct_std": 0.05305152413142028
+     },
+     {
+      "campaign": "new_machine7_multi_attack",
+      "campaign_window_i": 5,
+      "window": "2026-12-28 17:19",
+      "time": "17:19",
+      "n": 343,
+      "n_hosts": 6,
+      "n_src_hosts": 5,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "struct": 0.108942,
+      "struct_by_rel": {
+       "flow_uses": 0.108942
+      },
+      "threshold": 0.109916,
+      "margin": -0.000974,
+      "score_struct": 0.108942,
+      "alert_struct": false,
+      "votes_struct": 0,
+      "score_struct_mean": 0.10346333333333334,
+      "score_struct_std": 0.006050383201821918
+     }
+    ],
+    "counts_by_campaign": {
+     "pooled": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "new_machine7_multi_attack": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     }
+    },
+    "recall_by_type": {
+     "Scan": {
+      "windows": 2,
+      "alerts": 2,
+      "recall": 1.0
+     },
+     "DoS": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     },
+     "BruteForce": {
+      "windows": 1,
+      "alerts": 1,
+      "recall": 1.0
+     }
+    },
+    "auc_3seed_mean": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    }
+   },
+   "warmup": [
+    {
+     "campaign": "new_machine7_multi_attack",
+     "window": "2026-12-28 17:14",
+     "time": "17:14",
+     "n": 221,
+     "attack": false,
+     "struct_votes": 3,
+     "alert_struct_majority": true,
+     "per_seed": [
+      {
+       "seed": 42,
+       "struct": 0.189514,
+       "alert": true
+      },
+      {
+       "seed": 2027,
+       "struct": 0.184105,
+       "alert": true
+      },
+      {
+       "seed": 3407,
+       "struct": 0.193397,
+       "alert": true
+      }
+     ]
+    }
+   ],
+   "elapsed_sec": 43.5
+  }
+ },
+ "summary": {
+  "modes": {
+   "full_hetero": {
+    "pooled": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "per_seed": [
+     {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     }
+    ],
+    "recall_by_type": {
+     "Scan": 1.0,
+     "DoS": 1.0,
+     "BruteForce": 1.0
+    },
+    "auc": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    },
+    "warmup": [
+     [
+      "new_machine7_multi_attack",
+      "17:14",
+      3,
+      true
+     ]
+    ],
+    "thresholds": [
+     0.168925,
+     0.176748,
+     0.170969
+    ]
+   },
+   "homogeneous": {
+    "pooled": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "per_seed": [
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     }
+    ],
+    "recall_by_type": {
+     "Scan": 0.5,
+     "DoS": 1.0,
+     "BruteForce": 0.0
+    },
+    "auc": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 0.6666666666666666,
+     "ap": 0.8666666666666667
+    },
+    "warmup": [
+     [
+      "new_machine7_multi_attack",
+      "17:14",
+      3,
+      true
+     ]
+    ],
+    "thresholds": [
+     0.076296,
+     0.080162,
+     0.089148
+    ]
+   },
+   "no_service": {
+    "pooled": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "per_seed": [
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 1
+     },
+     {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     }
+    ],
+    "recall_by_type": {
+     "Scan": 0.5,
+     "DoS": 1.0,
+     "BruteForce": 0.0
+    },
+    "auc": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    },
+    "warmup": [
+     [
+      "new_machine7_multi_attack",
+      "17:14",
+      3,
+      true
+     ]
+    ],
+    "thresholds": [
+     0.202266,
+     0.202388,
+     0.211479
+    ]
+   },
+   "no_host": {
+    "pooled": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "per_seed": [
+     {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 1
+     },
+     {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     }
+    ],
+    "recall_by_type": {
+     "Scan": 1.0,
+     "DoS": 1.0,
+     "BruteForce": 1.0
+    },
+    "auc": {
+     "n_pos": 3,
+     "n_neg": 2,
+     "score": "score_struct_mean",
+     "auroc": 1.0,
+     "ap": 1.0
+    },
+    "warmup": [
+     [
+      "new_machine7_multi_attack",
+      "17:14",
+      3,
+      true
+     ]
+    ],
+    "thresholds": [
+     0.109916,
+     0.106977,
+     0.112058
+    ]
+   }
+  },
+  "baselines": {
+   "n": {
+    "pooled": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 1.0,
+     "DoS": 1.0,
+     "BruteForce": 1.0
+    },
+    "threshold": 355.0,
+    "cal_values": [
+     305.0,
+     348.0,
+     344.0,
+     355.0,
+     306.0,
+     323.0,
+     348.0,
+     351.0,
+     340.0,
+     311.0
+    ]
+   },
+   "n_hosts": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.0,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 6.0,
+    "cal_values": [
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0,
+     6.0
+    ]
+   },
+   "n_src_hosts": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.0,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 5.0,
+    "cal_values": [
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "n_new_src_hosts": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.0,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 0.0,
+    "cal_values": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "n_new_src_hosts_allnormal": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.0,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 0.0,
+    "cal_values": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "n_new_hosts": {
+    "pooled": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.0,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 0.0,
+    "cal_values": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "n_services": {
+    "pooled": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.5,
+     "DoS": 0.0,
+     "BruteForce": 0.0
+    },
+    "threshold": 4.0,
+    "cal_values": [
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0,
+     4.0
+    ]
+   },
+   "port22_flows": {
+    "pooled": {
+     "tp": 1,
+     "fp": 0,
+     "fn": 2,
+     "tn": 2
+    },
+    "recall_by_type": {
+     "Scan": 0.5,
+     "DoS": 0.0,
+     "BruteForce": 1.0
+    },
+    "threshold": 31.0,
+    "cal_values": [
+     27.0,
+     30.0,
+     30.0,
+     31.0,
+     27.0,
+     28.0,
+     30.0,
+     30.0,
+     30.0,
+     28.0
+    ]
+   },
+   "port22_share": {
+    "pooled": {
+     "tp": 1,
+     "fp": 1,
+     "fn": 2,
+     "tn": 1
+    },
+    "recall_by_type": {
+     "Scan": 0.5,
+     "DoS": 0.0,
+     "BruteForce": 1.0
+    },
+    "threshold": 0.090032,
+    "cal_values": [
+     0.088525,
+     0.086207,
+     0.087209,
+     0.087324,
+     0.088235,
+     0.086687,
+     0.086207,
+     0.08547,
+     0.088235,
+     0.090032
+    ]
+   }
+  },
+  "reference_sets": {
+   "train_source_hosts": [
+    "192.168.64.10",
+    "192.168.64.14",
+    "192.168.64.15",
+    "192.168.64.16",
+    "192.168.64.18",
+    "192.168.64.3"
+   ],
+   "train_all_hosts": [
+    "192.168.64.1",
+    "192.168.64.10",
+    "192.168.64.14",
+    "192.168.64.15",
+    "192.168.64.16",
+    "192.168.64.18",
+    "192.168.64.3"
+   ],
+   "train_plus_cal_source_hosts": [
+    "192.168.64.10",
+    "192.168.64.14",
+    "192.168.64.15",
+    "192.168.64.16",
+    "192.168.64.18",
+    "192.168.64.3"
+   ],
+   "note": "IPs are used only for evaluation baselines, never as model features."
+  }
+ },
+ "elapsed_sec": 303.25
+}

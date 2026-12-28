@@ -556,3 +556,93 @@ victim8 盲测（`new_machine8_attack`）：
 ```
 
 - 未改 README/HANDOVER/docs55–67；未使用旧单主机 victim6 campaigns；victim8 未参与本轮。
+
+---
+
+## 11. 多主机复现实验：victim7（2026-12-28 17:20–17:25）
+
+状态：**victim7 多主机复现完成**；仅使用 `new_machine7_multi_normal_predictions.csv` 与 `new_machine7_multi_attack_predictions.csv`（旧单主机 `new_machine7_attack*` 全部不加载）；与 §10 完全相同的冻结配置/协议：20 train / 10 cal、首窗跳过、threshold=max(cal)、无 n 规则、3 seeds、200 epochs、target-only 无 pretrain、未调参。脚本复用 `lab/vgae_multihost_ablation.py`；结果 `results/vgae_multihost_victim7.json`。
+
+### 11.1 数据与 split
+
+- `new_machine7_multi_normal`：31 窗 / 10,077 flow（16:43–17:13）；benign source = `.10/.14/.16/.18/.3`（5 个，攻击者 `.3` 已在正常背景）；首窗 16:43 含 6 source（含 `.15` 11 flow）与 11 service 的启动瞬态。
+- 过滤：`--min-normal-flows 60` 丢弃末窗 **17:13（48 flow）**；剩 30 窗 → **train 16:43–17:02（20） / cal 17:03–17:12（10）**；scaler 仅用 train。train/cal 的 source 集（含首窗瞬态 `.15`）= `{.10, .14, .15, .16, .18, .3}`；攻击 source = `{.10, .14, .16, .18, .3}`。
+- `new_machine7_multi_attack`（6 窗）：**17:14 warm-up n=221**；17:15 normal n=336；17:16 Scan n=1314（1,052 攻击 flow）；17:17 **Scan 7 + Brute 45** n=362；17:18 DoS n=3309（3,006 攻击 flow）；17:19 normal n=343。攻击 source 全为 `.3`。
+- 评估窗：17:15、17:19 正常（2 TN 候选）+ 17:16、17:17、17:18 攻击（3 个），共 5 窗。攻击窗 `n_new_src_hosts=0`、`n_src_hosts=5`、`n_hosts=6`，与正常背景相同；**host / 新源主机基线全部失效**。
+
+### 11.2 简单基线（max(cal) 阈值，严格大于）
+
+| 简单基线 | 阈值（cal max） | 攻击窗命中 | TP/FP/FN/TN | per-attack recall |
+|---|---:|---|---:|---|
+| **`n`（flow 数）** | **355** | **17:16(1314)、17:17(362，>355 仅 7 条)、17:18(3309)** | **3/0/0/2** | **Scan 1.0 / Brute 1.0 / DoS 1.0** |
+| `n_hosts` | 6 | 全部 H=6 | 0/0/3/2 | 全 0 |
+| `n_src_hosts` | 5 | 全部 src=5 | 0/0/3/2 | 全 0 |
+| `n_new_src_hosts`（train 参照） | 0 | 全部 0 | 0/0/3/2 | 全 0 |
+| `n_new_src_hosts_allnormal` | 0 | 全部 0 | 0/0/3/2 | 全 0 |
+| `n_new_hosts` | 0 | 全部 0 | 0/0/3/2 | 全 0 |
+| `n_services` | 4 | 17:16(1026) | 1/0/2/2 | Scan 0.5；Brute/DoS 0 |
+| `port22_flows` | 31 | 17:17(47) | 1/0/2/2 | Brute 1.0；Scan 0.5；DoS 0 |
+| `port22_share` | 0.090032 | 17:17(0.1298)；**17:19 normal(0.090379) 误报** | 1/1/2/1 | Brute 1.0；Scan 0.5；DoS 0 |
+
+- **关键差异（vs victim6）**：victim7 的 Brute 窗 `n=362`，**仅比 cal max n=355 高 7 条**，因此简单 `n` 规则把 Scan、Brute、DoS 全抓了（3/0/0/2）；victim6 的 Brute 窗 n=149 低于 cal max 170，`n` 漏 Brute。**victim6 中“full hetero 的 TP 高于简单 n”的增量在 victim7 没有复现：`n` 与 full hetero 的多数票计数完全相同（3/0/0/2）。**
+- `n_hosts` / `n_src_hosts` / `n_new_src_hosts` / `n_new_hosts` 仍全部 0 TP（benign `.3` 已在正常背景）；`n_services`、`port22_flows` 各只抓一类；`port22_share` 还多 1 个正常窗 FP（17:19，margin +0.00035）。
+
+### 11.3 图模型消融（3 seeds，threshold=max(cal)）
+
+| 变体 | majority（逐 seed） | per-attack recall（Scan / Brute / DoS） | 备注 |
+|---|---|---|---|
+| **full hetero** | **3/0/0/2** `[3/0/0/2, 2/0/1/2, 3/0/0/2]` | **1.0 / 1.0 / 1.0** | AUC 1.0；2/3 seeds 满分，seed2027 漏 17:17 |
+| homogeneous | 2/0/1/2 `[2/0/1/2 ×3]` | 0.5 / **0.0** / 1.0 | 漏 17:17（Brute+Scan）；AUC 0.667 |
+| no_service | 2/0/1/2 `[2/0/1/2, 3/1/0/1, 2/0/1/2]` | 0.5 / **0.0** / 1.0 | seed2027 在正常 17:19 有 FP；seed 间不稳 |
+| no_host | 3/0/0/2 `[3/1/0/1, 3/0/0/2, 3/0/0/2]` | **1.0 / 1.0 / 1.0** | seed42 在正常 17:15 有 FP（margin +0.0003）；Brute 3/3 seeds 命中 |
+| simple `n` | **3/0/0/2** | 1.0 / 1.0 / 1.0 | 确定性规则；17:17 margin 仅 +7 flow |
+
+**full hetero 逐窗**（3 seeds 平均 struct / per-seed margin / 票数）：
+
+| 时间 | n | 真值 | 3-seed 平均 struct | 阈值（3 seed 均值） | per-seed margin（42 / 2027 / 3407） | 票数 | 警报 |
+|---|---:|---|---:|---:|---|---:|---|
+| 17:14 | 221 | warm-up，跳过 | — | — | — | 3/3 | 是（跳过） |
+| 17:15 | 336 | 正常 | 0.1634 | 0.1722 | −0.0055 / −0.0090 / −0.0049 | 0 | 否（margin 很薄） |
+| 17:16 | 1314 | Scan | 0.6401 | 0.1722 | +0.4712 / +0.7026 / +0.4188 | 3 | 是 |
+| 17:17 | 362 | Scan 7 + Brute 45 | 0.1695 | 0.1722 | **+0.0006 / −0.0044 / +0.0012** | **2** | 是（seed2027 漏；margin 极薄） |
+| 17:18 | 3309 | DoS | 0.4692 | 0.1722 | +0.3002 / +0.2607 / +0.2632 | 3 | 是 |
+| 17:19 | 343 | 正常 | 0.1641 | 0.1722 | −0.0049 / −0.0102 / −0.0091 | 0 | 否（margin 很薄） |
+
+- full hetero 的 17:17 Brute 窗 margin 仅 +0.0006（seed2027 −0.0044，靠 2/3 多数票）；正常窗 margin −0.005 左右，边界极薄。
+- 表中阈值为 3 seed 均值；实际每 seed 阈值分别为 0.1689 / 0.1767 / 0.1710，margin 按各 seed 自己的阈值分别计算后列出。
+- homogeneous 与 no_service 都漏 **17:17（Brute+Scan）**，Brute recall 0.0；full hetero 在多数票上仍优于二者。
+- no_host 在 victim7 上反而**所有 3 seeds 都抓到 17:17 Brute**（margins +0.0102/+0.0039/+0.0011；票数 3），但 seed42 在正常 17:15 报 FP（+0.0003）；多数票计数与 full hetero 相同（3/0/0/2）。**full hetero vs no_host 仍是 FP/seed 稳定性 vs Brute 逐 seed recall 的取舍，没有明显赢家。**
+- warm-up：所有四个模式 17:14 均 3/3 告警；首窗跳过仍必需。
+
+### 11.4 结论：victim6 结果复现了吗？
+
+1. **复现了的部分**：
+   - host / 新源主机基线在 victim7 上同样全失效（`n_hosts`、`n_src_hosts`、`n_new_src_hosts`、`n_new_hosts` 全部 0 TP；benign `.3` 已在 source 集）；
+   - `n_services` 只抓 Scan、`port22` 只抓 Brute、`port22_share` 还带 1 个正常窗 FP；
+   - **full hetero 的多数票 3/0/0/2、Scan/Brute/DoS 全 1.0、0 FP**；homogeneous 与 no_service 均漏 17:17（Brute+Scan，2/0/1/2，Brute recall 0.0）→ **full hetero 相对 homogeneous/no_service 的优势复现**；
+   - no_host 再次接近 full hetero（多数票同为 3/0/0/2），并再次以正常窗 FP 为代价（victim7 seed42 17:15）；full hetero 0 FP，但 Brute seed 票 2/3 vs no_host 3/3。
+2. **没有复现的部分（关键）**：
+   - **victim6 的“full hetero 3 TP > 简单 n 2 TP”没有复现**。victim7 的 Brute 窗 n=362 **恰好高于** cal max n=355（+7 flow），简单 `n` 规则得到 **3/0/0/2**，与 full hetero 多数票完全相同，而且是确定性的（full hetero 只有 2/3 seeds 满分，17:17 margin 仅 +0.0006）。
+   - 因此 victim6 中 full hetero 高于简单 `n` 的增量，依赖于“Brute 窗 n 低于正常 cal max”这一数据条件（victim6: 149<170）；在 victim7 中该条件不成立，增量消失。**不能说 full hetero 稳定超过简单 n 规则。**
+3. **复现后的整体判断**：
+   - 多主机实验**支持**：host/新源基线失效；full hetero 优于 homogeneous/no_service 与 `n_services`/`port22`/host 类单统计基线；
+   - 多主机实验**不支持**：full hetero 稳定优于简单 `n`；对 no_host 无明确优势；
+   - **victim6 的正信号是脆弱的**：仅当攻击窗 n 不高于正常 max 时 full hetero 才显示相对 `n` 的增量；victim7 中 Brute n=362>355，`n` 直接打平。两轮合计仍只有 2 个 victim、每轮 3–4 个攻击窗、正常 margin 与 Brute margin 均 <0.01，不能形成稳健的“GNN 超过简单基线”结论。
+   - 建议：若论文/中期要主张多主机增量，需预先构造 **n 与 host/service/port22 计数均不越界** 的攻击（例如把 Brute 流量压低/分散到不增加 n 的方式，或选正常 n 更高的背景），并预注册 afterglow 处理；当前证据只足以作为“有限、条件性的正信号”，不足以推翻“简单计数基线仍是 ceiling”的总体结论。主线仍建议 GNN 攻击类型识别 + 冻结 AE v2.1 门控。
+
+### 11.5 文件与复现
+
+- `results/vgae_multihost_victim7.json`：victim7 多主机全部结果（逐窗/逐 seed、简单基线阈值与 rows、per-type recall、AUC、warm-up、reference sets）。
+- `lab/vgae_multihost_ablation.py`：复用同一脚本，参数 `--victim victim7 --normal-tag new_machine7_multi_normal --campaigns new_machine7_multi_attack --min-normal-flows 60 --out results/vgae_multihost_victim7.json`；旧单主机 `new_machine7_attack*` 未加载。
+- `docs/68-vgae-prototype-notes.md`：§11 本文；§8–§10 未改。
+- 复现（本次 17:20:38–17:25:42，约 5 min 4 s）：
+
+```bash
+.venv/bin/python lab/vgae_multihost_ablation.py \
+  --victim victim7 --normal-tag new_machine7_multi_normal \
+  --campaigns new_machine7_multi_attack --min-normal-flows 60 \
+  --epochs 200 --seeds 42 2027 3407 \
+  --out results/vgae_multihost_victim7.json
+```
+
+- 未改 README/HANDOVER/docs55–67；未使用旧单主机 victim7 campaigns；未在 victim7 上调参。
