@@ -1,4 +1,4 @@
-> **VM 状态（2026-12-28 23:05）**：用户已允许并重启全部 11 台 VM（UTM 运行中）。四分类 **live campaign 已真实跑通**（22:34–22:38 四窗全对）；Mac 主入口 `http://127.0.0.1:8765/`（`lab/serve_dashboard.py` 运行中）；host monitor 拉 victim8 pcap 推理并写本机 state，再 scp 到 victim8。VM 镜像/Firefox 已停以释放资源，可重启；旧 AE 页 `/anomaly.html`。用户手动 Scan 尝试（22:44）未进入 Scan 窗口，state 已恢复为 22:34 演示快照。不要停止/重启 VM。
+> **环境状态（2026-12-28 23:10）**：用户要求全部关闭。11 台 VM 已停止、UTM 已退出；Mac Web 看板、host monitor、VM 内 HTTP/iperf/旧看板/Firefox/抓包和 normal loop 均已停止。四分类 live campaign 已真实跑通（22:34–22:38 四窗全对）；手动 Scan 尝试（22:44）未进入 Scan 窗口，state 已恢复为 22:34 演示快照。下一次使用前需要重新启动 VM/UTM 和相应服务。提醒任务保留：2026-12-29 09:40 给 VM 四分类补 XGBoost 基线。
 
 # 交接文档：换电脑后如何继续
 
