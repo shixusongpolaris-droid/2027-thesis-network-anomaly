@@ -392,3 +392,78 @@ victim8 盲测（`new_machine8_attack`）：
 
 - 本次 JSON 中 `campaigns_expected_missing`：v4/v7 为 `new_machine{4,7}_attack_slow`；v8 为 `new_machine8_attack_ab`、`new_machine8_attack_slow`（尚未生成）。`attack_slow` / victim8 `_attack_ab` 出现后自动发现，无需改代码；但在那之前结论仅限当前 base+ab/base 数据。
 - 本轮未改 README/HANDOVER/docs55–67；victim8 未用于任何选择/调参；CICIDS pretrain 只在 v4/v7 跑，未用于 victim8。
+
+---
+
+## 9. 异质性消融：full hetero vs homogeneous / no_service / no_host（2026-12-28 15:48–15:51）
+
+状态：**target-only 消融完成**，与 §8 同一 30-min ext 协议；`victim4/victim7` = base+ab，`victim8` = 盲测 base；3 seeds（42/2027/3407），200 epochs，无 CICIDS pretrain，`victim8` 未用于任何选择/调参。新脚本 `lab/vgae_ablation_hetero.py`（imports `vgae_anomaly_proto`），结果 `results/vgae_ablation_hetero.json`。full hetero 与简单计数基线直接引用 `results/vgae_anomaly_ext.json`（同配置、同 split、同阈值规则），不重复训练。
+
+### 9.1 变体与实现
+
+| 变体 | 节点类型与特征 | 关系（canonical）与结构权重 | 说明 |
+|---|---|---|---|
+| **full hetero（reference）** | flow 99；host 8（纯结构计数，无 IP）；service 2 | flow_from_host 0.15、flow_to_host 0.15、flow_uses 0.50、host_talks_to 0.20 | §8 主结果，同 hidden=64/latent=24/2 层 |
+| **homogeneous** | 单一 `node` 类型，全部 99 维：flow 原生 99；host 8 维 **zero-pad 到 99**；service 2 维 **zero-pad 到 99** | 全部关系折叠为单一 `edge` 类型（flow→host 源/目的、flow→service、host→host 合并）；权重 1.0 | 单一结构解码器；特征损失对全部节点等权 MSE；节点 mask/edge drop 与原型相同；无原始 IP 特征 |
+| **no_service** | 去掉 service 节点；保留 flow 99 + host 8 | flow_from_host 0.30、flow_to_host 0.30、host_talks_to 0.40（原 0.15/0.15/0.20 按和 0.5 归一化） | 去掉 flow→service 边；**host 的 n_out_services/n_in_services 两列置 0**，避免 service 信息经 host 特征泄漏；特征损失 flow + 0.25 host |
+| **no_host** | 去掉 host 节点；保留 flow 99 + service 2 | 仅 flow_uses 1.0 | 去掉 flow→host 与 host→host 边；特征损失 flow + 0.25 service |
+
+- 所有变体均用同一 `GenericVGAE` 容量：hidden=64、latent=24、2 层关系感知消息传递、同一 Adam（lr=3e-3, wd=1e-4）、200 epochs、node_mask=0.20、feat_mask=0.15、edge_drop=0.20、KL 权重 0.10、负采样 train k=1 / score k=2。
+- 阈值：每 seed `max(cal structure scores)`（raw 分数量纲，严格大于；cal 内 0 告警）；每 campaign 首窗跳过；**无 n 规则**。
+- **caveat**：99 维 flow 特征包含 23 维 causal temporal（`ss/ds/sd/sh`），因此 no_service/no_host 只移除**图侧**的 service/host 节点与边，不会移除 flow 特征里已有的 host/service 历史计数；homogeneous 的 host 特征仍含 host 的度数/服务数（这是保留的拓扑特征，不是原始 IP）。
+
+### 9.2 结果（窗口级 TP/FP/FN/TN；3 seeds；`[ ]` 内为逐 seed）
+
+| 变体 | victim4（base+ab） | victim7（base+ab） | victim8（盲测） | per-attack recall（v4 / v7 / v8） |
+|---|---:|---:|---:|---|
+| **full hetero（primary）** | **6/0/0/4** `[6/0/0/4 ×3]` | **6/0/0/3** `[6/0/0/3 ×3]` | **3/0/0/2** `[3/0/0/2 ×3]` | Scan 1.0 / Brute 1.0 / DoS 1.0 全部 1.0 |
+| **homogeneous** | 5/0/1/4 `[6/0/0/4, 4/0/2/4, 5/0/1/4]` | 5/0/1/3 `[3/0/3/3, 5/0/1/3, 5/0/1/3]` | **3/0/0/2** `[3/0/0/2, 2/0/1/2, 3/0/0/2]` | Scan 1.0/1.0/1.0；Brute 1.0/1.0/1.0；**DoS 0.5 / 0.5 / 1.0**（v8 仅多数票） |
+| **no_service** | 6/4/0/0 `[6/4/0/0, 6/0/0/4, 6/4/0/0]` | 6/1/0/2 `[6/3/0/0, 6/0/0/3, 6/1/0/2]` | **3/0/0/2** `[3/0/0/2, 3/1/0/1, 3/0/0/2]` | Scan 1.0 / Brute 1.0 / DoS 1.0 全 1.0（但 v4/v7 有 FP） |
+| **no_host** | 5/0/1/4 `[5/0/1/4, 6/0/0/4, 5/0/1/4]` | 5/0/1/3 `[5/0/1/3 ×3]` | **3/0/0/2** `[3/0/0/2, 3/0/0/2, 3/1/0/1]` | Scan 1.0/1.0/1.0；Brute 1.0/1.0/1.0；**DoS 0.5 / 0.5 / 1.0**（v8 仅多数票） |
+| **simple `n > max_cal n`** | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | 全部 1.0 |
+| **simple `n_hosts > max_cal`** | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | 全部 1.0 |
+| **simple `n_src_hosts > max_cal`** | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | 全部 1.0 |
+| AE v2.1 @30min（参考） | 6/4/0/0 | 6/2/0/1 | 3/0/0/2 | — |
+
+- 3-seed 均值 AUROC：full hetero 1.0/1.0/1.0；homogeneous 1.0/**0.833**/1.0；no_service 1.0/1.0/1.0；no_host 1.0/**0.833**/1.0（v7 因 ab-DoS 漏检；评估窗仅 10/9/5 个，描述性）。
+- full hetero 与简单 `n` / `n_hosts` / `n_src_hosts` 三个 max-cal 基线在三个目标上**计数完全相同**；没有变体超过简单计数基线。homogeneous/no_service/no_host 在 victim8 的**多数票**上也达到 3/0/0/2，但逐 seed 不完全一致（见下）。
+
+### 9.3 失败窗与 margin（找差异来源）
+
+- **homogeneous**：
+  - victim4 漏 `attack_ab` 15:23 ab-DoS（struct 0.283 vs thr 0.113，mar +0.170，**票数 1/3**）；victim4 逐 seed 15:22 ab-Brute 在 seed2027 mar −0.008、15:23 ab-DoS 在 seed2027/3407 mar −0.068/−0.015。
+  - victim7 漏 `attack_ab` 15:29 ab-DoS（struct 0.074 vs thr 0.112，mar −0.038，**票数 0/3**）；v7 两个 Brute 窗（13:37、15:28）在若干 seed mar 略负（−0.015/−0.012），靠多数票过关。
+  - victim8 盲测：多数票 3/0/0/2，但 **seed2027 漏 Brute 15:34**（mar −0.011）；即 2/3 seeds 满分。homogeneous **通过了 blind 多数票指标，但未达到 3/3 seed 一致**。
+  - 观察：统一边类型后，ab-DoS（15:23/15:29，n≈3856）和 Brute 的 margin 明显变薄；homogeneous 仍能抓 Scan/常规 DoS/Brute（多数票），但不能稳定覆盖全部攻击窗。
+- **no_service**：
+  - 所有攻击窗 TP（含 Brute），但正常 padding 窗出现 FP：v4 10:46、10:50、15:20、15:24（mar 仅 +0.0004–+0.0015，票数 2/3）；v7 13:39（mar +0.0034，票数 2/3）；v8 seed2027 15:32（mar +0.00015）。阈值很小（0.0088–0.044），正常窗与 cal 窗分数差极薄。
+  - 说明去除 service 节点/边后，host/flow 结构分数对正常窗的判别边界不稳，FP 比 full hetero 多。
+- **no_host**：
+  - victim4/victim7 均漏 `attack_ab` 15:23/15:29 ab-DoS（v4 struct 0.101 vs thr 0.142，mar −0.041，票数 1/3；v7 struct 0.098 vs thr 0.136，mar −0.038，票数 0/3）；其余 Scan/Brute/常规 DoS 可检出。
+  - victim8 多数票 3/0/0/2，但 seed3407 在正常窗 15:36 有 FP（mar +0.0093）。
+  - 说明 flow→service 单关系对 ab-DoS 的结构变化不够敏感，且 FPs 稳定性不如 full hetero。
+- **full hetero**：所有 3 个目标的 base+ab/base 攻击窗 3/3 seeds 全中、正常 padding 0 FP；Brute raw margin 0.16–0.21、ab-DoS raw margin 0.12–0.13，均明显大于 0。
+- **warm-up**：所有变体在 campaign 首窗仍会告警：v4 两 campaign 各 3/3；v7 homogeneous/no_service 2/3、no_host 3/3；v8 三个变体均 3/3。首窗跳过仍然必需（与 §8.7 一致）。
+
+### 9.4 结论：hetero 是否胜出？是否胜过简单基线？
+
+1. **full hetero 相对三个图消融有优势（dev 更明显）**：
+   - victim4/victim7 上 full hetero 是唯一 0 FP / 0 FN 且 3 seeds 一致的图模型；homogeneous 与 no_host 都漏 ab-DoS（DoS recall 0.5），no_service 虽全中但有 4/1 个正常 padding FP。
+   - victim8 盲测上三个消融的**多数票**都为 3/0/0/2，但 full hetero 是 3/3 seeds 一致；homogeneous/no_service/no_host 各有一个 seed 出现漏检或 FP。也就是说，hetero 在 seed 稳健性上优于消融，但差异主要体现在 dev 和少数 seed 上。
+2. **异质性未被证明是必要的**：**homogeneous 在 victim8 盲测多数票上同样通过 3/0/0/2**（且 Scan、Brute、DoS 多数票 recall 均 1.0）。因此不能声称“必须使用异构图”；只能说在本 dev 设置下 full hetero 比 homogeneous/no_service/no_host 更稳（尤其 ab-DoS 与正常窗 FP 控制），盲测多数票不能区分。
+3. **没有任何图变体超过简单计数基线**：full hetero 与 `n > max_cal n`、`n_hosts > max_cal`、`n_src_hosts > max_cal` 在三个目标上计数完全相同（6/0/0/4、6/0/0/3、3/0/0/2）；homogeneous/no_service/no_host 在 dev 上更差，在 victim8 多数票上也仅打平。即：**hetero 相对图消融的微弱优势，不等于相对简单规则的优势**；简单计数基线仍是当前数据上的天花板。
+4. **建议**：异质性消融可以作为“full hetero 比去掉 host/service/异质性更稳定”的辅助证据写入论文/中期，但必须同时报告：(a) homogeneous 盲测多数票通过；(b) 简单 n/hosts/src_hosts 规则与 full hetero 同分；(c) 当前无 `attack_slow`、victim8 仅 3 个攻击窗、暴力/DoS 的 n 与 host 数均与正常有微小但可利用的差异。若按 docs/70 的 dev gate（Brute 独立于 n-only）执行，结论仍是 no-go；主线建议维持 GNN 攻击类型识别 + 冻结 AE v2.1 门控，VGAE 作为结构新颖性/异质性消融结果。
+
+### 9.5 文件与复现
+
+- `lab/vgae_ablation_hetero.py`：调用 `lab/vgae_anomaly_proto.py` 的建图/特征工具，新增 generic VGAE、homogeneous 折叠、no_service/no_host 图改造、3 seeds 训练/阈值/计数/recall/AUC/warm-up，输出含 full hetero 与简单基线的 reference。
+- `results/vgae_ablation_hetero.json`：本消融全部结果（`victims.<v>.modes.{homogeneous,no_service,no_host}`，逐 seed/逐窗/逐关系分数、warm-up、`summary` 对照表；`reference.full_hetero`、`reference.simple_baselines`、`ae_v21_ext_reference`）。
+- `docs/68-vgae-prototype-notes.md`：§9 本文；§8 为 30-min 主结果与 victim8 盲测，未改。
+- 复现（三个目标可并行；本次 15:47:57–15:50:31 三进程并行，约 2.5 min）：
+
+```bash
+.venv/bin/python lab/vgae_ablation_hetero.py --victims victim4 victim7 victim8 \
+  --out results/vgae_ablation_hetero.json
+```
+
+- 本次 `campaigns`：v4/v7 = base+ab；v8 = base（`_attack_ab`/`_attack_slow` 尚未生成）。CICIDS pretrain 未用于本消融；victim8 未调参；未改 README/HANDOVER/docs55–67。
