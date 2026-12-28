@@ -62,25 +62,33 @@
       if (age !== null && age > 150) return { cls: "is-warn", text: `等待新窗口 · ${Math.round(age)}s 未更新` };
       return { cls: "is-live", text: "实时更新中" };
     }
-    if (data.status === "completed") return { cls: "", text: "采集已结束" };
+    if (data.status === "completed") return { cls: "", text: "采集已结束 · 历史快照" };
     return { cls: "is-live", text: "实时" };
   }
 
   function showAlert(row, mode) {
     const pred = row && (row.pred_type || row.pred_window_type);
     const isAttack = pred && pred !== "Normal";
+    const banner = $("alertBanner");
     if (!isAttack) {
       hideAlert();
       return;
     }
-    $("alertTitle").textContent = `检测到 ${pred} 流量`;
-    if (mode === "replay" && row.true_window_type) {
+    const historical = (mode === "live" && state.live && state.live.status === "completed")
+      || (mode === "live" && !state.liveFollow);
+    banner.classList.toggle("is-history", historical);
+    if (historical) {
+      $("alertTitle").textContent = `历史告警 · ${pred}`;
+      $("alertDetail").textContent = `窗口 ${row.time || row.window || "—"} · 上次采集记录，非当前实时攻击`;
+    } else if (mode === "replay" && row.true_window_type) {
+      $("alertTitle").textContent = `回放告警 · ${pred}`;
       $("alertDetail").textContent = `预测 ${pred} · 真实 ${row.true_window_type} · ${row.window || row.time || ""}`;
     } else {
+      $("alertTitle").textContent = `检测到 ${pred} 流量`;
       $("alertDetail").textContent = `窗口 ${row.time || "—"} · 预测 ${pred} · ${num(row.n_flows || 0)} flow`;
     }
     $("alertTime").textContent = row.time || "--:--";
-    $("alertBanner").classList.remove("hidden");
+    banner.classList.remove("hidden");
   }
 
   function hideAlert() {
@@ -224,7 +232,10 @@
       state.liveError = err && err.message ? err.message : String(err);
     } finally {
       state.liveLoading = false;
-      if (state.tab === "live") renderLive();
+      if (state.tab === "live") {
+        renderLive();
+        updateModeBadge();
+      }
       updateSync();
     }
   }
@@ -256,6 +267,7 @@
     state.liveSelected = Math.max(0, Math.min(rows.length - 1, state.liveSelected));
     const idx = state.liveSelected;
     const row = rows[idx];
+    const historical = data.status === "completed";
     const info = liveStatusInfo(data);
     $("liveToolbarState").textContent = `${info.text} · ${idx + 1}/${rows.length}`;
     $("btnFollowLatest").classList.toggle("hidden", state.liveFollow || rows.length < 2);
@@ -276,7 +288,9 @@
     $("liveDetailTitle").textContent = row.window || data.campaign || "实时窗口";
     $("liveDetailType").textContent = row.pred_type || "—";
     $("liveDetailType").className = `tag tag-${typeClass(row.pred_type)}`;
-    $("liveDetailState").textContent = row.warmup ? "warm-up 窗" : (row.alert ? "预测攻击" : "预测正常");
+    $("liveDetailState").textContent = row.warmup
+      ? "warm-up 窗"
+      : (historical ? (row.alert ? "历史攻击窗口" : "历史正常窗口") : (row.alert ? "预测攻击" : "预测正常"));
     $("liveDetailState").className = row.alert ? "bad" : "ok";
     $("liveDetailTime").textContent = row.time || "--:--";
     $("liveDetailWindow").textContent = state.liveFollow ? " · 最新" : " · 历史";
@@ -635,6 +649,23 @@
   // ---------------------------------------------------------------- tabs, sync, budget
   function updateModeBadge() {
     const badge = $("modeBadge");
+    if (state.tab === "live" && state.live && state.live.mode !== "replay" && state.live.live !== false) {
+      if (state.live.status === "completed") {
+        badge.className = "badge badge-idle";
+        badge.textContent = "SNAPSHOT · 采集已结束";
+        return;
+      }
+      if (state.live.status === "running") {
+        badge.className = "badge badge-live";
+        badge.textContent = "LIVE 实时";
+        return;
+      }
+    }
+    if (state.tab === "live" && state.live && (state.live.mode === "replay" || state.live.live === false)) {
+      badge.className = "badge badge-idle";
+      badge.textContent = "REPLAY 状态 · 非实时";
+      return;
+    }
     const map = {
       live: ["badge badge-live", "LIVE 实时"],
       test: ["badge badge-test", "TEST 留出测试"],
