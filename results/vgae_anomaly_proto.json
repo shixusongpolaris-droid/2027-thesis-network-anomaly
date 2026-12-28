@@ -1,0 +1,4982 @@
+{
+ "meta": {
+  "script": "lab/vgae_anomaly_proto.py",
+  "created": "2026-12-28 14:24:41",
+  "epochs": 200,
+  "seeds": [
+   42,
+   2027,
+   3407
+  ]
+ },
+ "victim4": {
+  "victim": "victim4",
+  "config": {
+   "epochs": 200,
+   "seeds": [
+    42,
+    2027,
+    3407
+   ],
+   "feature_dim": 99,
+   "feature_normalisation": "target-normal train windows only; constant dims keep unit scale; clip +/-8",
+   "relations": [
+    {
+     "name": "flow_from_host",
+     "src": "flow",
+     "dst": "host",
+     "struct_weight": 0.15
+    },
+    {
+     "name": "flow_to_host",
+     "src": "flow",
+     "dst": "host",
+     "struct_weight": 0.15
+    },
+    {
+     "name": "flow_uses",
+     "src": "flow",
+     "dst": "service",
+     "struct_weight": 0.5
+    },
+    {
+     "name": "host_talks_to",
+     "src": "host",
+     "dst": "host",
+     "struct_weight": 0.2
+    }
+   ],
+   "host_features": "structural counts/roles only (no raw IP)",
+   "service_features": "log1p(dst_port), protocol",
+   "node_mask": 0.2,
+   "feat_mask": 0.15,
+   "edge_drop": 0.2,
+   "kl_weight": 0.1,
+   "component_weights": {
+    "feat": 0.3333333333333333,
+    "struct": 0.3333333333333333,
+    "kl": 0.3333333333333333
+   },
+   "score_neg_k": 2,
+   "threshold_rule": "maximum of the 4 calibration-window graph-level scores (0 calibration alerts by construction); q99/max*1.05/mean+2sd/mean+3sd reported as sensitivity",
+   "working_score": "struct (structure reconstruction); full = equal-weight feat+struct+KL is the pre-declared combination and is reported as an ablation",
+   "warmup": "first attack-file window skipped, same as frozen AE v2.1"
+  },
+  "windows": {
+   "normal": [
+    "10:34",
+    "10:35",
+    "10:36",
+    "10:37",
+    "10:38",
+    "10:39",
+    "10:40",
+    "10:41",
+    "10:42",
+    "10:43",
+    "10:44"
+   ],
+   "train": [
+    "10:34",
+    "10:35",
+    "10:36",
+    "10:37",
+    "10:38",
+    "10:39",
+    "10:40"
+   ],
+   "cal": [
+    "10:41",
+    "10:42",
+    "10:43",
+    "10:44"
+   ],
+   "attack": [
+    "10:45",
+    "10:46",
+    "10:47",
+    "10:48",
+    "10:49",
+    "10:50"
+   ]
+  },
+  "baseline_ae_v21": {
+   "source": "results/v21_highcount_eval.json:new_machine4",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 2,
+   "rows": [
+    {
+     "time": "10:46",
+     "n": 45,
+     "attack": false,
+     "full_frac": 0.0222,
+     "high_count": 1,
+     "alert": false
+    },
+    {
+     "time": "10:47",
+     "n": 1077,
+     "attack": true,
+     "full_frac": 0.9508,
+     "high_count": 1024,
+     "alert": true
+    },
+    {
+     "time": "10:48",
+     "n": 66,
+     "attack": true,
+     "full_frac": 0.1212,
+     "high_count": 8,
+     "alert": true
+    },
+    {
+     "time": "10:49",
+     "n": 3045,
+     "attack": true,
+     "full_frac": 0.9852,
+     "high_count": 3000,
+     "alert": true
+    },
+    {
+     "time": "10:50",
+     "n": 57,
+     "attack": false,
+     "full_frac": 0.0351,
+     "high_count": 2,
+     "alert": false
+    }
+   ]
+  },
+  "per_seed": [
+   {
+    "seed": 42,
+    "thresholds": {
+     "full": 9.943217,
+     "feat": 9.814085,
+     "struct": 2.093932,
+     "kl": 17.921633,
+     "emb": 22.977788,
+     "rel_flow_from_host": 0.030606,
+     "rel_flow_to_host": 0.029349,
+     "rel_flow_uses": 0.234811,
+     "rel_host_talks_to": 0.02205
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 9.943217,
+      "max_x1.05": 10.440377,
+      "mean_plus_2sd": 11.14607,
+      "mean_plus_3sd": 12.561519,
+      "q99": 9.912682
+     },
+     "struct": {
+      "max": 2.093932,
+      "max_x1.05": 2.198628,
+      "mean_plus_2sd": 2.397341,
+      "mean_plus_3sd": 2.835925,
+      "q99": 2.084803
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.069486,
+      "std": 0.056172
+     },
+     "struct": {
+      "mean": 0.099593,
+      "std": 0.014396
+     },
+     "kl": {
+      "mean": 4.824413,
+      "std": 0.294866
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "10:41",
+       "feat": 0.478881,
+       "struct": 0.114288,
+       "kl": 7.753703,
+       "struct_by_rel": {
+        "flow_from_host": 0.02803,
+        "flow_to_host": 0.027331,
+        "flow_uses": 0.20448,
+        "host_talks_to": 0.01872
+       }
+      },
+      {
+       "time": "10:42",
+       "feat": 0.589503,
+       "struct": 0.125357,
+       "kl": 8.91883,
+       "struct_by_rel": {
+        "flow_from_host": 0.030284,
+        "flow_to_host": 0.029349,
+        "flow_uses": 0.224444,
+        "host_talks_to": 0.02095
+       }
+      },
+      {
+       "time": "10:43",
+       "feat": 0.600191,
+       "struct": 0.116528,
+       "kl": 9.587099,
+       "struct_by_rel": {
+        "flow_from_host": 0.030606,
+        "flow_to_host": 0.028864,
+        "flow_uses": 0.206503,
+        "host_talks_to": 0.021776
+       }
+      },
+      {
+       "time": "10:44",
+       "feat": 0.620765,
+       "struct": 0.129738,
+       "kl": 10.108885,
+       "struct_by_rel": {
+        "flow_from_host": 0.02712,
+        "flow_to_host": 0.025694,
+        "flow_uses": 0.234811,
+        "host_talks_to": 0.02205
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       6.081105,
+       8.310962,
+       8.925404,
+       9.943217
+      ],
+      "feat": [
+       7.288205,
+       9.25754,
+       9.447817,
+       9.814085
+      ],
+      "struct": [
+       1.020783,
+       1.789638,
+       1.176334,
+       2.093932
+      ],
+      "kl": [
+       9.934326,
+       13.885707,
+       16.152062,
+       17.921633
+      ],
+      "emb": [
+       11.548553,
+       16.636782,
+       18.396134,
+       22.977788
+      ],
+      "rel_flow_from_host": [
+       0.02803,
+       0.030284,
+       0.030606,
+       0.02712
+      ],
+      "rel_flow_to_host": [
+       0.027331,
+       0.029349,
+       0.028864,
+       0.025694
+      ],
+      "rel_flow_uses": [
+       0.20448,
+       0.224444,
+       0.206503,
+       0.234811
+      ],
+      "rel_host_talks_to": [
+       0.01872,
+       0.02095,
+       0.021776,
+       0.02205
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.5606,
+      "feat": 1.3687,
+      "struct": 0.9291,
+      "kl": 22.6284
+     },
+     {
+      "epoch": 50,
+      "loss": 1.1828,
+      "feat": 0.4343,
+      "struct": 0.3922,
+      "kl": 3.5631
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0615,
+      "feat": 0.3364,
+      "struct": 0.3048,
+      "kl": 4.2026
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9553,
+      "feat": 0.2968,
+      "struct": 0.2763,
+      "kl": 3.8213
+     },
+     {
+      "epoch": 200,
+      "loss": 0.9304,
+      "feat": 0.2684,
+      "struct": 0.2387,
+      "kl": 4.2323
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "10:45",
+      "n": 48,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.192934,
+      "feat_flow": 0.085955,
+      "feat_host": 0.383915,
+      "feat_service": 0.043999,
+      "struct": 0.150825,
+      "struct_by_rel": {
+       "flow_from_host": 0.042546,
+       "flow_to_host": 0.04765,
+       "flow_uses": 0.246713,
+       "host_talks_to": 0.069696
+      },
+      "kl": 5.171407,
+      "kl_by_type": {
+       "flow": 9.414083,
+       "host": 3.049348,
+       "service": 3.050791
+      },
+      "score_full": 2.311048,
+      "alert_full": false,
+      "score_feat": 2.197667,
+      "alert_feat": false,
+      "score_struct": 3.558689,
+      "alert_struct": true,
+      "score_kl": 1.176788,
+      "alert_kl": false,
+      "score_emb": 2.593804,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.042546,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.04765,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.246713,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.069696,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 1,
+      "time": "10:46",
+      "n": 45,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.04876,
+      "feat_flow": 0.043404,
+      "feat_host": 0.008229,
+      "feat_service": 0.013196,
+      "struct": 0.092939,
+      "struct_by_rel": {
+       "flow_from_host": 0.016851,
+       "flow_to_host": 0.019514,
+       "flow_uses": 0.169312,
+       "host_talks_to": 0.014143
+      },
+      "kl": 4.662414,
+      "kl_by_type": {
+       "flow": 7.314384,
+       "host": 3.469625,
+       "service": 3.203234
+      },
+      "score_full": -0.460167,
+      "alert_full": false,
+      "score_feat": -0.368967,
+      "alert_feat": false,
+      "score_struct": -0.462135,
+      "alert_struct": false,
+      "score_kl": -0.549398,
+      "alert_kl": false,
+      "score_emb": 0.291834,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.016851,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.019514,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.169312,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.014143,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     },
+     {
+      "i": 2,
+      "time": "10:47",
+      "n": 1077,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.513749,
+      "feat_flow": 5.088494,
+      "feat_host": 4.993184,
+      "feat_service": 0.707838,
+      "struct": 1.057255,
+      "struct_by_rel": {
+       "flow_from_host": 0.723916,
+       "flow_to_host": 0.71831,
+       "flow_uses": 1.636894,
+       "host_talks_to": 0.112368
+      },
+      "kl": 7.852715,
+      "kl_by_type": {
+       "flow": 13.407523,
+       "host": 3.673611,
+       "service": 6.47701
+      },
+      "score_full": 63.838053,
+      "alert_full": true,
+      "score_feat": 114.723235,
+      "alert_feat": true,
+      "score_struct": 66.520813,
+      "alert_struct": true,
+      "score_kl": 10.27011,
+      "alert_kl": false,
+      "score_emb": 22.263533,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.723916,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.71831,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 1.636894,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.112368,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "10:48",
+      "n": 66,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.280551,
+      "feat_flow": 0.191891,
+      "feat_host": 0.229467,
+      "feat_service": 0.125171,
+      "struct": 0.287585,
+      "struct_by_rel": {
+       "flow_from_host": 1.07748,
+       "flow_to_host": 0.025534,
+       "flow_uses": 0.237653,
+       "host_talks_to": 0.016533
+      },
+      "kl": 5.014727,
+      "kl_by_type": {
+       "flow": 7.968056,
+       "host": 3.709377,
+       "service": 3.366746
+      },
+      "score_full": 5.820386,
+      "alert_full": false,
+      "score_feat": 3.757454,
+      "alert_feat": false,
+      "score_struct": 13.058279,
+      "alert_struct": true,
+      "score_kl": 0.645425,
+      "alert_kl": false,
+      "score_emb": 1.340875,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 1.07748,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.025534,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.237653,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.016533,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "10:49",
+      "n": 3045,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.045146,
+      "feat_flow": 4.703866,
+      "feat_host": 0.77586,
+      "feat_service": 0.589258,
+      "struct": 0.866929,
+      "struct_by_rel": {
+       "flow_from_host": 1.603601,
+       "flow_to_host": 2.151028,
+       "flow_uses": 0.578121,
+       "host_talks_to": 0.07337
+      },
+      "kl": 5.73252,
+      "kl_by_type": {
+       "flow": 10.600276,
+       "host": 3.03497,
+       "service": 3.562315
+      },
+      "score_full": 48.319597,
+      "alert_full": true,
+      "score_feat": 88.578599,
+      "alert_feat": true,
+      "score_struct": 53.300459,
+      "alert_struct": true,
+      "score_kl": 3.079733,
+      "alert_kl": false,
+      "score_emb": 27.353771,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 1.603601,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 2.151028,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.578121,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.07337,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 5,
+      "time": "10:50",
+      "n": 57,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.094608,
+      "feat_flow": 0.089901,
+      "feat_host": 0.006744,
+      "feat_service": 0.012085,
+      "struct": 0.093746,
+      "struct_by_rel": {
+       "flow_from_host": 0.02021,
+       "flow_to_host": 0.022739,
+       "flow_uses": 0.16842,
+       "host_talks_to": 0.01547
+      },
+      "kl": 4.517878,
+      "kl_by_type": {
+       "flow": 7.063508,
+       "host": 3.371193,
+       "service": 3.118933
+      },
+      "score_full": -0.332815,
+      "alert_full": false,
+      "score_feat": 0.447229,
+      "alert_feat": false,
+      "score_struct": -0.406099,
+      "alert_struct": false,
+      "score_kl": -1.039576,
+      "alert_kl": false,
+      "score_emb": 0.179721,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.02021,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.022739,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.16842,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.01547,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 2
+     },
+     "emb": {
+      "tp": 1,
+      "fp": 0,
+      "fn": 2,
+      "tn": 2
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "rel_flow_to_host": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_flow_uses": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "rel_host_talks_to": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     }
+    }
+   },
+   {
+    "seed": 2027,
+    "thresholds": {
+     "full": 10.684725,
+     "feat": 8.253781,
+     "struct": 2.948483,
+     "kl": 20.851913,
+     "emb": 18.189909,
+     "rel_flow_from_host": 0.026792,
+     "rel_flow_to_host": 0.01785,
+     "rel_flow_uses": 0.244019,
+     "rel_host_talks_to": 0.007295
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 10.684725,
+      "max_x1.05": 11.218962,
+      "mean_plus_2sd": 12.105596,
+      "mean_plus_3sd": 13.890749,
+      "q99": 10.646416
+     },
+     "struct": {
+      "max": 2.948483,
+      "max_x1.05": 3.095907,
+      "mean_plus_2sd": 3.224868,
+      "mean_plus_3sd": 3.928699,
+      "q99": 2.913235
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.087846,
+      "std": 0.075724
+     },
+     "struct": {
+      "mean": 0.091825,
+      "std": 0.012887
+     },
+     "kl": {
+      "mean": 4.985579,
+      "std": 0.176295
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "10:41",
+       "feat": 0.52972,
+       "struct": 0.105236,
+       "kl": 6.862671,
+       "struct_by_rel": {
+        "flow_from_host": 0.025627,
+        "flow_to_host": 0.01785,
+        "flow_uses": 0.194818,
+        "host_talks_to": 0.006525
+       }
+      },
+      {
+       "time": "10:42",
+       "feat": 0.676016,
+       "struct": 0.114681,
+       "kl": 7.644407,
+       "struct_by_rel": {
+        "flow_from_host": 0.025834,
+        "flow_to_host": 0.01716,
+        "flow_uses": 0.213767,
+        "host_talks_to": 0.006742
+       }
+      },
+      {
+       "time": "10:43",
+       "feat": 0.689782,
+       "struct": 0.111235,
+       "kl": 8.294278,
+       "struct_by_rel": {
+        "flow_from_host": 0.026792,
+        "flow_to_host": 0.017368,
+        "flow_uses": 0.20677,
+        "host_talks_to": 0.006131
+       }
+      },
+      {
+       "time": "10:44",
+       "feat": 0.712852,
+       "struct": 0.129822,
+       "kl": 8.661665,
+       "struct_by_rel": {
+        "flow_from_host": 0.02575,
+        "flow_to_host": 0.016606,
+        "flow_uses": 0.244019,
+        "host_talks_to": 0.007295
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       5.84115,
+       8.207533,
+       9.407754,
+       10.684725
+      ],
+      "feat": [
+       5.835363,
+       7.767337,
+       7.949121,
+       8.253781
+      ],
+      "struct": [
+       1.040631,
+       1.773554,
+       1.506159,
+       2.948483
+      ],
+      "kl": [
+       10.647454,
+       15.081709,
+       18.767982,
+       20.851913
+      ],
+      "emb": [
+       9.860543,
+       13.522843,
+       15.77588,
+       18.189909
+      ],
+      "rel_flow_from_host": [
+       0.025627,
+       0.025834,
+       0.026792,
+       0.02575
+      ],
+      "rel_flow_to_host": [
+       0.01785,
+       0.01716,
+       0.017368,
+       0.016606
+      ],
+      "rel_flow_uses": [
+       0.194818,
+       0.213767,
+       0.20677,
+       0.244019
+      ],
+      "rel_host_talks_to": [
+       0.006525,
+       0.006742,
+       0.006131,
+       0.007295
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.6979,
+      "feat": 1.4113,
+      "struct": 0.9116,
+      "kl": 23.7498
+     },
+     {
+      "epoch": 50,
+      "loss": 1.1855,
+      "feat": 0.4425,
+      "struct": 0.3839,
+      "kl": 3.5912
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0754,
+      "feat": 0.3589,
+      "struct": 0.34,
+      "kl": 3.7648
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9376,
+      "feat": 0.2767,
+      "struct": 0.2408,
+      "kl": 4.2008
+     },
+     {
+      "epoch": 200,
+      "loss": 0.8848,
+      "feat": 0.2291,
+      "struct": 0.1914,
+      "kl": 4.6437
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "10:45",
+      "n": 48,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.258266,
+      "feat_flow": 0.125475,
+      "feat_host": 0.493666,
+      "feat_service": 0.037497,
+      "struct": 0.134929,
+      "struct_by_rel": {
+       "flow_from_host": 0.03534,
+       "flow_to_host": 0.035139,
+       "flow_uses": 0.235364,
+       "host_talks_to": 0.033374
+      },
+      "kl": 5.166491,
+      "kl_by_type": {
+       "flow": 8.953654,
+       "host": 3.433279,
+       "service": 3.112539
+      },
+      "score_full": 2.207159,
+      "alert_full": false,
+      "score_feat": 2.250551,
+      "alert_feat": false,
+      "score_struct": 3.344736,
+      "alert_struct": true,
+      "score_kl": 1.026191,
+      "alert_kl": false,
+      "score_emb": 2.756516,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.03534,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.035139,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.235364,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.033374,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 1,
+      "time": "10:46",
+      "n": 45,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.055308,
+      "feat_flow": 0.049819,
+      "feat_host": 0.013908,
+      "feat_service": 0.008049,
+      "struct": 0.084883,
+      "struct_by_rel": {
+       "flow_from_host": 0.013388,
+       "flow_to_host": 0.011997,
+       "flow_uses": 0.158954,
+       "host_talks_to": 0.007993
+      },
+      "kl": 4.854625,
+      "kl_by_type": {
+       "flow": 7.031085,
+       "host": 4.012853,
+       "service": 3.519939
+      },
+      "score_full": -0.570387,
+      "alert_full": false,
+      "score_feat": -0.429702,
+      "alert_feat": false,
+      "score_struct": -0.53865,
+      "alert_struct": false,
+      "score_kl": -0.742808,
+      "alert_kl": false,
+      "score_emb": 0.325062,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.013388,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.011997,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.158954,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.007993,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     },
+     {
+      "i": 2,
+      "time": "10:47",
+      "n": 1077,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.535466,
+      "feat_flow": 5.22398,
+      "feat_host": 4.957833,
+      "feat_service": 0.288113,
+      "struct": 0.988651,
+      "struct_by_rel": {
+       "flow_from_host": 0.835043,
+       "flow_to_host": 0.94042,
+       "flow_uses": 1.412126,
+       "host_talks_to": 0.08134
+      },
+      "kl": 7.303068,
+      "kl_by_type": {
+       "flow": 11.834496,
+       "host": 4.542512,
+       "service": 5.532197
+      },
+      "score_full": 55.96126,
+      "alert_full": true,
+      "score_feat": 85.146842,
+      "alert_feat": true,
+      "score_struct": 69.591411,
+      "alert_struct": true,
+      "score_kl": 13.145527,
+      "alert_kl": false,
+      "score_emb": 24.33858,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.835043,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.94042,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 1.412126,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.08134,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "10:48",
+      "n": 66,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.207701,
+      "feat_flow": 0.102015,
+      "feat_host": 0.371254,
+      "feat_service": 0.051491,
+      "struct": 0.330586,
+      "struct_by_rel": {
+       "flow_from_host": 1.41625,
+       "flow_to_host": 0.010642,
+       "flow_uses": 0.231258,
+       "host_talks_to": 0.004617
+      },
+      "kl": 5.367805,
+      "kl_by_type": {
+       "flow": 7.530914,
+       "host": 5.127368,
+       "service": 3.445132
+      },
+      "score_full": 7.426055,
+      "alert_full": false,
+      "score_feat": 1.582792,
+      "alert_feat": false,
+      "score_struct": 18.527265,
+      "alert_struct": true,
+      "score_kl": 2.168107,
+      "alert_kl": false,
+      "score_emb": 1.395076,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 1.41625,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.010642,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.231258,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.004617,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "10:49",
+      "n": 3045,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.221602,
+      "feat_flow": 4.858018,
+      "feat_host": 0.938564,
+      "feat_service": 0.515769,
+      "struct": 0.867193,
+      "struct_by_rel": {
+       "flow_from_host": 1.487612,
+       "flow_to_host": 2.296014,
+       "flow_uses": 0.548609,
+       "host_talks_to": 0.126722
+      },
+      "kl": 4.696691,
+      "kl_by_type": {
+       "flow": 7.555639,
+       "host": 3.084176,
+       "service": 3.450259
+      },
+      "score_full": 42.107989,
+      "alert_full": true,
+      "score_feat": 67.796033,
+      "alert_feat": true,
+      "score_struct": 60.166594,
+      "alert_struct": true,
+      "score_kl": -1.63866,
+      "alert_kl": false,
+      "score_emb": 31.035417,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 1.487612,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 2.296014,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.548609,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.126722,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 5,
+      "time": "10:50",
+      "n": 57,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.097562,
+      "feat_flow": 0.092541,
+      "feat_host": 0.012811,
+      "feat_service": 0.00727,
+      "struct": 0.081305,
+      "struct_by_rel": {
+       "flow_from_host": 0.014675,
+       "flow_to_host": 0.012729,
+       "flow_uses": 0.151648,
+       "host_talks_to": 0.006853
+      },
+      "kl": 4.835068,
+      "kl_by_type": {
+       "flow": 6.902132,
+       "host": 4.103446,
+       "service": 3.499626
+      },
+      "score_full": -0.513913,
+      "alert_full": false,
+      "score_feat": 0.1283,
+      "alert_feat": false,
+      "score_struct": -0.816295,
+      "alert_struct": false,
+      "score_kl": -0.853745,
+      "alert_kl": false,
+      "score_emb": 0.15902,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.014675,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.012729,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.151648,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.006853,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 2
+     },
+     "emb": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "rel_flow_to_host": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_flow_uses": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_host_talks_to": {
+      "tp": 2,
+      "fp": 1,
+      "fn": 1,
+      "tn": 1
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     }
+    }
+   },
+   {
+    "seed": 3407,
+    "thresholds": {
+     "full": 9.634409,
+     "feat": 7.161867,
+     "struct": 1.726804,
+     "kl": 20.598222,
+     "emb": 23.150421,
+     "rel_flow_from_host": 0.055057,
+     "rel_flow_to_host": 0.0681,
+     "rel_flow_uses": 0.229417,
+     "rel_host_talks_to": 0.031331
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 9.634409,
+      "max_x1.05": 10.11613,
+      "mean_plus_2sd": 10.840343,
+      "mean_plus_3sd": 12.259627,
+      "q99": 9.605811
+     },
+     "struct": {
+      "max": 1.726804,
+      "max_x1.05": 1.813145,
+      "mean_plus_2sd": 1.973901,
+      "mean_plus_3sd": 2.32945,
+      "q99": 1.715769
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.073052,
+      "std": 0.057364
+     },
+     "struct": {
+      "mean": 0.104101,
+      "std": 0.019175
+     },
+     "kl": {
+      "mean": 4.63476,
+      "std": 0.267554
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "10:41",
+       "feat": 0.412937,
+       "struct": 0.118166,
+       "kl": 7.495258,
+       "struct_by_rel": {
+        "flow_from_host": 0.049956,
+        "flow_to_host": 0.058928,
+        "flow_uses": 0.19235,
+        "host_talks_to": 0.028293
+       }
+      },
+      {
+       "time": "10:42",
+       "feat": 0.483886,
+       "struct": 0.13016,
+       "kl": 8.702638,
+       "struct_by_rel": {
+        "flow_from_host": 0.055057,
+        "flow_to_host": 0.0681,
+        "flow_uses": 0.211077,
+        "host_talks_to": 0.030741
+       }
+      },
+      {
+       "time": "10:43",
+       "feat": 0.469312,
+       "struct": 0.127724,
+       "kl": 9.424952,
+       "struct_by_rel": {
+        "flow_from_host": 0.053903,
+        "flow_to_host": 0.066244,
+        "flow_uses": 0.206872,
+        "host_talks_to": 0.031331
+       }
+      },
+      {
+       "time": "10:44",
+       "feat": 0.450404,
+       "struct": 0.137213,
+       "kl": 10.14589,
+       "struct_by_rel": {
+        "flow_from_host": 0.048043,
+        "flow_to_host": 0.062697,
+        "flow_uses": 0.229417,
+        "host_talks_to": 0.02947
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       5.783286,
+       7.908269,
+       8.681137,
+       9.634409
+      ],
+      "feat": [
+       5.925052,
+       7.161867,
+       6.907813,
+       6.578201
+      ],
+      "struct": [
+       0.7335,
+       1.358974,
+       1.231932,
+       1.726804
+      ],
+      "kl": [
+       10.691305,
+       15.203967,
+       17.903667,
+       20.598222
+      ],
+      "emb": [
+       13.354582,
+       18.625984,
+       19.305153,
+       23.150421
+      ],
+      "rel_flow_from_host": [
+       0.049956,
+       0.055057,
+       0.053903,
+       0.048043
+      ],
+      "rel_flow_to_host": [
+       0.058928,
+       0.0681,
+       0.066244,
+       0.062697
+      ],
+      "rel_flow_uses": [
+       0.19235,
+       0.211077,
+       0.206872,
+       0.229417
+      ],
+      "rel_host_talks_to": [
+       0.028293,
+       0.030741,
+       0.031331,
+       0.02947
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.7879,
+      "feat": 1.4144,
+      "struct": 1.0043,
+      "kl": 23.692
+     },
+     {
+      "epoch": 50,
+      "loss": 1.1513,
+      "feat": 0.3878,
+      "struct": 0.389,
+      "kl": 3.7454
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0413,
+      "feat": 0.3317,
+      "struct": 0.2991,
+      "kl": 4.1049
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9586,
+      "feat": 0.2792,
+      "struct": 0.2433,
+      "kl": 4.3598
+     },
+     {
+      "epoch": 200,
+      "loss": 0.9178,
+      "feat": 0.2586,
+      "struct": 0.254,
+      "kl": 4.0508
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "10:45",
+      "n": 48,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.2006,
+      "feat_flow": 0.106933,
+      "feat_host": 0.344713,
+      "feat_service": 0.029952,
+      "struct": 0.159195,
+      "struct_by_rel": {
+       "flow_from_host": 0.066221,
+       "flow_to_host": 0.064459,
+       "flow_uses": 0.245391,
+       "host_talks_to": 0.084488
+      },
+      "kl": 4.885321,
+      "kl_by_type": {
+       "flow": 8.642203,
+       "host": 3.01765,
+       "service": 2.99611
+      },
+      "score_full": 2.011047,
+      "alert_full": false,
+      "score_feat": 2.223482,
+      "alert_feat": false,
+      "score_struct": 2.873171,
+      "alert_struct": true,
+      "score_kl": 0.936488,
+      "alert_kl": false,
+      "score_emb": 3.327737,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.066221,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.064459,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.245391,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.084488,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 1,
+      "time": "10:46",
+      "n": 45,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.049878,
+      "feat_flow": 0.043672,
+      "feat_host": 0.021064,
+      "feat_service": 0.003758,
+      "struct": 0.097381,
+      "struct_by_rel": {
+       "flow_from_host": 0.036847,
+       "flow_to_host": 0.03496,
+       "flow_uses": 0.162857,
+       "host_talks_to": 0.025906
+      },
+      "kl": 4.426956,
+      "kl_by_type": {
+       "flow": 6.474738,
+       "host": 3.36524,
+       "service": 3.44089
+      },
+      "score_full": -0.510376,
+      "alert_full": false,
+      "score_feat": -0.403981,
+      "alert_feat": false,
+      "score_struct": -0.350464,
+      "alert_struct": false,
+      "score_kl": -0.776683,
+      "alert_kl": false,
+      "score_emb": 0.276304,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.036847,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.03496,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.162857,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.025906,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     },
+     {
+      "i": 2,
+      "time": "10:47",
+      "n": 1077,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.507063,
+      "feat_flow": 5.105629,
+      "feat_host": 4.869299,
+      "feat_service": 0.736437,
+      "struct": 1.0342,
+      "struct_by_rel": {
+       "flow_from_host": 0.799561,
+       "flow_to_host": 0.794845,
+       "flow_uses": 1.556511,
+       "host_talks_to": 0.083915
+      },
+      "kl": 7.139789,
+      "kl_by_type": {
+       "flow": 12.34274,
+       "host": 4.0179,
+       "service": 5.058726
+      },
+      "score_full": 56.676173,
+      "alert_full": true,
+      "score_feat": 112.160978,
+      "alert_feat": true,
+      "score_struct": 48.504827,
+      "alert_struct": true,
+      "score_kl": 9.362714,
+      "alert_kl": false,
+      "score_emb": 131.506999,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.799561,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.794845,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 1.556511,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.083915,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "10:48",
+      "n": 66,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.169774,
+      "feat_flow": 0.104406,
+      "feat_host": 0.22017,
+      "feat_service": 0.041303,
+      "struct": 0.264294,
+      "struct_by_rel": {
+       "flow_from_host": 0.876654,
+       "flow_to_host": 0.044298,
+       "flow_uses": 0.239302,
+       "host_talks_to": 0.0325
+      },
+      "kl": 4.603463,
+      "kl_by_type": {
+       "flow": 6.871984,
+       "host": 3.558572,
+       "service": 3.379833
+      },
+      "score_full": 3.307738,
+      "alert_full": false,
+      "score_feat": 1.686108,
+      "alert_feat": false,
+      "score_struct": 8.354082,
+      "alert_struct": true,
+      "score_kl": -0.116976,
+      "alert_kl": false,
+      "score_emb": 3.77066,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.876654,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.044298,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.239302,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.0325,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "10:49",
+      "n": 3045,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.319037,
+      "feat_flow": 4.92112,
+      "feat_host": 1.013701,
+      "feat_service": 0.577969,
+      "struct": 0.624895,
+      "struct_by_rel": {
+       "flow_from_host": 0.86671,
+       "flow_to_host": 1.169577,
+       "flow_uses": 0.514843,
+       "host_talks_to": 0.31015
+      },
+      "kl": 4.301799,
+      "kl_by_type": {
+       "flow": 7.477133,
+       "host": 2.16224,
+       "service": 3.266023
+      },
+      "score_full": 39.121913,
+      "alert_full": true,
+      "score_feat": 91.450705,
+      "alert_feat": true,
+      "score_struct": 27.1595,
+      "alert_struct": true,
+      "score_kl": -1.244466,
+      "alert_kl": false,
+      "score_emb": 55.344461,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.86671,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 1.169577,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.514843,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.31015,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 5,
+      "time": "10:50",
+      "n": 57,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.08805,
+      "feat_flow": 0.081765,
+      "feat_host": 0.021574,
+      "feat_service": 0.003568,
+      "struct": 0.096805,
+      "struct_by_rel": {
+       "flow_from_host": 0.037116,
+       "flow_to_host": 0.036057,
+       "flow_uses": 0.161788,
+       "host_talks_to": 0.024676
+      },
+      "kl": 4.486006,
+      "kl_by_type": {
+       "flow": 6.533115,
+       "host": 3.424826,
+       "service": 3.500077
+      },
+      "score_full": -0.225005,
+      "alert_full": false,
+      "score_feat": 0.261462,
+      "alert_feat": false,
+      "score_struct": -0.380498,
+      "alert_struct": false,
+      "score_kl": -0.555979,
+      "alert_kl": false,
+      "score_emb": 0.315702,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.037116,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.036057,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.161788,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.024676,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 2
+     },
+     "emb": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "rel_flow_to_host": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 2
+     },
+     "rel_flow_uses": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     },
+     "rel_host_talks_to": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 2
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 2
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 2
+      }
+     }
+    }
+   }
+  ],
+  "majority": {
+   "rows": [
+    {
+     "i": 1,
+     "time": "10:46",
+     "n": 45,
+     "n_hosts": 2,
+     "n_services": 4,
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "feat": 0.04876,
+     "feat_flow": 0.043404,
+     "feat_host": 0.008229,
+     "feat_service": 0.013196,
+     "struct": 0.092939,
+     "struct_by_rel": {
+      "flow_from_host": 0.016851,
+      "flow_to_host": 0.019514,
+      "flow_uses": 0.169312,
+      "host_talks_to": 0.014143
+     },
+     "kl": 4.662414,
+     "kl_by_type": {
+      "flow": 7.314384,
+      "host": 3.469625,
+      "service": 3.203234
+     },
+     "score_full": -0.460167,
+     "alert_full": false,
+     "score_feat": -0.368967,
+     "alert_feat": false,
+     "score_struct": -0.462135,
+     "alert_struct": false,
+     "score_kl": -0.549398,
+     "alert_kl": false,
+     "score_emb": 0.291834,
+     "alert_emb": false,
+     "score_rel_flow_from_host": 0.016851,
+     "alert_rel_flow_from_host": false,
+     "score_rel_flow_to_host": 0.019514,
+     "alert_rel_flow_to_host": false,
+     "score_rel_flow_uses": 0.169312,
+     "alert_rel_flow_uses": false,
+     "score_rel_host_talks_to": 0.014143,
+     "alert_rel_host_talks_to": false,
+     "alert_full_max": false,
+     "alert_full_max_x1.05": false,
+     "alert_full_mean_plus_2sd": false,
+     "alert_full_mean_plus_3sd": false,
+     "alert_full_q99": false,
+     "alert_struct_max": false,
+     "alert_struct_max_x1.05": false,
+     "alert_struct_mean_plus_2sd": false,
+     "alert_struct_mean_plus_3sd": false,
+     "alert_struct_q99": false,
+     "votes_full": 0,
+     "votes_feat": 0,
+     "votes_struct": 0,
+     "votes_kl": 0,
+     "votes_emb": 0,
+     "votes_rel_flow_from_host": 0,
+     "votes_rel_flow_to_host": 0,
+     "votes_rel_flow_uses": 0,
+     "votes_rel_host_talks_to": 1,
+     "votes_full_max": 0,
+     "votes_full_max_x1.05": 0,
+     "votes_full_mean_plus_2sd": 0,
+     "votes_full_mean_plus_3sd": 0,
+     "votes_full_q99": 0,
+     "votes_struct_max": 0,
+     "votes_struct_max_x1.05": 0,
+     "votes_struct_mean_plus_2sd": 0,
+     "votes_struct_mean_plus_3sd": 0,
+     "votes_struct_q99": 0,
+     "score_full_std": 0.045056399473943264,
+     "score_struct_std": 0.07727219426733582
+    },
+    {
+     "i": 2,
+     "time": "10:47",
+     "n": 1077,
+     "n_hosts": 3,
+     "n_services": 1026,
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "feat": 6.513749,
+     "feat_flow": 5.088494,
+     "feat_host": 4.993184,
+     "feat_service": 0.707838,
+     "struct": 1.057255,
+     "struct_by_rel": {
+      "flow_from_host": 0.723916,
+      "flow_to_host": 0.71831,
+      "flow_uses": 1.636894,
+      "host_talks_to": 0.112368
+     },
+     "kl": 7.852715,
+     "kl_by_type": {
+      "flow": 13.407523,
+      "host": 3.673611,
+      "service": 6.47701
+     },
+     "score_full": 63.838053,
+     "alert_full": true,
+     "score_feat": 114.723235,
+     "alert_feat": true,
+     "score_struct": 66.520813,
+     "alert_struct": true,
+     "score_kl": 10.27011,
+     "alert_kl": false,
+     "score_emb": 22.263533,
+     "alert_emb": true,
+     "score_rel_flow_from_host": 0.723916,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 0.71831,
+     "alert_rel_flow_to_host": true,
+     "score_rel_flow_uses": 1.636894,
+     "alert_rel_flow_uses": true,
+     "score_rel_host_talks_to": 0.112368,
+     "alert_rel_host_talks_to": true,
+     "alert_full_max": true,
+     "alert_full_max_x1.05": true,
+     "alert_full_mean_plus_2sd": true,
+     "alert_full_mean_plus_3sd": true,
+     "alert_full_q99": true,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 3,
+     "votes_feat": 3,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 2,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 3,
+     "votes_rel_flow_uses": 3,
+     "votes_rel_host_talks_to": 3,
+     "votes_full_max": 3,
+     "votes_full_max_x1.05": 3,
+     "votes_full_mean_plus_2sd": 3,
+     "votes_full_mean_plus_3sd": 3,
+     "votes_full_q99": 3,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 3.5566446999761823,
+     "score_struct_std": 9.301423716703301
+    },
+    {
+     "i": 3,
+     "time": "10:48",
+     "n": 66,
+     "n_hosts": 3,
+     "n_services": 4,
+     "attack": true,
+     "attack_types": [
+      3
+     ],
+     "warmup_skipped": false,
+     "feat": 0.280551,
+     "feat_flow": 0.191891,
+     "feat_host": 0.229467,
+     "feat_service": 0.125171,
+     "struct": 0.287585,
+     "struct_by_rel": {
+      "flow_from_host": 1.07748,
+      "flow_to_host": 0.025534,
+      "flow_uses": 0.237653,
+      "host_talks_to": 0.016533
+     },
+     "kl": 5.014727,
+     "kl_by_type": {
+      "flow": 7.968056,
+      "host": 3.709377,
+      "service": 3.366746
+     },
+     "score_full": 5.820386,
+     "alert_full": false,
+     "score_feat": 3.757454,
+     "alert_feat": false,
+     "score_struct": 13.058279,
+     "alert_struct": true,
+     "score_kl": 0.645425,
+     "alert_kl": false,
+     "score_emb": 1.340875,
+     "alert_emb": false,
+     "score_rel_flow_from_host": 1.07748,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 0.025534,
+     "alert_rel_flow_to_host": false,
+     "score_rel_flow_uses": 0.237653,
+     "alert_rel_flow_uses": true,
+     "score_rel_host_talks_to": 0.016533,
+     "alert_rel_host_talks_to": false,
+     "alert_full_max": false,
+     "alert_full_max_x1.05": false,
+     "alert_full_mean_plus_2sd": false,
+     "alert_full_mean_plus_3sd": false,
+     "alert_full_q99": false,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 0,
+     "votes_feat": 0,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 0,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 0,
+     "votes_rel_flow_uses": 2,
+     "votes_rel_host_talks_to": 1,
+     "votes_full_max": 0,
+     "votes_full_max_x1.05": 0,
+     "votes_full_mean_plus_2sd": 0,
+     "votes_full_mean_plus_3sd": 0,
+     "votes_full_q99": 0,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 1.6948322703623375,
+     "score_struct_std": 4.157094733832137
+    },
+    {
+     "i": 4,
+     "time": "10:49",
+     "n": 3045,
+     "n_hosts": 3,
+     "n_services": 4,
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "feat": 5.045146,
+     "feat_flow": 4.703866,
+     "feat_host": 0.77586,
+     "feat_service": 0.589258,
+     "struct": 0.866929,
+     "struct_by_rel": {
+      "flow_from_host": 1.603601,
+      "flow_to_host": 2.151028,
+      "flow_uses": 0.578121,
+      "host_talks_to": 0.07337
+     },
+     "kl": 5.73252,
+     "kl_by_type": {
+      "flow": 10.600276,
+      "host": 3.03497,
+      "service": 3.562315
+     },
+     "score_full": 48.319597,
+     "alert_full": true,
+     "score_feat": 88.578599,
+     "alert_feat": true,
+     "score_struct": 53.300459,
+     "alert_struct": true,
+     "score_kl": 3.079733,
+     "alert_kl": false,
+     "score_emb": 27.353771,
+     "alert_emb": true,
+     "score_rel_flow_from_host": 1.603601,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 2.151028,
+     "alert_rel_flow_to_host": true,
+     "score_rel_flow_uses": 0.578121,
+     "alert_rel_flow_uses": true,
+     "score_rel_host_talks_to": 0.07337,
+     "alert_rel_host_talks_to": true,
+     "alert_full_max": true,
+     "alert_full_max_x1.05": true,
+     "alert_full_mean_plus_2sd": true,
+     "alert_full_mean_plus_3sd": true,
+     "alert_full_q99": true,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 3,
+     "votes_feat": 3,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 3,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 3,
+     "votes_rel_flow_uses": 3,
+     "votes_rel_host_talks_to": 3,
+     "votes_full_max": 3,
+     "votes_full_max_x1.05": 3,
+     "votes_full_mean_plus_2sd": 3,
+     "votes_full_mean_plus_3sd": 3,
+     "votes_full_q99": 3,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 3.831131465990114,
+     "score_struct_std": 14.220336773644295
+    },
+    {
+     "i": 5,
+     "time": "10:50",
+     "n": 57,
+     "n_hosts": 2,
+     "n_services": 4,
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "feat": 0.094608,
+     "feat_flow": 0.089901,
+     "feat_host": 0.006744,
+     "feat_service": 0.012085,
+     "struct": 0.093746,
+     "struct_by_rel": {
+      "flow_from_host": 0.02021,
+      "flow_to_host": 0.022739,
+      "flow_uses": 0.16842,
+      "host_talks_to": 0.01547
+     },
+     "kl": 4.517878,
+     "kl_by_type": {
+      "flow": 7.063508,
+      "host": 3.371193,
+      "service": 3.118933
+     },
+     "score_full": -0.332815,
+     "alert_full": false,
+     "score_feat": 0.447229,
+     "alert_feat": false,
+     "score_struct": -0.406099,
+     "alert_struct": false,
+     "score_kl": -1.039576,
+     "alert_kl": false,
+     "score_emb": 0.179721,
+     "alert_emb": false,
+     "score_rel_flow_from_host": 0.02021,
+     "alert_rel_flow_from_host": false,
+     "score_rel_flow_to_host": 0.022739,
+     "alert_rel_flow_to_host": false,
+     "score_rel_flow_uses": 0.16842,
+     "alert_rel_flow_uses": false,
+     "score_rel_host_talks_to": 0.01547,
+     "alert_rel_host_talks_to": false,
+     "alert_full_max": false,
+     "alert_full_max_x1.05": false,
+     "alert_full_mean_plus_2sd": false,
+     "alert_full_mean_plus_3sd": false,
+     "alert_full_q99": false,
+     "alert_struct_max": false,
+     "alert_struct_max_x1.05": false,
+     "alert_struct_mean_plus_2sd": false,
+     "alert_struct_mean_plus_3sd": false,
+     "alert_struct_q99": false,
+     "votes_full": 0,
+     "votes_feat": 0,
+     "votes_struct": 0,
+     "votes_kl": 0,
+     "votes_emb": 0,
+     "votes_rel_flow_from_host": 0,
+     "votes_rel_flow_to_host": 0,
+     "votes_rel_flow_uses": 0,
+     "votes_rel_host_talks_to": 0,
+     "votes_full_max": 0,
+     "votes_full_max_x1.05": 0,
+     "votes_full_mean_plus_2sd": 0,
+     "votes_full_mean_plus_3sd": 0,
+     "votes_full_q99": 0,
+     "votes_struct_max": 0,
+     "votes_struct_max_x1.05": 0,
+     "votes_struct_mean_plus_2sd": 0,
+     "votes_struct_mean_plus_3sd": 0,
+     "votes_struct_q99": 0,
+     "score_full_std": 0.11920445282883613,
+     "score_struct_std": 0.19967618086013386
+    }
+   ],
+   "counts": {
+    "full": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "feat": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "struct": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "kl": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 2
+    },
+    "emb": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "rel_flow_from_host": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "rel_flow_to_host": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    },
+    "rel_flow_uses": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 2
+    },
+    "rel_host_talks_to": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 2
+    }
+   }
+  },
+  "warmup_rows": [
+   {
+    "seed": 42,
+    "time": "10:45",
+    "n": 48,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 2.311048,
+    "alert_full": false,
+    "score_struct": 3.558689,
+    "alert_struct": true,
+    "score_feat": 2.197667,
+    "score_kl": 1.176788
+   },
+   {
+    "seed": 2027,
+    "time": "10:45",
+    "n": 48,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 2.207159,
+    "alert_full": false,
+    "score_struct": 3.344736,
+    "alert_struct": true,
+    "score_feat": 2.250551,
+    "score_kl": 1.026191
+   },
+   {
+    "seed": 3407,
+    "time": "10:45",
+    "n": 48,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 2.011047,
+    "alert_full": false,
+    "score_struct": 2.873171,
+    "alert_struct": true,
+    "score_feat": 2.223482,
+    "score_kl": 0.936488
+   }
+  ],
+  "elapsed_sec": 33.41
+ },
+ "victim7": {
+  "victim": "victim7",
+  "config": {
+   "epochs": 200,
+   "seeds": [
+    42,
+    2027,
+    3407
+   ],
+   "feature_dim": 99,
+   "feature_normalisation": "target-normal train windows only; constant dims keep unit scale; clip +/-8",
+   "relations": [
+    {
+     "name": "flow_from_host",
+     "src": "flow",
+     "dst": "host",
+     "struct_weight": 0.15
+    },
+    {
+     "name": "flow_to_host",
+     "src": "flow",
+     "dst": "host",
+     "struct_weight": 0.15
+    },
+    {
+     "name": "flow_uses",
+     "src": "flow",
+     "dst": "service",
+     "struct_weight": 0.5
+    },
+    {
+     "name": "host_talks_to",
+     "src": "host",
+     "dst": "host",
+     "struct_weight": 0.2
+    }
+   ],
+   "host_features": "structural counts/roles only (no raw IP)",
+   "service_features": "log1p(dst_port), protocol",
+   "node_mask": 0.2,
+   "feat_mask": 0.15,
+   "edge_drop": 0.2,
+   "kl_weight": 0.1,
+   "component_weights": {
+    "feat": 0.3333333333333333,
+    "struct": 0.3333333333333333,
+    "kl": 0.3333333333333333
+   },
+   "score_neg_k": 2,
+   "threshold_rule": "maximum of the 4 calibration-window graph-level scores (0 calibration alerts by construction); q99/max*1.05/mean+2sd/mean+3sd reported as sensitivity",
+   "working_score": "struct (structure reconstruction); full = equal-weight feat+struct+KL is the pre-declared combination and is reported as an ablation",
+   "warmup": "first attack-file window skipped, same as frozen AE v2.1"
+  },
+  "windows": {
+   "normal": [
+    "13:24",
+    "13:25",
+    "13:26",
+    "13:27",
+    "13:28",
+    "13:29",
+    "13:30",
+    "13:31",
+    "13:32",
+    "13:33",
+    "13:34"
+   ],
+   "train": [
+    "13:24",
+    "13:25",
+    "13:26",
+    "13:27",
+    "13:28",
+    "13:29",
+    "13:30"
+   ],
+   "cal": [
+    "13:31",
+    "13:32",
+    "13:33",
+    "13:34"
+   ],
+   "attack": [
+    "13:35",
+    "13:36",
+    "13:37",
+    "13:38",
+    "13:39"
+   ]
+  },
+  "baseline_ae_v21": {
+   "source": "results/new_machine7_validation.json",
+   "tp": 3,
+   "fp": 0,
+   "fn": 0,
+   "tn": 1,
+   "rows": [
+    {
+     "time": "13:36",
+     "n": 1100,
+     "attack": true,
+     "alert": true
+    },
+    {
+     "time": "13:37",
+     "n": 83,
+     "attack": true,
+     "alert": true
+    },
+    {
+     "time": "13:38",
+     "n": 3071,
+     "attack": true,
+     "alert": true
+    },
+    {
+     "time": "13:39",
+     "n": 76,
+     "attack": false,
+     "alert": false
+    }
+   ]
+  },
+  "per_seed": [
+   {
+    "seed": 42,
+    "thresholds": {
+     "full": 7.665498,
+     "feat": 6.597562,
+     "struct": 2.382834,
+     "kl": 14.016097,
+     "emb": 13.571797,
+     "rel_flow_from_host": 0.022899,
+     "rel_flow_to_host": 0.028777,
+     "rel_flow_uses": 0.241109,
+     "rel_host_talks_to": 0.028441
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 7.665498,
+      "max_x1.05": 8.048773,
+      "mean_plus_2sd": 8.441061,
+      "mean_plus_3sd": 9.544612,
+      "q99": 7.633675
+     },
+     "struct": {
+      "max": 2.382834,
+      "max_x1.05": 2.501976,
+      "mean_plus_2sd": 2.664128,
+      "mean_plus_3sd": 3.089208,
+      "q99": 2.36794
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.07195,
+      "std": 0.059546
+     },
+     "struct": {
+      "mean": 0.09434,
+      "std": 0.016466
+     },
+     "kl": {
+      "mean": 4.647305,
+      "std": 0.39442
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "13:31",
+       "feat": 0.392194,
+       "struct": 0.113876,
+       "kl": 7.506651,
+       "struct_by_rel": {
+        "flow_from_host": 0.022899,
+        "flow_to_host": 0.028777,
+        "flow_uses": 0.201955,
+        "host_talks_to": 0.025735
+       }
+      },
+      {
+       "time": "13:32",
+       "feat": 0.433037,
+       "struct": 0.123981,
+       "kl": 8.717159,
+       "struct_by_rel": {
+        "flow_from_host": 0.021256,
+        "flow_to_host": 0.027231,
+        "flow_uses": 0.222527,
+        "host_talks_to": 0.027225
+       }
+      },
+      {
+       "time": "13:33",
+       "feat": 0.408636,
+       "struct": 0.1254,
+       "kl": 9.488309,
+       "struct_by_rel": {
+        "flow_from_host": 0.020492,
+        "flow_to_host": 0.026557,
+        "flow_uses": 0.225677,
+        "host_talks_to": 0.027521
+       }
+      },
+      {
+       "time": "13:34",
+       "feat": 0.464811,
+       "struct": 0.133575,
+       "kl": 10.175537,
+       "struct_by_rel": {
+        "flow_from_host": 0.021387,
+        "flow_to_host": 0.027494,
+        "flow_uses": 0.241109,
+        "host_talks_to": 0.028441
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       4.604676,
+       6.060912,
+       6.604752,
+       7.665498
+      ],
+      "feat": [
+       5.378052,
+       6.063966,
+       5.654177,
+       6.597562
+      ],
+      "struct": [
+       1.186486,
+       1.800194,
+       1.886358,
+       2.382834
+      ],
+      "kl": [
+       7.249491,
+       10.318575,
+       12.273721,
+       14.016097
+      ],
+      "emb": [
+       7.804127,
+       10.611029,
+       12.385145,
+       13.571797
+      ],
+      "rel_flow_from_host": [
+       0.022899,
+       0.021256,
+       0.020492,
+       0.021387
+      ],
+      "rel_flow_to_host": [
+       0.028777,
+       0.027231,
+       0.026557,
+       0.027494
+      ],
+      "rel_flow_uses": [
+       0.201955,
+       0.222527,
+       0.225677,
+       0.241109
+      ],
+      "rel_host_talks_to": [
+       0.025735,
+       0.027225,
+       0.027521,
+       0.028441
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.662,
+      "feat": 1.4297,
+      "struct": 0.9636,
+      "kl": 22.6871
+     },
+     {
+      "epoch": 50,
+      "loss": 1.2116,
+      "feat": 0.4609,
+      "struct": 0.3811,
+      "kl": 3.6951
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0476,
+      "feat": 0.3211,
+      "struct": 0.3334,
+      "kl": 3.9314
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9348,
+      "feat": 0.2684,
+      "struct": 0.2642,
+      "kl": 4.0216
+     },
+     {
+      "epoch": 200,
+      "loss": 0.9013,
+      "feat": 0.2419,
+      "struct": 0.2554,
+      "kl": 4.0394
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "13:35",
+      "n": 78,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.208441,
+      "feat_flow": 0.103923,
+      "feat_host": 0.37483,
+      "feat_service": 0.043243,
+      "struct": 0.153385,
+      "struct_by_rel": {
+       "flow_from_host": 0.044518,
+       "flow_to_host": 0.050337,
+       "flow_uses": 0.251903,
+       "host_talks_to": 0.066025
+      },
+      "kl": 5.10997,
+      "kl_by_type": {
+       "flow": 8.960887,
+       "host": 3.298501,
+       "service": 3.070521
+      },
+      "score_full": 2.350379,
+      "alert_full": false,
+      "score_feat": 2.292179,
+      "alert_feat": false,
+      "score_struct": 3.585933,
+      "alert_struct": true,
+      "score_kl": 1.173023,
+      "alert_kl": false,
+      "score_emb": 3.440627,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.044518,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.050337,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.251903,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.066025,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 1,
+      "time": "13:36",
+      "n": 1100,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.444799,
+      "feat_flow": 4.877285,
+      "feat_host": 5.019509,
+      "feat_service": 1.250544,
+      "struct": 0.810716,
+      "struct_by_rel": {
+       "flow_from_host": 0.717555,
+       "flow_to_host": 0.626747,
+       "flow_uses": 1.140094,
+       "host_talks_to": 0.195119
+      },
+      "kl": 7.259318,
+      "kl_by_type": {
+       "flow": 12.306842,
+       "host": 3.843912,
+       "service": 5.6272
+      },
+      "score_full": 52.384361,
+      "alert_full": true,
+      "score_feat": 107.023266,
+      "alert_feat": true,
+      "score_struct": 43.507406,
+      "alert_struct": true,
+      "score_kl": 6.622412,
+      "alert_kl": false,
+      "score_emb": 41.62873,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.717555,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.626747,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 1.140094,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.195119,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 2,
+      "time": "13:37",
+      "n": 83,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.246065,
+      "feat_flow": 0.164698,
+      "feat_host": 0.239414,
+      "feat_service": 0.086056,
+      "struct": 0.246039,
+      "struct_by_rel": {
+       "flow_from_host": 0.908079,
+       "flow_to_host": 0.063873,
+       "flow_uses": 0.186842,
+       "host_talks_to": 0.034129
+      },
+      "kl": 4.538201,
+      "kl_by_type": {
+       "flow": 6.972875,
+       "host": 3.232655,
+       "service": 3.409072
+      },
+      "score_full": 3.953504,
+      "alert_full": false,
+      "score_feat": 2.924023,
+      "alert_feat": false,
+      "score_struct": 9.21311,
+      "alert_struct": true,
+      "score_kl": -0.276621,
+      "alert_kl": false,
+      "score_emb": 0.826363,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.908079,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.063873,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.186842,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.034129,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "13:38",
+      "n": 3071,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.217931,
+      "feat_flow": 4.895657,
+      "feat_host": 0.623698,
+      "feat_service": 0.6654,
+      "struct": 0.82887,
+      "struct_by_rel": {
+       "flow_from_host": 1.563421,
+       "flow_to_host": 1.991111,
+       "flow_uses": 0.563168,
+       "host_talks_to": 0.07053
+      },
+      "kl": 5.148945,
+      "kl_by_type": {
+       "flow": 8.821674,
+       "host": 3.238403,
+       "service": 3.386758
+      },
+      "score_full": 44.100492,
+      "alert_full": true,
+      "score_feat": 86.419703,
+      "alert_feat": true,
+      "score_struct": 44.609933,
+      "alert_struct": true,
+      "score_kl": 1.271841,
+      "alert_kl": false,
+      "score_emb": 74.216257,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 1.563421,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 1.991111,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.563168,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.07053,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "13:39",
+      "n": 76,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.069139,
+      "feat_flow": 0.06339,
+      "feat_host": 0.017292,
+      "feat_service": 0.005705,
+      "struct": 0.085794,
+      "struct_by_rel": {
+       "flow_from_host": 0.029963,
+       "flow_to_host": 0.033686,
+       "flow_uses": 0.141701,
+       "host_talks_to": 0.026982
+      },
+      "kl": 4.35472,
+      "kl_by_type": {
+       "flow": 6.623172,
+       "host": 3.051437,
+       "service": 3.389551
+      },
+      "score_full": -0.436002,
+      "alert_full": false,
+      "score_feat": -0.047204,
+      "alert_feat": false,
+      "score_struct": -0.518989,
+      "alert_struct": false,
+      "score_kl": -0.741812,
+      "alert_kl": false,
+      "score_emb": 0.189507,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.029963,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.033686,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.141701,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.026982,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 1
+     },
+     "emb": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 0
+     },
+     "rel_flow_to_host": {
+      "tp": 3,
+      "fp": 1,
+      "fn": 0,
+      "tn": 0
+     },
+     "rel_flow_uses": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_host_talks_to": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      }
+     }
+    }
+   },
+   {
+    "seed": 2027,
+    "thresholds": {
+     "full": 8.174525,
+     "feat": 5.956244,
+     "struct": 5.04578,
+     "kl": 13.52155,
+     "emb": 13.487241,
+     "rel_flow_from_host": 0.058864,
+     "rel_flow_to_host": 0.045828,
+     "rel_flow_uses": 0.290021,
+     "rel_host_talks_to": 0.023813
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 8.174525,
+      "max_x1.05": 8.583251,
+      "mean_plus_2sd": 9.120149,
+      "mean_plus_3sd": 10.41853,
+      "q99": 8.139803
+     },
+     "struct": {
+      "max": 5.04578,
+      "max_x1.05": 5.298069,
+      "mean_plus_2sd": 5.726985,
+      "mean_plus_3sd": 6.748094,
+      "q99": 5.014799
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.071295,
+      "std": 0.072334
+     },
+     "struct": {
+      "mean": 0.092815,
+      "std": 0.014331
+     },
+     "kl": {
+      "mean": 4.806436,
+      "std": 0.353451
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "13:31",
+       "feat": 0.390011,
+       "struct": 0.124545,
+       "kl": 7.336438,
+       "struct_by_rel": {
+        "flow_from_host": 0.051315,
+        "flow_to_host": 0.043536,
+        "flow_uses": 0.211475,
+        "host_talks_to": 0.022901
+       }
+      },
+      {
+       "time": "13:32",
+       "feat": 0.443335,
+       "struct": 0.142485,
+       "kl": 8.453325,
+       "struct_by_rel": {
+        "flow_from_host": 0.052248,
+        "flow_to_host": 0.042287,
+        "flow_uses": 0.247358,
+        "host_talks_to": 0.02313
+       }
+      },
+      {
+       "time": "13:33",
+       "feat": 0.436233,
+       "struct": 0.150325,
+       "kl": 9.045409,
+       "struct_by_rel": {
+        "flow_from_host": 0.057548,
+        "flow_to_host": 0.045382,
+        "flow_uses": 0.260246,
+        "host_talks_to": 0.023813
+       }
+      },
+      {
+       "time": "13:34",
+       "feat": 0.502133,
+       "struct": 0.165124,
+       "kl": 9.58564,
+       "struct_by_rel": {
+        "flow_from_host": 0.058864,
+        "flow_to_host": 0.045828,
+        "flow_uses": 0.290021,
+        "host_talks_to": 0.022048
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       4.592785,
+       6.309112,
+       7.017128,
+       8.174525
+      ],
+      "feat": [
+       4.406184,
+       5.143365,
+       5.045188,
+       5.956244
+      ],
+      "struct": [
+       2.21417,
+       3.466022,
+       4.013093,
+       5.04578
+      ],
+      "kl": [
+       7.158002,
+       10.317951,
+       11.993102,
+       13.52155
+      ],
+      "emb": [
+       7.457472,
+       10.274321,
+       12.037986,
+       13.487241
+      ],
+      "rel_flow_from_host": [
+       0.051315,
+       0.052248,
+       0.057548,
+       0.058864
+      ],
+      "rel_flow_to_host": [
+       0.043536,
+       0.042287,
+       0.045382,
+       0.045828
+      ],
+      "rel_flow_uses": [
+       0.211475,
+       0.247358,
+       0.260246,
+       0.290021
+      ],
+      "rel_host_talks_to": [
+       0.022901,
+       0.02313,
+       0.023813,
+       0.022048
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.8427,
+      "feat": 1.4319,
+      "struct": 0.9374,
+      "kl": 24.7337
+     },
+     {
+      "epoch": 50,
+      "loss": 1.189,
+      "feat": 0.413,
+      "struct": 0.3579,
+      "kl": 4.1805
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0199,
+      "feat": 0.3175,
+      "struct": 0.2886,
+      "kl": 4.1384
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9865,
+      "feat": 0.3175,
+      "struct": 0.2661,
+      "kl": 4.0292
+     },
+     {
+      "epoch": 200,
+      "loss": 0.9012,
+      "feat": 0.2473,
+      "struct": 0.2138,
+      "kl": 4.4011
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "13:35",
+      "n": 78,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.223565,
+      "feat_flow": 0.09647,
+      "feat_host": 0.491965,
+      "feat_service": 0.016415,
+      "struct": 0.157192,
+      "struct_by_rel": {
+       "flow_from_host": 0.035676,
+       "flow_to_host": 0.036408,
+       "flow_uses": 0.266586,
+       "host_talks_to": 0.065431
+      },
+      "kl": 5.283634,
+      "kl_by_type": {
+       "flow": 9.514385,
+       "host": 3.232614,
+       "service": 3.103903
+      },
+      "score_full": 2.649159,
+      "alert_full": false,
+      "score_feat": 2.105098,
+      "alert_feat": false,
+      "score_struct": 4.492266,
+      "alert_struct": false,
+      "score_kl": 1.350112,
+      "alert_kl": false,
+      "score_emb": 3.862243,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.035676,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.036408,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.266586,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.065431,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     },
+     {
+      "i": 1,
+      "time": "13:36",
+      "n": 1100,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.451026,
+      "feat_flow": 5.032111,
+      "feat_host": 4.801971,
+      "feat_service": 0.873691,
+      "struct": 0.921238,
+      "struct_by_rel": {
+       "flow_from_host": 0.70358,
+       "flow_to_host": 0.694655,
+       "flow_uses": 1.371793,
+       "host_talks_to": 0.12803
+      },
+      "kl": 7.036797,
+      "kl_by_type": {
+       "flow": 11.349628,
+       "host": 4.067151,
+       "service": 5.693613
+      },
+      "score_full": 50.772284,
+      "alert_full": true,
+      "score_feat": 88.198369,
+      "alert_feat": true,
+      "score_struct": 57.808242,
+      "alert_struct": true,
+      "score_kl": 6.310243,
+      "alert_kl": false,
+      "score_emb": 121.923909,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.70358,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.694655,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 1.371793,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.12803,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 2,
+      "time": "13:37",
+      "n": 83,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.20551,
+      "feat_flow": 0.121306,
+      "feat_host": 0.256817,
+      "feat_service": 0.079997,
+      "struct": 0.277273,
+      "struct_by_rel": {
+       "flow_from_host": 1.086904,
+       "flow_to_host": 0.025284,
+       "flow_uses": 0.209846,
+       "host_talks_to": 0.02761
+      },
+      "kl": 4.698064,
+      "kl_by_type": {
+       "flow": 7.14484,
+       "host": 3.741652,
+       "service": 3.2077
+      },
+      "score_full": 4.806858,
+      "alert_full": false,
+      "score_feat": 1.85549,
+      "alert_feat": false,
+      "score_struct": 12.871693,
+      "alert_struct": true,
+      "score_kl": -0.30661,
+      "alert_kl": false,
+      "score_emb": 1.412451,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 1.086904,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.025284,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.209846,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.02761,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "13:38",
+      "n": 3071,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.283019,
+      "feat_flow": 4.886029,
+      "feat_host": 0.87798,
+      "feat_service": 0.709983,
+      "struct": 0.722583,
+      "struct_by_rel": {
+       "flow_from_host": 0.823093,
+       "flow_to_host": 1.414222,
+       "flow_uses": 0.640018,
+       "host_talks_to": 0.334884
+      },
+      "kl": 4.623754,
+      "kl_by_type": {
+       "flow": 8.082179,
+       "host": 2.627263,
+       "service": 3.161819
+      },
+      "score_full": 38.493325,
+      "alert_full": true,
+      "score_feat": 72.050931,
+      "alert_feat": true,
+      "score_struct": 43.945897,
+      "alert_struct": true,
+      "score_kl": -0.516853,
+      "alert_kl": false,
+      "score_emb": 163.250172,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.823093,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 1.414222,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.640018,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.334884,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "13:39",
+      "n": 76,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.056421,
+      "feat_flow": 0.053221,
+      "feat_host": 0.006074,
+      "feat_service": 0.006726,
+      "struct": 0.084681,
+      "struct_by_rel": {
+       "flow_from_host": 0.016371,
+       "flow_to_host": 0.017076,
+       "flow_uses": 0.151827,
+       "host_talks_to": 0.018749
+      },
+      "kl": 4.555544,
+      "kl_by_type": {
+       "flow": 6.854956,
+       "host": 3.604895,
+       "service": 3.206782
+      },
+      "score_full": -0.49437,
+      "alert_full": false,
+      "score_feat": -0.205628,
+      "alert_feat": false,
+      "score_struct": -0.567646,
+      "alert_struct": false,
+      "score_kl": -0.709835,
+      "alert_kl": false,
+      "score_emb": 0.239065,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.016371,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.017076,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.151827,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.018749,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 1
+     },
+     "emb": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     },
+     "rel_flow_to_host": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_flow_uses": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_host_talks_to": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      }
+     }
+    }
+   },
+   {
+    "seed": 3407,
+    "thresholds": {
+     "full": 9.37103,
+     "feat": 7.295866,
+     "struct": 1.69042,
+     "kl": 19.126804,
+     "emb": 27.357483,
+     "rel_flow_from_host": 0.066827,
+     "rel_flow_to_host": 0.071927,
+     "rel_flow_uses": 0.235096,
+     "rel_host_talks_to": 0.138924
+    },
+    "alt_thresholds": {
+     "full": {
+      "max": 9.37103,
+      "max_x1.05": 9.839582,
+      "mean_plus_2sd": 10.349365,
+      "mean_plus_3sd": 11.710309,
+      "q99": 9.334105
+     },
+     "struct": {
+      "max": 1.69042,
+      "max_x1.05": 1.774941,
+      "mean_plus_2sd": 1.986852,
+      "mean_plus_3sd": 2.374699,
+      "q99": 1.681668
+     }
+    },
+    "calibration_cal_alerts_at_threshold": {
+     "full": 0,
+     "feat": 0,
+     "struct": 0,
+     "kl": 0,
+     "emb": 0,
+     "rel_flow_from_host": 0,
+     "rel_flow_to_host": 0,
+     "rel_flow_uses": 0,
+     "rel_host_talks_to": 0
+    },
+    "train_component_stats": {
+     "feat": {
+      "mean": 0.079235,
+      "std": 0.047785
+     },
+     "struct": {
+      "mean": 0.107735,
+      "std": 0.034554
+     },
+     "kl": {
+      "mean": 4.465716,
+      "std": 0.308206
+     }
+    },
+    "cal_scores": {
+     "raw": [
+      {
+       "time": "13:31",
+       "feat": 0.386398,
+       "struct": 0.129796,
+       "kl": 7.480504,
+       "struct_by_rel": {
+        "flow_from_host": 0.050502,
+        "flow_to_host": 0.053891,
+        "flow_uses": 0.19159,
+        "host_talks_to": 0.09171
+       }
+      },
+      {
+       "time": "13:32",
+       "feat": 0.419406,
+       "struct": 0.146334,
+       "kl": 8.753526,
+       "struct_by_rel": {
+        "flow_from_host": 0.058466,
+        "flow_to_host": 0.062631,
+        "flow_uses": 0.210876,
+        "host_talks_to": 0.11366
+       }
+      },
+      {
+       "time": "13:33",
+       "feat": 0.392775,
+       "struct": 0.156065,
+       "kl": 9.538944,
+       "struct_by_rel": {
+        "flow_from_host": 0.063465,
+        "flow_to_host": 0.06768,
+        "flow_uses": 0.223372,
+        "host_talks_to": 0.123537
+       }
+      },
+      {
+       "time": "13:34",
+       "feat": 0.427872,
+       "struct": 0.166146,
+       "kl": 10.360721,
+       "struct_by_rel": {
+        "flow_from_host": 0.066827,
+        "flow_to_host": 0.071927,
+        "flow_uses": 0.235096,
+        "host_talks_to": 0.138924
+       }
+      }
+     ],
+     "standardised": {
+      "full": [
+       5.616038,
+       7.382644,
+       8.140189,
+       9.37103
+      ],
+      "feat": [
+       6.427946,
+       7.118717,
+       6.561397,
+       7.295866
+      ],
+      "struct": [
+       0.638452,
+       1.117081,
+       1.398683,
+       1.69042
+      ],
+      "kl": [
+       9.781715,
+       13.912135,
+       16.460486,
+       19.126804
+      ],
+      "emb": [
+       15.257188,
+       20.722874,
+       24.151162,
+       27.357483
+      ],
+      "rel_flow_from_host": [
+       0.050502,
+       0.058466,
+       0.063465,
+       0.066827
+      ],
+      "rel_flow_to_host": [
+       0.053891,
+       0.062631,
+       0.06768,
+       0.071927
+      ],
+      "rel_flow_uses": [
+       0.19159,
+       0.210876,
+       0.223372,
+       0.235096
+      ],
+      "rel_host_talks_to": [
+       0.09171,
+       0.11366,
+       0.123537,
+       0.138924
+      ]
+     }
+    },
+    "history": [
+     {
+      "epoch": 1,
+      "loss": 4.6163,
+      "feat": 1.4158,
+      "struct": 0.8939,
+      "kl": 23.0655
+     },
+     {
+      "epoch": 50,
+      "loss": 1.1851,
+      "feat": 0.4152,
+      "struct": 0.3672,
+      "kl": 4.0269
+     },
+     {
+      "epoch": 100,
+      "loss": 1.0093,
+      "feat": 0.3104,
+      "struct": 0.2486,
+      "kl": 4.5024
+     },
+     {
+      "epoch": 150,
+      "loss": 0.9311,
+      "feat": 0.2661,
+      "struct": 0.2269,
+      "kl": 4.3807
+     },
+     {
+      "epoch": 200,
+      "loss": 0.9163,
+      "feat": 0.2518,
+      "struct": 0.2616,
+      "kl": 4.0285
+     }
+    ],
+    "rows": [
+     {
+      "i": 0,
+      "time": "13:35",
+      "n": 78,
+      "n_hosts": 2,
+      "n_services": 6,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": true,
+      "feat": 0.190279,
+      "feat_flow": 0.093959,
+      "feat_host": 0.333434,
+      "feat_service": 0.051844,
+      "struct": 0.221095,
+      "struct_by_rel": {
+       "flow_from_host": 0.162825,
+       "flow_to_host": 0.164408,
+       "flow_uses": 0.24599,
+       "host_talks_to": 0.245075
+      },
+      "kl": 4.485921,
+      "kl_by_type": {
+       "flow": 8.924547,
+       "host": 1.930586,
+       "service": 2.602629
+      },
+      "score_full": 1.89,
+      "alert_full": false,
+      "score_feat": 2.323793,
+      "alert_feat": false,
+      "score_struct": 3.280652,
+      "alert_struct": true,
+      "score_kl": 0.065556,
+      "alert_kl": false,
+      "score_emb": 2.464056,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.162825,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.164408,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.24599,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.245075,
+      "alert_rel_host_talks_to": true,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 1,
+      "time": "13:36",
+      "n": 1100,
+      "n_hosts": 3,
+      "n_services": 1026,
+      "attack": true,
+      "attack_types": [
+       1
+      ],
+      "warmup_skipped": false,
+      "feat": 6.30959,
+      "feat_flow": 4.790512,
+      "feat_host": 5.019742,
+      "feat_service": 1.056571,
+      "struct": 0.706768,
+      "struct_by_rel": {
+       "flow_from_host": 0.923329,
+       "flow_to_host": 0.982176,
+       "flow_uses": 0.803021,
+       "host_talks_to": 0.097159
+      },
+      "kl": 6.484192,
+      "kl_by_type": {
+       "flow": 10.559718,
+       "host": 4.237011,
+       "service": 4.655847
+      },
+      "score_full": 51.422302,
+      "alert_full": true,
+      "score_feat": 130.381732,
+      "alert_feat": true,
+      "score_struct": 17.33607,
+      "alert_struct": true,
+      "score_kl": 6.549104,
+      "alert_kl": false,
+      "score_emb": 45.941203,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 0.923329,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.982176,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.803021,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.097159,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 2,
+      "time": "13:37",
+      "n": 83,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       3
+      ],
+      "warmup_skipped": false,
+      "feat": 0.214651,
+      "feat_flow": 0.138042,
+      "feat_host": 0.22851,
+      "feat_service": 0.077927,
+      "struct": 0.263472,
+      "struct_by_rel": {
+       "flow_from_host": 0.938867,
+       "flow_to_host": 0.047443,
+       "flow_uses": 0.216677,
+       "host_talks_to": 0.035938
+      },
+      "kl": 4.483059,
+      "kl_by_type": {
+       "flow": 7.355585,
+       "host": 3.279603,
+       "service": 2.813988
+      },
+      "score_full": 2.46572,
+      "alert_full": false,
+      "score_feat": 2.83383,
+      "alert_feat": false,
+      "score_struct": 4.507057,
+      "alert_struct": true,
+      "score_kl": 0.056271,
+      "alert_kl": false,
+      "score_emb": 1.94366,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.938867,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 0.047443,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.216677,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.035938,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 3,
+      "time": "13:38",
+      "n": 3071,
+      "n_hosts": 3,
+      "n_services": 4,
+      "attack": true,
+      "attack_types": [
+       2
+      ],
+      "warmup_skipped": false,
+      "feat": 5.038071,
+      "feat_flow": 4.675102,
+      "feat_host": 0.7085,
+      "feat_service": 0.743376,
+      "struct": 0.795641,
+      "struct_by_rel": {
+       "flow_from_host": 1.420267,
+       "flow_to_host": 1.849404,
+       "flow_uses": 0.573912,
+       "host_talks_to": 0.09117
+      },
+      "kl": 4.701609,
+      "kl_by_type": {
+       "flow": 8.199383,
+       "host": 2.866599,
+       "service": 3.038846
+      },
+      "score_full": 41.482086,
+      "alert_full": true,
+      "score_feat": 103.772836,
+      "alert_feat": true,
+      "score_struct": 19.908046,
+      "alert_struct": true,
+      "score_kl": 0.765376,
+      "alert_kl": false,
+      "score_emb": 60.431976,
+      "alert_emb": true,
+      "score_rel_flow_from_host": 1.420267,
+      "alert_rel_flow_from_host": true,
+      "score_rel_flow_to_host": 1.849404,
+      "alert_rel_flow_to_host": true,
+      "score_rel_flow_uses": 0.573912,
+      "alert_rel_flow_uses": true,
+      "score_rel_host_talks_to": 0.09117,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": true,
+      "alert_full_max_x1.05": true,
+      "alert_full_mean_plus_2sd": true,
+      "alert_full_mean_plus_3sd": true,
+      "alert_full_q99": true,
+      "alert_struct_max": true,
+      "alert_struct_max_x1.05": true,
+      "alert_struct_mean_plus_2sd": true,
+      "alert_struct_mean_plus_3sd": true,
+      "alert_struct_q99": true
+     },
+     {
+      "i": 4,
+      "time": "13:39",
+      "n": 76,
+      "n_hosts": 2,
+      "n_services": 4,
+      "attack": false,
+      "attack_types": [],
+      "warmup_skipped": false,
+      "feat": 0.074947,
+      "feat_flow": 0.060454,
+      "feat_host": 0.048953,
+      "feat_service": 0.009017,
+      "struct": 0.093093,
+      "struct_by_rel": {
+       "flow_from_host": 0.037909,
+       "flow_to_host": 0.03611,
+       "flow_uses": 0.151737,
+       "host_talks_to": 0.030606
+      },
+      "kl": 4.234846,
+      "kl_by_type": {
+       "flow": 6.67373,
+       "host": 3.069229,
+       "service": 2.96158
+      },
+      "score_full": -0.420852,
+      "alert_full": false,
+      "score_feat": -0.089745,
+      "alert_feat": false,
+      "score_struct": -0.423737,
+      "alert_struct": false,
+      "score_kl": -0.749073,
+      "alert_kl": false,
+      "score_emb": 0.335396,
+      "alert_emb": false,
+      "score_rel_flow_from_host": 0.037909,
+      "alert_rel_flow_from_host": false,
+      "score_rel_flow_to_host": 0.03611,
+      "alert_rel_flow_to_host": false,
+      "score_rel_flow_uses": 0.151737,
+      "alert_rel_flow_uses": false,
+      "score_rel_host_talks_to": 0.030606,
+      "alert_rel_host_talks_to": false,
+      "alert_full_max": false,
+      "alert_full_max_x1.05": false,
+      "alert_full_mean_plus_2sd": false,
+      "alert_full_mean_plus_3sd": false,
+      "alert_full_q99": false,
+      "alert_struct_max": false,
+      "alert_struct_max_x1.05": false,
+      "alert_struct_mean_plus_2sd": false,
+      "alert_struct_mean_plus_3sd": false,
+      "alert_struct_q99": false
+     }
+    ],
+    "counts": {
+     "full": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "feat": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "struct": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     },
+     "kl": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 1
+     },
+     "emb": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_flow_from_host": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 1
+     },
+     "rel_flow_to_host": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_flow_uses": {
+      "tp": 2,
+      "fp": 0,
+      "fn": 1,
+      "tn": 1
+     },
+     "rel_host_talks_to": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 3,
+      "tn": 1
+     }
+    },
+    "alt_counts": {
+     "full": {
+      "max": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 2,
+       "fp": 0,
+       "fn": 1,
+       "tn": 1
+      }
+     },
+     "struct": {
+      "max": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "max_x1.05": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_2sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "mean_plus_3sd": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      },
+      "q99": {
+       "tp": 3,
+       "fp": 0,
+       "fn": 0,
+       "tn": 1
+      }
+     }
+    }
+   }
+  ],
+  "majority": {
+   "rows": [
+    {
+     "i": 1,
+     "time": "13:36",
+     "n": 1100,
+     "n_hosts": 3,
+     "n_services": 1026,
+     "attack": true,
+     "attack_types": [
+      1
+     ],
+     "warmup_skipped": false,
+     "feat": 6.444799,
+     "feat_flow": 4.877285,
+     "feat_host": 5.019509,
+     "feat_service": 1.250544,
+     "struct": 0.810716,
+     "struct_by_rel": {
+      "flow_from_host": 0.717555,
+      "flow_to_host": 0.626747,
+      "flow_uses": 1.140094,
+      "host_talks_to": 0.195119
+     },
+     "kl": 7.259318,
+     "kl_by_type": {
+      "flow": 12.306842,
+      "host": 3.843912,
+      "service": 5.6272
+     },
+     "score_full": 52.384361,
+     "alert_full": true,
+     "score_feat": 107.023266,
+     "alert_feat": true,
+     "score_struct": 43.507406,
+     "alert_struct": true,
+     "score_kl": 6.622412,
+     "alert_kl": false,
+     "score_emb": 41.62873,
+     "alert_emb": true,
+     "score_rel_flow_from_host": 0.717555,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 0.626747,
+     "alert_rel_flow_to_host": true,
+     "score_rel_flow_uses": 1.140094,
+     "alert_rel_flow_uses": true,
+     "score_rel_host_talks_to": 0.195119,
+     "alert_rel_host_talks_to": true,
+     "alert_full_max": true,
+     "alert_full_max_x1.05": true,
+     "alert_full_mean_plus_2sd": true,
+     "alert_full_mean_plus_3sd": true,
+     "alert_full_q99": true,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 3,
+     "votes_feat": 3,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 3,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 3,
+     "votes_rel_flow_uses": 3,
+     "votes_rel_host_talks_to": 2,
+     "votes_full_max": 3,
+     "votes_full_max_x1.05": 3,
+     "votes_full_mean_plus_2sd": 3,
+     "votes_full_mean_plus_3sd": 3,
+     "votes_full_q99": 3,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 0.6622246323931341,
+     "score_struct_std": 16.75791502783544
+    },
+    {
+     "i": 2,
+     "time": "13:37",
+     "n": 83,
+     "n_hosts": 3,
+     "n_services": 4,
+     "attack": true,
+     "attack_types": [
+      3
+     ],
+     "warmup_skipped": false,
+     "feat": 0.246065,
+     "feat_flow": 0.164698,
+     "feat_host": 0.239414,
+     "feat_service": 0.086056,
+     "struct": 0.246039,
+     "struct_by_rel": {
+      "flow_from_host": 0.908079,
+      "flow_to_host": 0.063873,
+      "flow_uses": 0.186842,
+      "host_talks_to": 0.034129
+     },
+     "kl": 4.538201,
+     "kl_by_type": {
+      "flow": 6.972875,
+      "host": 3.232655,
+      "service": 3.409072
+     },
+     "score_full": 3.953504,
+     "alert_full": false,
+     "score_feat": 2.924023,
+     "alert_feat": false,
+     "score_struct": 9.21311,
+     "alert_struct": true,
+     "score_kl": -0.276621,
+     "alert_kl": false,
+     "score_emb": 0.826363,
+     "alert_emb": false,
+     "score_rel_flow_from_host": 0.908079,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 0.063873,
+     "alert_rel_flow_to_host": false,
+     "score_rel_flow_uses": 0.186842,
+     "alert_rel_flow_uses": false,
+     "score_rel_host_talks_to": 0.034129,
+     "alert_rel_host_talks_to": true,
+     "alert_full_max": false,
+     "alert_full_max_x1.05": false,
+     "alert_full_mean_plus_2sd": false,
+     "alert_full_mean_plus_3sd": false,
+     "alert_full_q99": false,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 0,
+     "votes_feat": 0,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 0,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 1,
+     "votes_rel_flow_uses": 0,
+     "votes_rel_host_talks_to": 2,
+     "votes_full_max": 0,
+     "votes_full_max_x1.05": 0,
+     "votes_full_mean_plus_2sd": 0,
+     "votes_full_mean_plus_3sd": 0,
+     "votes_full_q99": 0,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 0.9673929119612613,
+     "score_struct_std": 3.4237617359207237
+    },
+    {
+     "i": 3,
+     "time": "13:38",
+     "n": 3071,
+     "n_hosts": 3,
+     "n_services": 4,
+     "attack": true,
+     "attack_types": [
+      2
+     ],
+     "warmup_skipped": false,
+     "feat": 5.217931,
+     "feat_flow": 4.895657,
+     "feat_host": 0.623698,
+     "feat_service": 0.6654,
+     "struct": 0.82887,
+     "struct_by_rel": {
+      "flow_from_host": 1.563421,
+      "flow_to_host": 1.991111,
+      "flow_uses": 0.563168,
+      "host_talks_to": 0.07053
+     },
+     "kl": 5.148945,
+     "kl_by_type": {
+      "flow": 8.821674,
+      "host": 3.238403,
+      "service": 3.386758
+     },
+     "score_full": 44.100492,
+     "alert_full": true,
+     "score_feat": 86.419703,
+     "alert_feat": true,
+     "score_struct": 44.609933,
+     "alert_struct": true,
+     "score_kl": 1.271841,
+     "alert_kl": false,
+     "score_emb": 74.216257,
+     "alert_emb": true,
+     "score_rel_flow_from_host": 1.563421,
+     "alert_rel_flow_from_host": true,
+     "score_rel_flow_to_host": 1.991111,
+     "alert_rel_flow_to_host": true,
+     "score_rel_flow_uses": 0.563168,
+     "alert_rel_flow_uses": true,
+     "score_rel_host_talks_to": 0.07053,
+     "alert_rel_host_talks_to": true,
+     "alert_full_max": true,
+     "alert_full_max_x1.05": true,
+     "alert_full_mean_plus_2sd": true,
+     "alert_full_mean_plus_3sd": true,
+     "alert_full_q99": true,
+     "alert_struct_max": true,
+     "alert_struct_max_x1.05": true,
+     "alert_struct_mean_plus_2sd": true,
+     "alert_struct_mean_plus_3sd": true,
+     "alert_struct_q99": true,
+     "votes_full": 3,
+     "votes_feat": 3,
+     "votes_struct": 3,
+     "votes_kl": 0,
+     "votes_emb": 3,
+     "votes_rel_flow_from_host": 3,
+     "votes_rel_flow_to_host": 3,
+     "votes_rel_flow_uses": 3,
+     "votes_rel_host_talks_to": 2,
+     "votes_full_max": 3,
+     "votes_full_max_x1.05": 3,
+     "votes_full_mean_plus_2sd": 3,
+     "votes_full_mean_plus_3sd": 3,
+     "votes_full_q99": 3,
+     "votes_struct_max": 3,
+     "votes_struct_max_x1.05": 3,
+     "votes_struct_mean_plus_2sd": 3,
+     "votes_struct_mean_plus_3sd": 3,
+     "votes_struct_q99": 3,
+     "score_full_std": 2.2907801694290884,
+     "score_struct_std": 11.491264536683053
+    },
+    {
+     "i": 4,
+     "time": "13:39",
+     "n": 76,
+     "n_hosts": 2,
+     "n_services": 4,
+     "attack": false,
+     "attack_types": [],
+     "warmup_skipped": false,
+     "feat": 0.069139,
+     "feat_flow": 0.06339,
+     "feat_host": 0.017292,
+     "feat_service": 0.005705,
+     "struct": 0.085794,
+     "struct_by_rel": {
+      "flow_from_host": 0.029963,
+      "flow_to_host": 0.033686,
+      "flow_uses": 0.141701,
+      "host_talks_to": 0.026982
+     },
+     "kl": 4.35472,
+     "kl_by_type": {
+      "flow": 6.623172,
+      "host": 3.051437,
+      "service": 3.389551
+     },
+     "score_full": -0.436002,
+     "alert_full": false,
+     "score_feat": -0.047204,
+     "alert_feat": false,
+     "score_struct": -0.518989,
+     "alert_struct": false,
+     "score_kl": -0.741812,
+     "alert_kl": false,
+     "score_emb": 0.189507,
+     "alert_emb": false,
+     "score_rel_flow_from_host": 0.029963,
+     "alert_rel_flow_from_host": false,
+     "score_rel_flow_to_host": 0.033686,
+     "alert_rel_flow_to_host": false,
+     "score_rel_flow_uses": 0.141701,
+     "alert_rel_flow_uses": false,
+     "score_rel_host_talks_to": 0.026982,
+     "alert_rel_host_talks_to": false,
+     "alert_full_max": false,
+     "alert_full_max_x1.05": false,
+     "alert_full_mean_plus_2sd": false,
+     "alert_full_mean_plus_3sd": false,
+     "alert_full_q99": false,
+     "alert_struct_max": false,
+     "alert_struct_max_x1.05": false,
+     "alert_struct_mean_plus_2sd": false,
+     "alert_struct_mean_plus_3sd": false,
+     "alert_struct_q99": false,
+     "votes_full": 0,
+     "votes_feat": 0,
+     "votes_struct": 0,
+     "votes_kl": 0,
+     "votes_emb": 0,
+     "votes_rel_flow_from_host": 1,
+     "votes_rel_flow_to_host": 1,
+     "votes_rel_flow_uses": 0,
+     "votes_rel_host_talks_to": 0,
+     "votes_full_max": 0,
+     "votes_full_max_x1.05": 0,
+     "votes_full_mean_plus_2sd": 0,
+     "votes_full_mean_plus_3sd": 0,
+     "votes_full_q99": 0,
+     "votes_struct_max": 0,
+     "votes_struct_max_x1.05": 0,
+     "votes_struct_mean_plus_2sd": 0,
+     "votes_struct_mean_plus_3sd": 0,
+     "votes_struct_q99": 0,
+     "score_full_std": 0.03169514902946505,
+     "score_struct_std": 0.05976830025095987
+    }
+   ],
+   "counts": {
+    "full": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 1
+    },
+    "feat": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 1
+    },
+    "struct": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1
+    },
+    "kl": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 3,
+     "tn": 1
+    },
+    "emb": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 1
+    },
+    "rel_flow_from_host": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1
+    },
+    "rel_flow_to_host": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 1
+    },
+    "rel_flow_uses": {
+     "tp": 2,
+     "fp": 0,
+     "fn": 1,
+     "tn": 1
+    },
+    "rel_host_talks_to": {
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1
+    }
+   }
+  },
+  "warmup_rows": [
+   {
+    "seed": 42,
+    "time": "13:35",
+    "n": 78,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 2.350379,
+    "alert_full": false,
+    "score_struct": 3.585933,
+    "alert_struct": true,
+    "score_feat": 2.292179,
+    "score_kl": 1.173023
+   },
+   {
+    "seed": 2027,
+    "time": "13:35",
+    "n": 78,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 2.649159,
+    "alert_full": false,
+    "score_struct": 4.492266,
+    "alert_struct": false,
+    "score_feat": 2.105098,
+    "score_kl": 1.350112
+   },
+   {
+    "seed": 3407,
+    "time": "13:35",
+    "n": 78,
+    "n_hosts": 2,
+    "n_services": 6,
+    "attack": false,
+    "score_full": 1.89,
+    "alert_full": false,
+    "score_struct": 3.280652,
+    "alert_struct": true,
+    "score_feat": 2.323793,
+    "score_kl": 0.065556
+   }
+  ],
+  "elapsed_sec": 33.8
+ }
+}
