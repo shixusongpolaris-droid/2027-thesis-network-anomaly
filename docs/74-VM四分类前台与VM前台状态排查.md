@@ -53,3 +53,13 @@
 - victim6/7 恢复显示旧回放看板；victim4/5/lab-victim 仍为旧异常检测画面；
 - normal4/6/7/attacker 黑屏属正常后端无 GUI；normal8 密码框是后端无 autologin；
 - 多分类看板是**留出测试结果展示**，不是实时抓包；victim8 盲测结果由 GNN 四分类线提供。
+
+## 5. 2026-12-28 21:25 复启后的状态
+
+- 用户允许后重新启动全部 **11 台 VM**（`utmctl list` 为 11 started），UTM 保持运行；
+- 复启时 victim4/5/6/7/8 与旧 lab-victim 的 XFCE 会话恢复出了 **“Log out debian”** 弹窗，覆盖在看板上；这是 XFCE 注销/关机会话弹窗（不是 light-locker 锁屏，也不是 normal 的 LightDM 登录框）；
+- 用 CUA 逐个聚焦窗口按 Esc 关闭弹窗后确认：
+  - **lab-victim8**：新的四分类 GAT 看板正常显示；
+  - **lab-victim4/5/6/7、lab-victim**：旧 AE 看板/回放可见（画面停在旧录制窗口，不是实时抓包，也不是新模型）；
+- **lab-normal4/8、lab-attacker** 经 CUA 确认为 LightDM 登录框；normal/attacker 是后端机，本来就没有 autologin/看板，属正常现象；
+- 后续除非用户要求，不要停止或重启 VM；victim 上的旧 AE 看板仍是 12-28 16:20 前的冻结状态。

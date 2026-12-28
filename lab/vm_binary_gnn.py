@@ -27,7 +27,14 @@ drift:
     host features: 8 structural dims (no IP value); service: 2 dims;
   * target-normal z-score scaler fit on training normal flows / all-normal
     training windows (victim8 excluded), clip +-8;
-  * binary output head (2 logits); MLP-99 / MLP-76 flow-only are baselines only.
+  * binary output head (2 logits).
+
+Baselines only (never the final main model): MLP-99, MLP-76 flow-only, XGBoost-99
+(binary:logistic, 200 rounds, same hyper-parameters as
+scripts/_train_6class_temporal_xgb.py) and LogReg-99 (lbfgs, C=1.0, max_iter=2000).
+All four use the same 99-dim target-normal-scaled X, binary attack-label masks,
+seeds, sqrt-inverse class weights, in-sample training-Normal thresholds and
+evaluate_scores() as the GAT.  No victim8 tuning.
 
 Label budgets: all training Normal flows are labeled; for Attack flows, a
 uniform random subset of 5% / 1% (of all training attack flows, no per-type
@@ -59,11 +66,20 @@ Usage:
         --budgets full --no-mlp --out /tmp/vm_binary_smoke.json
     .venv/bin/python lab/vm_binary_gnn.py --epochs 30 \
         --out results/vm_binary_gnn.json
+
+On macOS xgboost 3.1.1 needs the bundled libomp on DYLD_LIBRARY_PATH, e.g.:
+    DYLD_LIBRARY_PATH="$PWD/.tools/libomp/23.1.8/lib" \
+        .venv/bin/python lab/vm_binary_gnn.py --epochs 30 \
+        --seeds 42 2027 3407 --budgets full 5% 1% \
+        --out results/vm_binary_gnn.json
+If xgboost import fails, the script self-heals by re-executing itself with
+DYLD_LIBRARY_PATH="$PWD/.tools/libomp/23.1.8/lib".
 """
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import sys
 import time
@@ -72,9 +88,11 @@ from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
+import sklearn
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, confusion_matrix, roc_auc_score
 
 REPO = Path(__file__).resolve().parents[1]
@@ -104,6 +122,28 @@ BINARY_CLASSES = ["Normal", "Attack"]
 ATTACK_TYPES = [(1, "Scan"), (2, "DoS/DDoS"), (3, "BruteForce")]
 TARGET_FPR_GRID = [0.005, 0.01, 0.02, 0.05]
 WARMUP_WINDOW = "2026-12-28 15:31"
+
+# Same hyper-parameters as the project's existing temporal XGBoost baseline
+# (scripts/_train_6class_temporal_xgb.py), except the binary objective.
+XGB_ROUNDS = 200
+XGB_NTHREAD = 4
+XGB_PARAMS = {
+    "objective": "binary:logistic",
+    "eval_metric": "logloss",
+    "max_depth": 6,
+    "eta": 0.1,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 1,
+    "reg_lambda": 1.0,
+    "tree_method": "hist",
+    "nthread": XGB_NTHREAD,
+}
+LOGREG_PARAMS = {
+    "solver": "lbfgs",
+    "C": 1.0,
+    "max_iter": 2000,
+}
 
 
 # ---------------------------------------------------------------------------
@@ -213,6 +253,84 @@ def predict_gat_attack(model: TemporalHeteroGAT, graphs) -> np.ndarray:
 def predict_mlp_attack(model: FlowMLP, X: np.ndarray) -> np.ndarray:
     model.eval()
     return F.softmax(model(torch.from_numpy(X).float()), dim=1)[:, 1].cpu().numpy()
+
+
+def _import_xgboost():
+    """Import xgboost, self-healing the bundled libomp path on macOS if needed."""
+    try:
+        import xgboost as xgb
+
+        return xgb
+    except Exception as exc:  # ImportError or OSError loading libomp.dylib
+        lib = REPO / ".tools" / "libomp" / "23.1.8" / "lib"
+        if os.environ.get("VM_BINARY_XGB_REEXEC") != "1" and lib.is_dir():
+            env = os.environ.copy()
+            old = env.get("DYLD_LIBRARY_PATH", "")
+            env["DYLD_LIBRARY_PATH"] = str(lib) + (":" + old if old else "")
+            env["VM_BINARY_XGB_REEXEC"] = "1"
+            print(
+                f"[self-heal] xgboost import failed ({exc}); re-exec with "
+                f"DYLD_LIBRARY_PATH={lib}",
+                flush=True,
+            )
+            os.execve(sys.executable, [sys.executable] + sys.argv, env)
+        raise
+
+
+def train_xgb_binary(
+    X: np.ndarray,
+    y4: np.ndarray,
+    label_mask: np.ndarray,
+    seed: int,
+    cfg: dict,
+    xgb_mod,
+) -> Tuple[object, float, np.ndarray, np.ndarray]:
+    """XGBoost binary:logistic on labeled flows, weighted by the shared class weights."""
+    t0 = time.time()
+    y = binary_y(y4)[label_mask]
+    Xl = np.ascontiguousarray(X[label_mask], dtype=np.float32)
+    cw, cnt = binary_class_weights(y)
+    w = cw.numpy()[y].astype(np.float32)
+    params = dict(XGB_PARAMS)
+    params["seed"] = int(seed)
+    params["verbosity"] = 0
+    dtrain = xgb_mod.DMatrix(Xl, label=y, weight=w, nthread=XGB_NTHREAD)
+    booster = xgb_mod.train(params, dtrain, num_boost_round=XGB_ROUNDS)
+    return booster, time.time() - t0, cw.numpy().copy(), cnt
+
+
+def predict_xgb_attack(booster, X: np.ndarray, xgb_mod) -> np.ndarray:
+    dmat = xgb_mod.DMatrix(np.ascontiguousarray(X, dtype=np.float32), nthread=XGB_NTHREAD)
+    return np.asarray(booster.predict(dmat), dtype=np.float64)
+
+
+def train_logreg_binary(
+    X: np.ndarray,
+    y4: np.ndarray,
+    label_mask: np.ndarray,
+    seed: int,
+    cfg: dict,
+) -> Tuple[LogisticRegression, float, np.ndarray, np.ndarray, int]:
+    """L2 logistic regression on labeled flows with sample_weight = shared class weights."""
+    t0 = time.time()
+    y = binary_y(y4)[label_mask]
+    Xl = np.ascontiguousarray(X[label_mask], dtype=np.float64)
+    cw, cnt = binary_class_weights(y)
+    w = cw.numpy()[y].astype(np.float64)
+    clf = LogisticRegression(
+        solver=LOGREG_PARAMS["solver"],
+        C=LOGREG_PARAMS["C"],
+        max_iter=LOGREG_PARAMS["max_iter"],
+        random_state=int(seed),
+    )
+    clf.fit(Xl, y, sample_weight=w)
+    n_iter = int(np.ravel(clf.n_iter_)[0]) if hasattr(clf, "n_iter_") else -1
+    return clf, time.time() - t0, cw.numpy().copy(), cnt, n_iter
+
+
+def predict_logreg_attack(clf: LogisticRegression, X: np.ndarray) -> np.ndarray:
+    Xf = np.ascontiguousarray(X, dtype=np.float64)
+    return np.asarray(clf.predict_proba(Xf)[:, 1], dtype=np.float64)
 
 
 # ---------------------------------------------------------------------------
@@ -762,6 +880,11 @@ def main() -> None:
     ap.add_argument("--mask-seed", type=int, default=12345)
     ap.add_argument("--target-fpr", type=float, default=0.01)
     ap.add_argument("--no-mlp", action="store_true")
+    ap.add_argument(
+        "--no-extra",
+        action="store_true",
+        help="skip XGBoost-99 and LogReg-99 supervised baseline comparison",
+    )
     ap.add_argument("--out", default=str(REPO / "results" / "vm_binary_gnn.json"))
     args = ap.parse_args()
 
@@ -769,6 +892,14 @@ def main() -> None:
     for b in args.budgets:
         if b not in BUDGETS:
             raise SystemExit(f"unknown budget {b!r}; choose from {list(BUDGETS)}")
+    xgb_mod = None
+    if not args.no_extra:
+        xgb_mod = _import_xgboost()
+        print(
+            f"xgboost {xgb_mod.__version__} / scikit-learn {sklearn.__version__} "
+            f"(XGB rounds={XGB_ROUNDS}, nthread={XGB_NTHREAD})",
+            flush=True,
+        )
 
     t_start = time.time()
     print("loading VM lab predictions ...", flush=True)
@@ -860,7 +991,12 @@ def main() -> None:
             "attack_labels": "full / uniform random 5% / 1% of training attack flows",
             "test_labels": "victim8 labels only for evaluation; never training/calibration/weights/scaler",
             "main_model_family": "temporal heterogeneous GAT (HeteroConv/GATConv, 2 layers, flow/host/service)",
-            "baselines_only": ["MLP-99", "MLP-76 flow-only"],
+            "baselines_only": [
+                "MLP-99",
+                "MLP-76 flow-only",
+                "XGBoost-99",
+                "LogReg-99",
+            ],
             "normal_only_anomaly_line": "frozen AE v2.1 / VGAE remain the normal-only anomaly-detection line; this script does not modify or replace them",
             "relation_to_multiclass": "separate binary task; same training captures, graph conventions, scaler, architecture family and seeds as lab/vm_multiclass_gnn.py",
         },
@@ -870,6 +1006,12 @@ def main() -> None:
             "torch_geometric": __import__("torch_geometric").__version__,
             "numpy": np.__version__,
             "pandas": pd.__version__,
+            "xgboost": getattr(xgb_mod, "__version__", None),
+            "scikit_learn": sklearn.__version__,
+            "xgboost_libomp": (
+                "macOS: xgboost 3.1.1 needs .tools/libomp/23.1.8/lib on DYLD_LIBRARY_PATH; "
+                "script self-heals by re-exec if xgboost import fails"
+            ),
             "device": "cpu",
             "platform": platform.platform(),
         },
@@ -1127,6 +1269,173 @@ def main() -> None:
                     flush=True,
                 )
 
+        # ---- XGBoost / LogisticRegression supervised baselines ----
+        if not args.no_extra:
+            # XGBoost-99: same 99-dim X / mask / seeds / thresholds as GAT and MLP.
+            seed_results = []
+            xv_test = []
+            xv_train = []
+            xv_times = []
+            for seed in args.seeds:
+                booster, secs, cw, cnt = train_xgb_binary(
+                    X_train, y_train4, mask, seed, cfg, xgb_mod
+                )
+                p_test = predict_xgb_attack(booster, X_test, xgb_mod)
+                p_train = predict_xgb_attack(booster, X_train, xgb_mod)
+                xv_test.append(p_test)
+                xv_train.append(p_train)
+                xv_times.append(secs)
+                ev = evaluate_scores(
+                    p_test, p_train, y_train4, mask, y_test4, cap_test, win_test,
+                    train_graphs, args.target_fpr,
+                )
+                seed_results.append(
+                    {
+                        "seed": int(seed),
+                        "train_seconds": float(secs),
+                        "labeled_class_counts": {
+                            "Normal": int(cnt[0]),
+                            "Attack": int(cnt[1]),
+                        },
+                        "class_weights": {
+                            "Normal": float(cw[0]),
+                            "Attack": float(cw[1]),
+                        },
+                        "evaluation": ev,
+                    }
+                )
+                r = ev["flow_level"]["ranking"]
+                op = ev["flow_level"]["operating_point_train_calibrated"]
+                print(
+                    f"  xgb_99 seed {seed}: AUROC={r['auroc']:.4f} "
+                    f"AP={r['average_precision']:.4f} "
+                    f"recall(train@1%)={op['recall']:.4f} v8FPR={op['fpr']:.4f} "
+                    f"({secs:.1f}s)",
+                    flush=True,
+                )
+            ens_x = evaluate_scores(
+                np.mean(xv_test, axis=0), np.mean(xv_train, axis=0), y_train4, mask,
+                y_test4, cap_test, win_test, train_graphs, args.target_fpr,
+            )
+            budget_entry["models"]["xgb_99"] = {
+                "description": (
+                    "BASELINE ONLY: XGBoost binary:logistic on 99-dim flow features (76 flow + "
+                    "23 temporal), no graph; 200 rounds, max_depth 6, eta 0.1, subsample 0.8, "
+                    "colsample_bytree 0.8, min_child_weight 1, reg_lambda 1.0, tree_method hist, "
+                    "nthread 4; sample_weight = sqrt-inverse binary class weights"
+                ),
+                "seeds": seed_results,
+                "seed_summary": summarize_seeds(seed_results),
+                "ensemble": ens_x,
+                "train_seconds_per_seed": xv_times,
+                "config": {
+                    "num_boost_round": XGB_ROUNDS,
+                    "params": {
+                        **{k: v for k, v in XGB_PARAMS.items()},
+                        "seed": "per-run seed (42 / 2027 / 3407)",
+                        "verbosity": 0,
+                    },
+                    "sample_weight": "sqrt-inverse binary class weights from labeled training flows",
+                    "in_dim": FEAT_DIM,
+                    "out_classes": 2,
+                    "xgboost_version": xgb_mod.__version__,
+                },
+            }
+            xc = ens_x["flow_level"]
+            xwl = ens_x["window_level"]["subsets"]
+            print(
+                f"  xgb_99 ensemble: AUROC={xc['ranking']['auroc']:.4f} "
+                f"AP={xc['ranking']['average_precision']:.4f} "
+                f"recall(train@1%)={xc['operating_point_train_calibrated']['recall']:.4f} "
+                f"v8FPR={xc['operating_point_train_calibrated']['fpr']:.4f} "
+                f"win36(primary)={xwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['tp']}/"
+                f"{xwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['fp']}/"
+                f"{xwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['fn']}/"
+                f"{xwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['tn']}",
+                flush=True,
+            )
+
+            # LogReg-99: same 99-dim X / mask / seeds / thresholds as GAT and MLP.
+            seed_results = []
+            lv_test = []
+            lv_train = []
+            lv_times = []
+            for seed in args.seeds:
+                clf, secs, cw, cnt, n_iter = train_logreg_binary(
+                    X_train, y_train4, mask, seed, cfg
+                )
+                p_test = predict_logreg_attack(clf, X_test)
+                p_train = predict_logreg_attack(clf, X_train)
+                lv_test.append(p_test)
+                lv_train.append(p_train)
+                lv_times.append(secs)
+                ev = evaluate_scores(
+                    p_test, p_train, y_train4, mask, y_test4, cap_test, win_test,
+                    train_graphs, args.target_fpr,
+                )
+                seed_results.append(
+                    {
+                        "seed": int(seed),
+                        "train_seconds": float(secs),
+                        "labeled_class_counts": {
+                            "Normal": int(cnt[0]),
+                            "Attack": int(cnt[1]),
+                        },
+                        "class_weights": {
+                            "Normal": float(cw[0]),
+                            "Attack": float(cw[1]),
+                        },
+                        "n_iter": int(n_iter),
+                        "evaluation": ev,
+                    }
+                )
+                r = ev["flow_level"]["ranking"]
+                op = ev["flow_level"]["operating_point_train_calibrated"]
+                print(
+                    f"  logreg_99 seed {seed}: AUROC={r['auroc']:.4f} "
+                    f"AP={r['average_precision']:.4f} "
+                    f"recall(train@1%)={op['recall']:.4f} v8FPR={op['fpr']:.4f} "
+                    f"n_iter={n_iter} ({secs:.1f}s)",
+                    flush=True,
+                )
+            ens_l = evaluate_scores(
+                np.mean(lv_test, axis=0), np.mean(lv_train, axis=0), y_train4, mask,
+                y_test4, cap_test, win_test, train_graphs, args.target_fpr,
+            )
+            budget_entry["models"]["logreg_99"] = {
+                "description": (
+                    "BASELINE ONLY: L2 logistic regression on 99-dim flow features (76 flow + "
+                    "23 temporal), no graph; solver lbfgs, C 1.0, max_iter 2000; "
+                    "sample_weight = sqrt-inverse binary class weights"
+                ),
+                "seeds": seed_results,
+                "seed_summary": summarize_seeds(seed_results),
+                "ensemble": ens_l,
+                "train_seconds_per_seed": lv_times,
+                "config": {
+                    **{k: v for k, v in LOGREG_PARAMS.items()},
+                    "random_state": "per-run seed (42 / 2027 / 3407)",
+                    "penalty": "l2 (default)",
+                    "sample_weight": "sqrt-inverse binary class weights from labeled training flows",
+                    "in_dim": FEAT_DIM,
+                    "out_classes": 2,
+                    "scikit_learn_version": sklearn.__version__,
+                },
+            }
+            lc = ens_l["flow_level"]
+            lwl = ens_l["window_level"]["subsets"]
+            print(
+                f"  logreg_99 ensemble: AUROC={lc['ranking']['auroc']:.4f} "
+                f"AP={lc['ranking']['average_precision']:.4f} "
+                f"recall(train@1%)={lc['operating_point_train_calibrated']['recall']:.4f} "
+                f"v8FPR={lc['operating_point_train_calibrated']['fpr']:.4f} "
+                f"win36(primary)={lwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['tp']}/"
+                f"{lwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['fp']}/"
+                f"{lwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['fn']}/"
+                f"{lwl['all_victim8_36'][WINDOW_PRIMARY_RULE]['tn']}",
+                flush=True,
+            )
+
         results["models"][budget] = budget_entry
         head = {
             "frac": frac,
@@ -1134,7 +1443,13 @@ def main() -> None:
             "labeled_by_attack_type": labeled_by_type,
             "attack_flow_labeled_fraction": budget_entry["attack_flow_labeled_fraction"],
         }
-        for mname in ("gat_temporal_hetero", "mlp_99", "mlp_76_flow_only"):
+        for mname in (
+            "gat_temporal_hetero",
+            "mlp_99",
+            "mlp_76_flow_only",
+            "xgb_99",
+            "logreg_99",
+        ):
             if mname in budget_entry["models"]:
                 m = budget_entry["models"][mname]
                 h = headline_from_ensemble(m["ensemble"])
@@ -1155,7 +1470,8 @@ def main() -> None:
     results["runtime_seconds"] = float(time.time() - t_start)
     results["summary_notes"] = [
         "This is supervised/few-shot binary classification using target attack labels, NOT normal-only anomaly detection.",
-        "Frozen AE v2.1 / VGAE remain the normal-only anomaly-detection line; MLP-99 and MLP-76 are baselines only.",
+        "Frozen AE v2.1 / VGAE remain the normal-only anomaly-detection line; MLP-99, MLP-76, XGBoost-99 and LogReg-99 are baselines only.",
+        "XGBoost-99 and LogReg-99 use the same 99-dim target-normal-scaled X, attack-label masks, seeds, sqrt-inverse sample weights and evaluate_scores thresholds as GAT/MLP; no victim8 tuning.",
         "Primary deployable threshold is calibrated on training Normal flows/windows; victim8 oracle Recall@FPR1% is diagnostic only.",
         "victim8 has 36 windows (33 normal, 3 attack: Scan/Brute/DoS) and 5,825 flows (1,785 normal, 4,040 attack).",
     ]
