@@ -160,6 +160,8 @@ def stop_normal_loop(normal: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Run the live VM 4-class demo (Normal -> Scan -> Brute -> DoS)")
     ap.add_argument("--dry-run", action="store_true", help="print plan/commands only; do not touch VMs")
+    ap.add_argument("--manual", action="store_true",
+                    help="start capture + monitor + normal loop, but do NOT launch attacks; print manual attack schedule/commands")
     ap.add_argument("--victim", default="192.168.64.17")
     ap.add_argument("--attacker", default="192.168.64.3")
     ap.add_argument("--normal", default="192.168.64.18")
@@ -228,6 +230,14 @@ def main() -> None:
     for a, b, label, kind in segs:
         if kind:
             print(f"  attack {label} at t0+{a}s+{args.attack_delay:g}s: ssh debian@{args.attacker} {attack_cmd(args.attacker, kind, args.victim)}", flush=True)
+    if args.manual:
+        print("MANUAL MODE: this script will NOT launch attacks; run these from lab-attacker at the listed times.", flush=True)
+        print(f"  open an attacker shell first: ssh debian@{args.attacker}", flush=True)
+        for a, b, label, kind in segs:
+            if kind:
+                start = t0_planned + a + args.attack_delay
+                print(f"  {label:10s} start {datetime.datetime.fromtimestamp(start).strftime('%H:%M:%S')}  (window ends {datetime.datetime.fromtimestamp(t0_planned + b).strftime('%H:%M:%S')})", flush=True)
+                print(f"             {attack_cmd(args.attacker, kind, args.victim)}", flush=True)
     print("=" * 78, flush=True)
     if args.dry_run:
         print("DRY RUN: no VM commands executed, no attacks started, no files written.", flush=True)
@@ -281,12 +291,22 @@ def main() -> None:
             print("WARN: tcpdump start output:", r.stdout[-500:], r.stderr[-500:], flush=True)
         print(f"capture started {datetime.datetime.now().isoformat(timespec='seconds')}; waiting for t0 ...", flush=True)
 
-        for a, b, label, kind in segs:
-            wait_until(t0 + a + (args.attack_delay if kind else 0.0))
-            if kind:
-                print("START", label, datetime.datetime.now().isoformat(timespec="seconds"), flush=True)
-                r = ssh(args.attacker, attack_cmd(args.attacker, kind, args.victim), timeout=90)
-                print("END  ", label, datetime.datetime.now().isoformat(timespec="seconds"), "rc", r.returncode, flush=True)
+        if args.manual:
+            print("MANUAL MODE active: waiting for the scheduled windows. Run attacks from a second terminal now.", flush=True)
+            for a, b, label, kind in segs:
+                if kind:
+                    print(
+                        f"  scheduled {label:10s} at "
+                        f"{datetime.datetime.fromtimestamp(t0 + a + args.attack_delay).strftime('%H:%M:%S')}",
+                        flush=True,
+                    )
+        else:
+            for a, b, label, kind in segs:
+                wait_until(t0 + a + (args.attack_delay if kind else 0.0))
+                if kind:
+                    print("START", label, datetime.datetime.now().isoformat(timespec="seconds"), flush=True)
+                    r = ssh(args.attacker, attack_cmd(args.attacker, kind, args.victim), timeout=90)
+                    print("END  ", label, datetime.datetime.now().isoformat(timespec="seconds"), "rc", r.returncode, flush=True)
 
         # The monitor processes the last window at t0 + N*60 + wait_offset and publishes completed.
         remaining = max(0.0, t0 + n_windows * 60 + 8 - time.time())

@@ -184,6 +184,57 @@ cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-netwo
 - **21:57–22:01**（`live_multiclass_20261228_2157`）：四窗也全部预测正确（Normal / Scan / BruteForce / DoS/DDoS），是最初 run；
 - **22:28–22:32**（`live_multiclass_20261228_2228`）：22:30 窗口受 1 秒 tcpdump 轮转边界影响，混入 73 条 DoS flow，被预测为 DoS/DDoS（计划标签 BruteForce）；该窗真实含 17 Brute + 73 DoS，按 attack-priority 口径确实是 DoS，但说明**抓包边界会让 1 分钟窗口混合相邻攻击**。加 `--attack-delay 2` 后最新 22:34 轮恢复 4/4 正确。
 
+### 2.4 手动攻击演示（`--manual`）
+
+如果演示时要**自己在 attacker VM 上手动打 victim8**，用 `--manual` 让 Mac 只启动抓包、正常背景、monitor，不自动跑攻击：
+
+```bash
+# Mac 终端 1：先确认网页服务在跑（应输出 200）
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/
+# 若没跑：.venv/bin/python lab/serve_dashboard.py 8765 --no-open
+
+# Mac 终端 1：启动手工演示（必须先 cd 到仓库）
+cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+.venv/bin/python lab/run_live_multiclass_campaign.py --manual
+# 可先预览：.venv/bin/python lab/run_live_multiclass_campaign.py --manual --dry-run
+```
+
+脚本会：
+
+1. 启动 victim8 的 HTTP/iperf 服务（已有则不动）；
+2. 启动 normal8 正常背景；
+3. 启动 victim8 每分钟轮转 tcpdump；
+4. 启动 Mac 实时 monitor，写 state 并同步 VM 镜像；
+5. 打印 `t0` 和每个攻击窗口的**建议开始时间**（带 `--attack-delay 2` 秒保护）；不会自己发起攻击。
+
+然后在 **Mac 终端 2** SSH 到 attacker：
+
+```bash
+ssh debian@192.168.64.3
+```
+
+按脚本打印的时间，在 attacker 里执行对应命令（脚本也会直接打印这些命令）：
+
+```bash
+# Scan 窗口：nmap
+sudo -n nmap -sT -Pn -n -p 1-1024 --max-retries 1 --scan-delay 8ms --host-timeout 55s 192.168.64.17 2>&1 | tail -8
+
+# BruteForce 窗口：hydra（SSH 错密码）
+printf 'wrongpass%d\n' $(seq 1 50) > /tmp/pwlist_lab.txt
+timeout -k 5 40 sudo -n hydra -l demo -P /tmp/pwlist_lab.txt -t 8 -I -q ssh://192.168.64.17 2>&1 | tail -4
+
+# DoS/DDoS 窗口：hping3 SYN
+timeout 45 sudo -n /usr/sbin/hping3 -S -p 80 -i u5000 -c 3000 192.168.64.17 2>&1 | tail -3
+```
+
+操作要点：
+
+- **按打印的 `HH:MM:SS` 开始**，不要卡在分钟整点；例如窗口建议 `22:44:04` 才开始，提前几秒会把 DoS/Scan flow 切进上一个窗口（22:28 轮次出现过这种情况）；
+- 只打某一个攻击也可以，其他窗口保持 Normal 即可；
+- 手动窗口结束后 `--manual` 会自己等 monitor 完成并停掉它启动的 tcpdump/normal loop；
+- 期间 Mac 网页 `http://127.0.0.1:8765/` 应显示红色实时告警；最后自动变 `SNAPSHOT · 采集已结束`；
+- 不要把 `--manual` 和自动 attack 混在一起；需要全自动演示直接用不带 `--manual` 的 campaign（已含 2 秒边界保护）。
+
 ---
 
 ## 3. 交互测试结果
