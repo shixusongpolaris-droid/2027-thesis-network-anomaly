@@ -23,25 +23,42 @@ the earlier negative GNN pilot (docs/67) in three ways:
    the individual components, and structure per relation are all evaluated and
    reported as ablations.  Attack labels are used ONLY for evaluation.
 
-Protocol (identical to the frozen AE v2.1 / GNN pilot for comparability):
-- victim4 / victim7 only;
-- first 7 normal windows = train, last 4 normal windows = calibration;
-- attack CSV: first window is skipped as warm-up (no alert counted);
-- alert = graph-level score > calibration threshold, where the threshold is the
-  maximum of the 4 calibration-window graph scores (with only 4 calibration
-  graphs the 99th percentile would be below the max and flag a calibration
-  window itself).  mean+2sd, mean+3sd, max*1.05 and q99 are reported as
+Protocols:
+- ``ext`` (default, 30-min normal baselines): chronological first 20 normal windows
+  train / last 10 calibration; multiple campaigns per victim (auto-discovered
+  ``new_machine{v}_attack*_predictions.csv``), first window of EACH campaign
+  skipped as warm-up; full datetime keys (no HH:MM collisions).
+- ``legacy`` (10-min data, for reproducing docs/68): 7 train / 4 calibration,
+  only ``new_machine{v}_attack``, same fixed 1-window warm-up.
+
+In both protocols:
+- alert = structure-reconstruction graph score (``struct``) > threshold, where the
+  threshold is the maximum of the calibration-window graph scores (0 calibration
+  alerts by construction); mean+2sd, mean+3sd, max*1.05 and q99 are reported as
   threshold-sensitivity ablations;
 - 3 seeds (42/2027/3407), per-seed and majority-vote results;
-- no n > 2*max_normal or high_count rule is used by this model.
+- the equal-weight feature+structure+KL score (``full``), feature-only, KL-only,
+  embedding one-class and per-relation structure scores are kept as ablations;
+- no n-rule is used by the graph model; n-only rules (n > max train n and
+  n > 2*max train n) are reported only as baselines;
+- attack labels are used ONLY for evaluation, never for training/scaler/threshold.
+
+``struct`` is the pre-registered primary score for the 30-min dev / victim8 blind
+test, but it was selected post hoc on the 10-min victim4/victim7 data (where the
+pre-declared equal-weight ``full`` missed Brute); this disclosure is kept in every
+result JSON and in docs/68.
 
 Usage:
     .venv/bin/python lab/vgae_anomaly_proto.py --smoke
-    .venv/bin/python lab/vgae_anomaly_proto.py --out /tmp/vgae_anomaly_proto.json
+    .venv/bin/python lab/vgae_anomaly_proto.py --protocol ext \
+        --victims victim4 victim7 --out results/vgae_anomaly_ext.json
+    .venv/bin/python lab/vgae_anomaly_proto.py --protocol legacy \
+        --out /tmp/vgae_anomaly_proto.json
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -54,6 +71,7 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -80,9 +98,23 @@ assert FEAT_DIM == 99, FEAT_DIM
 LOG_TCOLS = [i + len(MODEL_FEATURES) for i in LOG_TCOLS]  # indices in concatenated 99-dim vector
 
 VICTIMS = {
-    "victim4": {"normal": "new_machine4_normal", "attack": "new_machine4_attack", "ae_key": "new_machine4"},
-    "victim7": {"normal": "new_machine7_normal", "attack": "new_machine7_attack", "ae_key": "new_machine7"},
+    "victim4": {"num": "4", "ae_key": "new_machine4"},
+    "victim7": {"num": "7", "ae_key": "new_machine7"},
+    # victim8 is supported by the script but MUST NOT be run/tuned on during dev.
+    "victim8": {"num": "8", "ae_key": "new_machine8"},
 }
+PROTOCOLS = {
+    "ext": {"train_windows": 20, "cal_windows": 10, "normal_suffix": "normal_ext", "multi_campaign": True},
+    "legacy": {"train_windows": 7, "cal_windows": 4, "normal_suffix": "normal", "multi_campaign": False},
+}
+ATTACK_TYPE_NAMES = {1: "Scan", 2: "DoS", 3: "BruteForce"}
+PRIMARY_SCORE = "struct"
+PRIMARY_DISCLOSURE = (
+    "struct was selected post hoc on the 10-min victim4/victim7 dev data after the "
+    "pre-declared equal-weight full score missed Brute; it is frozen as the primary "
+    "score for the 30-min dev and victim8 blind test. full/feat/KL/emb/relations "
+    "remain reported ablations; do not re-select components on victim8."
+)
 SEEDS = [42, 2027, 3407]
 
 # Canonical relation name -> (src node type, dst node type, structure loss weight).
@@ -107,8 +139,6 @@ HOST_DIM = 8
 SVC_DIM = 2
 IN_DIMS = {"flow": FEAT_DIM, "host": HOST_DIM, "service": SVC_DIM}
 
-TRAIN_WINDOWS = 7
-CAL_WINDOWS = 4
 SCORE_NEG_K = 2  # negatives sampled per positive edge at scoring time
 
 
@@ -190,6 +220,7 @@ def build_raw_graph(sub: pd.DataFrame, window: str) -> dict:
     y4 = sub["y"].to_numpy() if "y" in sub.columns else np.zeros(n, dtype=np.int64)
     g = {
         "window": window,
+        "time": window[11:16] if len(window) >= 16 else window,
         "n_flows": n,
         "n_hosts": h,
         "n_services": s,
@@ -229,9 +260,60 @@ class FeatureScaler:
 
 
 def load_windows(tag: str) -> Dict[str, pd.DataFrame]:
+    """Load one predictions CSV keyed by FULL datetime (no HH:MM collisions)."""
     df = pd.read_csv(LAB / f"{tag}_predictions.csv")
     df["window_1min"] = pd.to_datetime(df["window_1min"])
-    return {w.strftime("%H:%M"): sub.reset_index(drop=True) for w, sub in df.groupby("window_1min", sort=True)}
+    if df["window_1min"].isna().any():
+        raise ValueError(f"{tag}: NaT in window_1min")
+    return {w.strftime("%Y-%m-%d %H:%M"): sub.reset_index(drop=True) for w, sub in df.groupby("window_1min", sort=True)}
+
+
+def discover_campaigns(name: str, explicit: List[str] | None = None) -> tuple[List[str], List[str]]:
+    """Return existing attack campaign tags for a victim (base first, then sorted)."""
+    num = VICTIMS[name]["num"]
+    base = f"new_machine{num}_attack"
+    if explicit:
+        candidates = list(explicit)
+    else:
+        candidates = [base]
+        candidates += sorted(p.name[: -len("_predictions.csv")] for p in LAB.glob(f"{base}_*_predictions.csv"))
+    found = [t for t in candidates if (LAB / f"{t}_predictions.csv").exists()]
+    expected = [base, f"{base}_ab", f"{base}_slow"]
+    missing = [t for t in expected if t not in found]
+    return found, missing
+
+
+def split_normal_windows(
+    norm_keys: List[str], n_train: int, n_cal: int, drop_edge_windows: bool = False
+) -> tuple[List[str], List[str], dict]:
+    """Chronological train/cal split with explicit metadata (no hardcoded 11/7/4)."""
+    keys = list(norm_keys)
+    dropped_edges: List[str] = []
+    if drop_edge_windows and len(keys) > 2:
+        dropped_edges = [keys[0], keys[-1]]
+        keys = keys[1:-1]
+    if len(keys) < 4:
+        raise ValueError(f"not enough normal windows for a train/cal split: {len(keys)}")
+    if len(keys) >= n_train + n_cal:
+        train = keys[:n_train]
+        cal = keys[-n_cal:]
+        dropped_middle = keys[n_train : len(keys) - n_cal]
+    else:
+        # Preserve the requested train count when possible and shrink calibration
+        # (e.g. 29 windows -> 20 train / 9 cal rather than failing or shuffling).
+        cal_eff = min(n_cal, max(2, len(keys) - n_train))
+        train = keys[: len(keys) - cal_eff]
+        cal = keys[len(keys) - cal_eff :]
+        dropped_middle = []
+    return train, cal, {
+        "n_normal_windows_loaded": len(norm_keys),
+        "n_normal_windows_used": len(keys),
+        "n_train": len(train),
+        "n_cal": len(cal),
+        "dropped_edge_windows": dropped_edges,
+        "dropped_middle_windows": dropped_middle,
+        "policy": "chronological; first n_train train, last n_cal calibration; no shuffling; no concatenation with 10-min capture",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -464,7 +546,7 @@ def train_model(train_graphs: List[dict], seed: int, epochs: int = 200) -> tuple
             history.append(
                 {
                     "epoch": ep + 1,
-                    "loss": round(float(total), 4),
+                    "loss": round(float(total.detach()), 4),
                     "feat": round(parts["feat"] / len(train_graphs), 4),
                     "struct": round(parts["struct"] / len(train_graphs), 4),
                     "kl": round(parts["kl"] / len(train_graphs), 4),
@@ -569,9 +651,10 @@ def binary_counts(rows: List[dict], key: str = "alert_full") -> dict:
 
 
 def majority_rows(per_seed_rows: List[List[dict]]) -> List[dict]:
-    """Majority vote across seeds for each evaluation window."""
+    """Majority vote + mean/std score across seeds for each evaluation window."""
     n_seeds = len(per_seed_rows)
     alert_keys = [k for k in per_seed_rows[0][0] if k.startswith("alert_")]
+    score_keys = [k for k in per_seed_rows[0][0] if k.startswith("score_")]
     out = []
     for i in range(len(per_seed_rows[0])):
         base = dict(per_seed_rows[0][i])
@@ -579,65 +662,159 @@ def majority_rows(per_seed_rows: List[List[dict]]) -> List[dict]:
             votes = sum(1 for s in per_seed_rows if bool(s[i][k]))
             base["votes_" + k[6:]] = votes
             base[k] = votes > n_seeds / 2
-        base["score_full_std"] = float(np.std([s[i]["score_full"] for s in per_seed_rows]))
-        base["score_struct_std"] = float(np.std([s[i]["score_struct"] for s in per_seed_rows]))
+        for k in score_keys:
+            vals = [float(s[i][k]) for s in per_seed_rows]
+            base[k + "_mean"] = float(np.mean(vals))
+            base[k + "_std"] = float(np.std(vals))
         out.append(base)
     return out
 
 
-def run_victim(name: str, epochs: int, seeds: List[int], verbose: bool = True) -> dict:
+def counts_by_campaign(rows: List[dict], alert_key: str) -> dict:
+    """TP/FP/FN/TN pooled and per campaign."""
+    out = {"pooled": binary_counts(rows, alert_key)}
+    for camp in sorted({r["campaign"] for r in rows}):
+        out[camp] = binary_counts([r for r in rows if r["campaign"] == camp], alert_key)
+    return out
+
+
+def recall_by_attack_type(rows: List[dict], alert_key: str) -> dict:
+    """Window-level recall per attack type (a multi-type window counts for each)."""
+    out = {}
+    for t, nm in ATTACK_TYPE_NAMES.items():
+        m = [r for r in rows if t in r["attack_types"]]
+        alerts = sum(1 for r in m if bool(r[alert_key]))
+        out[nm] = {"windows": len(m), "alerts": alerts, "recall": (alerts / len(m)) if m else None}
+    return out
+
+
+def auc_metrics(rows: List[dict], score_key: str) -> dict:
+    """Descriptive window-level AUROC/AP (small n; report with all scores)."""
+    y = np.array([1 if r["attack"] else 0 for r in rows], dtype=int)
+    s = np.array([float(r[score_key]) for r in rows], dtype=float)
+    out = {"n_pos": int(y.sum()), "n_neg": int((1 - y).sum()), "score": score_key}
+    if y.min() == y.max():
+        out.update({"auroc": None, "ap": None, "note": "single class"})
+        return out
+    out["auroc"] = float(roc_auc_score(y, s))
+    out["ap"] = float(average_precision_score(y, s))
+    return out
+
+
+def run_victim(
+    name: str,
+    epochs: int,
+    seeds: List[int],
+    protocol: str = "ext",
+    n_train: int | None = None,
+    n_cal: int | None = None,
+    drop_edge_windows: bool = False,
+    campaigns: List[str] | None = None,
+    verbose: bool = True,
+) -> dict:
+    """Train one model per seed on target-normal windows and evaluate all campaigns."""
     cfg = VICTIMS[name]
+    pcfg = PROTOCOLS[protocol]
+    n_train_req = pcfg["train_windows"] if n_train is None else n_train
+    n_cal_req = pcfg["cal_windows"] if n_cal is None else n_cal
     t0 = time.time()
-    norm_wins = load_windows(cfg["normal"])
-    atk_wins = load_windows(cfg["attack"])
+
+    normal_tag = f"new_machine{cfg['num']}_{pcfg['normal_suffix']}"
+    norm_path = LAB / f"{normal_tag}_predictions.csv"
+    if not norm_path.exists():
+        raise FileNotFoundError(f"normal predictions not found: {norm_path}")
+
+    norm_wins = load_windows(normal_tag)
     norm_keys = sorted(norm_wins)
-    atk_keys = sorted(atk_wins)
-    assert len(norm_keys) == TRAIN_WINDOWS + CAL_WINDOWS, (name, len(norm_keys))
-    train_keys, cal_keys = norm_keys[:TRAIN_WINDOWS], norm_keys[TRAIN_WINDOWS:]
-    raw = {k: build_raw_graph(norm_wins[k], k) for k in norm_keys}
-    raw.update({k: build_raw_graph(atk_wins[k], k) for k in atk_keys})
-    scaler = FeatureScaler([raw[k] for k in train_keys])
-    graphs = {k: scaler.transform_graph(raw[k]) for k in raw}
-    train_graphs = [graphs[k] for k in train_keys]
-    cal_graphs = [graphs[k] for k in cal_keys]
-    attack_graphs = [(i, k, graphs[k]) for i, k in enumerate(atk_keys)]
+    span_min = (
+        (pd.Timestamp(norm_keys[-1]) - pd.Timestamp(norm_keys[0])).total_seconds() / 60.0
+        if len(norm_keys) > 1
+        else 0.0
+    )
+    total_flows = int(sum(len(v) for v in norm_wins.values()))
+    # Guard against partial/old extended captures: the failed 30-min attempt had
+    # only 36 packets.  A valid 30-min baseline has ~29-30 full 1-min windows and
+    # >1000 flows; refuse to train/calibrate on a stale or partial prediction file.
+    if protocol == "ext":
+        if len(norm_keys) < 24 or span_min < 20 or total_flows < 300:
+            raise RuntimeError(
+                f"{normal_tag}_predictions.csv looks incomplete/partial: windows={len(norm_keys)}, "
+                f"span_min={span_min:.1f}, total_flows={total_flows}. Refusing to run extended protocol; "
+                "wait for complete 30-min predictions."
+            )
+    train_keys, cal_keys, split_meta = split_normal_windows(
+        norm_keys, n_train_req, n_cal_req, drop_edge_windows=drop_edge_windows
+    )
+    split_meta.update({"span_min": round(span_min, 2) if protocol == "ext" else None, "total_flows": total_flows})
+    camp_tags, missing_camps = discover_campaigns(name, explicit=campaigns)
+    if not camp_tags:
+        raise FileNotFoundError(f"no attack prediction CSVs found for {name} (looked for new_machine{cfg['num']}_attack*)")
+    if verbose and missing_camps:
+        print(f"[{name}] campaigns not present yet: {missing_camps}", flush=True)
+
+    # Normal graphs first: scaler is fit ONLY on train normal windows.
+    raw_norm = {k: build_raw_graph(norm_wins[k], k) for k in norm_keys}
+    scaler = FeatureScaler([raw_norm[k] for k in train_keys])
+    norm_graphs = {k: scaler.transform_graph(raw_norm[k]) for k in norm_keys}
+    train_graphs = [norm_graphs[k] for k in train_keys]
+    cal_graphs = [norm_graphs[k] for k in cal_keys]
+    maxn_train = max(g["n_flows"] for g in train_graphs)
+    maxn_cal = max(g["n_flows"] for g in cal_graphs)
+
+    # Campaigns are loaded in separate namespaces; full datetime is the key.
+    camp_windows: Dict[str, List[str]] = {}
+    camp_graphs: Dict[str, Dict[str, dict]] = {}
+    for camp in camp_tags:
+        wins = load_windows(camp)
+        ks = sorted(wins)
+        raw_c = {k: build_raw_graph(wins[k], k) for k in ks}
+        camp_windows[camp] = ks
+        camp_graphs[camp] = {k: scaler.transform_graph(raw_c[k]) for k in ks}
+    # Guard against the old HH:MM collision failure mode.
+    for camp, ks in camp_windows.items():
+        assert len(set(ks)) == len(ks), f"duplicate full-datetime keys in {camp}"
 
     if verbose:
-        print(f"\n==== {name} ====", flush=True)
-        print("normal windows:", norm_keys, "train:", train_keys, "cal:", cal_keys, flush=True)
-        print("attack windows:", atk_keys, "(first skipped as warm-up)", flush=True)
+        print(f"\n==== {name} [{protocol}] ====", flush=True)
+        print(f"normal tag: {normal_tag}; loaded {len(norm_keys)} windows; split {len(train_keys)} train / {len(cal_keys)} cal", flush=True)
+        print(f"train windows: {train_keys}", flush=True)
+        print(f"cal windows:   {cal_keys}", flush=True)
+        print(f"campaigns: {camp_tags}; missing candidates: {missing_camps}", flush=True)
+        for camp, ks in camp_windows.items():
+            print(f"  {camp}: {len(ks)} windows, first (warm-up) {ks[0]}, n={[camp_graphs[camp][k]['n_flows'] for k in ks]}", flush=True)
+        print(f"max train normal n={maxn_train}; max cal normal n={maxn_cal}", flush=True)
         print(
-            "graph sizes: train",
+            "graph sizes train (n,H,S):",
             [(g["n_flows"], g["n_hosts"], g["n_services"]) for g in train_graphs],
-            "cal", [(g["n_flows"], g["n_hosts"], g["n_services"]) for g in cal_graphs],
             flush=True,
         )
 
     # Component weights fixed a priori: equal weight for feature / structure / KL.
     COMP_WEIGHTS = {"feat": 1 / 3, "struct": 1 / 3, "kl": 1 / 3}
     comp_keys = list(COMP_WEIGHTS)
+    var_keys = ["full", "feat", "struct", "kl", "emb"] + ["rel_" + n for n in REL_NAMES]
+
     per_seed = []
     for seed in seeds:
         model, hist = train_model(train_graphs, seed, epochs=epochs)
         train_scores = [score_graph(model, g) for g in train_graphs]
         cal_scores = [score_graph(model, g) for g in cal_graphs]
-        atk_scores = {k: score_graph(model, g) for _, k, g in attack_graphs}
-
+        atk_scores = {
+            (camp, k): score_graph(model, g)
+            for camp in camp_tags
+            for k, g in camp_graphs[camp].items()
+        }
         comp_stats = component_standardizer(train_scores, comp_keys)
         oc = fit_embedding_oc([s["graph_emb"] for s in train_scores])
 
         def variants(sc: dict) -> dict:
-            z = {
+            return {
                 "full": apply_component_score(sc, comp_stats, COMP_WEIGHTS),
                 "feat": apply_component_score(sc, comp_stats, {"feat": 1.0}),
                 "struct": apply_component_score(sc, comp_stats, {"struct": 1.0}),
                 "kl": apply_component_score(sc, comp_stats, {"kl": 1.0}),
                 "emb": embedding_oc_score(sc, oc),
             }
-            return z
-
-        # Base variants plus one structure score per relation.
-        var_keys = ["full", "feat", "struct", "kl", "emb"] + ["rel_" + n for n in REL_NAMES]
 
         def variants_all(sc: dict) -> dict:
             v = variants(sc)
@@ -646,11 +823,14 @@ def run_victim(name: str, epochs: int, seeds: List[int], verbose: bool = True) -
             return v
 
         cal_v = {v: np.array([variants_all(s)[v] for s in cal_scores], dtype=np.float64) for v in var_keys}
-        # With only 4 calibration graphs, max is the only label-free empirical
-        # threshold guaranteed to give 0 calibration alerts.
         thr_v = {v: float(cal_v[v].max()) for v in cal_v}
         cal_alerts = {v: int((cal_v[v] > thr_v[v]).sum()) for v in cal_v}
-        # Threshold sensitivity for the equal-weight score and structure score.
+        raw_cal = {
+            "feat": np.array([s["feat"] for s in cal_scores], dtype=np.float64),
+            "struct": np.array([s["struct"] for s in cal_scores], dtype=np.float64),
+            "kl": np.array([s["kl"] for s in cal_scores], dtype=np.float64),
+        }
+        raw_thr = {k: float(v.max()) for k, v in raw_cal.items()}
         alt_thr = {}
         for base in ("full", "struct"):
             alt_thr[base] = {
@@ -660,53 +840,70 @@ def run_victim(name: str, epochs: int, seeds: List[int], verbose: bool = True) -
                 "mean_plus_3sd": float(cal_v[base].mean() + 3 * cal_v[base].std()),
                 "q99": threshold_quantile(cal_v[base], 0.99),
             }
+
         rows = []
-        for i, (pos, k, g) in enumerate(attack_graphs):
-            sc = atk_scores[k]
-            v = variants_all(sc)
-            row = {
-                "i": i,
-                "time": k,
-                "n": g["n_flows"],
-                "n_hosts": g["n_hosts"],
-                "n_services": g["n_services"],
-                "attack": g["has_attack"],
-                "attack_types": g["attack_types"],
-                "warmup_skipped": i == 0,
-                # raw components
-                "feat": round(sc["feat"], 6),
-                "feat_flow": round(sc["feat_flow"], 6),
-                "feat_host": round(sc["feat_host"], 6),
-                "feat_service": round(sc["feat_service"], 6),
-                "struct": round(sc["struct"], 6),
-                "struct_by_rel": {kk: round(vv, 6) for kk, vv in sc["struct_by_rel"].items()},
-                "kl": round(sc["kl"], 6),
-                "kl_by_type": {kk: round(vv, 6) for kk, vv in sc["kl_by_type"].items()},
-                # standardised graph-level scores
-            }
-            for vk in var_keys:
-                row["score_" + vk] = round(v[vk], 6)
-                row["alert_" + vk] = bool(v[vk] > thr_v[vk])
-            for base in ("full", "struct"):
-                for alt, t in alt_thr[base].items():
-                    row[f"alert_{base}_{alt}"] = bool(v[base] > t)
-            rows.append(row)
+        for camp in camp_tags:
+            for ci, k in enumerate(camp_windows[camp]):
+                g = camp_graphs[camp][k]
+                sc = atk_scores[(camp, k)]
+                v = variants_all(sc)
+                row = {
+                    "campaign": camp,
+                    "campaign_window_i": ci,
+                    "window": k,
+                    "time": g["time"],
+                    "n": g["n_flows"],
+                    "n_hosts": g["n_hosts"],
+                    "n_services": g["n_services"],
+                    "attack": g["has_attack"],
+                    "attack_types": g["attack_types"],
+                    "warmup_skipped": ci == 0,
+                    "feat": round(sc["feat"], 6),
+                    "feat_flow": round(sc["feat_flow"], 6),
+                    "feat_host": round(sc["feat_host"], 6),
+                    "feat_service": round(sc["feat_service"], 6),
+                    "struct": round(sc["struct"], 6),
+                    "struct_by_rel": {kk: round(vv, 6) for kk, vv in sc["struct_by_rel"].items()},
+                    "kl": round(sc["kl"], 6),
+                    "kl_by_type": {kk: round(vv, 6) for kk, vv in sc["kl_by_type"].items()},
+                    "threshold_struct": round(thr_v["struct"], 6),
+                    "margin_struct": round(v["struct"] - thr_v["struct"], 6),
+                    "raw_threshold_struct": round(raw_thr["struct"], 6),
+                    "raw_margin_struct": round(sc["struct"] - raw_thr["struct"], 6),
+                    "alert_n_gt_max_train": bool(g["n_flows"] > maxn_train),
+                    "alert_n_gt_2max_train": bool(g["n_flows"] > 2 * maxn_train),
+                }
+                for vk in var_keys:
+                    row["score_" + vk] = round(v[vk], 6)
+                    row["alert_" + vk] = bool(v[vk] > thr_v[vk])
+                for base in ("full", "struct"):
+                    for alt, t in alt_thr[base].items():
+                        row[f"alert_{base}_{alt}"] = bool(v[base] > t)
+                rows.append(row)
 
         eval_rows = [r for r in rows if not r["warmup_skipped"]]
-        counts = {v: binary_counts(eval_rows, "alert_" + v) for v in var_keys}
+        counts_by_camp = {vk: counts_by_campaign(eval_rows, "alert_" + vk) for vk in var_keys}
+        n_only_counts = {
+            "n_gt_max_train": counts_by_campaign(eval_rows, "alert_n_gt_max_train"),
+            "n_gt_2max_train": counts_by_campaign(eval_rows, "alert_n_gt_2max_train"),
+        }
         alt_counts = {
             base: {a: binary_counts(eval_rows, f"alert_{base}_{a}") for a in alt_thr[base]} for base in ("full", "struct")
         }
         seed_result = {
             "seed": seed,
+            "maxn_train": maxn_train,
+            "maxn_cal": maxn_cal,
             "thresholds": {v: round(thr_v[v], 6) for v in thr_v},
+            "raw_thresholds": {k: round(t, 6) for k, t in raw_thr.items()},
             "alt_thresholds": {base: {a: round(t, 6) for a, t in alt_thr[base].items()} for base in alt_thr},
             "calibration_cal_alerts_at_threshold": cal_alerts,
             "train_component_stats": {k: {"mean": round(v[0], 6), "std": round(v[1], 6)} for k, v in comp_stats.items()},
             "cal_scores": {
                 "raw": [
                     {
-                        "time": k,
+                        "window": k,
+                        "time": k[11:16],
                         "feat": round(s["feat"], 6),
                         "struct": round(s["struct"], 6),
                         "kl": round(s["kl"], 6),
@@ -718,156 +915,316 @@ def run_victim(name: str, epochs: int, seeds: List[int], verbose: bool = True) -
             },
             "history": hist["history"],
             "rows": rows,
-            "counts": counts,
+            "counts_by_campaign": counts_by_camp,
+            "n_only_counts": n_only_counts,
             "alt_counts": alt_counts,
+            "recall_by_type": {vk: recall_by_attack_type(eval_rows, "alert_" + vk) for vk in var_keys},
+            "n_only_recall_by_type": {
+                "n_gt_max_train": recall_by_attack_type(eval_rows, "alert_n_gt_max_train"),
+                "n_gt_2max_train": recall_by_attack_type(eval_rows, "alert_n_gt_2max_train"),
+            },
+            "auc": {vk: auc_metrics(eval_rows, "score_" + vk) for vk in var_keys},
         }
         per_seed.append(seed_result)
         if verbose:
-            print(f"seed {seed}: thresholds={seed_result['thresholds']}", flush=True)
-            print(f"  calibration alerts at threshold (should be 0): {cal_alerts}", flush=True)
-            print("  eval rows:", flush=True)
+            print(f"seed {seed}: maxn_train={maxn_train}; struct threshold={thr_v['struct']:.6f} (raw {raw_thr['struct']:.6f})", flush=True)
+            print("  struct pooled counts:", counts_by_camp["struct"]["pooled"], flush=True)
+            print("  n-only n>max_train:", n_only_counts["n_gt_max_train"]["pooled"], "n>2*max_train:", n_only_counts["n_gt_2max_train"]["pooled"], flush=True)
             for r in eval_rows:
                 print(
-                    f"   {r['time']} n={r['n']} atk={r['attack']} "
-                    f"feat={r['score_feat']:.2f} struct={r['score_struct']:.2f} kl={r['score_kl']:.2f} "
-                    f"full={r['score_full']:.2f} alert={r['alert_full']} "
-                    f"[feat={r['alert_feat']},struct={r['alert_struct']},kl={r['alert_kl']},emb={r['alert_emb']}] "
-                    f"rel_alerts={[r['alert_rel_' + n] for n in REL_NAMES]}",
+                    f"   {r['campaign']} {r['time']} n={r['n']} atk={r['attack']}{r['attack_types']} "
+                    f"struct={r['score_struct']:.2f} margin={r['margin_struct']:.2f} alert_struct={r['alert_struct']} "
+                    f"full={r['alert_full']} | n>max={r['alert_n_gt_max_train']} n>2max={r['alert_n_gt_2max_train']}",
                     flush=True,
                 )
-            print("  counts:", counts, "alt:", alt_counts, flush=True)
 
-    maj = majority_rows([[r for r in s["rows"] if not r["warmup_skipped"]] for s in per_seed])
-    maj_eval = [r for r in maj if not r["warmup_skipped"]]
-    maj_counts = {v: binary_counts(maj_eval, "alert_" + v) for v in var_keys}
-    # warm-up rows (not part of TP/FP/FN/TN), kept for transparency
-    warmup = [s["rows"][0] for s in per_seed]
-
-    # Load frozen AE v2.1 reference for direct comparison.
-    baseline = None
+    # Majority vote across seeds (rows are aligned across seeds).
+    maj_all = majority_rows([s["rows"] for s in per_seed])
+    maj_eval = [r for r in maj_all if not r["warmup_skipped"]]
+    maj_counts = {vk: counts_by_campaign(maj_eval, "alert_" + vk) for vk in var_keys}
+    maj_recall = {vk: recall_by_attack_type(maj_eval, "alert_" + vk) for vk in var_keys}
+    maj_n_only = {
+        "n_gt_max_train": counts_by_campaign(maj_eval, "alert_n_gt_max_train"),
+        "n_gt_2max_train": counts_by_campaign(maj_eval, "alert_n_gt_2max_train"),
+    }
+    maj_n_recall = {
+        "n_gt_max_train": recall_by_attack_type(maj_eval, "alert_n_gt_max_train"),
+        "n_gt_2max_train": recall_by_attack_type(maj_eval, "alert_n_gt_2max_train"),
+    }
+    # Correlations of primary score with window size.
+    n_arr = np.array([r["n"] for r in maj_eval], dtype=float)
+    s_arr = np.array([r["score_struct_mean"] for r in maj_eval], dtype=float)
+    raw_arr = np.array([r["struct"] for r in maj_eval], dtype=float)
     try:
-        if name == "victim4":
-            b = json.loads((REPO / "results" / "v21_highcount_eval.json").read_text())["new_machine4"]
-            baseline = {"source": "results/v21_highcount_eval.json:new_machine4", "tp": b["tp"], "fp": b["fp"], "fn": b["fn"], "tn": b["tn"], "rows": b["rows"]}
-        else:
-            b = json.loads((REPO / "results" / "new_machine7_validation.json").read_text())
-            baseline = {"source": "results/new_machine7_validation.json", "tp": b["tp"], "fp": b["fp"], "fn": b["fn"], "tn": b["tn"], "rows": [{k: r.get(k) for k in ("time", "n", "attack", "alert")} for r in b["windows"] if not r.get("warmup", False)]}
-    except Exception as e:  # pragma: no cover
-        baseline = {"error": repr(e)}
+        from scipy.stats import spearmanr
 
+        sp = float(spearmanr(n_arr, s_arr).correlation)
+        sp_raw = float(spearmanr(n_arr, raw_arr).correlation)
+    except Exception:
+        sp = sp_raw = None
+    corr = {
+        "note": "window-level descriptive only (n=all eval windows across campaigns)",
+        "pearson_score_struct_mean_vs_n": float(np.corrcoef(n_arr, s_arr)[0, 1]) if len(n_arr) > 1 else None,
+        "spearman_score_struct_mean_vs_n": sp,
+        "spearman_raw_struct_vs_n": sp_raw,
+    }
+
+    # Warm-up rows and per-campaign majority summary (campaign first windows).
+    warmup_rows = []
+    for s in per_seed:
+        for r in s["rows"]:
+            if r["warmup_skipped"]:
+                warmup_rows.append(
+                    {
+                        "seed": s["seed"],
+                        "campaign": r["campaign"],
+                        "window": r["window"],
+                        "time": r["time"],
+                        "n": r["n"],
+                        "n_hosts": r["n_hosts"],
+                        "n_services": r["n_services"],
+                        "attack": r["attack"],
+                        "attack_types": r["attack_types"],
+                        "score_full": r["score_full"],
+                        "alert_full": r["alert_full"],
+                        "score_struct": r["score_struct"],
+                        "alert_struct": r["alert_struct"],
+                        "score_feat": r["score_feat"],
+                        "score_kl": r["score_kl"],
+                        "margin_struct": r["margin_struct"],
+                    }
+                )
+    warmup_by_camp = []
+    for r in maj_all:
+        if not r["warmup_skipped"]:
+            continue
+        per_seed_struct = [
+            {"seed": s["seed"], "score_struct": next(x["score_struct"] for x in s["rows"] if x["campaign"] == r["campaign"] and x["window"] == r["window"]), "alert_struct": next(x["alert_struct"] for x in s["rows"] if x["campaign"] == r["campaign"] and x["window"] == r["window"])}
+            for s in per_seed
+        ]
+        warmup_by_camp.append(
+            {
+                "campaign": r["campaign"],
+                "window": r["window"],
+                "time": r["time"],
+                "n": r["n"],
+                "attack": r["attack"],
+                "attack_types": r["attack_types"],
+                "struct_votes": r.get("votes_struct", 0),
+                "alert_struct_majority": r["alert_struct"],
+                "alert_full_majority": r["alert_full"],
+                "per_seed": per_seed_struct,
+            }
+        )
+
+    # Baseline reference: legacy 10-min results only; ext needs a matched rerun.
+    if protocol == "legacy":
+        baseline = None
+        try:
+            if name == "victim4":
+                b = json.loads((REPO / "results" / "v21_highcount_eval.json").read_text())["new_machine4"]
+                baseline = {"source": "results/v21_highcount_eval.json:new_machine4", "protocol": "legacy-10min", "tp": b["tp"], "fp": b["fp"], "fn": b["fn"], "tn": b["tn"], "rows": b["rows"]}
+            elif name == "victim7":
+                b = json.loads((REPO / "results" / "new_machine7_validation.json").read_text())
+                baseline = {"source": "results/new_machine7_validation.json", "protocol": "legacy-10min", "tp": b["tp"], "fp": b["fp"], "fn": b["fn"], "tn": b["tn"], "rows": [{k: r.get(k) for k in ("time", "n", "attack", "alert")} for r in b["windows"] if not r.get("warmup", False)]}
+        except Exception as e:  # pragma: no cover
+            baseline = {"error": repr(e)}
+    else:
+        baseline = {
+            "status": "not_recomputed_in_this_script",
+            "protocol": "ext-30min",
+            "note": "30-min matched AE v2.1 rerun (CICIDS Normal 30k + target 30-min normal train, same split/threshold rule) is required for a fair comparison; see docs/70. Do not compare extended VGAE counts against the 10-min AE counts.",
+            "legacy_10min_reference": {"victim4": "3/0/0/2", "victim7": "3/0/0/1", "source": "results/v21_highcount_eval.json / results/new_machine7_validation.json"},
+        }
+
+    config = {
+        "protocol": protocol,
+        "normal_tag": normal_tag,
+        "campaigns": camp_tags,
+        "campaigns_expected_missing": missing_camps,
+        "epochs": epochs,
+        "seeds": seeds,
+        "feature_dim": FEAT_DIM,
+        "feature_normalisation": "target-normal train windows only; constant dims keep unit scale; clip +/-8",
+        "relations": [{"name": n, "src": s, "dst": d, "struct_weight": w} for n, s, d, w in RELATIONS],
+        "host_features": "structural counts/roles only (no raw IP)",
+        "service_features": "log1p(dst_port), protocol",
+        "node_mask": 0.20,
+        "feat_mask": 0.15,
+        "edge_drop": 0.20,
+        "kl_weight": 0.10,
+        "component_weights": COMP_WEIGHTS,
+        "score_neg_k": SCORE_NEG_K,
+        "threshold_rule": "maximum of the calibration-window graph scores per seed (0 calibration alerts by construction); q99/max*1.05/mean+2sd/mean+3sd reported as sensitivity",
+        "primary_score": PRIMARY_SCORE,
+        "primary_disclosure": PRIMARY_DISCLOSURE,
+        "working_score": "struct (structure reconstruction); full = equal-weight feat+struct+KL is the pre-declared combination and is reported as an ablation",
+        "warmup": "first window of EACH campaign skipped (per campaign), no alert counted; full datetime keys",
+        "n_only_rules": {"n_gt_max_train": "n > max train-normal window flows", "n_gt_2max_train": "n > 2 * max train-normal window flows"},
+        "split": split_meta,
+        "max_normal_train_window_flows": maxn_train,
+        "max_normal_cal_window_flows": maxn_cal,
+    }
     result = {
         "victim": name,
-        "config": {
-            "epochs": epochs,
-            "seeds": seeds,
-            "feature_dim": FEAT_DIM,
-            "feature_normalisation": "target-normal train windows only; constant dims keep unit scale; clip +/-8",
-            "relations": [{"name": n, "src": s, "dst": d, "struct_weight": w} for n, s, d, w in RELATIONS],
-            "host_features": "structural counts/roles only (no raw IP)",
-            "service_features": "log1p(dst_port), protocol",
-            "node_mask": 0.20,
-            "feat_mask": 0.15,
-            "edge_drop": 0.20,
-            "kl_weight": 0.10,
-            "component_weights": COMP_WEIGHTS,
-            "score_neg_k": SCORE_NEG_K,
-            "threshold_rule": "maximum of the 4 calibration-window graph-level scores (0 calibration alerts by construction); q99/max*1.05/mean+2sd/mean+3sd reported as sensitivity",
-            "working_score": "struct (structure reconstruction); full = equal-weight feat+struct+KL is the pre-declared combination and is reported as an ablation",
-            "warmup": "first attack-file window skipped, same as frozen AE v2.1",
+        "config": config,
+        "config_sha256": hashlib.sha256(json.dumps(config, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+        "windows": {
+            "normal": norm_keys,
+            "train": train_keys,
+            "cal": cal_keys,
+            "campaigns": camp_windows,
+            "warmup_skipped": {camp: ks[0] for camp, ks in camp_windows.items()},
         },
-        "windows": {"normal": norm_keys, "train": train_keys, "cal": cal_keys, "attack": atk_keys},
         "baseline_ae_v21": baseline,
+        "primary": {
+            "score": PRIMARY_SCORE,
+            "disclosure": PRIMARY_DISCLOSURE,
+            "threshold_rule": "max(calibration graph scores) per seed; 0 calibration alerts by construction",
+            "aggregation": "majority vote across seeds for decisions; per-seed and 3-seed mean scores reported",
+            "majority_counts_by_campaign": maj_counts[PRIMARY_SCORE],
+            "majority_recall_by_type": maj_recall[PRIMARY_SCORE],
+            "majority_auc": auc_metrics(maj_eval, "score_struct_mean"),
+            "majority_warmup": warmup_by_camp,
+            "per_seed_counts_by_campaign": {s["seed"]: s["counts_by_campaign"][PRIMARY_SCORE] for s in per_seed},
+            "per_seed_recall_by_type": {s["seed"]: s["recall_by_type"][PRIMARY_SCORE] for s in per_seed},
+            "per_seed_calibration_cal_alerts": {s["seed"]: s["calibration_cal_alerts_at_threshold"][PRIMARY_SCORE] for s in per_seed},
+        },
+        "ablations": {
+            "majority_counts_by_campaign": {vk: maj_counts[vk] for vk in var_keys},
+            "majority_recall_by_type": {vk: maj_recall[vk] for vk in var_keys},
+            "auc_3seed_mean": {vk: auc_metrics(maj_eval, "score_" + vk + "_mean") for vk in var_keys},
+        },
+        "n_only_baseline": {
+            "max_normal_train_window_flows": maxn_train,
+            "max_normal_cal_window_flows": maxn_cal,
+            "rules": {"n_gt_max_train": "n > max train-normal window flows", "n_gt_2max_train": "n > 2 * max train-normal window flows"},
+            "counts_by_campaign": maj_n_only,
+            "recall_by_type": maj_n_recall,
+        },
+        "correlation_primary_vs_n": corr,
         "per_seed": per_seed,
-        "majority": {"rows": maj_eval, "counts": maj_counts},
-        "warmup_rows": [
-            {
-                "seed": s["seed"],
-                "time": w["time"],
-                "n": w["n"],
-                "n_hosts": w["n_hosts"],
-                "n_services": w["n_services"],
-                "attack": w["attack"],
-                "score_full": w["score_full"],
-                "alert_full": w["alert_full"],
-                "score_struct": w["score_struct"],
-                "alert_struct": w["alert_struct"],
-                "score_feat": w["score_feat"],
-                "score_kl": w["score_kl"],
-            }
-            for s, w in zip(per_seed, warmup)
-        ],
+        "majority": {"rows": maj_all, "counts_by_campaign": maj_counts, "recall_by_type": maj_recall, "n_only_counts": maj_n_only, "n_only_recall_by_type": maj_n_recall},
+        "warmup_rows": warmup_rows,
+        "warmup_by_campaign": warmup_by_camp,
         "elapsed_sec": round(time.time() - t0, 2),
     }
     return result
 
 
 def run_smoke(epochs: int = 8) -> None:
-    """Assert graph/model invariants on victim4 without caring about accuracy."""
-    print("smoke: loading victim4 windows...", flush=True)
-    norm_wins = load_windows(VICTIMS["victim4"]["normal"])
-    atk_wins = load_windows(VICTIMS["victim4"]["attack"])
+    """Assert graph/model invariants and the legacy path without caring about accuracy."""
+    print("smoke: loading victim4 legacy windows...", flush=True)
+    norm_wins = load_windows("new_machine4_normal")
+    atk_wins = load_windows("new_machine4_attack")
     norm_keys = sorted(norm_wins)
+    assert all(len(k) == 16 and k[4] == "-" and k[13] == ":" for k in norm_keys), norm_keys
+    train_keys, cal_keys, meta = split_normal_windows(norm_keys, 7, 4)
+    assert (len(train_keys), len(cal_keys)) == (7, 4), meta
     raw = {k: build_raw_graph(norm_wins[k], k) for k in norm_keys}
     raw.update({k: build_raw_graph(atk_wins[k], k) for k in sorted(atk_wins)})
-    scaler = FeatureScaler([raw[k] for k in norm_keys[:TRAIN_WINDOWS]])
+    scaler = FeatureScaler([raw[k] for k in train_keys])
     graphs = {k: scaler.transform_graph(raw[k]) for k in raw}
-    g = graphs["10:36"]
+    g = graphs["2026-12-28 10:36"]
+    assert g["window"] == "2026-12-28 10:36" and g["time"] == "10:36"
     assert g["x"]["flow"].shape == (g["n_flows"], 99)
     assert g["x"]["host"].shape == (g["n_hosts"], HOST_DIM)
     assert g["x"]["service"].shape == (g["n_services"], SVC_DIM)
     assert torch.isfinite(g["x"]["flow"]).all()
     assert g["x"]["host"].abs().max() <= 8
-    # IP only topology: host features are structural and never contain IP bytes.
-    print("smoke: graph shapes ok", {k: tuple(v.shape) for k, v in g["x"].items()}, flush=True)
-    train_graphs = [graphs[k] for k in norm_keys[:TRAIN_WINDOWS]]
+    print("smoke: full-datetime keys + graph shapes ok", {k: tuple(v.shape) for k, v in g["x"].items()}, flush=True)
+    train_graphs = [graphs[k] for k in train_keys]
     model, hist = train_model(train_graphs, 42, epochs=epochs)
     assert torch.isfinite(torch.tensor(hist["history"][-1]["loss"]))
-    sc = score_graph(model, graphs["10:47"])  # scan window
-    assert np.isfinite(sc["feat"]) and np.isfinite(sc["struct"]) and np.isfinite(sc["kl"])
-    sc2 = score_graph(model, graphs["10:36"])
-    assert np.isfinite(sc2["struct"])
-    # deterministic scoring
-    sc3 = score_graph(model, graphs["10:47"])
+    sc = score_graph(model, graphs["2026-12-28 10:47"])
+    sc2 = score_graph(model, graphs["2026-12-28 10:36"])
+    sc3 = score_graph(model, graphs["2026-12-28 10:47"])
+    assert all(np.isfinite(sc[k]) for k in ("feat", "struct", "kl")) and np.isfinite(sc2["struct"])
     assert abs(sc["struct"] - sc3["struct"]) < 1e-9
-    print("smoke: finite scores ok", {k: round(sc[k], 4) for k in ("feat", "struct", "kl")}, "train hist", hist["history"], flush=True)
-    # Full quick victim4 run to exercise calibration and threshold paths.
-    res = run_victim("victim4", epochs=epochs, seeds=[42], verbose=True)
-    assert "counts" in res["per_seed"][0] and res["majority"]["counts"]["full"]["tp"] >= 0
+    print("smoke: finite deterministic scores ok", {k: round(sc[k], 4) for k in ("feat", "struct", "kl")}, flush=True)
+    # Exercise the full generalized runner on legacy data (single campaign, 7/4).
+    res = run_victim("victim4", epochs=epochs, seeds=[42], protocol="legacy", verbose=False)
+    p = res["primary"]["majority_counts_by_campaign"]["pooled"]
+    assert set(p.keys()) == {"tp", "fp", "fn", "tn"}
+    assert res["baseline_ae_v21"] and res["baseline_ae_v21"]["tp"] in (0, 1, 2, 3)
+    assert res["config"]["primary_score"] == "struct"
+    assert res["majority"]["rows"] and all("window" in r and len(r["window"]) == 16 for r in res["majority"]["rows"])
+    print("smoke: generalized runner ok; legacy victim4 struct pooled (1 seed, short epochs):", p, flush=True)
     print("smoke: PASS", flush=True)
+
+
+def git_commit() -> str | None:
+    try:
+        import subprocess
+
+        r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() or None
+    except Exception:
+        return None
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--protocol", choices=list(PROTOCOLS), default="ext")
+    ap.add_argument("--victims", nargs="+", default=["victim4", "victim7"])
     ap.add_argument("--epochs", type=int, default=200)
     ap.add_argument("--seeds", type=int, nargs="+", default=SEEDS)
-    ap.add_argument("--victims", nargs="+", default=list(VICTIMS))
-    ap.add_argument("--out", type=str, default="/tmp/vgae_anomaly_proto.json")
+    ap.add_argument("--normal-train", type=int, default=None, help="override train window count (default: ext 20 / legacy 7)")
+    ap.add_argument("--normal-cal", type=int, default=None, help="override calibration window count (default: ext 10 / legacy 4)")
+    ap.add_argument("--drop-edge-windows", action="store_true", help="drop first and last normal window before split")
+    ap.add_argument("--campaigns", nargs="+", default=None, help="explicit attack tags (use with a single victim; default auto-discover)")
+    ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
     if args.smoke:
         run_smoke(epochs=min(args.epochs, 12))
         return
-    out = {"meta": {"script": "lab/vgae_anomaly_proto.py", "created": time.strftime("%Y-%m-%d %H:%M:%S"), "epochs": args.epochs, "seeds": args.seeds}}
+    out_path = args.out or ("results/vgae_anomaly_ext.json" if args.protocol == "ext" else "/tmp/vgae_anomaly_proto.json")
+    out = {
+        "meta": {
+            "script": "lab/vgae_anomaly_proto.py",
+            "created": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "protocol": args.protocol,
+            "epochs": args.epochs,
+            "seeds": args.seeds,
+            "victims": args.victims,
+            "normal_train_override": args.normal_train,
+            "normal_cal_override": args.normal_cal,
+            "drop_edge_windows": args.drop_edge_windows,
+            "campaigns_override": args.campaigns,
+            "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+            "git_commit": git_commit(),
+            "primary_score": PRIMARY_SCORE,
+            "primary_disclosure": PRIMARY_DISCLOSURE,
+        }
+    }
     for name in args.victims:
-        out[name] = run_victim(name, epochs=args.epochs, seeds=args.seeds)
-    Path(args.out).write_text(json.dumps(out, indent=1, ensure_ascii=False))
-    print("\nsaved", args.out, flush=True)
+        out[name] = run_victim(
+            name,
+            epochs=args.epochs,
+            seeds=args.seeds,
+            protocol=args.protocol,
+            n_train=args.normal_train,
+            n_cal=args.normal_cal,
+            drop_edge_windows=args.drop_edge_windows,
+            campaigns=args.campaigns,
+            verbose=True,
+        )
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_path).write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    print("\nsaved", out_path, flush=True)
     print("\n==== SUMMARY ====", flush=True)
     for name in args.victims:
         r = out[name]
-        print(name, "AE v2.1:", r["baseline_ae_v21"]["tp"], r["baseline_ae_v21"]["fp"], r["baseline_ae_v21"]["fn"], r["baseline_ae_v21"]["tn"], flush=True)
-        for s in r["per_seed"]:
-            print(
-                " seed", s["seed"],
-                "full(equal):", s["counts"]["full"],
-                "struct:", s["counts"]["struct"],
-                "feat:", s["counts"]["feat"],
-                "kl:", s["counts"]["kl"],
-                "emb:", s["counts"]["emb"],
-                "rel:", {n: s["counts"]["rel_" + n] for n in REL_NAMES},
-                flush=True,
-            )
-        print(" majority:", r["majority"]["counts"], flush=True)
+        cfg = r["config"]
+        print(f"{name} [{cfg['protocol']}]: normal={cfg['split']['n_normal_windows_loaded']} -> train {cfg['split']['n_train']} / cal {cfg['split']['n_cal']}; campaigns={cfg['campaigns']}; missing={cfg['campaigns_expected_missing']}; maxn_train={cfg['max_normal_train_window_flows']}", flush=True)
+        print("  primary struct majority counts by campaign:", r["primary"]["majority_counts_by_campaign"], flush=True)
+        print("  primary struct per-seed pooled:", {s["seed"]: s["counts_by_campaign"]["struct"]["pooled"] for s in r["per_seed"]}, flush=True)
+        print("  primary struct recall by type:", r["primary"]["majority_recall_by_type"], flush=True)
+        print("  full(equal) majority counts:", r["ablations"]["majority_counts_by_campaign"]["full"], flush=True)
+        print("  n-only counts:", {k: v["pooled"] for k, v in r["n_only_baseline"]["counts_by_campaign"].items()}, "recall:", {k: {t: vv["recall"] for t, vv in v.items()} for k, v in r["n_only_baseline"]["recall_by_type"].items()}, flush=True)
+        print("  warmup struct:", [(w["campaign"], w["time"], w["struct_votes"], w["alert_struct_majority"]) for w in r["warmup_by_campaign"]], flush=True)
+        print("  AUC (3-seed mean struct):", r["primary"]["majority_auc"], flush=True)
 
 
 if __name__ == "__main__":
