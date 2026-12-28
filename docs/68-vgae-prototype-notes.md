@@ -467,3 +467,92 @@ victim8 盲测（`new_machine8_attack`）：
 ```
 
 - 本次 `campaigns`：v4/v7 = base+ab；v8 = base（`_attack_ab`/`_attack_slow` 尚未生成）。CICIDS pretrain 未用于本消融；victim8 未调参；未改 README/HANDOVER/docs55–67。
+
+---
+
+## 10. 多主机正常背景下的“打破简单基线”实验：victim6（2026-12-28 16:36–16:40）
+
+状态：**victim6 多主机实验完成**；使用 `new_machine6_normal_ext` + **仅** `new_machine6_multi_attack`（旧单主机 `new_machine6_attack` / `new_machine6_attack_ext` 不加载）；协议与 §8/§9 相同（20 train / 10 cal、每 campaign 首窗跳过、threshold=max(cal)、无 n 规则、3 seeds、200 epochs、target-only 无 pretrain、未在 victim6 上调参）。脚本 `lab/vgae_multihost_ablation.py`；结果 `results/vgae_multihost_ablation.json`。
+
+### 10.1 数据实际情况与口径
+
+- `new_machine6_normal_ext`：31 窗 / 4,444 flow（15:59–16:29）。**实际仅 2 个 benign source host**：normal6 `192.168.64.14` + lab-attacker `192.168.64.3`（benign HTTP/iperf）；normal4/7/8 loops 因 sed 目标错误未出现在 capture 中（不是 5 个 source hosts）。train source 集 = cal source 集 = `{192.168.64.14, 192.168.64.3}`；train hosts = `{.13, .14, .3}`。
+- 过滤：`--min-normal-flows 60` 丢弃首窗 **15:59（51 flow，3 source、7 service 的 partial/启动窗）**；剩 30 窗 → **train 16:00–16:19（20） / cal 16:20–16:29（10）**；scaler 仅用 train。
+- `new_machine6_multi_attack`（6 窗）：**16:30 warm-up n=58**；16:31 normal n=134；16:32 Scan n=1192（1,099 攻击 flow）；16:33 **Scan 3 + Brute 81** n=149；16:34 DoS hping3 n=3111（3,033 攻击 flow）；**16:35 残留 DoS 7 flow** n=156（数据标签 `y=2`，因此按 docs/70 口径 16:35 是**攻击窗**，不是正常 padding）。
+- 攻击 source 全为 `.3`（Scan 1099、Brute 84、DoS 3033、16:35 残留 7）；攻击窗 `n_src_hosts=2`、`n_hosts=3`、`n_new_src_hosts=0` —— 与正常背景完全相同。**16:35 的标签与 lead 描述的 “16:35 normal” 不一致；本文主结果按数据标签（4 个攻击窗 + 16:31 一个正常 padding），同时给出 16:35 视为正常 padding 的敏感性（§10.4）。**
+
+### 10.2 简单基线（max(cal) 阈值；alert = 严格大于）
+
+阈值与结果（主口径：16:35 为攻击窗）：
+
+| 简单基线 | cal max / 阈值 | 攻击窗命中 | 主口径 TP/FP/FN/TN | 16:35 视为正常（敏感性） |
+|---|---:|---|---:|---:|
+| `n`（flow 数） | 170 | 16:32(1192)、16:34(3111)；漏 16:33(149)、16:35(156) | **2/0/2/1** | 2/0/1/2 |
+| `n_hosts` | 3 | 全部 H=3，不漏不增 | **0/0/4/1** | 0/0/3/2 |
+| `n_src_hosts` | 2 | 全部 src=2 | **0/0/4/1** | 0/0/3/2 |
+| `n_new_src_hosts`（train source 参照） | 0 | 全部 0 | **0/0/4/1** | 0/0/3/2 |
+| `n_new_src_hosts_allnormal` | 0 | 全部 0 | **0/0/4/1** | 0/0/3/2 |
+| `n_new_hosts` | 0 | 全部 0 | **0/0/4/1** | 0/0/3/2 |
+| `n_services` | 4 | 16:32(1026)；其余 S=4 | **1/0/3/1** | 1/0/2/2 |
+| `port22_flows` | 9 | 16:33(23，含 17 条 hydra SSH)；16:32=9 不严格大于 | **1/0/3/1** | 1/0/2/2 |
+| `port22_share` | 0.053333 | 16:33(0.154)；其余约 0.003–0.052 | **1/0/3/1** | 1/0/2/2 |
+
+- **host / 新源主机基线全部失效**：benign `.3` 已在正常背景中，攻击无需新增 host/source；`n_hosts=3`、`n_src_hosts=2`、`n_new_src_hosts=0` 在所有评估窗不变。
+- **没有任何单一简单基线覆盖全部攻击类型**：`n` 抓 Scan+常规 DoS（2 TP）但漏 Brute 与 16:35 残留；`n_services` 只抓 Scan；`port22` 只抓 16:33（Brute，同时该窗还有 3 条 Scan）；host/新源 0 TP。最大简单基线 TP=2。
+
+### 10.3 图模型消融结果（主口径：数据标签，16:35 为攻击窗）
+
+| 变体 | 主口径 majority（逐 seed） | per-attack recall（Scan / Brute / DoS） | 16:35 视为正常 majority（逐 seed） |
+|---|---|---|---|
+| **full hetero** | **3/0/1/1** `[3/0/1/1, 3/0/1/1, 2/0/2/1]` | Scan 1.0；Brute 1.0；DoS 0.5 | **3/0/0/2** `[3/0/0/2, 3/0/0/2, 2/0/1/2]` |
+| **homogeneous** | 2/0/2/1 `[2/0/2/1 ×3]` | Scan 0.5；Brute **0.0**；DoS 0.5 | 1/1/2/1 `[1/1/2/1 ×3]` |
+| **no_service** | 2/0/2/1 `[0/0/4/1, 3/1/1/0, 2/0/2/1]` | Scan 0.5；Brute **0.0**；DoS 0.5 | 2/0/1/2 `[0/0/3/2, 3/1/0/1, 2/0/1/2]` |
+| **no_host** | 3/0/1/1 `[3/1/1/0, 3/0/1/1, 3/0/1/1]` | Scan 1.0；Brute 1.0；DoS 0.5 | 3/0/0/2 `[3/1/0/1, 3/0/0/2, 3/0/0/2]` |
+| 简单 `n` | 2/0/2/1 | Scan 0.5；Brute 0.0；DoS 0.5 | 2/0/1/2 |
+| 简单 `n_hosts` / `n_src_hosts` / `n_new_src_hosts` | 0/0/4/1 | 全 0 | 0/0/3/2 |
+| 简单 `n_services` / `port22` | 1/0/3/1 | Scan 0.5 / Brute 1.0 | 1/0/2/2 |
+
+**full hetero 逐窗**（3 seeds 平均 struct / 各 seed margin / 票数）：
+
+| 时间 | n | 真值 | 3-seed 平均 struct | 阈值（seed 均值） | margins（42 / 2027 / 3407） | 票数 | 警报 |
+|---|---:|---|---:|---:|---|---:|---|
+| 16:31 | 134 | 正常 | 0.1615 | 0.1641 | −0.0026 / −0.0140 / −0.0177 | 0 | 否（**margin 很薄**） |
+| 16:32 | 1192 | Scan | 0.5521 | 0.1641 | +0.3879 / +1.0948 / +0.4361 | 3 | 是 |
+| 16:33 | 149 | Scan 3 + Brute 81 | 0.1758 | 0.1641 | **+0.0117 / +0.0039 / −0.0001** | **2** | 是（seed3407 漏，差 0.0001） |
+| 16:34 | 3111 | DoS | 0.3959 | 0.1641 | +0.2318 / +0.1663 / +0.2386 | 3 | 是 |
+| 16:35 | 156 | DoS 残留 7 | 0.1599 | 0.1641 | −0.0042 / −0.0190 / −0.0208 | 0 | 否（漏） |
+
+- **full hetero 抓到了 Scan、Brute、16:34 DoS，0 FP**；per-seed [3/0/1/1, 3/0/1/1, 2/0/2/1]。唯一 TP 缺失是 16:35 的 7-flow 残留 DoS；若按 lead 口径把它当正常 padding，则 majority **3/0/0/2**（seed42/2027 3/0/0/2，seed3407 2/0/1/2）。
+- **homogeneous 明确更差**：抓 16:32 与 16:35，但漏 **16:33 Brute**（margins −0.067/−0.055/−0.041）与 **16:34 主 DoS**（−0.071/−0.095/−0.118）；Brute recall 0.0；16:35 反而报警。16:35 视为正常时 homogeneous 为 1/1/2/1。统一节点/边后，Brute 与 DoS 的结构信号被抹平。
+- **no_service 不稳定**：逐 seed 0/0/4/1、3/1/1/0（16:31 正常窗 FP margin +0.008）、2/0/2/1；阈值附近 margin 仅 ±0.02；没有稳定抓住 Brute。
+- **no_host 很接近 full hetero**：主口径 majority 同为 3/0/1/1，但 seed42 在 16:31 正常窗有 FP（margin +0.0131，票数 1/3）；16:35 视为正常时 majority 3/0/0/2（seed42 3/1/0/1）。其 16:33 Brute margins 为 +0.046/+0.015/+0.006，比 full hetero 的 +0.0117/+0.0039/−0.0001 更宽，但以正常窗 FP 为代价。full hetero 与 no_host 的差距是**seed 稳定性/FP 控制**，不是大幅 TP 差异。
+- warm-up：所有模式 16:30 均 3/3 seeds 告警；首窗跳过仍然必需。
+
+### 10.4 结论（是否打破了简单基线？）
+
+1. **host / 新源主机基线确实被打破**：`n_hosts`、`n_src_hosts`、`n_new_src_hosts`、`n_new_hosts` 全部 0 TP（H=3、src=2、new_src=0 在所有评估窗不变）；`n_services`/`port22` 各自只能抓一类攻击。
+2. **full hetero 相对简单基线有增量（本次实验的核心正信号）**：主口径 full hetero **3/0/1/1**，高于任何单一简单基线（最高 `n` 2/0/2/1、`port22`/`n_services` 1/0/3/1、host/新源 0/0/4/1）；它同时检出 **Scan + Brute + 16:34 DoS**，而 `n` 漏 Brute、`port22` 漏 Scan/DoS、`n_services` 漏 Brute/DoS、host/新源全漏。16:35 视为正常时 full hetero 3/0/0/2，`n` 2/0/1/2，homogeneous 1/1/2/1，no_service 2/0/1/2，no_host 3/0/0/2。**没有单一简单基线能在同时抓住 Brute 与 Scan/DoS 的同时保持 0 FP。**
+3. **异质性相对 homogeneous/no_service 有明确优势**：homogeneous 完全漏 Brute 且漏 16:34 主 DoS（Brute recall 0.0，DoS 0.5）；no_service 逐 seed 不稳定并有正常窗 FP；full hetero 三个攻击类型都能抓（主口径 Brute/Scan 1.0，DoS 0.5）。**但 no_host 几乎追平**（主口径 majority 同为 3/0/1/1、16:35-normal 同为 3/0/0/2；只多 seed42 的一次正常窗 FP，且 Brute margins 更宽），因此不能说“必须 full hetero”；更准确是：**去掉 host 会损失正常窗稳定性/FP 控制，去掉 service 或异质性会漏 Brute 与主 DoS**。
+4. **重要保留/薄边界**：
+   - full hetero 的 Brute margin 很薄（+0.0117/+0.0039/−0.0001；seed3407 漏，靠 2/3 多数票）；16:31 正常窗 margin 也很薄（−0.0026/−0.0140/−0.0177）；阈值/正常化稍有漂移就可能 FP/FN。**不是稳健的大 margin 胜出**；
+   - 16:35 有 7 条残留 DoS flow，数据标签为攻击，full hetero 漏；如果按 lead 口径视为正常 padding 则 full hetero 3/0/0/2；无论哪种口径，full hetero 的 TP 都高于任何单一简单基线；
+   - 评估窗仅 5 个（4 攻击 + 1 正常 padding；或 3 攻击 + 2 正常），victim6 单一目标/单一 campaign；old single-host campaigns 被按要求排除；未在 victim6 调参；
+   - `n` 仍能抓 Scan+DoS（2 TP）；若任务只关心这两类，`n` 足够；增量主要在 **Brute**（17→81 flow，n=149<正常 max 170）以及同时覆盖三类攻击。
+5. **建议**：可作为“多主机正常背景、host/新源基线失效时 full hetero 相对简单基线有增量”的**首个正证据**写入中期/论文，但应同时报告：no_host 近似持平、Brute/正常 margin 很薄、16:35 标签口径、5 个评估窗、单一 victim6；下一步应换新目标/新 multi-host 正常背景（确认 benign attacker 已在 source 集）重复 2–3 个 campaign，并预先冻结 16:35 的 afterglow 处理规则，验证 Brute 的薄 margin 是否可复现。不要仅凭本次结果把 VGAE 提升为唯一主异常检测器；冻结 AE v2.1 与 GNN 类型识别主线仍保留。
+
+### 10.5 文件与复现
+
+- `lab/vgae_multihost_ablation.py`：显式 campaign 加载（只 `new_machine6_multi_attack`）、min-flow 过滤（victim6 用 60 丢弃 15:59 partial）、full hetero + homogeneous/no_service/no_host、简单基线（n/n_hosts/n_src_hosts/n_new_src_hosts/n_new_hosts/n_services/port22_flows/port22_share）、阈值 max(cal)、3 seeds；
+- `results/vgae_multihost_ablation.json`：全部逐窗/逐 seed 结果与 `sensitivity_16_35_as_normal`；
+- `docs/68-vgae-prototype-notes.md`：§10 本文；§8/§9 未改；
+- 复现（本次 16:36:27–16:40:18，约 3 min 50 s）：
+
+```bash
+.venv/bin/python lab/vgae_multihost_ablation.py \
+  --victim victim6 --normal-tag new_machine6_normal_ext \
+  --campaigns new_machine6_multi_attack --min-normal-flows 60 \
+  --epochs 200 --seeds 42 2027 3407 \
+  --out results/vgae_multihost_ablation.json
+```
+
+- 未改 README/HANDOVER/docs55–67；未使用旧单主机 victim6 campaigns；victim8 未参与本轮。
