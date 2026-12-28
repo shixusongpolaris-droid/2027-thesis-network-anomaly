@@ -167,3 +167,67 @@
 - 本文件只定义评估口径；结果另写入 `results/`（JSON）与后续实验文档。不修改冻结 v2.1、不改 README/HANDOVER。
 
 参考：docs/64（v2.1 冻结）、docs/65（下一阶段）、docs/66（CICIDS Normal 消融）、docs/67（GAE pilot 负结果）、docs/69（数据盘点）、`lab/gnn_anomaly_pilot.py`、`lab/ablation_cicids_normal_v21.py`、`lab/vgae_anomaly_proto.py`。
+
+## 9. 补充：简单图统计基线（10-min victim4/victim7，2026-12-28）
+
+**问题**：docs/68 的 VGAE structure-only 是否只是简单图统计？Brute 检出是否只是“新增源主机”这类 n/host 规则？
+
+**做法**：`lab/graph_stat_baselines.py`；结果 `results/graph_stat_baselines.json`（含每个窗口全部统计值、阈值、逐类 recall、warm-up 诊断、逐窗明细）。只读现有 10-min `new_machine{4,7}_{normal,attack}_predictions.csv`，不碰 VM、不读 30-min 扩展，不改 docs/68/69/71。
+
+**协议**：与 docs/68 相同：正常 11 窗=前 7 train+后 4 cal；攻击首窗 warm-up 跳过；每窗 1-min、不重叠；阈值=`max(cal)`（主；q99 匹配列表相同，唯一计数差异是不匹配的 `port22_count` 在 v4 多 1 FP），严格 `>`；无 seed（确定性统计）；攻击标签只用于评估。统计量：n、源/目的/全部 host 数、service 数、host pair 数、max service degree/share、port22 count/share、host/service entropy，以及 7 个训练正常窗的 new-host/new-service 计数。
+
+**主结果（upper-tail、max(cal)、严格 >；格式 TP/FP/FN/TN；S/B/D=Scan/Brute/DoS 窗 recall）**
+
+| 统计量 | v4 counts | v4 S/B/D | v7 counts | v7 S/B/D | 说明 |
+|---|---:|---|---:|---|---|
+| n | 3/1/0/1 | 1/1/1 | 3/0/0/1 | 1/1/1 | v4 FP=10:50（57>53）；v7 warm-up 78>76 会报 |
+| n_src_hosts | 3/0/0/2 | 1/1/1 | 3/0/0/1 | 1/1/1 | 阈值=1；攻击窗=2；warm-up 也=2，会报 |
+| n_dst_hosts | 0/0/3/2 | 0/0/0 | 0/0/3/1 | 0/0/0 | cal=1、攻击=1，无信号 |
+| n_hosts | 3/0/0/2 | 1/1/1 | 3/0/0/1 | 1/1/1 | cal=2、攻击=3；warm-up=2 不报；**匹配** |
+| n_services | 1/0/2/2 | 1/0/0 | 1/0/2/1 | 1/0/0 | 仅 Scan（1026 vs 4）；warm-up=6 会报 |
+| max_service_degree | 3/1/0/1 | 1/1/1 | 2/0/1/1 | 1/0/1 | 不稳（v4 10:50 FP；v7 漏 Brute） |
+| max_service_share | 1/0/2/2 | 0/0/1 | 1/0/2/1 | 0/0/1 | 仅 DoS（0.990/0.986）；双侧规则 v4 3/0/0/2、v7 3/0/0/1（匹配，但 warm-up 会报） |
+| port22_share | 1/0/2/2 | 0/1/0 | 1/0/2/1 | 0/1/0 | 仅 Brute（0.333/0.277 vs 阈值 0.158/0.087） |
+| host_entropy | 3/0/0/2 | 1/1/1 | 3/0/0/1 | 1/1/1 | 阈值=0.693；攻击=0.732–0.978；warm-up=0.693 不报；**匹配** |
+| service_entropy | 2/1/1/1 | 1/1/0 | 2/0/1/1 | 1/1/0 | 抓 Scan+Brute；v4 FP=10:50（1.298>1.292）；warm-up 会报；双侧 v4 3/1/0/1、v7 3/0/0/1 |
+| n_new_src_hosts / n_new_hosts | 3/0/0/2 | 1/1/1 | 3/0/0/1 | 1/1/1 | 训练正常 profile；攻击=1；warm-up=0 不报；**匹配** |
+| n_new_services | 1/0/2/2 | 1/0/0 | 1/0/2/1 | 1/0/0 | 仅 Scan；warm-up=2 会报 |
+
+其他匹配项：`n_host_pairs`（upper；warm-up 会报）、`host_entropy` 双侧、`max_service_share` 双侧。
+
+**攻击采集逐窗值（供核对；warm-up 不计分）**
+
+| 目标/时间 | 真值 | n | src hosts | hosts | svc | max svc share | p22 share | host ent | svc ent | new src |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| v4 10:45 | Normal(warm-up) | 48 | 2 | 2 | 6 | .333 | .125 | .693 | 1.452 | 0 |
+| v4 10:46 | Normal | 45 | 1 | 2 | 4 | .356 | .111 | .693 | 1.287 | 0 |
+| v4 10:47 | Scan | 1077 | 2 | 3 | 1026 | .019 | .007 | .791 | 6.843 | 1 |
+| v4 10:48 | Brute | 66 | 2 | 3 | 4 | .333 | .333 | .978 | 1.351 | 1 |
+| v4 10:49 | DoS | 3045 | 2 | 3 | 4 | .990 | .002 | .732 | .063 | 1 |
+| v4 10:50 | Normal | 57 | 1 | 2 | 4 | .351 | .123 | .693 | 1.298 | 0 |
+| v7 13:35 | Normal(warm-up) | 78 | 2 | 2 | 6 | .385 | .077 | .693 | 1.307 | 0 |
+| v7 13:36 | Scan | 1100 | 2 | 3 | 1026 | .028 | .006 | .819 | 6.780 | 1 |
+| v7 13:37 | Brute | 83 | 2 | 3 | 4 | .313 | .277 | .947 | 1.308 | 1 |
+| v7 13:38 | DoS | 3071 | 2 | 3 | 4 | .986 | .002 | .748 | .086 | 1 |
+| v7 13:39 | Normal | 76 | 1 | 2 | 4 | .395 | .079 | .693 | 1.201 | 0 |
+
+cal 窗范围（4 窗）：v4 n=19–53、v7 n=46–76；两机 cal 的 src=1、hosts=2、svc=4、new_src=0、host_entropy 均为 .693；service_entropy v4 1.264–1.292、v7 1.182–1.212。
+
+**n-only 规则（严格 >，除标注；S/B/D 两机相同）**
+
+| 规则 | 阈值 v4/v7 | v4 | v7 | S/B/D | 说明 |
+|---|---|---:|---:|---|---|
+| n > max(cal) | 53 / 76 | 3/1/0/1 | 3/0/0/1 | 1/1/1 | v4 FP=10:50；q99 同计数 |
+| n > max(train)（=v2.1 `max_normal_window_flows`） | 57 / 76 | 3/0/0/2 | 3/0/0/1 | 1/1/1 | **匹配**；依赖严格 >；正常 padding 窗 n 正好=57/76 |
+| n > 1.05×max(train) | 59.85 / 79.8 | 3/0/0/2 | 3/0/0/1 | 1/1/1 | 仍匹配；Brute 余量：v4 66、v7 83 |
+| n > 2×max(train)（v2.1 size-only） | 114 / 152 | 2/0/1/2 | 2/0/1/1 | 1/0/1 | 漏 Brute |
+| n >= max(train)（tie 敏感性） | 57 / 76 | 3/1/0/1 | 3/1/0/0 | 1/1/1 | 两个 padding 正常窗都误报 |
+
+**结论**
+
+1. **在这 10-min 数据上，structure-only 没有展示出超过简单图统计的增量。** 与 VGAE structure-only（docs/68：v4 3/0/0/2、v7 3/0/0/1）以及 AE v2.1（同计数）完全一致的简单统计包括：`n_src_hosts`、`n_hosts`、`n_host_pairs`、`n_new_src_hosts`、`n_new_hosts`、`host_entropy`（upper/max-cal）；`max_service_share`、`host_entropy`（two-sided）；n-only 的 `n > max(train)`、`n > 1.05×max(train)`、`n > max(all normal)`。Brute 的检出机制（新源主机）正是 `n_new_src_hosts`/`n_hosts` 直接刻画的，不需要图自编码器。
+2. **warm-up 上简单统计不更差。** structure-only 会报 warm-up（v4 3/3 seeds、v7 2/3 seeds，docs/68）；`n_hosts`、`host_entropy`、`n_new_src_hosts`/`n_new_hosts` 匹配评估窗且不报 warm-up，只有 `n_src_hosts`、`n_host_pairs` 等会报。因此“结构分数能抓 Brute”并非 VGAE 独有，且 warm-up 也没有优势。
+3. **n-only 也很强，但要小心阈值口径。** `n > max(train)` 已能 3/0/0/2 与 3/0/0/1，与 struct/AE 持平；缺点是完全依赖严格 `>`——正常 padding 窗恰好等于训练 max（57/76），`>=` 就两机各多 1 FP；v7 Brute 83 距 76 仅 +9.2%。v2.1 的 `2×max` 才会漏 Brute。docs/68 说“不使用 n 规则”在实现上成立，但这不构成“超出 n”的证据。
+4. **单看某类统计并不够**：`n_services`/`n_new_services` 只抓 Scan；`port22_share` 只抓 Brute；`max_service_share` upper 只抓 DoS；`service_entropy` 抓 Scan+Brute 但 v4 有 1 FP；`max_service_degree` 不稳。能全中的是 host 计数/新 host/ host 熵这类“拓扑是否有新 host”的统计，以及 n 的敏感阈值。
+
+**限定（必须如实写）**：这是 2 个目标、6 个攻击窗、3 个正常 padding 窗、每机 4 个 cal 窗上的探索性比较（15 个统计 × 2 阈值规则，其中 4 个统计另做双侧），不是预注册、不是盲测；cal 正常窗本身很“干净且退化”（源/目的各 1 个、service 恒 4、无新 host），所以 host 计数规则才会如此干净。新 host 优势依赖攻击者使用新源 IP、正常背景 host 集合稳定；若攻击复用已有 host、或 30-min 正常基线出现新的良性 host/service，这些简单规则会 FP 或失效。**不改冻结 AE v2.1，也不应据此替换它**；victim8 盲测若只报 structure-only 的 TP/FP，无法证明图结构建模的增量，必须同窗并列报这些简单基线（若未列入 docs/71 预注册，只能作为预注册后 exploratory 分析并明确标注）。
