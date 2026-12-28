@@ -14,7 +14,7 @@ if args.http8080 or args.iperf3:
  if args.iperf3: cmds.append('nohup iperf3 -s -p 5201 >/tmp/iperf3s.log 2>&1 & echo $! >/tmp/iperf3s.pid')
  sh(V,'; '.join(cmds)+'; sleep 1; ss -ltn | grep -E ":80 |:8080 |:5201 "',timeout=20)
 # start normal loop
-sh(N,'if [ -f /tmp/normal_ext.pid ]; then kill $(cat /tmp/normal_ext.pid) 2>/dev/null || true; fi; pkill -x curl 2>/dev/null || true; pkill -f "normal.*_loop.sh" 2>/dev/null || true; nohup bash /tmp/'+args.loop+' >/tmp/normal_ext.log 2>&1 & echo $! >/tmp/normal_ext.pid; sleep 1; cat /tmp/normal_ext.pid',timeout=20)
+sh(N,'if [ -f /tmp/normal_ext.pid ]; then kill $(cat /tmp/normal_ext.pid) 2>/dev/null || true; fi; pkill -x curl 2>/dev/null || true; nohup bash /tmp/'+args.loop+' >/tmp/normal_ext.log 2>&1 & echo $! >/tmp/normal_ext.pid; sleep 1; cat /tmp/normal_ext.pid',timeout=20)
 # capture
 sh(V,'sudo -n pkill -INT -x tcpdump 2>/dev/null || true; sudo -n rm -f /tmp/'+tag+'.pcap; sudo -n nohup tcpdump -i enp0s1 -w /tmp/'+tag+'.pcap \''+CAP_FILTER+'\' >/tmp/'+tag+'_tcpdump.log 2>&1 & sleep 1; sudo -n pgrep -a tcpdump',timeout=20)
 t0=time.time(); print('t0',datetime.datetime.fromtimestamp(t0).isoformat(),flush=True)

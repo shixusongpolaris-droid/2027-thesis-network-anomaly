@@ -223,6 +223,8 @@ def build_raw_graph(sub: pd.DataFrame, window: str) -> dict:
         "time": window[11:16] if len(window) >= 16 else window,
         "n_flows": n,
         "n_hosts": h,
+        "n_src_hosts": int(len(np.unique(si))),
+        "n_dst_hosts": int(len(np.unique(di))),
         "n_services": s,
         "x_raw": {"flow": flow_x, "host": host_x, "service": svc_x},
         "edges": edges,
@@ -378,6 +380,8 @@ def sample_negative_edges(
     sampled pair (a false negative) rather than fail.
     """
     e = g["edges"][name]
+    if e.numel() == 0:
+        return torch.zeros((2, 0), dtype=torch.long)
     src, dst = e[0].numpy(), e[1].numpy()
     n_src = g["x"]["flow"].shape[0] if REL_SRC[name] == "flow" else g["x"]["host"].shape[0]
     n_dst = g["x"]["host"].shape[0] if REL_DST[name] == "host" else g["x"]["service"].shape[0]
@@ -462,6 +466,9 @@ class HeteroVGAE(nn.Module):
         struct = {}
         for name, src, dst, _ in RELATIONS:
             pos = target_graph["edges"][name]
+            if pos.numel() == 0:
+                struct[name] = torch.zeros((), dtype=torch.float32)
+                continue
             neg = sample_negative_edges(target_graph, name, rng, k=1)
             logits_pos = self.edge_logits(z, name, pos)
             logits_neg = self.edge_logits(z, name, neg)
@@ -519,11 +526,151 @@ def corrupt_graph(g: dict, rng: np.random.Generator, node_mask: float = 0.20, fe
 # ---------------------------------------------------------------------------
 # Training and graph-level scoring
 # ---------------------------------------------------------------------------
-def train_model(train_graphs: List[dict], seed: int, epochs: int = 200) -> tuple[HeteroVGAE, dict]:
+def subsample_vgae_graph(g: dict, rng: np.random.Generator, max_flows: int = 64) -> dict:
+    """VM-scale induced subgraph of a pure-normal CICIDS graph (no rescaling)."""
+    n = int(g["n_flows"])
+    if n <= max_flows:
+        return g
+    sel = np.sort(rng.choice(n, size=max_flows, replace=False))
+    sel_t = torch.as_tensor(sel, dtype=torch.long)
+    e_from = g["edges"]["flow_from_host"][:, sel_t]
+    e_to = g["edges"]["flow_to_host"][:, sel_t]
+    e_uses = g["edges"]["flow_uses"][:, sel_t]
+    used_h = torch.unique(torch.cat([e_from[1], e_to[1]]))
+    hremap = torch.full((g["x"]["host"].shape[0],), -1, dtype=torch.long)
+    hremap[used_h] = torch.arange(used_h.shape[0], dtype=torch.long)
+    used_s = torch.unique(e_uses[1])
+    sremap = torch.full((g["x"]["service"].shape[0],), -1, dtype=torch.long)
+    sremap[used_s] = torch.arange(used_s.shape[0], dtype=torch.long)
+    hh = g["edges"]["host_talks_to"]
+    if hh.numel() > 0:
+        keep = (hremap[hh[0]] >= 0) & (hremap[hh[1]] >= 0)
+        hh = torch.stack([hremap[hh[0][keep]], hremap[hh[1][keep]]], dim=0)
+    fid = torch.arange(len(sel), dtype=torch.long)
+    return {
+        "window": g.get("window", ""),
+        "time": g.get("time", ""),
+        "n_flows": len(sel),
+        "n_hosts": int(used_h.shape[0]),
+        "n_services": int(used_s.shape[0]),
+        "x": {
+            "flow": g["x"]["flow"][sel_t].clone(),
+            "host": g["x"]["host"][used_h].clone(),
+            "service": g["x"]["service"][used_s].clone(),
+        },
+        "edges": {
+            "flow_from_host": torch.stack([fid, hremap[e_from[1]]], dim=0),
+            "flow_to_host": torch.stack([fid, hremap[e_to[1]]], dim=0),
+            "flow_uses": torch.stack([fid, sremap[e_uses[1]]], dim=0),
+            "host_talks_to": hh,
+        },
+        "has_attack": False,
+        "attack_types": [],
+    }
+
+
+_CICIDS_POOL_CACHE: dict = {}
+
+
+def load_cicids_normal_pool(pretrain_cfg: dict) -> dict:
+    """Load ONLY CICIDS train-split pure-normal graphs; x is already standardised."""
+    path = Path(pretrain_cfg["graphs_path"])
+    split_csv = Path(pretrain_cfg["split_csv"])
+    split = pretrain_cfg.get("split", "train")
+    key = (str(path), str(split_csv), split)
+    if key in _CICIDS_POOL_CACHE:
+        return _CICIDS_POOL_CACHE[key]
+    if not path.exists() or not split_csv.exists():
+        raise FileNotFoundError(f"CICIDS pure-normal graphs/split not found: {path} / {split_csv}")
+    lab_dir = str(REPO / "lab")
+    if lab_dir not in sys.path:
+        sys.path.insert(0, lab_dir)
+    from build_cicids_normal_only_graphs import graph_to_vgae_dict
+
+    graphs = torch.load(path, weights_only=False, map_location="cpu")
+    sp = pd.read_csv(split_csv)
+    assert len(sp) == len(graphs), (len(sp), len(graphs))
+    idx = np.flatnonzero(sp["split"].to_numpy() == split).tolist()
+    assert idx, f"no CICIDS graphs in split {split}"
+    assert str(pd.Timestamp(graphs[idx[0]].window)) == str(pd.Timestamp(sp.iloc[idx[0]]["window_1min"])), "graphs/split order mismatch"
+    # Keep only the train-split pure-normal graphs in memory.
+    train_graphs = [graphs[i] for i in idx]
+    del graphs
+    pool = {
+        "graphs": train_graphs,
+        "to_dict": graph_to_vgae_dict,
+        "split": split,
+        "n_total": int(len(sp)),
+        "n_split": int(len(idx)),
+        "path": str(path),
+        "split_csv": str(split_csv),
+    }
+    _CICIDS_POOL_CACHE[key] = pool
+    return pool
+
+
+def pretrain_cicids_model(seed: int, pretrain_cfg: dict) -> tuple[HeteroVGAE, dict]:
+    """Normal-only source-domain pretraining (CICIDS train split; no labels)."""
+    pool = load_cicids_normal_pool(pretrain_cfg)
+    torch.manual_seed(seed)
+    np.random.seed(seed % (2**32 - 1))
+    rng = np.random.default_rng(seed + 9001)
+    model = HeteroVGAE()
+    opt = torch.optim.Adam(model.parameters(), lr=3e-3, weight_decay=1e-4)
+    epochs = int(pretrain_cfg["epochs"])
+    gpe = min(int(pretrain_cfg["graphs_per_epoch"]), pool["n_split"])
+    max_flows = int(pretrain_cfg["max_flows"])
+    history = []
+    for ep in range(epochs):
+        model.train()
+        opt.zero_grad()
+        chosen = rng.choice(pool["n_split"], size=gpe, replace=False)
+        total = 0.0
+        parts = {"feat": 0.0, "struct": 0.0, "kl": 0.0}
+        for gi in chosen:
+            raw = pool["to_dict"](pool["graphs"][int(gi)])
+            g = subsample_vgae_graph(raw, rng, max_flows=max_flows)
+            x_in, edge_in = corrupt_graph(g, rng)
+            out = model.forward_loss(x_in, edge_in, g, rng)
+            total = total + out["loss"]
+            parts["feat"] += float(out["feat_loss"].detach())
+            parts["struct"] += float(out["struct_loss"].detach())
+            parts["kl"] += float(out["kl_loss"].detach())
+        loss = total / gpe
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 5.0)
+        opt.step()
+        if ep in (0, epochs - 1) or (ep + 1) % max(1, epochs // 5) == 0:
+            history.append(
+                {
+                    "epoch": ep + 1,
+                    "loss": round(float(loss.detach()), 4),
+                    "feat": round(parts["feat"] / gpe, 4),
+                    "struct": round(parts["struct"] / gpe, 4),
+                    "kl": round(parts["kl"] / gpe, 4),
+                }
+            )
+    meta = {
+        "enabled": True,
+        "source": "CICIDS2017 pure-normal graphs (train split only; no attack labels)",
+        "graphs_path": pretrain_cfg["graphs_path"],
+        "split_csv": pretrain_cfg["split_csv"],
+        "split": pool["split"],
+        "n_split_graphs": pool["n_split"],
+        "graphs_per_epoch": gpe,
+        "max_flows_per_sampled_graph": max_flows,
+        "epochs": epochs,
+        "standardisation": "pre-standardised CICIDS train-normal scaler; NOT rescaled (docs/72)",
+        "history": history,
+    }
+    return model, meta
+
+
+def train_model(train_graphs: List[dict], seed: int, epochs: int = 200, init_model: HeteroVGAE | None = None) -> tuple[HeteroVGAE, dict]:
     torch.manual_seed(seed)
     np.random.seed(seed % (2**32 - 1))
     rng = np.random.default_rng(seed)
-    model = HeteroVGAE()
+    model = init_model if init_model is not None else HeteroVGAE()
     opt = torch.optim.Adam(model.parameters(), lr=3e-3, weight_decay=1e-4)
     history = []
     for ep in range(epochs):
@@ -710,6 +857,8 @@ def run_victim(
     n_cal: int | None = None,
     drop_edge_windows: bool = False,
     campaigns: List[str] | None = None,
+    pretrain_cfg: dict | None = None,
+    min_normal_flows: int | None = None,
     verbose: bool = True,
 ) -> dict:
     """Train one model per seed on target-normal windows and evaluate all campaigns."""
@@ -725,13 +874,19 @@ def run_victim(
         raise FileNotFoundError(f"normal predictions not found: {norm_path}")
 
     norm_wins = load_windows(normal_tag)
-    norm_keys = sorted(norm_wins)
+    norm_keys_all = sorted(norm_wins)
+    # Drop incomplete/partial baseline windows (e.g. victim4 14:48 has 1 flow).
+    min_flows_eff = (20 if protocol == "ext" else 0) if min_normal_flows is None else int(min_normal_flows)
+    dropped_low_flow = [k for k in norm_keys_all if len(norm_wins[k]) < min_flows_eff]
+    norm_keys = [k for k in norm_keys_all if k not in set(dropped_low_flow)]
+    if verbose and dropped_low_flow:
+        print(f"[{name}] dropping {len(dropped_low_flow)} normal windows below {min_flows_eff} flows: {[(k, len(norm_wins[k])) for k in dropped_low_flow]}", flush=True)
     span_min = (
         (pd.Timestamp(norm_keys[-1]) - pd.Timestamp(norm_keys[0])).total_seconds() / 60.0
         if len(norm_keys) > 1
         else 0.0
     )
-    total_flows = int(sum(len(v) for v in norm_wins.values()))
+    total_flows = int(sum(len(norm_wins[k]) for k in norm_keys))
     # Guard against partial/old extended captures: the failed 30-min attempt had
     # only 36 packets.  A valid 30-min baseline has ~29-30 full 1-min windows and
     # >1000 flows; refuse to train/calibrate on a stale or partial prediction file.
@@ -746,6 +901,13 @@ def run_victim(
         norm_keys, n_train_req, n_cal_req, drop_edge_windows=drop_edge_windows
     )
     split_meta.update({"span_min": round(span_min, 2) if protocol == "ext" else None, "total_flows": total_flows})
+    split_meta.update(
+        {
+            "n_normal_windows_raw": len(norm_keys_all),
+            "min_normal_flows_filter": min_flows_eff,
+            "dropped_low_flow_windows": [(k, int(len(norm_wins[k]))) for k in dropped_low_flow],
+        }
+    )
     camp_tags, missing_camps = discover_campaigns(name, explicit=campaigns)
     if not camp_tags:
         raise FileNotFoundError(f"no attack prediction CSVs found for {name} (looked for new_machine{cfg['num']}_attack*)")
@@ -760,6 +922,17 @@ def run_victim(
     cal_graphs = [norm_graphs[k] for k in cal_keys]
     maxn_train = max(g["n_flows"] for g in train_graphs)
     maxn_cal = max(g["n_flows"] for g in cal_graphs)
+    max_hosts_train = max(g["n_hosts"] for g in train_graphs)
+    max_src_hosts_train = max(g["n_src_hosts"] for g in train_graphs)
+    max_services_train = max(g["n_services"] for g in train_graphs)
+    # Same-threshold-rule simple count baselines: max over the 4/10 calibration
+    # windows (fair comparison with the graph score's max(cal) threshold).
+    cal_max_counts = {
+        "n": max(g["n_flows"] for g in cal_graphs),
+        "n_hosts": max(g["n_hosts"] for g in cal_graphs),
+        "n_src_hosts": max(g["n_src_hosts"] for g in cal_graphs),
+        "n_services": max(g["n_services"] for g in cal_graphs),
+    }
 
     # Campaigns are loaded in separate namespaces; full datetime is the key.
     camp_windows: Dict[str, List[str]] = {}
@@ -782,7 +955,10 @@ def run_victim(
         print(f"campaigns: {camp_tags}; missing candidates: {missing_camps}", flush=True)
         for camp, ks in camp_windows.items():
             print(f"  {camp}: {len(ks)} windows, first (warm-up) {ks[0]}, n={[camp_graphs[camp][k]['n_flows'] for k in ks]}", flush=True)
-        print(f"max train normal n={maxn_train}; max cal normal n={maxn_cal}", flush=True)
+        print(
+            f"max train normal: n={maxn_train}, hosts={max_hosts_train}, src_hosts={max_src_hosts_train}, services={max_services_train}; max cal n={maxn_cal}",
+            flush=True,
+        )
         print(
             "graph sizes train (n,H,S):",
             [(g["n_flows"], g["n_hosts"], g["n_services"]) for g in train_graphs],
@@ -796,7 +972,18 @@ def run_victim(
 
     per_seed = []
     for seed in seeds:
-        model, hist = train_model(train_graphs, seed, epochs=epochs)
+        pretrain_meta = None
+        init_model = None
+        if pretrain_cfg and pretrain_cfg.get("enabled"):
+            init_model, pretrain_meta = pretrain_cicids_model(seed, pretrain_cfg)
+            if verbose:
+                print(
+                    f"seed {seed}: CICIDS pure-normal pretrain done: split={pretrain_meta['split']} "
+                    f"graphs={pretrain_meta['n_split_graphs']} epochs={pretrain_meta['epochs']} "
+                    f"gpe={pretrain_meta['graphs_per_epoch']} max_flows={pretrain_meta['max_flows_per_sampled_graph']}",
+                    flush=True,
+                )
+        model, hist = train_model(train_graphs, seed, epochs=epochs, init_model=init_model)
         train_scores = [score_graph(model, g) for g in train_graphs]
         cal_scores = [score_graph(model, g) for g in cal_graphs]
         atk_scores = {
@@ -854,6 +1041,8 @@ def run_victim(
                     "time": g["time"],
                     "n": g["n_flows"],
                     "n_hosts": g["n_hosts"],
+                    "n_src_hosts": g["n_src_hosts"],
+                    "n_dst_hosts": g["n_dst_hosts"],
                     "n_services": g["n_services"],
                     "attack": g["has_attack"],
                     "attack_types": g["attack_types"],
@@ -872,6 +1061,13 @@ def run_victim(
                     "raw_margin_struct": round(sc["struct"] - raw_thr["struct"], 6),
                     "alert_n_gt_max_train": bool(g["n_flows"] > maxn_train),
                     "alert_n_gt_2max_train": bool(g["n_flows"] > 2 * maxn_train),
+                    "alert_hosts_gt_max_train": bool(g["n_hosts"] > max_hosts_train),
+                    "alert_src_hosts_gt_max_train": bool(g["n_src_hosts"] > max_src_hosts_train),
+                    "alert_services_gt_max_train": bool(g["n_services"] > max_services_train),
+                    "alert_n_gt_max_cal": bool(g["n_flows"] > cal_max_counts["n"]),
+                    "alert_hosts_gt_max_cal": bool(g["n_hosts"] > cal_max_counts["n_hosts"]),
+                    "alert_src_hosts_gt_max_cal": bool(g["n_src_hosts"] > cal_max_counts["n_src_hosts"]),
+                    "alert_services_gt_max_cal": bool(g["n_services"] > cal_max_counts["n_services"]),
                 }
                 for vk in var_keys:
                     row["score_" + vk] = round(v[vk], 6)
@@ -886,6 +1082,11 @@ def run_victim(
         n_only_counts = {
             "n_gt_max_train": counts_by_campaign(eval_rows, "alert_n_gt_max_train"),
             "n_gt_2max_train": counts_by_campaign(eval_rows, "alert_n_gt_2max_train"),
+        }
+        host_count_counts = {
+            "hosts_gt_max_train": counts_by_campaign(eval_rows, "alert_hosts_gt_max_train"),
+            "src_hosts_gt_max_train": counts_by_campaign(eval_rows, "alert_src_hosts_gt_max_train"),
+            "services_gt_max_train": counts_by_campaign(eval_rows, "alert_services_gt_max_train"),
         }
         alt_counts = {
             base: {a: binary_counts(eval_rows, f"alert_{base}_{a}") for a in alt_thr[base]} for base in ("full", "struct")
@@ -914,9 +1115,11 @@ def run_victim(
                 "standardised": {v: [round(float(x), 6) for x in cal_v[v]] for v in cal_v},
             },
             "history": hist["history"],
+            "pretrain": pretrain_meta if pretrain_meta is not None else {"enabled": False},
             "rows": rows,
             "counts_by_campaign": counts_by_camp,
             "n_only_counts": n_only_counts,
+            "host_count_counts": host_count_counts,
             "alt_counts": alt_counts,
             "recall_by_type": {vk: recall_by_attack_type(eval_rows, "alert_" + vk) for vk in var_keys},
             "n_only_recall_by_type": {
@@ -930,6 +1133,7 @@ def run_victim(
             print(f"seed {seed}: maxn_train={maxn_train}; struct threshold={thr_v['struct']:.6f} (raw {raw_thr['struct']:.6f})", flush=True)
             print("  struct pooled counts:", counts_by_camp["struct"]["pooled"], flush=True)
             print("  n-only n>max_train:", n_only_counts["n_gt_max_train"]["pooled"], "n>2*max_train:", n_only_counts["n_gt_2max_train"]["pooled"], flush=True)
+            print("  count baselines pooled:", {k: v["pooled"] for k, v in host_count_counts.items()}, flush=True)
             for r in eval_rows:
                 print(
                     f"   {r['campaign']} {r['time']} n={r['n']} atk={r['attack']}{r['attack_types']} "
@@ -951,8 +1155,33 @@ def run_victim(
         "n_gt_max_train": recall_by_attack_type(maj_eval, "alert_n_gt_max_train"),
         "n_gt_2max_train": recall_by_attack_type(maj_eval, "alert_n_gt_2max_train"),
     }
+    maj_host_counts = {
+        "hosts_gt_max_train": counts_by_campaign(maj_eval, "alert_hosts_gt_max_train"),
+        "src_hosts_gt_max_train": counts_by_campaign(maj_eval, "alert_src_hosts_gt_max_train"),
+        "services_gt_max_train": counts_by_campaign(maj_eval, "alert_services_gt_max_train"),
+    }
+    maj_host_recall = {
+        "hosts_gt_max_train": recall_by_attack_type(maj_eval, "alert_hosts_gt_max_train"),
+        "src_hosts_gt_max_train": recall_by_attack_type(maj_eval, "alert_src_hosts_gt_max_train"),
+        "services_gt_max_train": recall_by_attack_type(maj_eval, "alert_services_gt_max_train"),
+    }
+    maj_cal_counts = {
+        "n_gt_max_cal": counts_by_campaign(maj_eval, "alert_n_gt_max_cal"),
+        "hosts_gt_max_cal": counts_by_campaign(maj_eval, "alert_hosts_gt_max_cal"),
+        "src_hosts_gt_max_cal": counts_by_campaign(maj_eval, "alert_src_hosts_gt_max_cal"),
+        "services_gt_max_cal": counts_by_campaign(maj_eval, "alert_services_gt_max_cal"),
+    }
+    maj_cal_recall = {
+        "n_gt_max_cal": recall_by_attack_type(maj_eval, "alert_n_gt_max_cal"),
+        "hosts_gt_max_cal": recall_by_attack_type(maj_eval, "alert_hosts_gt_max_cal"),
+        "src_hosts_gt_max_cal": recall_by_attack_type(maj_eval, "alert_src_hosts_gt_max_cal"),
+        "services_gt_max_cal": recall_by_attack_type(maj_eval, "alert_services_gt_max_cal"),
+    }
     # Correlations of primary score with window size.
     n_arr = np.array([r["n"] for r in maj_eval], dtype=float)
+    h_arr = np.array([r["n_hosts"] for r in maj_eval], dtype=float)
+    sh_arr = np.array([r["n_src_hosts"] for r in maj_eval], dtype=float)
+    sv_arr = np.array([r["n_services"] for r in maj_eval], dtype=float)
     s_arr = np.array([r["score_struct_mean"] for r in maj_eval], dtype=float)
     raw_arr = np.array([r["struct"] for r in maj_eval], dtype=float)
     try:
@@ -960,13 +1189,19 @@ def run_victim(
 
         sp = float(spearmanr(n_arr, s_arr).correlation)
         sp_raw = float(spearmanr(n_arr, raw_arr).correlation)
+        sp_h = float(spearmanr(h_arr, s_arr).correlation)
+        sp_sh = float(spearmanr(sh_arr, s_arr).correlation)
+        sp_sv = float(spearmanr(sv_arr, s_arr).correlation)
     except Exception:
-        sp = sp_raw = None
+        sp = sp_raw = sp_h = sp_sh = sp_sv = None
     corr = {
         "note": "window-level descriptive only (n=all eval windows across campaigns)",
         "pearson_score_struct_mean_vs_n": float(np.corrcoef(n_arr, s_arr)[0, 1]) if len(n_arr) > 1 else None,
         "spearman_score_struct_mean_vs_n": sp,
         "spearman_raw_struct_vs_n": sp_raw,
+        "spearman_score_struct_mean_vs_n_hosts": sp_h,
+        "spearman_score_struct_mean_vs_n_src_hosts": sp_sh,
+        "spearman_score_struct_mean_vs_n_services": sp_sv,
     }
 
     # Warm-up rows and per-campaign majority summary (campaign first windows).
@@ -982,6 +1217,7 @@ def run_victim(
                         "time": r["time"],
                         "n": r["n"],
                         "n_hosts": r["n_hosts"],
+                        "n_src_hosts": r["n_src_hosts"],
                         "n_services": r["n_services"],
                         "attack": r["attack"],
                         "attack_types": r["attack_types"],
@@ -1061,6 +1297,20 @@ def run_victim(
         "working_score": "struct (structure reconstruction); full = equal-weight feat+struct+KL is the pre-declared combination and is reported as an ablation",
         "warmup": "first window of EACH campaign skipped (per campaign), no alert counted; full datetime keys",
         "n_only_rules": {"n_gt_max_train": "n > max train-normal window flows", "n_gt_2max_train": "n > 2 * max train-normal window flows"},
+        "host_count_rules": {
+            "hosts_gt_max_train": "n_hosts > max train-normal window hosts",
+            "src_hosts_gt_max_train": "n_src_hosts > max train-normal window distinct source hosts",
+            "services_gt_max_train": "n_services > max train-normal window services",
+        },
+        "host_count_train_max": {"n_hosts": max_hosts_train, "n_src_hosts": max_src_hosts_train, "n_services": max_services_train},
+        "calibrated_count_rules": {
+            "n_gt_max_cal": "n > max calibration-window flow count",
+            "hosts_gt_max_cal": "n_hosts > max calibration-window hosts",
+            "src_hosts_gt_max_cal": "n_src_hosts > max calibration-window distinct source hosts",
+            "services_gt_max_cal": "n_services > max calibration-window services",
+        },
+        "calibrated_count_cal_max": cal_max_counts,
+        "pretrain": pretrain_cfg if pretrain_cfg else {"enabled": False},
         "split": split_meta,
         "max_normal_train_window_flows": maxn_train,
         "max_normal_cal_window_flows": maxn_cal,
@@ -1102,9 +1352,43 @@ def run_victim(
             "counts_by_campaign": maj_n_only,
             "recall_by_type": maj_n_recall,
         },
+        "host_count_baselines": {
+            "max_train": {"n_hosts": max_hosts_train, "n_src_hosts": max_src_hosts_train, "n_services": max_services_train},
+            "rules": {
+                "hosts_gt_max_train": "n_hosts > max train-normal window hosts",
+                "src_hosts_gt_max_train": "n_src_hosts > max train-normal window distinct source hosts",
+                "services_gt_max_train": "n_services > max train-normal window services",
+            },
+            "counts_by_campaign": maj_host_counts,
+            "recall_by_type": maj_host_recall,
+        },
+        "calibrated_count_baselines": {
+            "threshold_rule": "max over calibration windows for each statistic (same rule as graph score); no attack labels",
+            "cal_max": cal_max_counts,
+            "rules": {
+                "n_gt_max_cal": "n > max calibration-window flow count",
+                "hosts_gt_max_cal": "n_hosts > max calibration-window hosts",
+                "src_hosts_gt_max_cal": "n_src_hosts > max calibration-window distinct source hosts",
+                "services_gt_max_cal": "n_services > max calibration-window services",
+            },
+            "counts_by_campaign": maj_cal_counts,
+            "recall_by_type": maj_cal_recall,
+        },
         "correlation_primary_vs_n": corr,
+        "pretrain_enabled": bool(pretrain_cfg and pretrain_cfg.get("enabled")),
+        "pretrain_meta": [s["pretrain"] for s in per_seed],
         "per_seed": per_seed,
-        "majority": {"rows": maj_all, "counts_by_campaign": maj_counts, "recall_by_type": maj_recall, "n_only_counts": maj_n_only, "n_only_recall_by_type": maj_n_recall},
+        "majority": {
+            "rows": maj_all,
+            "counts_by_campaign": maj_counts,
+            "recall_by_type": maj_recall,
+            "n_only_counts": maj_n_only,
+            "n_only_recall_by_type": maj_n_recall,
+            "host_count_counts": maj_host_counts,
+            "host_count_recall_by_type": maj_host_recall,
+            "calibrated_count_counts": maj_cal_counts,
+            "calibrated_count_recall_by_type": maj_cal_recall,
+        },
         "warmup_rows": warmup_rows,
         "warmup_by_campaign": warmup_by_camp,
         "elapsed_sec": round(time.time() - t0, 2),
@@ -1173,13 +1457,38 @@ def main():
     ap.add_argument("--normal-train", type=int, default=None, help="override train window count (default: ext 20 / legacy 7)")
     ap.add_argument("--normal-cal", type=int, default=None, help="override calibration window count (default: ext 10 / legacy 4)")
     ap.add_argument("--drop-edge-windows", action="store_true", help="drop first and last normal window before split")
+    ap.add_argument("--min-normal-flows", type=int, default=None, help="drop normal windows with fewer flows before split (default: ext 20, legacy 0)")
     ap.add_argument("--campaigns", nargs="+", default=None, help="explicit attack tags (use with a single victim; default auto-discover)")
+    ap.add_argument("--cicids-pretrain", action="store_true", help="optional CICIDS2017 pure-normal (train split only) pretraining before target training")
+    ap.add_argument("--pretrain-epochs", type=int, default=30)
+    ap.add_argument("--pretrain-graphs-per-epoch", type=int, default=16)
+    ap.add_argument("--pretrain-flow-sample", type=int, default=64, help="max flow nodes per sampled CICIDS graph (VM-scale subsample)")
+    ap.add_argument("--pretrain-graphs-path", type=str, default=None)
+    ap.add_argument("--pretrain-split-csv", type=str, default=None)
     ap.add_argument("--out", type=str, default=None)
     args = ap.parse_args()
     if args.smoke:
         run_smoke(epochs=min(args.epochs, 12))
         return
-    out_path = args.out or ("results/vgae_anomaly_ext.json" if args.protocol == "ext" else "/tmp/vgae_anomaly_proto.json")
+    pretrain_cfg = None
+    if args.cicids_pretrain:
+        cdir = Path(EXPERIMENTS) / "cicids2017_normal_only_graphs"
+        pretrain_cfg = {
+            "enabled": True,
+            "graphs_path": args.pretrain_graphs_path or str(cdir / "cicids2017_normal_only_graphs.pt"),
+            "split_csv": args.pretrain_split_csv or str(cdir / "window_split_normal.csv"),
+            "split": "train",
+            "epochs": args.pretrain_epochs,
+            "graphs_per_epoch": args.pretrain_graphs_per_epoch,
+            "max_flows": args.pretrain_flow_sample,
+            "note": "CICIDS2017 pure-normal graphs; train split only; x pre-standardised and NOT rescaled; no attack labels.",
+        }
+    if args.out:
+        out_path = args.out
+    elif args.protocol == "ext":
+        out_path = "results/vgae_anomaly_ext_cicids_pretrain.json" if args.cicids_pretrain else "results/vgae_anomaly_ext.json"
+    else:
+        out_path = "/tmp/vgae_anomaly_proto_cicids_pretrain.json" if args.cicids_pretrain else "/tmp/vgae_anomaly_proto.json"
     out = {
         "meta": {
             "script": "lab/vgae_anomaly_proto.py",
@@ -1192,6 +1501,8 @@ def main():
             "normal_cal_override": args.normal_cal,
             "drop_edge_windows": args.drop_edge_windows,
             "campaigns_override": args.campaigns,
+            "cicids_pretrain": bool(args.cicids_pretrain),
+            "pretrain_config": pretrain_cfg,
             "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             "git_commit": git_commit(),
             "primary_score": PRIMARY_SCORE,
@@ -1208,6 +1519,8 @@ def main():
             n_cal=args.normal_cal,
             drop_edge_windows=args.drop_edge_windows,
             campaigns=args.campaigns,
+            pretrain_cfg=pretrain_cfg,
+            min_normal_flows=args.min_normal_flows,
             verbose=True,
         )
     Path(out_path).parent.mkdir(parents=True, exist_ok=True)
@@ -1223,6 +1536,11 @@ def main():
         print("  primary struct recall by type:", r["primary"]["majority_recall_by_type"], flush=True)
         print("  full(equal) majority counts:", r["ablations"]["majority_counts_by_campaign"]["full"], flush=True)
         print("  n-only counts:", {k: v["pooled"] for k, v in r["n_only_baseline"]["counts_by_campaign"].items()}, "recall:", {k: {t: vv["recall"] for t, vv in v.items()} for k, v in r["n_only_baseline"]["recall_by_type"].items()}, flush=True)
+        print("  host-count baselines:", {k: v["pooled"] for k, v in r["host_count_baselines"]["counts_by_campaign"].items()}, "max_train:", r["host_count_baselines"]["max_train"], flush=True)
+        print("  host-count recall:", {k: {t: vv["recall"] for t, vv in v.items()} for k, v in r["host_count_baselines"]["recall_by_type"].items()}, flush=True)
+        print("  calibrated count baselines (max-cal thresholds, same as graph score):", {k: v["pooled"] for k, v in r["calibrated_count_baselines"]["counts_by_campaign"].items()}, "cal_max:", r["calibrated_count_baselines"]["cal_max"], flush=True)
+        print("  calibrated count recall:", {k: {t: vv["recall"] for t, vv in v.items()} for k, v in r["calibrated_count_baselines"]["recall_by_type"].items()}, flush=True)
+        print("  pretrain enabled:", r["pretrain_enabled"], "history tail:", [h.get("history", [])[-1] for h in r["pretrain_meta"] if h.get("enabled")], flush=True)
         print("  warmup struct:", [(w["campaign"], w["time"], w["struct_votes"], w["alert_struct_majority"]) for w in r["warmup_by_campaign"]], flush=True)
         print("  AUC (3-seed mean struct):", r["primary"]["majority_auc"], flush=True)
 

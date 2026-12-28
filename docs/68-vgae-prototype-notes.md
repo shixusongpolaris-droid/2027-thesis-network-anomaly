@@ -227,3 +227,168 @@ victim7：
 - 脚本会读取 `results/v21_highcount_eval.json` 与 `results/new_machine7_validation.json` 作为 AE v2.1 参考；若这两个文件被改动，主表 baseline 会随之变化；
 - `baseline_ae_v21` 中 victim7 的行来自 `new_machine7_validation.json` 的 windows（去掉 warmup）；victim4 来自 `v21_highcount_eval.json` 的 `new_machine4`；
 - 结果 JSON 在 `/tmp`，重跑会覆盖；如需纳入仓库正式结果目录，请由 lead 决定是否复制到 `results/`（本任务按约定未写 `results/`）。
+
+---
+
+## 8. 30-min 扩展正常基线、多 campaign 与 victim8 盲测（2026-12-28 15:19–15:39）
+
+状态：**最终版**。本轮完成：target-only primary（victim4/victim7 = base + attack_ab；victim8 = 盲测，仅 `new_machine8_attack`）；CICIDS pure-normal pretrain 可选消融（victim4/7，base+ab，单独 JSON）；简单计数基线；matched AE v2.1 @30min 参考（由队友生成，已嵌入 JSON）。`attack_slow` campaign 在写入时仍不存在；victim8 的 `_attack_ab` 也不存在。victim8 **未用于调参**，只按 docs/71 预注册配置跑了一次。
+
+本节是 30-min 开发/盲测结果，**不覆盖** §1–§7 的 10-min 历史结果（后者保留为开发历史）。数据：`new_machine{4,7,8}_normal_ext_predictions.csv`、`new_machine{4,7}_attack{,_ab}_predictions.csv`、`new_machine8_attack_predictions.csv`；结果：`results/vgae_anomaly_ext.json`、`results/vgae_anomaly_ext_cicids_pretrain.json`；脚本：`lab/vgae_anomaly_proto.py`。
+
+### 8.1 实现改动
+
+- **完整 datetime key**（`YYYY-MM-DD HH:MM`），不再用 `HH:MM`；campaign 独立命名空间。
+- **正常窗切分**：ext 默认 `train=20 / cal=10`（chronological，不 shuffle；scaler 只用 train normal 拟合）；`--min-normal-flows` 默认 ext=20，过滤不完整窗；实际切分、丢弃窗写入 JSON。
+- **数据校验**：ext 要求 ≥24 窗、跨度 ≥20 min、总 flow ≥300，拒绝 partial/旧 10-min 文件。
+- **多 campaign**：自动发现 `new_machine{v}_attack*_predictions.csv`；**每个 campaign 首窗独立 warm-up 跳过**；per-campaign + pooled 计数；`campaigns_expected_missing` 记录缺失 campaign。
+- **primary = `struct`**（docs/71 预注册；**dev 阶段事后选出**，因为 10-min 预声明 equal-weight `full` 漏 Brute）；`full`/`feat`/`kl`/`emb`/per-relation 全部保留为消融。
+- **阈值**：每 seed 各自 `max(calibration graph scores)`；cal 内告警 0；`q99/max*1.05/mean+2sd/mean+3sd` 做敏感性。
+- **简单基线**（同 max(cal) 阈值规则，避免“图分数用 cal、基线用 train”的不公平）：
+  - `n > max_cal n`、`n_hosts > max_cal hosts`、`n_src_hosts > max_cal src_hosts`、`n_services > max_cal services`；
+  - 另报 train 阈值版 `n > max_train n`、`n > 2*max_train n`、`hosts/src_hosts/services > max_train`。
+- **新增指标**：per-attack window recall、3-seed 均值 AUC/AP、raw/z margin、Spearman/Pearson 与 n/hosts/src_hosts/services 的相关、per-campaign warm-up 票数、config SHA256 + git commit。
+- **CICIDS pure-normal pretraining（默认关）**：`--cicids-pretrain`；只加载 `cicids2017_normal_only_graphs.pt` 的 **train split 1,353 张纯正常图**（无标签）；`x` 已用 CICIDS train-normal scaler 标准化，**不重标定、不重拟合 FeatureScaler**；每 epoch 抽 16 图、每图最多 64 flow 诱导子图（VM 规模匹配），30 epochs，随后 warm-start target 200 epochs；每 target seed 独立 pretrain。复用 `lab/build_cicids_normal_only_graphs.py::graph_to_vgae_dict`。
+
+### 8.2 数据、split 与 campaign（本次实际）
+
+| 目标 | normal_ext 原始窗 | 过滤 | 实际用窗 | train | cal | 评估 campaign | 缺失 |
+|---|---:|---|---:|---:|---:|---|---|
+| victim4 | 31（14:48 仅 1 flow，partial） | drop 14:48（<20 flow） | 30（14:49–15:18） | 14:49–15:08（20） | 15:09–15:18（10） | `new_machine4_attack`（旧 10-min）、`new_machine4_attack_ab`（15:19–15:24） | `_attack_slow` |
+| victim7 | 30（14:49–15:18） | 无 | 30 | 14:49–15:08（20） | 15:09–15:18（10） | `new_machine7_attack`、`new_machine7_attack_ab`（15:25–15:30） | `_attack_slow` |
+| victim8（盲测） | 30（14:49–15:18） | 无 | 30 | 14:49–15:08（20） | 15:09–15:18（10） | `new_machine8_attack`（15:31–15:36） | `_attack_ab`、`_attack_slow` |
+
+- 评估窗：victim4 10 窗（4 正常 padding + 6 攻击），victim7 9 窗（3 正常 + 6 攻击），victim8 5 窗（2 正常 + 3 攻击）。所有结果已排除每 campaign 首窗 warm-up。
+- cal max：victim4 `n=57, hosts=2, src_hosts=1, services=4`；victim7 `n=76, hosts=2, src_hosts=1, services=4`；victim8 `n=54, hosts=2, src_hosts=1, services=4`。
+- train max n：victim4 57、victim7 77、victim8 56；train max hosts 均 2、src_hosts 均 2、services 5/6/6。
+- attack_ab 归属：victim4 15:19 pre-normal（warm-up）、15:20 normal、15:21 Scan(1076)、15:22 Brute(62)、15:23 ab-DoS(3856)、15:24 normal；victim7 对应 15:25 warm-up、15:26 normal、15:27 Scan(1094)、15:28 Brute(84)、15:29 ab-DoS(3877)、15:30 normal；victim8 15:31 warm-up normal(46)、15:32 normal(42)、15:33 Scan(1078)、15:34 Brute(71)、15:35 hping3(3041)、15:36 normal(54)。
+- victim8 盲测：仅使用与 dev 相同的 target-only 配置（hidden=64, latent=24, layers=2, 200 epochs, 3 seeds, 阈值 max(cal), 每 campaign 首窗跳过）；未查看其攻击标签做任何选择，未跑 pretrain（pretrain 不是预注册 primary）。
+
+### 8.3 主结果（target-only，structure-only primary，3 seeds）
+
+| 目标 | structure-only pooled | 每 seed | per-attack recall（Scan / Brute / DoS） | AUROC / AP | AE v2.1 @30min 参考 | 简单 max-cal 计数基线 |
+|---|---:|---|---|---:|---:|---|
+| victim4（base+ab） | **6/0/0/4** | 42/2027/3407 均 6/0/0/4 | 2/2、2/2、2/2 = 1.0 | 1.0 / 1.0 | 6/4/0/0 | n/hosts/src_hosts 均 6/0/0/4 |
+| victim7（base+ab） | **6/0/0/3** | 42/2027/3407 均 6/0/0/3 | 2/2、2/2、2/2 = 1.0 | 1.0 / 1.0 | 6/2/0/1 | n/hosts/src_hosts 均 6/0/0/3 |
+| **victim8（盲测）** | **3/0/0/2** | 42/2027/3407 均 3/0/0/2 | 1/1、1/1、1/1 = 1.0 | 1.0 / 1.0 | 3/0/0/2 | n/hosts/src_hosts 均 3/0/0/2 |
+
+- structure-only 在三个目标、所有 3 seeds 上都是 0 FP / 0 FN；victim8 盲测一次通过 docs/71 的“3/3 攻击窗 + 0 误报 + 3 seeds 一致”指标门槛。
+- AE v2.1 @30min（来源 `datasets/experiments/vm_lab/ae_v21_ext_eval.json`，队友按同 30-min 20/10 配方重训，非本脚本重算）在 victim4/victim7 出现正常 padding 误报（6/4/0/0、6/2/0/1），victim8 为 3/0/0/2。**structure-only 在 v4/v7 的 FP 上优于 matched AE**，但见 §8.4：简单计数基线与 structure-only 完全相同。
+- 每攻击窗 z margin（`score_struct − thr`，3 seeds 均值）：victim4 10:48(Brute) +10.73、10:49 +24.68、15:22(Brute) +11.78、15:23(ab-DoS) +8.04；victim7 13:37(Brute) +8.68、13:38 +21.71、15:28(Brute) +8.52、15:29(ab-DoS) +6.60；victim8 15:34(Brute) +9.70、15:35(hping3) +17.66。正常窗 z margin 约 −0.3 到 −1.1。
+- raw margin（raw struct − max cal raw struct）：victim4 Brute +0.177/+0.193、Scan +0.841/+0.849、DoS +0.402/+0.131；victim7 Brute +0.163/+0.160、Scan +0.783/+0.827、DoS +0.404/+0.124；victim8 Brute +0.211、Scan +0.649、hping3 +0.390。cal raw struct 上限约 0.092–0.103（v4）/0.097–0.103（v7）/0.098–0.100（v8）；raw margin 在 ab-DoS 与 Brute 上较薄（0.12–0.21），但仍稳定高于 0。
+
+### 8.4 简单计数基线（同 max(cal) 阈值，最关键的诚实对照）
+
+| 基线（alert = 统计量 > 阈值） | victim4 | victim7 | victim8（盲测） | 说明 |
+|---|---:|---:|---:|---|
+| `n > max_cal n` | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | Brute n=66/83/71 > cal max 57/76/54；正常 padding 恰好不严格大于（57/76/54），0 FP |
+| `n_hosts > max_cal hosts` | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | 攻击 H=3 vs 正常 padding H=2 |
+| `n_src_hosts > max_cal src_hosts` | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | 攻击 src_hosts=2（新增攻击源）vs 正常 1 |
+| `n_services > max_cal services` | 2/0/4/4 | 2/0/4/3 | 1/0/2/2 | 只抓 Scan；Brute/DoS 的 S=4 |
+| `n > max_train n` | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | train max n=57/77/56；Brute 66/83/71 也超过 |
+| `n > 2*max_train n` | 4/0/2/4 | 4/0/2/3 | 2/0/1/2 | 漏 Brute |
+| `hosts > max_train hosts` | **6/0/0/4** | **6/0/0/3** | **3/0/0/2** | train max H 均 2 |
+| `src_hosts > max_train src_hosts` | 0/0/6/4 | 0/0/6/3 | 0/0/3/2 | train 首窗有 2 个 source；cal 阈值才为 1 |
+| `services > max_train services` | 2/0/4/4 | 2/0/4/3 | 1/0/2/2 | train max S=5/6/6 |
+
+**结论（必须先看）**：在 victim4/victim7 的 base+ab 两个 campaign 和 victim8 盲测上，**简单 `n > max_cal n`、`n_hosts > max_cal hosts`、`n_src_hosts > max_cal src_hosts` 与 structure-only 的计数完全相同**（6/0/0/4、6/0/0/3、3/0/0/2）。Brute 窗 n=66/83/71 都略高于 cal max 57/76/54；且攻击新增源主机使 H 2→3、src_hosts 1→2（victim8 也是 2 个 source：victim+attacker）。  
+- 分数与图统计量高度相关（Spearman，3 seeds 均值 score_struct vs）：victim4 n=0.687、hosts=0.853、services=0.696；victim7 n=0.644、hosts=0.822；victim8 n=0.800、hosts=0.866（每目标仅 9/10/5 个评估窗，描述性）。  
+- 因此 docs/70 dev gate 的“**Brute 被 graph score 独立检出，不能由 n-only 解释**”在三个目标上 **均不成立**；docs/71 的盲测指标门槛虽满足，但**没有证明 VGAE 结构分数超过简单计数规则**。这是本次实验最重要的负结果/限定，不能省略。
+
+### 8.5 消融与 per-relation（majority pooled；3 seeds）
+
+| 变体 | victim4 | victim7 | victim8（盲测） | 备注 |
+|---|---:|---:|---:|---|
+| **struct（primary）** | **6/0/0/4**（×3） | **6/0/0/3**（×3） | **3/0/0/2**（×3） | 三个目标全 seed 一致 |
+| full（equal feat+struct+KL） | 6/0/0/4（×3） | 3/0/3/3（seed2027 为 6/0/0/3） | 3/0/0/2（×3） | v7 不稳；不做 primary |
+| feat only | 4/0/2/4（seed42 5/0/1/4） | 3/0/3/3（×3） | 2/0/1/2（×3） | 仍漏 Brute/DoS |
+| KL only | 2/0/4/4（×3） | 2/0/4/3（×3） | 1/0/2/2（×3） | 不可用 |
+| graph embedding one-class | 5/0/1/4 | 4/0/2/3 | 3/0/0/2 | 漏 Brute 等 |
+| `rel_flow_from_host` only | 6/0/0/4（seed42 有 4 FP） | 6/0/0/3（seed3407 有 1 FP） | 3/0/0/2 | 单关系不稳 |
+| `rel_flow_to_host` only | 4/0/2/4 | 3/0/3/3 | 2/0/1/2 | 抓 Scan/DoS，漏 Brute |
+| `rel_flow_uses` only | 5/0/1/4 | 5/0/1/3 | 3/0/0/2 | 对 Brute 弱 |
+| `rel_host_talks_to` only | 6/4/0/0 | 5/3/1/0 | 2/0/1/2 | 严重误报正常 padding 窗；不可用 |
+
+- 3-seed 均值 AUROC（小样本，仅描述）：struct 三个目标均 1.0；full v4/v8 1.0、v7 1.0；feat 1.0；KL v4 0.667/v7 0.833/v8 1.0；emb 1.0。
+- **CICIDS pure-normal pretrain（可选，单独结果文件）**：victim4/7 base+ab，3 seeds；struct 仍 **6/0/0/4** 与 **6/0/0/3**（×3），full v4 6/0/0/4 / v7 4/0/2/3，feat v4 5/0/1/4 / v7 3/0/3/3，KL 仍 2 TP，emb 5 TP / 4 TP；warm-up 仍 3/3 seeds 告警；简单 max-cal 计数基线仍完全相同。**pretrain 没有改变 primary 计数与“简单基线可解释”的结论**；victim8 未跑 pretrain（非预注册 primary，保持盲测干净）。
+- 与 10-min 的差异：30-min 校准窗 10 个后，victim4 的 `full` 变成 6/0/0/4；但 victim7 的 `full` 仍不稳（3/0/3/3，且 seed 间不一致），structure-only 仍是唯一在三目标、3 seeds 上全部一致的图分数。
+
+### 8.6 逐窗分数与 margin（3 seeds 平均；raw struct 为均值；alert 列表为 3 seeds 顺序 42/2027/3407）
+
+victim4（base=`new_machine4_attack`，ab=`new_machine4_attack_ab`）：
+
+| campaign | 时间 | n | H | srcH | S | 真值 | raw struct | z_struct | raw margin | struct alert |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|---|
+| base | 10:45 | 48 | 2 | 2 | 6 | 正常（warm-up，跳过） | 0.2148 | 7.41 | +0.1168 | T/T/T |
+| base | 10:46 | 45 | 2 | 1 | 4 | 正常 | 0.0886 | 0.29 | −0.0093 | F/F/F |
+| base | 10:47 | 1077 | 3 | 2 | 1026 | Scan | 0.9388 | 55.62 | +0.8408 | T/T/T |
+| base | 10:48 | 66 | 3 | 2 | 4 | Brute | 0.2747 | 11.59 | +0.1768 | T/T/T |
+| base | 10:49 | 3045 | 3 | 2 | 4 | DoS | 0.5002 | 25.53 | +0.4022 | T/T/T |
+| base | 10:50 | 57 | 2 | 1 | 4 | 正常 | 0.0889 | 0.31 | −0.0091 | F/F/F |
+| ab | 15:19 | 25 | 2 | 2 | 6 | 正常（warm-up，跳过） | 0.2130 | 7.22 | +0.1150 | T/T/T |
+| ab | 15:20 | 50 | 2 | 1 | 4 | 正常 | 0.0866 | 0.16 | −0.0114 | F/F/F |
+| ab | 15:21 | 1076 | 3 | 2 | 1026 | Scan | 0.9470 | 55.99 | +0.8490 | T/T/T |
+| ab | 15:22 | 62 | 3 | 2 | 4 | Brute | 0.2913 | 12.64 | +0.1933 | T/T/T |
+| ab | 15:23 | 3856 | 3 | 2 | 4 | ab-DoS | 0.2294 | 8.90 | +0.1314 | T/T/T |
+| ab | 15:24 | 45 | 2 | 1 | 4 | 正常 | 0.0898 | 0.36 | −0.0082 | F/F/F |
+
+victim7（base=`new_machine7_attack`，ab=`new_machine7_attack_ab`）：
+
+| campaign | 时间 | n | H | srcH | S | 真值 | raw struct | z_struct | raw margin | struct alert |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|---|
+| base | 13:35 | 78 | 2 | 2 | 6 | 正常（warm-up，跳过） | 0.1686 | 4.75 | +0.0689 | T/T/T |
+| base | 13:36 | 1100 | 3 | 2 | 1026 | Scan | 0.8828 | 43.03 | +0.7831 | T/T/T |
+| base | 13:37 | 83 | 3 | 2 | 4 | Brute | 0.2628 | 9.86 | +0.1631 | T/T/T |
+| base | 13:38 | 3071 | 3 | 2 | 4 | DoS | 0.5035 | 22.90 | +0.4038 | T/T/T |
+| base | 13:39 | 76 | 2 | 1 | 4 | 正常 | 0.0815 | 0.22 | −0.0182 | F/F/F |
+| ab | 15:25 | 63 | 2 | 2 | 6 | 正常（warm-up，跳过） | 0.1569 | 4.13 | +0.0572 | T/T/T |
+| ab | 15:26 | 76 | 2 | 1 | 4 | 正常 | 0.0809 | 0.20 | −0.0188 | F/F/F |
+| ab | 15:27 | 1094 | 3 | 2 | 1026 | Scan | 0.9268 | 45.00 | +0.8271 | T/T/T |
+| ab | 15:28 | 84 | 3 | 2 | 4 | Brute | 0.2599 | 9.71 | +0.1602 | T/T/T |
+| ab | 15:29 | 3877 | 3 | 2 | 4 | ab-DoS | 0.2233 | 7.78 | +0.1236 | T/T/T |
+| ab | 15:30 | 76 | 2 | 1 | 4 | 正常 | 0.0821 | 0.26 | −0.0176 | F/F/F |
+
+victim8 盲测（`new_machine8_attack`）：
+
+| 时间 | n | H | srcH | S | 真值 | raw struct | z_struct | raw margin | struct alert |
+|---|---:|---:|---:|---:|---|---:|---:|---:|---|
+| 15:31 | 46 | 2 | 2 | 6 | 正常（warm-up，跳过） | 0.2080 | 5.29 | +0.1088 | T/T/T |
+| 15:32 | 42 | 2 | 1 | 4 | 正常 | 0.0929 | 0.25 | −0.0063 | F/F/F |
+| 15:33 | 1078 | 3 | 2 | 1026 | Scan | 0.7482 | 30.79 | +0.6490 | T/T/T |
+| 15:34 | 71 | 3 | 2 | 4 | Brute | 0.3098 | 10.22 | +0.2106 | T/T/T |
+| 15:35 | 3041 | 3 | 2 | 4 | hping3 DoS | 0.4892 | 18.18 | +0.3900 | T/T/T |
+| 15:36 | 54 | 2 | 1 | 4 | 正常 | 0.0878 | 0.00 | −0.0114 | F/F/F |
+
+### 8.7 warm-up：所有 campaign 首窗都告警，跳过仍必需
+
+- structure-only 在**每个 campaign 的首窗均 3/3 seeds 告警**：victim4 10:45、15:19；victim7 13:35、15:25；victim8 15:31。首窗均为 2 个 source、6 个 service（两个临时端口）的 pre-normal 窗，raw struct 0.157–0.215，远高于 cal 上限 0.092–0.103。
+- 若不跳过首窗，计数变为：victim4 **6/2/0/4**、victim7 **6/2/0/3**、victim8 **3/1/0/2**。因此每 campaign 1 窗 warm-up 跳过仍然必需；30-min 基线没有解决 warm-up 问题，也未解决 docs/64 §2.2 的冷启动限制。
+- 注意：AE v2.1 @30min 参考的 FP（v4 4、v7 2）中，包含 padding 窗（如 10:46/10:50、13:39/15:30），不只是 warm-up；结构分数在这些正常 padding 窗上 0 FP（warm-up 跳过除外）。
+
+### 8.8 结论 / go-no-go
+
+1. **指标上**：structure-only 在 victim4（6/0/0/4）、victim7（6/0/0/3）、victim8 盲测（3/0/0/2）全部 **0 FP / 0 FN，3 seeds 一致**，per-attack recall 全部 1.0（含 17-flow Brute）；在 v4/v7 上 FP 少于 matched AE v2.1 @30min（6/4/0/0、6/2/0/1）；victim8 与 AE 一样 3/0/0/2。盲测只跑一次、未调参。
+2. **但增量有效性不成立（最关键负结果）**：同 max(cal) 阈值下，**只用一个计数规则** `n > max_cal n`、`n_hosts > max_cal hosts` 或 `n_src_hosts > max_cal src_hosts`，在三个目标上都得到与 structure-only **完全相同的 TP/FP/FN/TN**（6/0/0/4、6/0/0/3、3/0/0/2）。Brute 的 n=66/83/71 都略高于 cal max 57/76/54；新增源主机/服务是主要结构信号。Spearman(struct, n_hosts)=0.85/0.82/0.87。
+3. **按 docs/70 的 dev gate**（“Brute 不能由 n-only/窗口规模解释”）以及 docs/71 的“另报简单图统计基线防止把规则误当 GNN 贡献”：**当前应判为不通过**。docs/71 的盲测指标门槛满足，但这不足以把 VGAE 异常检测报告为“超过简单规则的 GNN 新方法”；只能报告为“在 3 个目标上达到与简单计数规则相同的结构新颖性检测结果，FP 少于 matched AE v2.1，且盲测未调参”。
+4. **其他限制**：`attack_slow` 未生成；victim8 只有 base campaign（3 攻击窗）；AE 参考由队友按 30-min 配方重算（`ae_v21_ext_eval.json`），本脚本未重算 AE；`full` 在 victim7 不稳（3/0/3/3），`feat`/`KL`/`emb`/单关系均不够稳；host 特征在 edge drop 时仍用完整图度数；简单基线中 `services > max_cal` 只抓 Scan，说明并非所有计数都行，但 n/hosts/src_hosts 三个已经足够解释当前结果。
+5. **建议**：按 docs/70 fallback 处理——主线用“时序异构图 GNN 攻击类型识别 + 冻结 AE v2.1 异常门控”；VGAE structure-only 作为**结构新颖性检测/补充结果**报告，并如实写明与简单 n/host-count 基线同分。若还要继续 VGAE，必须先构造 n 与 host/service 计数都与正常窗重叠的盲测（例如同源/低速攻击、正常背景也有多源主机），并采用 matched simple-baseline gate；否则不应再迭代/上调权重来“超过”基线。不要因 victim8 指标通过而忽略简单基线的同分事实。
+
+### 8.9 文件与复现
+
+- `lab/vgae_anomaly_proto.py`：ext 20/10、min-flow 过滤、完整 datetime、多 campaign、简单计数基线、CICIDS pretrain、per-attack recall/AUC/margin/correlation、partial data guard；
+- `results/vgae_anomaly_ext.json`：target-only primary，victims 4/7/8；v4/v7 base+ab，v8 盲测 base；含 `ae_v21_ext_reference`、`blind_victim8`、`campaigns_expected_missing`、per-seed 行、cal 分数、raw/z margin、基线计数、config hash；
+- `results/vgae_anomaly_ext_cicids_pretrain.json`：CICIDS pure-normal pretrain 可选消融（v4/v7 base+ab，单独文件）；
+- `docs/68-vgae-prototype-notes.md`：本节；
+- 运行（v4/v7 可并行、v8 单独；本次实际运行：v4 15:31:47–15:33:10、v7 15:33:13–15:34:41、v8 15:37:34–15:38:59；pretrain v4/v7 并行约 15:34–15:37）：
+
+```bash
+.venv/bin/python lab/vgae_anomaly_proto.py --protocol ext --victims victim4 victim7 \
+  --out results/vgae_anomaly_ext.json
+.venv/bin/python lab/vgae_anomaly_proto.py --protocol ext --victims victim8 \
+  --out /tmp/ext_v8.json   # frozen blind run; merged into results/vgae_anomaly_ext.json
+.venv/bin/python lab/vgae_anomaly_proto.py --protocol ext --victims victim4 victim7 \
+  --cicids-pretrain --out results/vgae_anomaly_ext_cicids_pretrain.json
+```
+
+- 本次 JSON 中 `campaigns_expected_missing`：v4/v7 为 `new_machine{4,7}_attack_slow`；v8 为 `new_machine8_attack_ab`、`new_machine8_attack_slow`（尚未生成）。`attack_slow` / victim8 `_attack_ab` 出现后自动发现，无需改代码；但在那之前结论仅限当前 base+ab/base 数据。
+- 本轮未改 README/HANDOVER/docs55–67；victim8 未用于任何选择/调参；CICIDS pretrain 只在 v4/v7 跑，未用于 victim8。
