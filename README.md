@@ -284,7 +284,8 @@ CICIDS2017 清洗后标签：
 │  ├─ 63-新机器盲测-victim7-v2.1通过但边界很窄.md
 │  ├─ 64-异常检测冻结-v2.1-未解决问题清单.md
 │  ├─ 65-下一阶段-外部数据训练与VM多分类-数据统一计划.md
-│  └─ 66-CICIDS-Normal贡献消融-目标Normal几乎独自完成.md
+│  ├─ 66-CICIDS-Normal贡献消融-目标Normal几乎独自完成.md
+│  └─ 67-路线1-GNN异常检测pilot-负结果.md
 ├─ results/
 │  ├─ friday_model_comparison.csv
 │  ├─ seven_class_comparison.csv
