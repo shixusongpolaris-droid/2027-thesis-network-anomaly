@@ -253,7 +253,7 @@ class Dashboard:
         ih.grid(row=0, column=0, sticky="ew", padx=14, pady=(6, 2))
         tk.Label(ih, text="检测配置", font=(FONT, 8, "bold"), fg=FAINT, bg=CARD).pack(anchor="w")
         tk.Label(ih, text="模型与阈值", font=(FONT, 12, "bold"), fg=TEXT, bg=CARD).pack(anchor="w")
-        info = [("模型", "Autoencoder 99 维"), ("训练", "CICIDS Normal 30,000 + c8 Normal 70%"), ("校准", "c8 Normal 30%（366 条）99% 分位"), ("攻击标签", "未使用")]
+        info = [("模型", "Autoencoder 99 维"), ("训练", "CICIDS Normal 30,000 + target Normal 70%"), ("校准", "target Normal 30%；flow 阈值=99% 分位"), ("攻击标签", "未使用")]
         for i, (k, v) in enumerate(info):
             tk.Label(ic, text=k, font=(FONT, 8), fg=FAINT, bg=CARD, anchor="w").grid(row=i + 1, column=0, sticky="w", padx=(14, 4), pady=1)
             tk.Label(ic, text=v, font=(FONT, 9), fg="#cbd5e1", bg=CARD, anchor="w", wraplength=205).grid(row=i + 1, column=1, sticky="w", padx=(0, 10), pady=1)
@@ -302,6 +302,7 @@ class Dashboard:
             if self.last_mtime is None or m != self.last_mtime:
                 self.last_mtime = m
                 st = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+                globals()["THRESHOLD"] = float(st.get("flow_threshold", THRESHOLD))
                 camp = st.get("campaign")
                 if camp != self.campaign:
                     self.campaign = camp

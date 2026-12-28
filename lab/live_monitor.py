@@ -3,14 +3,14 @@
 poll rotating pcap files from victim VM, compute same 99 features causally, score with saved AE,
 push window state to the VM Tk live dashboard.
 """
-import argparse, json, math, subprocess, sys, time
+import argparse, json, math, os, subprocess, sys, time
 from datetime import datetime
 from pathlib import Path
 import numpy as np, pandas as pd, torch, torch.nn as nn
 REPO=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(REPO/'scripts'))
 from _lab_flow_columns import MODEL_FEATURES, MAP
 from _paths import EXPERIMENTS
-LAB=Path(EXPERIMENTS)/'vm_lab'; VICTIM,ATTACKER,NORMAL='192.168.64.2','192.168.64.3','192.168.64.4'
+LAB=Path(EXPERIMENTS)/'vm_lab'; VICTIM,ATTACKER,NORMAL=os.environ.get('VICTIM_IP','192.168.64.2'),'192.168.64.3',os.environ.get('NORMAL_IP','192.168.64.4')
 SSH=['ssh','-o','StrictHostKeyChecking=no','-o','UserKnownHostsFile=/dev/null','-o','ConnectTimeout=10']
 torch.set_num_threads(4)
 sc=np.load(Path(EXPERIMENTS)/'window_graphs_6class'/'scaler_6class.npz'); F_MU,F_SD=sc['flow_mu'],sc['flow_sd']; CONST=np.abs(F_MU[0])<1e-12
@@ -51,7 +51,7 @@ def load_model(path):
     st=torch.load(path,map_location='cpu',weights_only=False); models=[]
     for sd in st['state_dicts']:
         m=AE(99); m.load_state_dict(sd); m.eval(); models.append(m)
-    return models,st['scaler_mean'],st['scaler_scale'],float(st['threshold'])
+    return models,st['scaler_mean'],st['scaler_scale'],float(st['threshold']),int(st.get('max_normal_window_flows',0))
 
 def score_flows(X,models,mean,scale):
     if len(X)==0: return np.zeros(0,np.float32)
@@ -60,13 +60,15 @@ def score_flows(X,models,mean,scale):
         for m in models: ss.append(((m(At)-At)**2).mean(1).numpy())
     return np.mean(ss,0).astype(np.float32)
 
-def process_window(pcap, win_ts, hist, models, mean, scale, thr, out_csv):
+def process_window(pcap, win_ts, hist, models, mean, scale, thr, maxn, out_csv):
     """Return (hist_new, window_result). win_ts is pandas Timestamp (minute floor)."""
     rawpath=Path(str(out_csv)); rawpath.parent.mkdir(parents=True,exist_ok=True)
     cmd=[str(REPO/'.venv-lab/bin/cicflowmeter'),'-f',str(pcap),'-c',str(rawpath)]
     r=subprocess.run(cmd,capture_output=True,text=True,timeout=300)
-    if r.returncode!=0 or not rawpath.exists(): print('cicflowmeter failed',r.returncode,r.stdout[-500:],r.stderr[-500:],flush=True); raw=pd.DataFrame()
-    else: raw=pd.read_csv(rawpath)
+    if r.returncode!=0 or not rawpath.exists() or rawpath.stat().st_size==0: print('cicflowmeter failed/empty',r.returncode,r.stdout[-500:],r.stderr[-500:],flush=True); raw=pd.DataFrame()
+    else:
+        try: raw=pd.read_csv(rawpath)
+        except Exception: raw=pd.DataFrame()
     if len(raw)==0:
         return hist, {'flows':0,'score':0.0,'max_score':0.0,'frac_above_flow_threshold':0.0,'alert':False}
     flow=raw[list(MAP.keys())].rename(columns=MAP)[MODEL_FEATURES].copy(); meta=raw[['src_ip','dst_ip','src_port','dst_port','protocol','timestamp']].copy(); meta['window_1min']=win_ts
@@ -86,8 +88,8 @@ def process_window(pcap, win_ts, hist, models, mean, scale, thr, out_csv):
     cur=fl['window_1min'].eq(win_ts).to_numpy(); Xf=np.clip((df[MODEL_FEATURES].to_numpy(np.float32)-F_MU)/F_SD,-20,20) if False else None
     # df row order equals allf tail rows; compute standardized flow part in same order as fl current rows
     Xraw=fl.loc[cur, MODEL_FEATURES].to_numpy(np.float32).copy(); Xraw[:,CONST]=0; Xf=np.clip((Xraw-F_MU)/F_SD,-20,20); Tc=T[cur]; X99=np.hstack([Xf,Tc])
-    s=score_flows(X99,models,mean,scale); mean_s=float(s.mean()); alert=bool(mean_s>thr)
-    return allf, {'flows':int(len(s)),'score':round(mean_s,6),'max_score':round(float(s.max()),6),'frac_above_flow_threshold':round(float((s>thr).mean()),4),'alert':alert,'flow_scores':s}
+    s=score_flows(X99,models,mean,scale); mean_s=float(s.mean()); n=len(s); frac=float((s>thr).mean()); alert=bool((n>=40 and frac>=0.05) or (n>2*maxn))
+    return allf, {'flows':int(n),'score':round(mean_s,6),'max_score':round(float(s.max()),6),'full_frac':round(frac,4),'frac_above_flow_threshold':round(frac,4),'alert':alert,'flow_scores':s}
 
 def ssh(remote, timeout=30, input_bytes=None):
     return subprocess.run(SSH+['debian@'+VICTIM,remote],capture_output=True,text=True,timeout=timeout,input=input_bytes.decode() if input_bytes is not None else None)
@@ -98,8 +100,8 @@ def push_state(path, payload):
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--schedule',default=str(LAB/'live_campaign9_schedule.json')); ap.add_argument('--tag',default='live_campaign9'); ap.add_argument('--model',default=str(LAB/'live_ae_state.pt')); args=ap.parse_args()
     sch=json.loads(Path(args.schedule).read_text()); t0=sch['t0']; total=int(sch.get('windows',5)); segs=sch['segments']
-    models,mean,scale,thr=load_model(args.model); hist=pd.DataFrame(); results=[]; capdir=Path(LAB/args.tag); capdir.mkdir(parents=True,exist_ok=True)
-    state={'mode':'live','campaign':args.tag,'title':'VM 实验床 · 实时异常监测','model':'Autoencoder 99维（76 flow + 23 temporal）','training':'CICIDS2017 Normal 30,000 + campaign8 Normal train 853（70%）','calibration':'campaign8 Normal calibration 366（30%）；flow 阈值=99% 分位','target_attack_used':False,'flow_threshold':round(thr,6),'window_score':'mean(flow anomaly score)','window_alert_rule':'mean > flow_threshold','total_windows':total,'live':True,'t0':datetime.fromtimestamp(t0).isoformat(),'windows':[]}
+    models,mean,scale,thr,maxn=load_model(args.model); hist=pd.DataFrame(); results=[]; capdir=Path(LAB/args.tag); capdir.mkdir(parents=True,exist_ok=True); warmup=int(sch.get('warmup',1)); display_total=total-warmup
+    state={'mode':'live','campaign':args.tag,'title':'VM 实验床 · 实时异常监测','model':'Autoencoder 99维（76 flow + 23 temporal）','training':'CICIDS2017 Normal 30,000 + target Normal 7 windows','calibration':'target Normal 4 windows；flow 阈值=99% 分位','target_attack_used':False,'flow_threshold':round(thr,6),'max_normal_window_flows':maxn,'window_score':'mean(flow anomaly score)','window_alert_rule':'(n>=40 and full_frac>=0.05) or (n>2*max_normal_window_flows); skip warm-up','total_windows':display_total,'warmup_windows':warmup,'live':True,'t0':datetime.fromtimestamp(t0).isoformat(),'windows':[]}
     push_state('/home/debian/vm_dashboard/live_state.json',state)
     for i in range(total):
         ws=t0+i*60; wtime=datetime.fromtimestamp(ws); target=ws+60+3; d=target-time.time()
@@ -114,13 +116,16 @@ def main():
             print('missing pcap for window',i,flush=True); results.append({'i':i,'error':'missing pcap'}); continue
         local=capdir/f'win_{i}.pcap'; r=subprocess.run(['scp','-q','-o','StrictHostKeyChecking=no','-o','UserKnownHostsFile=/dev/null','debian@'+VICTIM+':'+files[0],str(local)],capture_output=True,text=True,timeout=120)
         if r.returncode!=0: print('scp fail',r.stderr[-300:],flush=True); results.append({'i':i,'error':'scp'}); continue
-        win_ts=pd.Timestamp(wtime).floor('min'); hist,res=process_window(local,win_ts,hist,models,mean,scale,thr,capdir/f'win_{i}_flows.csv')
+        win_ts=pd.Timestamp(wtime).floor('min'); hist,res=process_window(local,win_ts,hist,models,mean,scale,thr,maxn,capdir/f'win_{i}_flows.csv')
         # optional plan/audit label (not used by detector)
         plan='Normal'
         for s in segs:
             if s['start']<=ws<s['end'] and s.get('kind'): plan=s['label']
-        row={'time':wtime.strftime('%H:%M'),'flows':res['flows'],'score':res['score'],'max_score':res.get('max_score',0),'frac_above_flow_threshold':res.get('frac_above_flow_threshold',0),'alert':res['alert'],'plan_label':plan,'i':i}
-        results.append(row); state['windows'].append(row); state['updated_at']=datetime.now().isoformat(); push_state('/home/debian/vm_dashboard/live_state.json',state)
+        row={'time':wtime.strftime('%H:%M'),'flows':res['flows'],'score':res['score'],'max_score':res.get('max_score',0),'frac_above_flow_threshold':res.get('frac_above_flow_threshold',0),'full_frac':res.get('full_frac',0),'alert':res['alert'],'plan_label':plan,'i':i-warmup,'warmup':bool(i<warmup)}
+        results.append(row)
+        if i < warmup:
+            print('WARMUP',i,wtime.strftime('%H:%M'),row,flush=True); continue
+        state['windows'].append(row); state['updated_at']=datetime.now().isoformat(); push_state('/home/debian/vm_dashboard/live_state.json',state)
         print('WINDOW',i,wtime.strftime('%H:%M'),{k:v for k,v in row.items() if k!='flow_scores'},flush=True)
     (LAB/(args.tag+'_result.json')).write_text(json.dumps({'t0':t0,'windows':results,'threshold':thr},indent=1),encoding='utf-8'); print('DONE',LAB/(args.tag+'_result.json'),flush=True)
 
