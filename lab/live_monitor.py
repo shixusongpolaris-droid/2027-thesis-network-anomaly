@@ -88,7 +88,7 @@ def process_window(pcap, win_ts, hist, models, mean, scale, thr, maxn, out_csv):
     cur=fl['window_1min'].eq(win_ts).to_numpy(); Xf=np.clip((df[MODEL_FEATURES].to_numpy(np.float32)-F_MU)/F_SD,-20,20) if False else None
     # df row order equals allf tail rows; compute standardized flow part in same order as fl current rows
     Xraw=fl.loc[cur, MODEL_FEATURES].to_numpy(np.float32).copy(); Xraw[:,CONST]=0; Xf=np.clip((Xraw-F_MU)/F_SD,-20,20); Tc=T[cur]; X99=np.hstack([Xf,Tc])
-    s=score_flows(X99,models,mean,scale); mean_s=float(s.mean()); n=len(s); frac=float((s>thr).mean()); high=int(round(frac*n)); alert=bool((n>=40 and frac>=0.05 and high>=4) or (n>2*maxn))
+    s=score_flows(X99,models,mean,scale); mean_s=float(s.mean()); n=len(s); frac=float((s>thr).mean()); high=int(round(frac*n)); alert=bool((n>=40 and frac>=0.05 and high>=6) or (n>2*maxn))
     return allf, {'flows':int(n),'score':round(mean_s,6),'max_score':round(float(s.max()),6),'full_frac':round(frac,4),'high_count':high,'frac_above_flow_threshold':round(frac,4),'alert':alert,'flow_scores':s}
 
 def ssh(remote, timeout=30, input_bytes=None):
@@ -101,7 +101,7 @@ def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--schedule',default=str(LAB/'live_campaign9_schedule.json')); ap.add_argument('--tag',default='live_campaign9'); ap.add_argument('--model',default=str(LAB/'live_ae_state.pt')); args=ap.parse_args()
     sch=json.loads(Path(args.schedule).read_text()); t0=sch['t0']; total=int(sch.get('windows',5)); segs=sch['segments']
     models,mean,scale,thr,maxn=load_model(args.model); hist=pd.DataFrame(); results=[]; capdir=Path(LAB/args.tag); capdir.mkdir(parents=True,exist_ok=True); warmup=int(sch.get('warmup',1)); display_total=total-warmup
-    state={'mode':'live','campaign':args.tag,'title':'VM 实验床 · 实时异常监测','model':'Autoencoder 99维（76 flow + 23 temporal）','training':'CICIDS2017 Normal 30,000 + target Normal 7 windows','calibration':'target Normal 4 windows；flow 阈值=99% 分位','target_attack_used':False,'flow_threshold':round(thr,6),'max_normal_window_flows':maxn,'window_score':'mean(flow anomaly score)','window_alert_rule':'(n>=40 and full_frac>=0.05 and high_count>=4) or (n>2*max_normal_window_flows); skip warm-up','total_windows':display_total,'warmup_windows':warmup,'live':True,'t0':datetime.fromtimestamp(t0).isoformat(),'windows':[]}
+    state={'mode':'live','campaign':args.tag,'title':'VM 实验床 · 实时异常监测','model':'Autoencoder 99维（76 flow + 23 temporal）','training':'CICIDS2017 Normal 30,000 + target Normal 7 windows','calibration':'target Normal 4 windows；flow 阈值=99% 分位','target_attack_used':False,'flow_threshold':round(thr,6),'max_normal_window_flows':maxn,'window_score':'mean(flow anomaly score)','window_alert_rule':'(n>=40 and full_frac>=0.05 and high_count>=6) or (n>2*max_normal_window_flows); skip warm-up','total_windows':display_total,'warmup_windows':warmup,'live':True,'t0':datetime.fromtimestamp(t0).isoformat(),'windows':[]}
     push_state('/home/debian/vm_dashboard/live_state.json',state)
     for i in range(total):
         ws=t0+i*60; wtime=datetime.fromtimestamp(ws); target=ws+60+3; d=target-time.time()
