@@ -209,6 +209,8 @@ CICIDS2017 清洗后标签：
 - **AutoGraphAD 的方法级代理（早期补充）**：原数据不可得阶段新增 `ip_connection` VGAE 模式（flow=connection、host=IP、仅 con↔IP 边、结构分数）。3-seed 多数票：victim4 **6/0/0/4**、victim7 **6/0/0/3**、victim8 **3/0/0/2**；每个目标有 1 个 seed 正常窗误报，简单 `n` 规则同分，warm-up 仍告警。该代理保留作方法迁移对照，不替代官方数据上的推理复现。
 - **主 GAT 决策层校准（val-only，不重训）**：加载 5 个主 GAT checkpoint 的 val/test 概率，在 val 上比较先验校准、全类坐标偏置、以及单参数 Botnet logit 偏置；test 仅最终评估。**单参数 Botnet 偏置 δ=3.8（由 val 5-seed 均值选出）** 将 test 5-seed 单模型 Macro-F1 从 **0.9630±0.0163** 提到 **0.9861±0.0097**、5-seed 集成从 **0.9913** 提到 **0.99931**；Botnet 单模型均值 F1 0.8506→0.9888，WebAttack 仍 0.9347。两折窗口 CV 均提升（5-seed 均值 +1.78pp / +3.35pp），集成不退化；全类坐标偏置 test 也涨（0.9776/0.9975）但 CV 一折崩到 0.9638，故不推荐。**边界**：这是决策阈值校准，不是新架构/新能力；Botnet 测试仅 238 flow，δ=3.8 较大，属探索性结果，需独立划分/外部数据复验；论文应并列报告默认 argmax 与校准版。详见 [docs/80](docs/80-主GAT决策层校准实验.md)。
 - **边级服务感知模型轻量超参搜索（负结果）**：固定 service-aware + edge residual + class-balanced CE 76 维，只搜 hidden/dropout/lr 共 7 个单因素配置；筛选只在 seed 42 的 val 上做（`--skip-test`，不碰 test）。仅 lr=2e-3 略高于 base（val 0.8671 vs 0.8610），3-seed 正式确认后 test Macro-F1 **0.8581±0.0288**（0.8755/0.8174/0.8813）vs 基线 **0.8567±0.0071**（0.8604/0.8468/0.8629）：均值仅 +0.14pp、方差放大 4 倍，且 WebAttack/Botnet 单模型均值下降。**保留原配置 hidden=128 / dropout=0.2 / lr=1e-3**；结论：边级模型的收益来自设计（残差、类别平衡、服务语义），不是继续调参，CICIDS 主模型仍是 flow-node GAT。详见 [docs/81](docs/81-边级服务感知模型轻量超参搜索.md)。
+- **VM 二分类 GAT 稳定性实验（10-seed 压测）**：full budget 10 seeds 中 **9/10 完美**，仅 seed 2027 崩塌（AUROC 0.5288、窗口 1/0/2/33）；**3/5/9/10-seed 概率集成全部 AUROC 1.0、36 窗 3/0/0/33**，120 个 3-seed / 210 个 4-seed 组合全部通过。结论：单 seed GAT 仍有约 10% 崩塌风险，但部署用 ≥3-seed 集成即可稳住；这是系统级缓解，不是修好了坏 seed。详见 [docs/82](docs/82-VM二分类GAT稳定性实验.md)。
+- **各条线结果与模型对比总览**：[docs/83](docs/83-各条研究线结果与模型对比总览.md) 汇总 CICIDS 主模型、边级服务感知、VM 四分类、VM 二分类、normal-only 与复现/外部线的走向、最终最好模型和比较对象。
 
 ---
 

@@ -2,6 +2,8 @@
 
 日期：2026-12-28 首轮约 21:04–21:09（336.7 s）；**扩展 XGBoost-99 / LogReg-99 同条件 baseline 后统一重跑**约 21:27–21:33（349.9 s；CPU 4 线程，含 9 次 GAT + 18 次 MLP + 9 次 XGB + 9 次 LogReg 训练）。  
 状态：**已实现并完成 3 seeds × 3 label budgets；本轮扩展 XGBoost-99 / LogReg-99**；新增 `lab/vm_binary_gnn.py`、`results/vm_binary_gnn.json`、`docs/75-vm-binary-gnn.md`（本文）。  
+> **2026-12-29 补充稳定性实验（docs/82）**：full budget 扩到 10 个 seed：9/10 完美、仅 seed 2027 崩塌（AUROC 0.5288、窗口 1/0/2/33）；3/5/9/10-seed 集成全部 AUROC 1.0、36 窗 3/0/0/33；全部 120 个 3-seed 组合、210 个 4-seed 组合均通过。单 seed GAT 仍有约 10% 崩塌风险，部署需用多 seed 集成；5%/1% budget 未做 10-seed 压测。
+
 子代理实现时未修改：冻结 AE/VGAE、`lab/vm_multiclass_gnn.py`、CICIDS 六分类、docs 55–74；未碰 VM。README/HANDOVER 由 lead 在集成时更新。
 
 ---

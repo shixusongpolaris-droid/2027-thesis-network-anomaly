@@ -881,6 +881,11 @@ def main() -> None:
     ap.add_argument("--target-fpr", type=float, default=0.01)
     ap.add_argument("--no-mlp", action="store_true")
     ap.add_argument(
+        "--save-seed-probs",
+        default="",
+        help="optional path prefix to save per-seed train/test probabilities for stability analysis",
+    )
+    ap.add_argument(
         "--no-extra",
         action="store_true",
         help="skip XGBoost-99 and LogReg-99 supervised baseline comparison",
@@ -1137,6 +1142,28 @@ def main() -> None:
             ens_p_test, ens_p_train, y_train4, mask, y_test4, cap_test, win_test,
             train_graphs, args.target_fpr,
         )
+        if args.save_seed_probs:
+            win_train = np.concatenate(
+                [np.full(int(g["flow"].num_nodes), str(g.window)) for g in train_graphs]
+            )
+            cap_train = np.concatenate(
+                [np.full(int(g["flow"].num_nodes), str(g.capture)) for g in train_graphs]
+            )
+            np.savez_compressed(
+                f"{args.save_seed_probs}_{budget.replace('%', 'pct')}.npz",
+                seeds=np.array(args.seeds),
+                test_probs=np.stack(gat_probs_test),
+                train_probs=np.stack(gat_probs_train),
+                y_test=y_test4,
+                y_train=y_train4,
+                cap_test=cap_test,
+                win_test=win_test,
+                cap_train=cap_train,
+                win_train=win_train,
+                mask=mask,
+            )
+            print(f"  saved per-seed probabilities to {args.save_seed_probs}_{budget.replace('%', 'pct')}.npz", flush=True)
+
         budget_entry["models"]["gat_temporal_hetero"] = {
             "description": (
                 "2-layer HeteroConv/GATConv over flow/host/service graphs; binary 2-logit head; "
