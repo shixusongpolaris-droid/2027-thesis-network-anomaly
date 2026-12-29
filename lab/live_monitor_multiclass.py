@@ -515,7 +515,7 @@ def load_schedule(path: Optional[str | Path]) -> Optional[dict]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def plan_label_for(win_ts: pd.Timestamp, schedule: Optional[dict], window_seconds: int = 60) -> Optional[str]:
+def plan_label_for(win_ts: pd.Timestamp, schedule: Optional[dict], window_seconds: int = 60, exact_start: bool = False) -> Optional[str]:
     """Majority-overlap label from schedule segments (demo audit only)."""
     if not schedule:
         return None
@@ -529,7 +529,7 @@ def plan_label_for(win_ts: pd.Timestamp, schedule: Optional[dict], window_second
     else:
         return None
     t0 = float(schedule.get("t0", 0.0))
-    w0 = pd.Timestamp(win_ts).floor("min")
+    w0 = pd.Timestamp(win_ts) if exact_start else pd.Timestamp(win_ts).floor("min")
     w1 = w0 + pd.Timedelta(seconds=window_seconds)
     best_label = None
     best_overlap = 0.0
@@ -567,10 +567,14 @@ class MonitorRunner:
         i: int,
         win_ts: pd.Timestamp,
         pcap_path: Optional[Path],
+        plan_ts: Optional[pd.Timestamp] = None,
     ) -> dict:
         win_ts = pd.Timestamp(win_ts).floor("min")
         window_str = win_ts.strftime("%Y-%m-%d %H:%M")
-        plan = plan_label_for(win_ts, self.schedule, int(self.args.window_seconds))
+        # For live windows the pcap file spans [t0+i*60-0.7s, t0+(i+1)*60-0.7s];
+        # when t0 is not minute-aligned, floor(win_ts) would shift the plan label.
+        plan = plan_label_for(plan_ts if plan_ts is not None else win_ts, self.schedule,
+                              int(self.args.window_seconds), exact_start=plan_ts is not None)
         raw = pd.DataFrame()
         err = None
         if pcap_path is not None and Path(pcap_path).exists() and Path(pcap_path).stat().st_size > 0:
@@ -721,9 +725,10 @@ class MonitorRunner:
             if selected is None and len(files) > i:
                 selected = files[i]  # timeout: take what exists (possibly empty)
             win_ts = pd.Timestamp(datetime.fromtimestamp(t0 + i * int(self.args.window_seconds))).floor("min")
+            plan_ts = pd.Timestamp(datetime.fromtimestamp(t0 + i * int(self.args.window_seconds)))
             if selected is None:
                 print(f"[live] WARN window {i}: only {len(files)} pcap files after timeout", flush=True)
-                self._process_and_publish(i, win_ts, None)
+                self._process_and_publish(i, win_ts, None, plan_ts=plan_ts)
                 continue
             local = self.work_dir / f"win_{i:02d}.pcap"
             if local.exists():
@@ -733,9 +738,9 @@ class MonitorRunner:
             )
             if r.returncode != 0 or not local.exists():
                 print(f"[live] WARN window {i}: scp failed: {r.stderr[-200:]}", flush=True)
-                self._process_and_publish(i, win_ts, None)
+                self._process_and_publish(i, win_ts, None, plan_ts=plan_ts)
                 continue
-            self._process_and_publish(i, win_ts, local)
+            self._process_and_publish(i, win_ts, local, plan_ts=plan_ts)
 
 
 # ---------------------------------------------------------------------------

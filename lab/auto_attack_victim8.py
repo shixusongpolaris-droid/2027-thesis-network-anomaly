@@ -20,10 +20,10 @@
     .venv/bin/python lab/auto_attack_victim8.py --tail-normal       # 5 窗（多 1 个 Normal）
     .venv/bin/python lab/auto_attack_victim8.py --start-vms        # VM 没开则自动启动
 
-单个攻击演示（含抓包+monitor，1 个 Normal 窗 + 1 个攻击窗，约 2 分钟）：
-    .venv/bin/python lab/auto_attack_victim8.py --only scan
-    .venv/bin/python lab/auto_attack_victim8.py --only bruteforce
-    .venv/bin/python lab/auto_attack_victim8.py --only dos
+单个攻击演示（含抓包+monitor，立即开始；不再等整分边界）：
+    .venv/bin/python lab/auto_attack_victim8.py --only scan        # 1 窗约 1 分钟（无需历史）
+    .venv/bin/python lab/auto_attack_victim8.py --only bruteforce  # 真实 Scan→BruteForce，约 2 分钟
+    .venv/bin/python lab/auto_attack_victim8.py --only dos         # 真实 Normal→DoS，约 2 分钟
 
 只攻击、不启动抓包/monitor（给已经有 monitor 的场合用）：
     .venv/bin/python lab/auto_attack_victim8.py --mode attack-only
@@ -219,7 +219,10 @@ def run_demo(args: argparse.Namespace) -> int:
         return 0
 
     print("\n验证结果 ...", flush=True)
-    expect = 2 if args.only else (5 if args.tail_normal else 4)
+    if args.only:
+        expect = 1 if args.only == "scan" else 2
+    else:
+        expect = 5 if args.tail_normal else 4
     ok = print_state(expect_total=expect)
     return 0 if ok else 4
 
@@ -283,7 +286,7 @@ def main() -> int:
     ap.add_argument("--normal", default="192.168.64.18")
     ap.add_argument("--tail-normal", action="store_true", help="demo 模式：末尾再加一个 Normal 窗口（5 分钟）")
     ap.add_argument("--only", choices=["scan", "bruteforce", "dos"], default=None,
-                    help="demo 模式：只演示单个攻击（1 个 Normal 窗 + 1 个目标攻击窗，共 2 窗约 2 分钟）")
+                    help="demo 模式：单个攻击演示（立即开始；Scan 1 窗约 1 分钟；DoS 为 Normal→DoS；BruteForce 为真实 Scan→BruteForce，2 窗约 2 分钟）")
     ap.add_argument("--no-dashboard", action="store_true", help="demo 模式：不检查/不启动看板")
     ap.add_argument("--start-vms", action="store_true", help="SSH 不通时尝试用 utmctl 启动 3 台 VM")
     ap.add_argument("--dry-run", action="store_true", help="只打印计划，不启动抓包、不发攻击")

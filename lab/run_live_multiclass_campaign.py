@@ -77,7 +77,19 @@ def build_segments(tail_normal: bool, only: str | None = None):
     """
     if only:
         label = {"scan": "Scan", "bruteforce": "BruteForce", "dos": "DoS/DDoS"}[only]
-        return [(0, 60, "Normal", None), (60, 120, label, only)]
+        # Single-attack demo starts immediately (t0 = now + 3s, not aligned to a
+        # minute boundary).  Honest warm-up requirements, verified offline with
+        # the live model (no canned/fake attack history):
+        #   Scan: no history needed -> 1 window.
+        #   DoS/DDoS: one real Normal window is enough -> 2 windows.
+        #   BruteForce: needs a real preceding Scan (attacker history) -> 2 windows.
+        if only == "scan":
+            return [(0, 60, "Scan", "scan")]
+        if only == "dos":
+            return [(0, 60, "Normal", None), (60, 120, "DoS/DDoS", "dos")]
+        if only == "bruteforce":
+            return [(0, 60, "Scan", "scan"), (60, 120, "BruteForce", "bruteforce")]
+        raise ValueError(only)
     segs = [
         (0, 60, "Normal", None),
         (60, 120, "Scan", "scan"),
@@ -177,7 +189,7 @@ def main() -> None:
     ap.add_argument("--victim-iface", default="enp0s1")
     ap.add_argument("--tail-normal", action="store_true", help="append a 5th Normal window (5 min total)")
     ap.add_argument("--only", choices=["scan", "bruteforce", "dos"], default=None,
-                    help="single-attack demo: one leading Normal window + this attack window (2 windows, ~2 min); starts capture+monitor")
+                    help="single-attack demo (immediate start): scan=1 window; dos=Normal+DoS (2); bruteforce=Scan+Brute (2, real preceding scan history)")
     ap.add_argument("--attack-delay", type=float, default=2.0,
                     help="seconds after each minute boundary before starting an attack; avoids tcpdump rotation bleed into the previous window")
     ap.add_argument("--tag", default=None, help="campaign name (default live_multiclass_YYYYMMDD_HHMM)")
@@ -197,7 +209,7 @@ def main() -> None:
     segs = build_segments(args.tail_normal, args.only)
     n_windows = len(segs)
     now = time.time()
-    t0_planned = (int(now // 60) + 1) * 60 + 2
+    t0_planned = now + 3.0 if args.only else (int(now // 60) + 1) * 60 + 2
     if args.tag:
         campaign = args.tag
     elif args.only:
@@ -280,9 +292,10 @@ def main() -> None:
         ensure_services(args.victim)
         start_normal_loop(args.normal, pathlib.Path(args.normal_loop))
 
-        # Recompute t0 from current time so the capture starts just before a minute boundary.
+        # Recompute t0 from current time.  Multi-window demos align to the next
+        # minute boundary; single-attack demos start immediately (t0 = now + 3s).
         now = time.time()
-        t0 = (int(now // 60) + 1) * 60 + 2
+        t0 = now + 3.0 if args.only else (int(now // 60) + 1) * 60 + 2
         schedule = {
             "t0": t0,
             "t0_iso": datetime.datetime.fromtimestamp(t0).isoformat(),

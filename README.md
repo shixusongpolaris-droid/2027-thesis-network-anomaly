@@ -213,6 +213,7 @@ CICIDS2017 清洗后标签：
 - **各条线结果与模型对比总览**：[docs/83](docs/83-各条研究线结果与模型对比总览.md) 汇总 CICIDS 主模型、边级服务感知、VM 四分类、VM 二分类、normal-only 与复现/外部线的走向、最终最好模型和比较对象。
 - **victim8 一键自动演示脚本**：`lab/auto_attack_victim8.py`。在 VS Code 中打开并 Run（无参数）默认执行完整 live 演示：检查 3 台 VM SSH → 确保 Mac 看板 8765 → 启动抓包/monitor/normal 背景 → 自动攻击 v8 一次（Normal→Scan→BruteForce→DoS/DDoS，约 4 分钟）→ 打印四窗结果。支持 `--dry-run`（只预演）、`--tail-normal`（5 窗）、`--start-vms`（VM 未开则启动）、`--mode attack-only --kind scan|bruteforce|dos|all`（只攻击、不启动抓包/monitor）。
 - **victim8 攻击控制台（Web，8766）**：`http://127.0.0.1:8766/`；后端 `lab/attack_console.py`、页面 `lab/attack_console.html`。专门控制对 v8 的攻击：一键完整演示（Normal→Scan→Brute→DoS）；**单个攻击演示** Scan/BruteForce/DoS（各为 Normal+攻击 2 窗约 2 分钟，含抓包+monitor+看板联动）；只发全部/单个攻击（不启动抓包/monitor）；停止当前任务；实时显示看板/VM/campaign 状态、窗口结果和日志。与检测看板 8765 独立并互跳；只绑定 localhost。详见 [docs/84](docs/84-victim8攻击控制台.md)。
+- **victim8 常驻实时监听 + 流量拓扑页（2026-12-29 下午）**：`lab/victim8_realtime_service.py` 常驻后台：victim8 持续 60s 轮转抓包、Mac 连续窗口推理（模型/窗口不变，不用 plan_label、不用预录历史）、自动告警；8765 新增 [实时拓扑页](http://127.0.0.1:8765/topology.html)：中心 victim8，外围 attacker/normal8 等 IP，实时流量蓝/灰边 + 窗口预测攻击边（Scan 黄、BruteForce 红、DoS 紫），红色告警条与最近告警/窗口列表自动更新。实测常驻自动检出 Normal→Normal→**Scan 1080→BruteForce 62→DoS 3056** 三攻击窗，告警约窗口结束后 3–12 秒写入。常驻运行时 8766 的“完整演示/单演示”按钮禁用，“只发送攻击”按钮只发攻击、由常驻服务检测；停止任务会同时停常驻监听。仍为 60 秒窗口级检测（不是逐包实时）。详见 [docs/85](docs/85-victim8常驻实时监听与拓扑页.md)。
 
 ---
 

@@ -119,7 +119,9 @@ pre.log{background:#080d13;border:1px solid #1e2d3e;border-radius:11px;padding:1
   </div>
   <div class="header-actions">
     <span class="pill" id="pillJob"><span class="dot" id="dotJob"></span><span id="txtJob">连接中…</span></span>
-    <a class="btn-link" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">打开检测看板 8765 ↗</a>
+    <span class="pill" id="pillRT"><span class="dot" id="dotRT"></span><span id="txtRT">常驻监听：—</span></span>
+    <a class="btn-link" href="http://127.0.0.1:8765/topology.html" target="_blank" rel="noopener">实时拓扑 8765 ↗</a>
+    <a class="btn-link" href="http://127.0.0.1:8765/" target="_blank" rel="noopener">检测看板 8765 ↗</a>
   </div>
 </header>
 
@@ -143,13 +145,13 @@ pre.log{background:#080d13;border:1px solid #1e2d3e;border-radius:11px;padding:1
       <label class="opt"><input type="checkbox" id="chkStartVms" checked> VM 未启动时自动启动（--start-vms）</label>
     </div>
 
-    <div class="section-label">单个攻击演示 <span style="text-transform:none;letter-spacing:0">（含抓包 + monitor，约 2 分钟）</span></div>
+    <div class="section-label">单个攻击演示 <span style="text-transform:none;letter-spacing:0">（立即开始；Scan ~1 分钟，Brute/DoS ~2 分钟）</span></div>
     <div class="attack-grid">
-      <button class="single-demo-btn" data-action="demo_scan">Scan 演示<small>Normal → Scan</small></button>
-      <button class="single-demo-btn" data-action="demo_bruteforce">BruteForce 演示<small>Normal → BruteForce</small></button>
-      <button class="single-demo-btn" data-action="demo_dos">DoS/DDoS 演示<small>Normal → DoS/DDoS</small></button>
+      <button class="single-demo-btn" data-action="demo_scan">Scan 演示<small>立即 Scan · 1 窗约 1 分钟（无需历史）</small></button>
+      <button class="single-demo-btn" data-action="demo_bruteforce">BruteForce 演示<small>真实 Scan → BruteForce · 2 窗约 2 分钟</small></button>
+      <button class="single-demo-btn" data-action="demo_dos">DoS/DDoS 演示<small>真实 Normal → DoS/DDoS · 2 窗约 2 分钟</small></button>
     </div>
-    <div class="note">每个单独演示都会自动启动抓包 + monitor：先跑 1 个 Normal 窗，再打对应攻击；结果会出现在右侧状态表和 8765 看板。</div>
+    <div class="note">全部立即开始、不等整分边界；使用实时采集的真实流量，不用预录攻击历史。Scan 无历史即可；DoS 用 1 个真实 Normal 预热；BruteForce 必须先有真实 Scan（模型时序特征依赖攻击者历史，单独冷启动会漏检），所以 BruteForce 演示会先显示 Scan 窗。</div>
 
     <div class="section-label">只发送攻击 <span style="text-transform:none;letter-spacing:0">（不启动抓包/monitor）</span></div>
     <div class="hint hidden" id="attackHint">⚠ 当前没有检测 monitor 在运行。这里的按钮只会向 v8 发攻击，不会出现在检测看板；要完整检测请用上面的“一键完整演示”。</div>
@@ -162,7 +164,7 @@ pre.log{background:#080d13;border:1px solid #1e2d3e;border-radius:11px;padding:1
     <div class="note">单次攻击会在下一个整分后 +2 秒开始，脚本自动对齐并显示在任务日志里。只攻击模式不启动 monitor，适合你已经有检测看板/监控在监听的情况。</div>
 
     <button id="btnStop" class="stop-btn">■ 停止当前任务</button>
-    <div class="note">停止会终止本地任务、victim8 上的 tcpdump 和 normal8 的背景循环；不会停止检测看板 8765。</div>
+    <div class="note">停止会终止本地任务、常驻监听服务、victim8 上的 tcpdump 和 normal8 的背景循环；不会停止检测看板 8765。</div>
   </section>
 
   <section class="panel">
@@ -236,6 +238,9 @@ function render(s){
   // dashboard
   if(s.dashboard_ok){ $('txtDash').textContent = '看板 8765：正常'; setDot('dotDash','ok'); }
   else { $('txtDash').textContent = '看板 8765：未启动'; setDot('dotDash','bad'); }
+  const rtRunning = !!(s.realtime && s.realtime.running);
+  $('txtRT').textContent = '常驻监听：' + (rtRunning ? '运行中' : '未运行');
+  setDot('dotRT', rtRunning ? 'run' : '');
 
   // VMs
   $('txtV8').textContent = 'victim8：' + (vms.victim8 ? 'SSH OK' : '不可达');
@@ -278,10 +283,12 @@ function render(s){
 
   // monitor hint for attack-only
   const monRunning = !!(s.processes && s.processes.monitor && s.processes.monitor.length);
-  $('attackHint').classList.toggle('hidden', monRunning || busy);
+  $('attackHint').classList.toggle('hidden', monRunning || rtRunning || busy);
 
-  // buttons disabled while busy
-  document.querySelectorAll('.demo-btn, .single-demo-btn, .attack-btn').forEach(b => b.disabled = busy);
+  // buttons: full/single demos start capture+monitor, so disable when realtime service is running;
+  // attack-only buttons remain usable against the realtime service.
+  document.querySelectorAll('.demo-btn, .single-demo-btn').forEach(b => b.disabled = busy || rtRunning);
+  document.querySelectorAll('.attack-btn').forEach(b => b.disabled = busy);
   $('btnStop').disabled = false;
 
   // logs
@@ -312,8 +319,9 @@ async function action(name){
     if(!confirm('确定停止当前攻击/演示并清理抓包与背景流量？')) return;
   } else if(!(name === 'demo' || name.startsWith('demo_'))){
     const monRunning = !!(lastStatus && lastStatus.processes && lastStatus.processes.monitor && lastStatus.processes.monitor.length);
-    if(!monRunning){
-      if(!confirm('当前没有检测 monitor 在运行。只发送攻击不会出现在检测看板，继续？')) return;
+    const rtRunning = !!(lastStatus && lastStatus.realtime && lastStatus.realtime.running);
+    if(!monRunning && !rtRunning){
+      if(!confirm('当前没有检测 monitor 或常驻监听在运行。只发送攻击不会出现在检测看板，继续？')) return;
     }
   }
   const payload = {

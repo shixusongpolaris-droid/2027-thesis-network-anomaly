@@ -31,6 +31,7 @@ AUTO_ATTACK = LAB / "auto_attack_victim8.py"
 UI_HTML = LAB / "attack_console.html"
 STATE_PATH = REPO / "web" / "data" / "multiclass_live_state.json"
 JOB_LOG = Path("/tmp/attack_console_job.log")
+REALTIME_PID = Path("/tmp/victim8_realtime_service.pid")
 MONITOR_LOG = Path("/tmp/live_multiclass_monitor.log")
 DASHBOARD_URL = "http://127.0.0.1:8765/"
 VICTIM = "192.168.64.17"
@@ -63,6 +64,18 @@ def pgrep(pattern: str) -> list[int]:
 
 def processes() -> dict:
     return {name: pgrep(pat) for name, pat in PATTERNS.items()}
+
+
+def realtime_status() -> dict:
+    pid = None
+    try:
+        pid = int(REALTIME_PID.read_text().strip())
+        os.kill(pid, 0)
+    except Exception:
+        pid = None
+    procs = pgrep("lab/victim8_realtime_service.py")
+    running = pid is not None or bool(procs)
+    return {"running": running, "pid": pid or (procs[0] if procs else None), "pids": procs}
 
 
 def ssh_ok(ip: str) -> bool:
@@ -159,6 +172,7 @@ def status_json() -> dict:
         "time": time.strftime("%Y-%m-%d %H:%M:%S"),
         "job": job,
         "processes": procs,
+        "realtime": realtime_status(),
         "external_running": external_any,
         "busy": running or external_any,
         "dashboard_ok": dashboard_ok(),
@@ -187,6 +201,12 @@ def _ssh_cleanup() -> None:
 
 def stop_all() -> str:
     with _LOCK:
+        rt = realtime_status()
+        for pid in rt.get("pids", []):
+            try:
+                os.kill(pid, signal.SIGINT)
+            except Exception:
+                pass
         p = _JOB.get("proc")
         if p is not None and p.poll() is None:
             try:
@@ -219,7 +239,7 @@ def stop_all() -> str:
                     pass
         _ssh_cleanup()
         _VM_CACHE["t"] = 0.0
-    return "已发送停止信号（本地任务 + victim8 抓包 + normal8 背景循环）。"
+    return "已发送停止信号（本地任务/常驻监听 + victim8 抓包 + normal8 背景循环）。"
 
 
 def start_action(action: str, tail_normal: bool = False, start_vms: bool = True) -> tuple[int, str]:
@@ -233,6 +253,9 @@ def start_action(action: str, tail_normal: bool = False, start_vms: bool = True)
             return 409, "已有任务正在运行；请等待完成或先点“停止当前任务”。"
         if any(procs.values()):
             return 409, "检测到外部 campaign / monitor / auto_attack 进程正在运行，请等它结束或先停止。"
+        rt = realtime_status()
+        if rt["running"] and action in ("demo", "demo_scan", "demo_bruteforce", "demo_dos"):
+            return 409, "常驻实时监听正在运行；请使用“只发送攻击”按钮测试（Scan/BruteForce/DoS/全部三种），或先停止常驻监听。"
         if action == "demo":
             cmd = [PY, str(AUTO_ATTACK), "--mode", "demo"]
             if tail_normal:
@@ -245,7 +268,12 @@ def start_action(action: str, tail_normal: bool = False, start_vms: bool = True)
             cmd = [PY, str(AUTO_ATTACK), "--mode", "demo", "--only", kind]
             if start_vms:
                 cmd.append("--start-vms")
-            label = f"单个演示：Normal → {kind}"
+            if kind == "scan":
+                label = "单个演示：Scan（约 1 分钟）"
+            elif kind == "dos":
+                label = "单个演示：Normal → DoS/DDoS（约 2 分钟）"
+            else:
+                label = "单个演示：Scan → BruteForce（约 2 分钟）"
         elif action in ("attack_all", "attack_scan", "attack_bruteforce", "attack_dos"):
             kind = action.replace("attack_", "")
             cmd = [PY, str(AUTO_ATTACK), "--mode", "attack-only", "--kind", kind]
@@ -263,7 +291,7 @@ def start_action(action: str, tail_normal: bool = False, start_vms: bool = True)
             msg = f"已启动：{label}（pid={proc.pid}，日志 /tmp/attack_console_job.log）"
             if action in ("attack_all", "attack_scan", "attack_bruteforce", "attack_dos"):
                 mon = pgrep(PATTERNS["monitor"])
-                if not mon:
+                if not mon and not realtime_status()["running"]:
                     msg += "；注意：当前没有检测 monitor，仅发送攻击不会出现在检测看板。"
             return 200, msg
         except Exception as exc:
