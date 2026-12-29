@@ -1,4 +1,4 @@
-> **环境状态（2026-12-29 09:32）**：用户已开始测试。UTM 已启动，**lab-victim8 / lab-attacker / lab-normal8** 已启动（其余 8 台 VM 仍停止）；Mac Web 服务 `lab/serve_dashboard.py` 已启动（`http://127.0.0.1:8765/`），当前显示 22:34 的四分类 4/4 快照。实时 monitor / 抓包 / normal loop 尚未启动，需要实时演示时再开 `--manual` 或 campaign。**VM 四分类 XGBoost-99 基线已补完并提交**（docs/78）；09:40 的提醒任务已删除。
+> **环境状态（2026-12-29 09:42）**：用户要求测试结束后关闭服务。3 台 VM（lab-victim8 / lab-attacker / lab-normal8）已停止，UTM 已退出，Mac Web 服务 `lab/serve_dashboard.py` 已停；无 monitor/抓包/normal loop/qemu 残留。下次使用前需要重新启动 VM/UTM、Web 服务和实时采集。**VM 四分类 XGBoost-99 基线已补完并提交**（docs/78）；09:40 的提醒任务已删除。
 
 # 交接文档：换电脑后如何继续
 
