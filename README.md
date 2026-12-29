@@ -197,6 +197,13 @@ CICIDS2017 清洗后标签：
 - **交互式 Web 看板 + 四分类实时流水线（2026-12-28 22:40 最终版）**：**Mac 网页为主**（`http://127.0.0.1:8765/`），实时 monitor 在 host 上拉取 victim8 每分钟 pcap 并做 3-seed full-label 时序异构图 GAT 推理，写本机 `multiclass_live_state.json`；同时把 state scp 到 victim8，保留 VM 镜像（`http://192.168.64.17:8765/` + Firefox ESR；当前 VM 镜像/Firefox 已停以释放资源，可重启）。支持**实时监测 / 留出测试 / 回放**三模式，自动轮询（实时 2s、测试 10s）+ 手动刷新 + 预算/范围/类型筛选 + 行点击详情 + 回放播放/步进/速度 + 告警跳转；旧 AE 回放移到 `/anomaly.html`。回放校验与离线六窗**完全一致**（Normal→Normal→Scan→Brute→DoS→Normal）。最新 live campaign（22:34–22:38）四窗全部预测正确：Normal 56 / Scan 1,080 / BruteForce 62 / DoS/DDoS 3,056 flow；Mac 网页从 0 窗自动更新到 4 窗，攻击时红色实时告警，结束后变琥珀色历史快照。**边界**：22:28 轮曾因 tcpdump 1 秒轮转把 DoS 切进 Brute 窗口，现已加 `--attack-delay 2`；这是**有目标攻击标签的 full-label 监督实时演示**，不是 normal-only；1 分钟级窗口延迟；推理仍在 host。详见 [docs/76](docs/76-四分类Web看板与实时流水线.md)。
 - **前台**：victim8 的旧 Tk 四分类看板仍在；victim6/7/8 的 DPMS/light-locker 已修；normal8 密码框是无 autologin 的后端机正常现象。2026-12-28 21:25 用户允许后已重启全部 11 台 VM；复启时 victim4/5/6/7/8 与旧 lab-victim 上的 XFCE “Log out debian” 弹窗已用 Esc 关闭，victim8 看板可见。详见 [docs/74](docs/74-VM四分类前台与VM前台状态排查.md)。
 
+### 2026-12-29 复现与创新路线（进行中）
+
+- **目标转向**：先复现 E-GraphSAGE / Anomal-E / AutoGraphAD 的方法论，再在边级图上做服务感知、少样本与自监督创新；原 CICIDS/VM 主模型与结论不变。路线与全部细节见 [docs/79](docs/79-复现路线与创新设计.md)。
+- **E-GraphSAGE 复现**：NF-UNSW-NB15-v2 10% 分层样本（239,027 flow）二分类 Weighted-F1 **0.9949**、Attack Recall 0.9975、FAR 0.53%；多分类 Weighted-F1 0.9829、Macro-F1 0.4932。同划分 XGBoost 二分类 Weighted-F1 0.9967、多分类 Macro-F1 0.6207，**GNN 没有稳定胜出**；NF-ToN-IoT 复现未对齐（binary Acc 0.9803 vs 论文 99.69%），已记为复现差距。
+- **Anomal-E 复现**：NF-UNSW 0% 污染、IP 节点 + StandardScaler；DGI 100 epochs 后 PCA/IForest Macro-F1 **0.9250**、Accuracy 0.9867、Attack Recall 1.0、FAR 1.38%（test-tuned 超参、30k fit 子集）。重要发现：按公开 notebook 的 L2 行归一化 DGI 会塌缩（loss 卡在 2·ln2），StandardScaler 才能收敛。
+- **CICIDS 边级迁移与创新原型**：host-IP 边级图很弱（Macro-F1 0.437）；host:port 才保留 flow 身份（0.762±0.030）。在 host:port 上加 edge residual + 类别平衡 + service-aware 边特征 + 23 维时序，3-seed 达 **Macro-F1 0.832±0.040、Accuracy 0.973±0.008**，稀有类 Brute/WebAttack/Botnet Recall 均 1.0；**仍低于 flow-node 时序异构图 GAT 的 0.9740**。Anomal-E 式 DGI 预训练未提升 Macro-F1（0.868 vs 0.888），记为负结果。
+
 ---
 
 ## 5. 当前结论（2026-12-28 更新，口径以 docs/18、24、68、73、75 为准）
