@@ -50,10 +50,14 @@ def load_capture(fname: str, capture: str) -> pd.DataFrame:
     return df
 
 
-def build_window_graph(sub: pd.DataFrame, cap: str, win: str, scaler: V.TargetNormalScaler, service_rel: bool = True):
+def build_window_graph(sub: pd.DataFrame, cap: str, win: str, scaler: V.TargetNormalScaler,
+                       service_rel: bool = True, use_temporal: bool = True):
     sub = sub.reset_index(drop=True)
     raw = V.raw_flow_matrix(sub)
     mu, sd = scaler.stats["flow"]
+    if not use_temporal:
+        raw = raw[:, :len(V.MODEL_FEATURES)]
+        mu, sd = mu[:len(V.MODEL_FEATURES)], sd[:len(V.MODEL_FEATURES)]
     x = np.clip((raw - mu) / sd, -scaler.clip, scaler.clip).astype(np.float32)
     if service_rel:
         rel = _service_relation(sub["dst_port"])
@@ -124,6 +128,7 @@ def main():
     ap.add_argument("--wd", type=float, default=1e-4)
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--mask-seed", type=int, default=12345)
+    ap.add_argument("--no-temporal", action="store_true", help="use 76 flow features only (no 23 temporal); still service-aware + residual")
     ap.add_argument("--out", default=str(REPO / "results/innov_service_edge_vm.json"))
     args = ap.parse_args()
     t0 = time.time()
@@ -147,12 +152,12 @@ def main():
     for cap, _ in V.TRAIN_FILES:
         df = train_dfs[cap]
         for win, sub in df.groupby("window_1min", sort=True):
-            train_graphs.append(build_window_graph(sub, cap, win.strftime("%Y-%m-%d %H:%M"), scaler, True))
+            train_graphs.append(build_window_graph(sub, cap, win.strftime("%Y-%m-%d %H:%M"), scaler, True, not args.no_temporal))
     test_graphs = []
     for cap, _ in V.TEST_FILES:
         df = test_dfs[cap]
         for win, sub in df.groupby("window_1min", sort=True):
-            test_graphs.append(build_window_graph(sub, cap, win.strftime("%Y-%m-%d %H:%M"), scaler, True))
+            test_graphs.append(build_window_graph(sub, cap, win.strftime("%Y-%m-%d %H:%M"), scaler, True, not args.no_temporal))
     y_all = np.concatenate([g["y"].numpy()[::2] for g in train_graphs])  # un-mirrored flow labels, same order
     _log(f"train windows={len(train_graphs)} flows={len(y_all)} test windows={len(test_graphs)}")
     _log(f"train class counts={np.bincount(y_all, minlength=N_CLASSES).tolist()}")
