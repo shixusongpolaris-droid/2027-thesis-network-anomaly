@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VM 实验床 · 攻击类型识别</title>
-  <link rel="stylesheet" href="./multiclass.css?v=20261228b" />
+  <link rel="stylesheet" href="./multiclass.css?v=20261229a" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -34,13 +34,13 @@
 
     <nav class="tabs" aria-label="看板模式">
       <button class="tab active" type="button" role="tab" data-tab="live" aria-selected="true">
-        <span class="tab-dot"></span>实时监测
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="test" aria-selected="false">
-        <span class="tab-dot"></span>留出测试
+        <span class="tab-dot"></span>实时检测
       </button>
       <button class="tab" type="button" role="tab" data-tab="replay" aria-selected="false">
-        <span class="tab-dot"></span>回放
+        <span class="tab-dot"></span>最近回放
+      </button>
+      <button class="tab" type="button" role="tab" data-tab="test" aria-selected="false">
+        <span class="tab-dot"></span>离线评估
       </button>
     </nav>
 
@@ -57,7 +57,7 @@
 
   <section class="toolbar" aria-label="看板操作">
     <div id="liveControls" class="controls">
-      <span class="control-label">实时状态</span>
+      <span class="control-label">常驻监听状态</span>
       <span id="liveToolbarState" class="toolbar-state">等待连接</span>
       <button id="btnRefreshLive" class="btn btn-primary" type="button">刷新</button>
       <button id="btnFollowLatest" class="btn btn-ghost hidden" type="button">回到最新</button>
@@ -89,12 +89,7 @@
     </div>
 
     <div id="replayControls" class="controls hidden">
-      <span class="control-label">标签预算</span>
-      <div class="segmented" role="group" aria-label="回放标签预算">
-        <button type="button" data-budget="full" class="active">full</button>
-        <button type="button" data-budget="5%">5%</button>
-        <button type="button" data-budget="1%">1%</button>
-      </div>
+      <span class="control-label">最近窗口回放</span>
       <button id="btnReplayPlay" class="btn btn-primary" type="button">▶ 播放</button>
       <button id="btnReplayPrev" class="btn" type="button">◀ 上一步</button>
       <button id="btnReplayNext" class="btn" type="button">下一步 ▶</button>
@@ -114,12 +109,12 @@
 
   <main>
     <!-- ================= LIVE ================= -->
-    <section id="liveView" class="view" aria-label="实时监测">
+    <section id="liveView" class="view" aria-label="实时检测">
       <div id="liveEmpty" class="card empty-state">
         <div class="empty-icon" aria-hidden="true">◌</div>
-        <h2 id="liveEmptyTitle">实时监测未启动</h2>
-        <p id="liveEmptyNote">当前没有可用的实时状态文件 <code>web/data/multiclass_live_state.json</code>。启动四分类实时流水线后，本页会自动刷新，无需手动刷新浏览器。</p>
-        <p id="liveEmptyHint" class="hint">实时模式每 2 秒轮询一次；离线测试请在「留出测试」查看。当前页不会把静态测试结果伪装成实时。</p>
+        <h2 id="liveEmptyTitle">常驻监听未启动</h2>
+        <p id="liveEmptyNote">当前没有可用的实时状态文件（常驻 <code>web/data/realtime_state.json</code> 或演示 <code>web/data/multiclass_live_state.json</code>）。启动 <code>lab/victim8_realtime_service.py</code> 后，本页会自动刷新，无需手动刷新浏览器。</p>
+        <p id="liveEmptyHint" class="hint">实时检测每 2 秒轮询一次；最近历史请到「最近回放」，离线评估请在「离线评估」查看。当前页不会把静态测试结果伪装成实时。</p>
       </div>
 
       <div id="liveContent" class="hidden">
@@ -166,7 +161,7 @@
                 <div class="current-meta">
                   <span>flow 数 <b id="liveDetailFlows">--</b></span>
                   <span>攻击占比 <b id="liveDetailShare">--</b></span>
-                  <span>计划标签 <b id="liveDetailPlan">--</b></span>
+                  <span>窗口来源 <b id="liveDetailPlan">--</b></span>
                 </div>
               </div>
               <div class="current-grid">
@@ -181,7 +176,7 @@
               </div>
               <div class="plan-line">
                 <b>口径</b>
-                <span>窗口类型 = 预测攻击 flow 中的多数类；无攻击 flow 则为 Normal。计划标签仅用于演示核对，不参与模型。</span>
+                <span>窗口类型 = 预测攻击 flow 中的多数类；无攻击 flow 则为 Normal。常驻模式不使用计划标签，告警只来自模型预测。</span>
               </div>
             </article>
 
@@ -214,7 +209,7 @@
             </article>
             <article class="card">
               <div class="card-head">
-                <div><div class="eyebrow">运行信息</div><h2>实时采集</h2></div>
+                <div><div class="eyebrow">运行信息</div><h2>常驻监听</h2></div>
               </div>
               <div id="liveMeta" class="meta-list"></div>
             </article>
@@ -224,7 +219,13 @@
     </section>
 
     <!-- ================= TEST ================= -->
-    <section id="testView" class="view hidden" aria-label="留出测试">
+    <section id="testView" class="view hidden" aria-label="离线评估">
+      <div class="card" style="padding:14px 18px;margin-bottom:16px;border-left:3px solid #38bdf8">
+        <div class="eyebrow" style="margin-bottom:6px">这一页是干什么的</div>
+        <div class="hint" style="line-height:1.75;margin:0">
+          <b>离线留出评估（不是实时）</b>：用训练时没见过的 victim8 留出窗口（36 窗 / 5,825 flow）和真实标签，检查模型本身的 flow 级准确率、各类召回与误报。它回答的是“模型准不准”，适合论文/答辩引用；<b>不反映当前正在发生的攻击</b>。实时检测请看「实时检测」，最近历史看「最近回放」。full / 5% / 1% 是训练标签预算的对比实验。
+        </div>
+      </div>
       <div class="stat-grid">
         <div class="stat-card">
           <div class="stat-label">Macro-F1 · flow 级</div>
@@ -337,7 +338,7 @@
             <div class="card-head">
               <div>
                 <div class="eyebrow">测试口径</div>
-                <h2>留出测试</h2>
+                <h2>离线留出评估</h2>
               </div>
             </div>
             <div id="testMeta" class="meta-list"></div>
@@ -346,15 +347,15 @@
       </div>
     </section>
 
-    <!-- ================= REPLAY ================= -->
-    <section id="replayView" class="view hidden" aria-label="结果回放">
+    <!-- ================= RECENT REPLAY ================= -->
+    <section id="replayView" class="view hidden" aria-label="最近窗口回放">
       <div class="layout">
         <div class="col-main">
           <article class="card current-card">
             <div class="replay-head">
               <div>
-                <div class="eyebrow">留出测试回放</div>
-                <h2 style="margin:2px 0 0;font-size:16px">victim8 · 36 个 1 分钟窗口</h2>
+                <div class="eyebrow">最近监测回放（非实时）</div>
+                <h2 id="replayTitle" style="margin:2px 0 0;font-size:16px">最近监测 · 1 分钟窗口</h2>
               </div>
               <span id="replayStep" class="replay-step">1 / 36</span>
             </div>
@@ -381,8 +382,9 @@
             <div class="card-head">
               <div>
                 <div class="eyebrow">快速跳转</div>
-                <h2>攻击 capture 6 窗</h2>
+                <h2>预测攻击窗口</h2>
               </div>
+              <span class="hint">来自最近窗口</span>
             </div>
             <div id="replayList" class="window-list"></div>
           </article>
@@ -390,13 +392,13 @@
             <div class="card-head">
               <div>
                 <div class="eyebrow">说明</div>
-                <h2>这是回放，不是实时</h2>
+                <h2>回放最近窗口，不是实时</h2>
               </div>
             </div>
             <div class="meta-list">
-              <div class="meta-item"><div class="meta-key">数据来源</div><div class="meta-val">victim8 留出测试的 36 个窗口（离线预测结果），按时间顺序逐窗展示。</div></div>
-              <div class="meta-item"><div class="meta-key">与实时模式的区别</div><div class="meta-val">回放读取静态测试 JSON；实时模式轮询 <code>multiclass_live_state.json</code>，由实时流水线每分钟写入。</div></div>
-              <div class="meta-item"><div class="meta-key">真实标签</div><div class="meta-val">回放会同时显示真实窗口类型；实时模式只显示计划标签（仅核对），模型不使用。</div></div>
+              <div class="meta-item"><div class="meta-key">数据来源</div><div class="meta-val">当前实时检测状态文件（常驻 <code>realtime_state.json</code>，最多保留 48 窗；或演示 <code>multiclass_live_state.json</code>）中最近保留的已完成窗口，按时间顺序回放。</div></div>
+              <div class="meta-item"><div class="meta-key">与实时检测的区别</div><div class="meta-val">回放读取已完成的窗口，可以暂停、逐步跳转；「实时检测」每 2 秒轮询最新窗口。回放不会影响常驻采集或告警。</div></div>
+              <div class="meta-item"><div class="meta-key">标签说明</div><div class="meta-val">这些是常驻采集的真实流量窗口，没有人工真实攻击标签；回放只展示模型预测（窗口主类型 + flow 构成），不判断对错。</div></div>
             </div>
           </article>
         </aside>
@@ -405,9 +407,9 @@
   </main>
 
   <footer>
-    VM 攻击类型识别看板 · 数据：<code>results/vm_multiclass_gnn.json</code> / <code>web/data/multiclass_dashboard.json</code>
+    VM 攻击类型识别看板 · 实时：<code>web/data/realtime_state.json</code> · 离线评估：<code>web/data/multiclass_dashboard.json</code> · 连续图表：<a href="./topology.html">实时拓扑</a>
   </footer>
 
-  <script src="./multiclass.js?v=20261228b"></script>
+  <script src="./multiclass.js?v=20261229a"></script>
 </body>
 </html>
