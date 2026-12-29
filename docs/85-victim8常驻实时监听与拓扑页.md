@@ -119,6 +119,8 @@ pkill -f 'lab/victim8_realtime_service.py'
 - attacker → victim8 同时画出 **Scan 黄边** 和 **DoS/DDoS 紫边**；
 - 右侧「预测构成」显示 `Normal 56 · Scan 1022 · DoS/DDoS 3019 · BruteForce 0`；
 - 顶部告警条与「最近告警」只显示窗口主类型 **DoS/DDoS**，没有单独的 Scan / BruteForce 告警。
+- 注意：告警条里写的 `DoS/DDoS 4041` 实际是**该窗全部攻击 flow 的总和**（Scan 1,022 + DoS 3,019），
+  不是 DoS 单类数量；单类 DoS 是 3,019，扫描是 1,022。混合窗口下这个文案会让人误读为主类型有 4,041 条。
 
 ### 结论
 
@@ -149,3 +151,8 @@ pkill -f 'lab/victim8_realtime_service.py'
 - 建议修法：不再依赖 `tcpdump -G 60` 的轮转，改为按墙钟整分启动/停止固定 60 秒采集
   （例如远端循环在每分钟边界启动 `timeout -s INT 60 tcpdump ...`），并重启常驻服务验证。
   重启会清空当前内存历史窗口（不能用预录历史回填）。
+- **混合窗告警文案**：告警事件里的 `attack_flows` 是窗口全部攻击 flow 的总数，但告警标题只显示主类型；
+  混合攻击时会把所有攻击 flow 都挂在主类型名下（如 `DoS/DDoS 4041`）。静态页面可按窗口
+  `pred_counts` 修正为「主类型 + 预测构成」，服务端告警事件也建议带每类计数。
+- **多标签告警缺失**：窗口只有一个 `pred_type` 与一条告警；若要同时报 Scan/DoS/Brute，
+  需要多标签聚合（各类独立阈值）以及混合攻击训练数据/多热标签，并重新验证。当前不能承诺。
