@@ -211,6 +211,7 @@ CICIDS2017 清洗后标签：
 - **边级服务感知模型轻量超参搜索（负结果）**：固定 service-aware + edge residual + class-balanced CE 76 维，只搜 hidden/dropout/lr 共 7 个单因素配置；筛选只在 seed 42 的 val 上做（`--skip-test`，不碰 test）。仅 lr=2e-3 略高于 base（val 0.8671 vs 0.8610），3-seed 正式确认后 test Macro-F1 **0.8581±0.0288**（0.8755/0.8174/0.8813）vs 基线 **0.8567±0.0071**（0.8604/0.8468/0.8629）：均值仅 +0.14pp、方差放大 4 倍，且 WebAttack/Botnet 单模型均值下降。**保留原配置 hidden=128 / dropout=0.2 / lr=1e-3**；结论：边级模型的收益来自设计（残差、类别平衡、服务语义），不是继续调参，CICIDS 主模型仍是 flow-node GAT。详见 [docs/81](docs/81-边级服务感知模型轻量超参搜索.md)。
 - **VM 二分类 GAT 稳定性实验（10-seed 压测）**：full budget 10 seeds 中 **9/10 完美**，仅 seed 2027 崩塌（AUROC 0.5288、窗口 1/0/2/33）；**3/5/9/10-seed 概率集成全部 AUROC 1.0、36 窗 3/0/0/33**，120 个 3-seed / 210 个 4-seed 组合全部通过。结论：单 seed GAT 仍有约 10% 崩塌风险，但部署用 ≥3-seed 集成即可稳住；这是系统级缓解，不是修好了坏 seed。详见 [docs/82](docs/82-VM二分类GAT稳定性实验.md)。
 - **各条线结果与模型对比总览**：[docs/83](docs/83-各条研究线结果与模型对比总览.md) 汇总 CICIDS 主模型、边级服务感知、VM 四分类、VM 二分类、normal-only 与复现/外部线的走向、最终最好模型和比较对象。
+- **victim8 一键自动演示脚本**：`lab/auto_attack_victim8.py`。在 VS Code 中打开并 Run（无参数）默认执行完整 live 演示：检查 3 台 VM SSH → 确保 Mac 看板 8765 → 启动抓包/monitor/normal 背景 → 自动攻击 v8 一次（Normal→Scan→BruteForce→DoS/DDoS，约 4 分钟）→ 打印四窗结果。支持 `--dry-run`（只预演）、`--tail-normal`（5 窗）、`--start-vms`（VM 未开则启动）、`--mode attack-only --kind scan|bruteforce|dos|all`（只攻击、不启动抓包/monitor）。
 
 ---
 
