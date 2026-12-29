@@ -1,0 +1,2483 @@
+{
+ "config": {
+  "folds": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "budgets": [
+   "full",
+   "1%"
+  ],
+  "seeds": [
+   42,
+   2027,
+   3407
+  ],
+  "epochs": 100,
+  "hidden": 128,
+  "lr": 0.001,
+  "wd": 0.0001,
+  "dropout": 0.2,
+  "mask_seed": 12345,
+  "out": "results/innov_service_edge_vm_lovo.json"
+ },
+ "folds": {
+  "victim4": {
+   "train_captures": [
+    "c6",
+    "c7",
+    "c8",
+    "victim2_normal",
+    "victim2_attack",
+    "victim3_normal",
+    "victim3_attack",
+    "victim5_normal",
+    "victim5_attack",
+    "victim6_normal",
+    "victim6_attack",
+    "victim6_attack_ext",
+    "victim7_normal",
+    "victim7_normal_ext",
+    "victim7_attack",
+    "victim7_attack_ab"
+   ],
+   "test_captures": [
+    "victim4_normal",
+    "victim4_normal_ext",
+    "victim4_attack",
+    "victim4_attack_ab"
+   ],
+   "train_windows": 145,
+   "train_flows": 46863,
+   "train_class_counts": [
+    11331,
+    9832,
+    25528,
+    172
+   ],
+   "test_windows": 54,
+   "budgets": {
+    "full": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 0.9995629370629371,
+        "macro_f1": 0.9994932366569735,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9980499219968799,
+          "recall": 1.0,
+          "f1": 0.9990240093695101,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 0.9998529195469922,
+          "f1": 0.9999264543649334,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5118,
+          0,
+          0,
+          0
+         ],
+         [
+          8,
+          4088,
+          0,
+          0
+         ],
+         [
+          2,
+          0,
+          13596,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5118,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13598,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 0.9999125874125874,
+        "macro_f1": 0.9999327595433127,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 0.9996092223524814,
+          "f1": 0.9998045729919874,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 0.9998529411764706,
+          "recall": 1.0,
+          "f1": 0.9999264651812634,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5116,
+          0,
+          2,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13598,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 0.9998086654000954,
+       "std": 0.00022472470379624832,
+       "values": [
+        0.9994932366569735,
+        1.0,
+        0.9999327595433127
+       ]
+      },
+      "accuracy": {
+       "mean": 0.9998251748251749,
+       "std": 0.00018883277093261372,
+       "values": [
+        0.9995629370629371,
+        1.0,
+        0.9999125874125874
+       ]
+      },
+      "recall_Normal": {
+       "mean": 0.9998697407841605,
+       "std": 0.0001842143496643538,
+       "values": [
+        1.0,
+        1.0,
+        0.9996092223524814
+       ]
+      },
+      "recall_Scan": {
+       "mean": 0.9993489583333334,
+       "std": 0.0009207119546699837,
+       "values": [
+        0.998046875,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 0.9999509731823307,
+       "std": 6.933439046787904e-05,
+       "values": [
+        0.9998529195469922,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "1%": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 0.9997814685314685,
+        "macro_f1": 0.9997679239352781,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9994139480367259,
+          "recall": 0.9996092223524814,
+          "f1": 0.9995115756569307,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.999267578125,
+          "f1": 0.9996336549029186,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 0.9998529411764706,
+          "recall": 1.0,
+          "f1": 0.9999264651812634,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5116,
+          0,
+          2,
+          0
+         ],
+         [
+          3,
+          4093,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13598,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 0.9996066433566434,
+        "macro_f1": 0.9995267663247102,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9984390243902439,
+          "recall": 0.9998046111762408,
+          "f1": 0.9991213511666504,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 0.9999264651812634,
+          "recall": 1.0,
+          "f1": 0.9999632312387395,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5117,
+          0,
+          1,
+          0
+         ],
+         [
+          8,
+          4088,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13598,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 22880,
+        "accuracy": 0.9999125874125874,
+        "macro_f1": 0.9998901122753437,
+        "per_class": {
+         "Normal": {
+          "precision": 0.999609375,
+          "recall": 1.0,
+          "f1": 0.9998046493455753,
+          "support": 5118
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.99951171875,
+          "f1": 0.9997557997557998,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13598
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          5118,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          4094,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13598,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 0.9997282675117773,
+       "std": 0.000150962564684343,
+       "values": [
+        0.9997679239352781,
+        0.9995267663247102,
+        0.9998901122753437
+       ]
+      },
+      "accuracy": {
+       "mean": 0.9997668997668997,
+       "std": 0.00012532525155944593,
+       "values": [
+        0.9997814685314685,
+        0.9996066433566434,
+        0.9999125874125874
+       ]
+      },
+      "recall_Normal": {
+       "mean": 0.9998046111762408,
+       "std": 0.00015953430655095977,
+       "values": [
+        0.9996092223524814,
+        0.9998046111762408,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 0.9989420572916666,
+       "std": 0.0006407884012053882,
+       "values": [
+        0.999267578125,
+        0.998046875,
+        0.99951171875
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "victim5": {
+   "train_captures": [
+    "c6",
+    "c7",
+    "c8",
+    "victim2_normal",
+    "victim2_attack",
+    "victim3_normal",
+    "victim3_attack",
+    "victim4_normal",
+    "victim4_normal_ext",
+    "victim4_attack",
+    "victim4_attack_ab",
+    "victim6_normal",
+    "victim6_attack",
+    "victim6_attack_ext",
+    "victim7_normal",
+    "victim7_normal_ext",
+    "victim7_attack",
+    "victim7_attack_ab"
+   ],
+   "test_captures": [
+    "victim5_normal",
+    "victim5_attack"
+   ],
+   "train_windows": 182,
+   "train_flows": 52911,
+   "train_class_counts": [
+    13337,
+    10856,
+    28526,
+    192
+   ],
+   "test_windows": 17,
+   "budgets": {
+    "full": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          2048,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          2048,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          2048,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "accuracy": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Normal": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "1%": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          2048,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          2048,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 10784,
+        "accuracy": 0.9996290801186943,
+        "macro_f1": 0.9993019002151957,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9963768115942029,
+          "recall": 1.0,
+          "f1": 0.9981851179673321,
+          "support": 1100
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 2048
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 34
+         }
+        },
+        "confusion_matrix": [
+         [
+          1100,
+          0,
+          0,
+          0
+         ],
+         [
+          4,
+          2044,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          34
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 0.9997673000717319,
+       "std": 0.00032908739451998617,
+       "values": [
+        1.0,
+        1.0,
+        0.9993019002151957
+       ]
+      },
+      "accuracy": {
+       "mean": 0.9998763600395648,
+       "std": 0.00017485330889876322,
+       "values": [
+        1.0,
+        1.0,
+        0.9996290801186943
+       ]
+      },
+      "recall_Normal": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 0.9993489583333334,
+       "std": 0.0009207119546699837,
+       "values": [
+        1.0,
+        1.0,
+        0.998046875
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "victim6": {
+   "train_captures": [
+    "c6",
+    "c7",
+    "c8",
+    "victim2_normal",
+    "victim2_attack",
+    "victim3_normal",
+    "victim3_attack",
+    "victim4_normal",
+    "victim4_normal_ext",
+    "victim4_attack",
+    "victim4_attack_ab",
+    "victim5_normal",
+    "victim5_attack",
+    "victim7_normal",
+    "victim7_normal_ext",
+    "victim7_attack",
+    "victim7_attack_ab"
+   ],
+   "test_captures": [
+    "victim6_normal",
+    "victim6_attack",
+    "victim6_attack_ext"
+   ],
+   "train_windows": 176,
+   "train_flows": 51034,
+   "train_class_counts": [
+    12611,
+    9832,
+    28418,
+    173
+   ],
+   "test_windows": 23,
+   "budgets": {
+    "full": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "accuracy": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Normal": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "1%": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 0.9998624294951163,
+        "macro_f1": 0.9998413318210273,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9992193598750976,
+          "recall": 1.0,
+          "f1": 0.9996095275283092,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.99951171875,
+          "f1": 0.9997557997557998,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          2,
+          4094,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 0.9995872884853487,
+        "macro_f1": 0.9995241344933953,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9976617303195635,
+          "recall": 1.0,
+          "f1": 0.9988294966835739,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.99853515625,
+          "f1": 0.9992670412900073,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          6,
+          4090,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 14538,
+        "accuracy": 0.999449717980465,
+        "macro_f1": 0.9993656051227386,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9968847352024922,
+          "recall": 1.0,
+          "f1": 0.9984399375975039,
+          "support": 2560
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7814
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          2560,
+          0,
+          0,
+          0
+         ],
+         [
+          8,
+          4088,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          7814,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 0.9995770238123871,
+       "std": 0.0001977825959881525,
+       "values": [
+        0.9998413318210273,
+        0.9995241344933953,
+        0.9993656051227386
+       ]
+      },
+      "accuracy": {
+       "mean": 0.9996331453203101,
+       "std": 0.00017158056526684872,
+       "values": [
+        0.9998624294951163,
+        0.9995872884853487,
+        0.999449717980465
+       ]
+      },
+      "recall_Normal": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 0.9986979166666666,
+       "std": 0.0006089937152952378,
+       "values": [
+        0.99951171875,
+        0.99853515625,
+        0.998046875
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "victim7": {
+   "train_captures": [
+    "c6",
+    "c7",
+    "c8",
+    "victim2_normal",
+    "victim2_attack",
+    "victim3_normal",
+    "victim3_attack",
+    "victim4_normal",
+    "victim4_normal_ext",
+    "victim4_attack",
+    "victim4_attack_ab",
+    "victim5_normal",
+    "victim5_attack",
+    "victim6_normal",
+    "victim6_attack",
+    "victim6_attack_ext"
+   ],
+   "test_captures": [
+    "victim7_normal",
+    "victim7_normal_ext",
+    "victim7_attack",
+    "victim7_attack_ab"
+   ],
+   "train_windows": 147,
+   "train_flows": 45705,
+   "train_class_counts": [
+    10177,
+    9830,
+    25525,
+    173
+   ],
+   "test_windows": 52,
+   "budgets": {
+    "full": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7430,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7430,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+         "Normal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7430,
+          0,
+          0,
+          0
+         ],
+         [
+          0,
+          4096,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "accuracy": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Normal": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_Scan": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "1%": {
+     "seeds": [
+      {
+       "seed": 42,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 0.999880933481505,
+        "macro_f1": 0.9962958158304095,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9998653923812088,
+          "recall": 0.9997308209959623,
+          "f1": 0.9997981021603068,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.999755859375,
+          "f1": 0.9998779147845196,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 0.9714285714285714,
+          "recall": 1.0,
+          "f1": 0.9855072463768116,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7428,
+          0,
+          0,
+          2
+         ],
+         [
+          1,
+          4095,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 0.9807692307692307
+      },
+      {
+       "seed": 2027,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 0.9996824892840134,
+        "macro_f1": 0.999621103639693,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9989244420543156,
+          "recall": 1.0,
+          "f1": 0.9994619316653215,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7430,
+          0,
+          0,
+          0
+         ],
+         [
+          8,
+          4088,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      },
+      {
+       "seed": 3407,
+       "flow_level_combined": {
+        "n": 25196,
+        "accuracy": 0.9996031116050167,
+        "macro_f1": 0.9995690734482707,
+        "per_class": {
+         "Normal": {
+          "precision": 0.9989241527703067,
+          "recall": 0.9997308209959623,
+          "f1": 0.9993273240952509,
+          "support": 7430
+         },
+         "Scan": {
+          "precision": 1.0,
+          "recall": 0.998046875,
+          "f1": 0.9990224828934506,
+          "support": 4096
+         },
+         "DoS/DDoS": {
+          "precision": 0.9998529844163482,
+          "recall": 1.0,
+          "f1": 0.9999264868043813,
+          "support": 13602
+         },
+         "BruteForce": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 68
+         }
+        },
+        "confusion_matrix": [
+         [
+          7428,
+          0,
+          2,
+          0
+         ],
+         [
+          8,
+          4088,
+          0,
+          0
+         ],
+         [
+          0,
+          0,
+          13602,
+          0
+         ],
+         [
+          0,
+          0,
+          0,
+          68
+         ]
+        ],
+        "confusion_matrix_labels": [
+         "Normal",
+         "Scan",
+         "DoS/DDoS",
+         "BruteForce"
+        ]
+       },
+       "window_accuracy_attack_priority": 1.0
+      }
+     ],
+     "summary": {
+      "macro_f1": {
+       "mean": 0.9984953309727911,
+       "std": 0.001555437115707199,
+       "values": [
+        0.9962958158304095,
+        0.999621103639693,
+        0.9995690734482707
+       ]
+      },
+      "accuracy": {
+       "mean": 0.9997221781235117,
+       "std": 0.0001168407798370907,
+       "values": [
+        0.999880933481505,
+        0.9996824892840134,
+        0.9996031116050167
+       ]
+      },
+      "recall_Normal": {
+       "mean": 0.9998205473306415,
+       "std": 0.00012689219940538376,
+       "values": [
+        0.9997308209959623,
+        1.0,
+        0.9997308209959623
+       ]
+      },
+      "recall_Scan": {
+       "mean": 0.9986165364583334,
+       "std": 0.0008056229603362359,
+       "values": [
+        0.999755859375,
+        0.998046875,
+        0.998046875
+       ]
+      },
+      "recall_DoS/DDoS": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "recall_BruteForce": {
+       "mean": 1.0,
+       "std": 0.0,
+       "values": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      "window_accuracy_attack_priority": {
+       "mean": 0.9935897435897436,
+       "std": 0.009065471553673706,
+       "values": [
+        0.9807692307692307,
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "aggregate": {
+  "full": {
+   "macro_f1": {
+    "mean": 0.9999521663500238,
+    "std": 8.285031207016343e-05,
+    "values": [
+     0.9998086654000954,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "accuracy": {
+    "mean": 0.9999562937062937,
+    "std": 7.570152130981518e-05,
+    "values": [
+     0.9998251748251749,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "recall_Normal": {
+    "mean": 0.9999674351960401,
+    "std": 5.6403894997038546e-05,
+    "values": [
+     0.9998697407841605,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "recall_Scan": {
+    "mean": 0.9998372395833334,
+    "std": 0.0002819093111277309,
+    "values": [
+     0.9993489583333334,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "recall_DoS/DDoS": {
+    "mean": 0.9999877432955827,
+    "std": 2.1229234784149184e-05,
+    "values": [
+     0.9999509731823307,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "recall_BruteForce": {
+    "mean": 1.0,
+    "std": 0.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "window_accuracy_attack_priority": {
+    "mean": 1.0,
+    "std": 0.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "1%": {
+   "macro_f1": {
+    "mean": 0.9993919805921718,
+    "std": 0.0005225359167842585,
+    "values": [
+     0.9997282675117773,
+     0.9997673000717319,
+     0.9995770238123871,
+     0.9984953309727911
+    ]
+   },
+   "accuracy": {
+    "mean": 0.9997496458125716,
+    "std": 8.75800104217616e-05,
+    "values": [
+     0.9997668997668997,
+     0.9998763600395648,
+     0.9996331453203101,
+     0.9997221781235117
+    ]
+   },
+   "recall_Normal": {
+    "mean": 0.9999062896267206,
+    "std": 9.387959942024734e-05,
+    "values": [
+     0.9998046111762408,
+     1.0,
+     1.0,
+     0.9998205473306415
+    ]
+   },
+   "recall_Scan": {
+    "mean": 0.9989013671875,
+    "std": 0.0002848307291666772,
+    "values": [
+     0.9989420572916666,
+     0.9993489583333334,
+     0.9986979166666666,
+     0.9986165364583334
+    ]
+   },
+   "recall_DoS/DDoS": {
+    "mean": 1.0,
+    "std": 0.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "recall_BruteForce": {
+    "mean": 1.0,
+    "std": 0.0,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "window_accuracy_attack_priority": {
+    "mean": 0.9983974358974359,
+    "std": 0.0027757224480270373,
+    "values": [
+     1.0,
+     1.0,
+     1.0,
+     0.9935897435897436
+    ]
+   }
+  }
+ },
+ "runtime_seconds": 785.6168079376221
+}

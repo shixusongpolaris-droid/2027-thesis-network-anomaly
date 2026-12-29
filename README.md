@@ -203,7 +203,7 @@ CICIDS2017 清洗后标签：
 - **E-GraphSAGE 复现**：NF-UNSW-NB15-v2 10% 分层样本（239,027 flow）二分类 Weighted-F1 **0.9949**、Attack Recall 0.9975、FAR 0.53%；多分类 Weighted-F1 0.9829、Macro-F1 0.4932。同划分 XGBoost 二分类 Weighted-F1 0.9967、多分类 Macro-F1 0.6207，**GNN 没有稳定胜出**；NF-ToN-IoT 复现未对齐（binary Acc 0.9803 vs 论文 99.69%），已记为复现差距。
 - **Anomal-E 复现**：NF-UNSW 0% 污染、IP 节点 + StandardScaler；DGI 100 epochs 后 PCA/IForest Macro-F1 **0.9250**、Accuracy 0.9867、Attack Recall 1.0、FAR 1.38%（test-tuned 超参、30k fit 子集）。重要发现：按公开 notebook 的 L2 行归一化 DGI 会塌缩（loss 卡在 2·ln2），StandardScaler 才能收敛。
 - **CICIDS 边级迁移与创新原型**：host-IP 边级图很弱（Macro-F1 0.437）；host:port 才保留 flow 身份（0.762±0.030）。在 host:port 上加 edge residual + 类别平衡 + service-aware 边特征 + 23 维时序，3-seed 达 **Macro-F1 0.832±0.040、Accuracy 0.973±0.008**，稀有类 Brute/WebAttack/Botnet Recall 均 1.0；**仍低于 flow-node 时序异构图 GAT 的 0.9740**。Anomal-E 式 DGI 预训练未提升 Macro-F1（0.868 vs 0.888），记为负结果。
-- **VM 边级迁移（victim8）**：同配置直接迁移到 VM 四分类，victim8 不参与训练/scaler；full 3-seed Macro-F1 **1.0000**；1% 标签 **0.9998±0.0002**、BruteForce Recall **1.0**、窗口准确率 **1.0**，normal_ext 误报 0。1% 标签追平 GAT（1.0000）并高于 XGBoost-99 / MLP-99（0.9920）；仍需 LOVO 四折确认不是 victim8 特例。
+- **VM 边级迁移（victim8 + LOVO）**：同配置直接迁移到 VM 四分类，victim8 不参与训练/scaler；victim8 full **1.0000**、1% **0.9998±0.0002**、BruteForce Recall 1.0、窗口准确率 1.0、normal_ext 误报 0。LOVO 四折（victim4/5/6/7；victim8 始终不参与训练）full **1.0000±0.0001**、1% **0.9994±0.0005**、四折 Brute Recall 全 1.0、窗口准确率 0.9984±0.0028。1% 标签与 GAT（0.9991±0.0016）打平，高于 XGBoost-99（0.9979±0.0033）、MLP-99（0.9443）、MLP-76（0.8121）。边界：同 lab/day、victim7 1% 有 1 个窗口误报、1% 不是 normal-only。
 
 ---
 
