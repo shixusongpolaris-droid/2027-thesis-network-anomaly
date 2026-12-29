@@ -76,6 +76,23 @@ MODES = {
         "feature_weights": {"flow": 1.0, "service": 0.25},
         "description": "host nodes and flow->host/host->host edges removed; flow->service edges kept.",
     },
+    # AutoGraphAD-style IP+connection graph, adapted to our VM graph schema.
+    # Connection (flow) nodes carry the 99-dim flow features; IP (host) nodes
+    # carry structural role features and are not reconstructed (feature weight
+    # 0). Only con<->IP incidence edges are used; service nodes and host->host
+    # edges are removed. Structure-only scoring follows this script's common
+    # evaluation protocol; AutoGraphAD's equal-weight feat+struct+KL score is
+    # not reproduced here (documented as a method-level proxy).
+    "ip_connection": {
+        "node_types": ["con", "ip"],
+        "in_dims": {"con": 99, "ip": 8},
+        "relations": [
+            ("con_src_ip", "con", "ip", 0.5),
+            ("con_dst_ip", "con", "ip", 0.5),
+        ],
+        "feature_weights": {"con": 1.0, "ip": 0.0},
+        "description": "AutoGraphAD-style IP+connection proxy: flow=connection node, host=IP node; con->src/dst IP edges only; no service nodes, no host->host edges.",
+    },
 }
 
 
@@ -167,6 +184,13 @@ def convert_graph(g: dict, mode: str) -> dict:
         out["edges"] = {"flow_uses": g["edges"]["flow_uses"]}
         out["mode_nodes"] = g["n_flows"] + g["n_services"]
         out["mode_edges"] = int(g["edges"]["flow_uses"].shape[1])
+        return out
+    if mode == "ip_connection":
+        out = dict(g)
+        out["x"] = {"con": g["x"]["flow"], "ip": g["x"]["host"]}
+        out["edges"] = {"con_src_ip": g["edges"]["flow_from_host"], "con_dst_ip": g["edges"]["flow_to_host"]}
+        out["mode_nodes"] = g["n_flows"] + g["n_hosts"]
+        out["mode_edges"] = int(g["edges"]["flow_from_host"].shape[1] + g["edges"]["flow_to_host"].shape[1])
         return out
     raise ValueError(mode)
 
@@ -303,7 +327,7 @@ def corrupt(g: dict, rng: np.random.Generator, mode_cfg: dict, node_mask: float 
     x_in = {}
     for nt in mode_cfg["node_types"]:
         x = g["x"][nt].clone()
-        p_node = node_mask if nt in ("flow", "node") else node_mask * 0.5
+        p_node = node_mask if nt in ("flow", "node", "con") else node_mask * 0.5
         if x.shape[0] > 0:
             nm = torch.from_numpy(rng.random(x.shape[0]) < p_node)
             x[nm] = 0.0
