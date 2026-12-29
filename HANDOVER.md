@@ -1,4 +1,6 @@
 > **环境状态（2026-12-29 09:42）**：用户要求测试结束后关闭服务。3 台 VM（lab-victim8 / lab-attacker / lab-normal8）已停止，UTM 已退出，Mac Web 服务 `lab/serve_dashboard.py` 已停；无 monitor/抓包/normal loop/qemu 残留。下次使用前需要重新启动 VM/UTM、Web 服务和实时采集。**VM 四分类 XGBoost-99 基线已补完并提交**（docs/78）；09:40 的提醒任务已删除。
+>
+> **复现与创新路线（2026-12-29，已收口第一轮）**：详见 [docs/79](docs/79-复现路线与创新设计.md)。已完成 E-GraphSAGE（NF-UNSW-NB15-v2 10% 样本，binary Weighted-F1 0.9949；同划分 XGBoost 0.9967）、Anomal-E（0% 污染，PCA/IForest Macro-F1 0.9250；L2 DGI 会塌缩，改为 StandardScaler）以及 AutoGraphAD 的 IP+connection VGAE **方法代理**（原 FigShare 数据被 403/AWS WAF 阻塞，不能宣称逐格复现）。创新：边级服务感知 + edge residual + 类别平衡；CICIDS 3-seed 最佳 76 维 service-aware Macro-F1 **0.857±0.007**（E-GraphSAGE 0.762，flow-node GAT 0.974），VM victim8 1% **0.9998±0.0002**、LOVO 四折 1% **0.9994±0.0005**、Brute Recall 全部 1.0（与 GAT 打平，高于 XGBoost/MLP）；CICIDS 双视图融合为负结果，DGI 预训练为负结果。最新提交见 git log（`4f9448a` / `1246ea8` / `4477b8a` 等）。所有 VM/Web 服务仍关闭，未启动。
 
 # 交接文档：换电脑后如何继续
 
