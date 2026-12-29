@@ -326,3 +326,5 @@ cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-netwo
 未修改：冻结 AE、VGAE、CICIDS 六分类文件、README、HANDOVER、docs 55–72、VM。
 
 > **2026-12-28 23:04 补充**：多目标稳健性见 [docs/77](77-VM四分类leave-one-victim-out.md)。在 victim4/5/6/7 四折 leave-one-victim-out（victim8 始终不参与训练）中，GAT full 标签四折 Macro-F1 全 1.0000，1% 标签均值 0.9991±0.0016、四折 BruteForce recall 全 1.0；同条件 MLP-99 1% 均值 0.9443±0.0644（victim6 最低 0.8426），MLP-76 0.8121±0.0835；full 标签 MLP-99 仍 0.9981±0.0019。结论：victim8 上 1% 稀有类优势可在其他目标复现，但仍同一 lab/day、victim2/3 未 held-out。
+
+> **2026-12-29 09:32 补充 XGBoost-99 基线**：[docs/78](78-VM四分类XGBoost基线.md)。victim8：GAT full/5%/1% 都 1.0000；XGBoost-99 = 1.0000 / 0.9920 / 0.9920（Brute recall 0.9412）；MLP-99 = 0.9998 / 0.9920 / 0.9920。LOVO：full GAT 与 XGBoost 都 1.0000；1% GAT 0.9991±0.0016、XGBoost 0.9979±0.0033、MLP-99 0.9443、MLP-76 0.8121。GAT 仍是总体最好，但相对 XGBoost 的优势非常小（1% 均值 +0.0012；victim4 1% XGBoost 1.0 > GAT 0.9963，victim6 1% GAT 1.0 > XGBoost 0.9922）；相对 MLP-99/76 的优势更明显。不能写“GAT 稳定优于 XGBoost”。

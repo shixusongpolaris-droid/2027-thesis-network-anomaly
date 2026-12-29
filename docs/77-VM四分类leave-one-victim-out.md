@@ -4,6 +4,8 @@
 状态：**4 折完成（victim4/5/6/7）**；victim8 始终完全不参与训练、scaler、类别权重和 mask，保留为原始外部留出目标。  
 脚本：`lab/vm_multiclass_lovo.py`；结果：`results/vm_multiclass_lovo.json`。
 
+> **2026-12-29 补充 XGBoost-99 基线（docs/78）**：full 四折 GAT 和 XGBoost 都是 1.0000；1% 四折 GAT **0.9991±0.0016** vs XGBoost **0.9979±0.0033** vs MLP-99 0.9443±0.0644 vs MLP-76 0.8121±0.0835。逐折看，victim4 1% XGBoost 1.0 > GAT 0.9963，victim6 1% GAT 1.0 > XGBoost 0.9922，victim7 打平；XGBoost 的 Brute recall 仅 victim6 为 0.9412。**GAT 仍是总体最好的，但相对 XGBoost 只有非常小且不单调的优势；相对 MLP 基线优势更明显。** 详见 [docs/78](78-VM四分类XGBoost基线.md)。
+
 ---
 
 ## 0. 结论先行
@@ -137,6 +139,7 @@
 - 不是 open-world：目标 victim 仍在同一 lab、同一套攻击工具、同一正常背景生成方式；训练集里包含其他 victim 的同类攻击。
 - 不是跨环境/跨数据集；不是新攻击类型。
 - 不是“GNN 绝对必要”：full 标签下 MLP-99 四折平均 0.9981，victim5/6 也 1.0；GAT 的优势主要体现在 1% 标签的稀有类。
+- **补上 XGBoost-99 后，强表格基线的威胁更大**：full 四折 XGBoost 也 1.0，1% 均值 0.9979 只比 GAT 0.9991 低 0.0012；GAT 相对 XGBoost 不是稳定优势（victim4 1% XGBoost 更高，victim6 1% GAT 更高，victim7 打平）。详见 [docs/78](78-VM四分类XGBoost基线.md)。
 - victim2/3 没有 held-out（capture 较小）；victim8 仍是唯一真正外部留出的原始目标。四折 + victim8 共 5 个 target 的结论仍需要更大人群/更多采集才能说“泛化”。
 - 1% 标签每类 floor 4；victim 的测试 Brute 只有 17–34 条，1 条变化就能带来明显百分比波动。
 
