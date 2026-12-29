@@ -1,0 +1,87 @@
+{
+ "config": {
+  "csv": "/Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly/external/datasets/NF-UNSW-NB15-v2/fe6cb615d161452c_MOHANAD_A4706/data/NF-UNSW-NB15-v2.csv",
+  "sample_frac": 0.1,
+  "sample_seed": 13,
+  "split_seed": 42,
+  "out": "/Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly/results/repro_raw_xgb_nf_unsw.json"
+ },
+ "data": {
+  "sample_rows": 239027,
+  "train_rows": 167318,
+  "test_rows": 71709,
+  "train_attack_counts": {
+   "Benign": 160665,
+   "Exploits": 2208,
+   "Fuzzers": 1562,
+   "Generic": 1159,
+   "Reconnaissance": 895,
+   "DoS": 405,
+   "Analysis": 161,
+   "Backdoor": 152,
+   "Shellcode": 100,
+   "Worms": 11
+  },
+  "test_attack_counts": {
+   "Benign": 68857,
+   "Exploits": 947,
+   "Fuzzers": 669,
+   "Generic": 497,
+   "Reconnaissance": 383,
+   "DoS": 174,
+   "Analysis": 69,
+   "Backdoor": 65,
+   "Shellcode": 43,
+   "Worms": 5
+  }
+ },
+ "tasks": {
+  "binary": {
+   "classes": [
+    "Benign",
+    "Attack"
+   ],
+   "metrics": {
+    "accuracy": 0.9966531397732502,
+    "macro_f1": 0.9784169786314374,
+    "weighted_f1": 0.9966780393333317,
+    "attack_precision": 0.9439157036029912,
+    "attack_recall": 0.9737026647966339,
+    "attack_f1": 0.958577839143942,
+    "far": 0.002396270531681601
+   }
+  },
+  "multiclass": {
+   "classes": [
+    "Benign",
+    "Analysis",
+    "Backdoor",
+    "DoS",
+    "Exploits",
+    "Fuzzers",
+    "Generic",
+    "Reconnaissance",
+    "Shellcode",
+    "Worms"
+   ],
+   "metrics": {
+    "accuracy": 0.9881325914459831,
+    "macro_f1": 0.620746347314069,
+    "weighted_f1": 0.9879394057314348,
+    "per_class_recall": {
+     "Benign": 0.9981410749814834,
+     "Analysis": 0.15942028985507245,
+     "Backdoor": 0.2,
+     "DoS": 0.14942528735632185,
+     "Exploits": 0.8363252375923971,
+     "Fuzzers": 0.8101644245142003,
+     "Generic": 0.8350100603621731,
+     "Reconnaissance": 0.7702349869451697,
+     "Shellcode": 0.7209302325581395,
+     "Worms": 0.8
+    }
+   }
+  }
+ },
+ "runtime_seconds": 12.347669124603271
+}

@@ -1,0 +1,164 @@
+{
+ "config": {
+  "csv": "/Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly/external/datasets/NF-UNSW-NB15-v2/fe6cb615d161452c_MOHANAD_A4706/data/NF-UNSW-NB15-v2.csv",
+  "sample_frac": 0.1,
+  "sample_seed": 13,
+  "split_seed": 42,
+  "contamination": 0,
+  "encoding": "frequency",
+  "scaling": "standard",
+  "node_mode": "ip",
+  "epochs": 100,
+  "hidden": 128,
+  "edge_out": 256,
+  "lr": 0.001,
+  "seed": 42,
+  "detectors": [
+   "pca",
+   "iforest",
+   "hbos"
+  ],
+  "detector_fit": "all",
+  "max_train_fit": 30000,
+  "out": "results/repro_anomal_e_nf_unsw_0pct.json"
+ },
+ "data": {
+  "sample_rows": 239027,
+  "train_rows": 167318,
+  "test_rows": 71709,
+  "train_graph_rows": 160665,
+  "train_graph_attack_counts": {
+   "Benign": 160665
+  },
+  "train_graph_nodes": 40,
+  "test_graph_nodes": 39,
+  "features": [
+   "PROTOCOL",
+   "L7_PROTO",
+   "IN_BYTES",
+   "IN_PKTS",
+   "OUT_BYTES",
+   "OUT_PKTS",
+   "TCP_FLAGS",
+   "CLIENT_TCP_FLAGS",
+   "SERVER_TCP_FLAGS",
+   "FLOW_DURATION_MILLISECONDS",
+   "DURATION_IN",
+   "DURATION_OUT",
+   "MIN_TTL",
+   "MAX_TTL",
+   "LONGEST_FLOW_PKT",
+   "SHORTEST_FLOW_PKT",
+   "MIN_IP_PKT_LEN",
+   "MAX_IP_PKT_LEN",
+   "SRC_TO_DST_SECOND_BYTES",
+   "DST_TO_SRC_SECOND_BYTES",
+   "RETRANSMITTED_IN_BYTES",
+   "RETRANSMITTED_IN_PKTS",
+   "RETRANSMITTED_OUT_BYTES",
+   "RETRANSMITTED_OUT_PKTS",
+   "SRC_TO_DST_AVG_THROUGHPUT",
+   "DST_TO_SRC_AVG_THROUGHPUT",
+   "NUM_PKTS_UP_TO_128_BYTES",
+   "NUM_PKTS_128_TO_256_BYTES",
+   "NUM_PKTS_256_TO_512_BYTES",
+   "NUM_PKTS_512_TO_1024_BYTES",
+   "NUM_PKTS_1024_TO_1514_BYTES",
+   "TCP_WIN_MAX_IN",
+   "TCP_WIN_MAX_OUT",
+   "ICMP_TYPE",
+   "ICMP_IPV4_TYPE",
+   "DNS_QUERY_ID",
+   "DNS_QUERY_TYPE",
+   "DNS_TTL_ANSWER",
+   "FTP_COMMAND_RET_CODE"
+  ],
+  "feature_dim": 39,
+  "test_attack_counts": {
+   "Benign": 68857,
+   "Exploits": 947,
+   "Fuzzers": 669,
+   "Generic": 497,
+   "Reconnaissance": 383,
+   "DoS": 174,
+   "Analysis": 69,
+   "Backdoor": 65,
+   "Shellcode": 43,
+   "Worms": 5
+  }
+ },
+ "dgi": {
+  "epochs": 100,
+  "final_loss": 0.046572089195251465,
+  "curve": [
+   {
+    "epoch": 1,
+    "loss": 1.864271640777588
+   },
+   {
+    "epoch": 100,
+    "loss": 0.046572089195251465
+   }
+  ]
+ },
+ "detectors": {
+  "pca": {
+   "params": {
+    "contamination": 0.01,
+    "n_components": 5
+   },
+   "metrics": {
+    "accuracy": 0.9867241211005592,
+    "macro_f1": 0.9250050779540651,
+    "weighted_f1": 0.9876273312380697,
+    "attack_recall": 1.0,
+    "attack_precision": 0.7497371188222923,
+    "attack_f1": 0.8569711538461539,
+    "far": 0.01382575482521748,
+    "tp": 5704,
+    "fp": 1904,
+    "fn": 0,
+    "tn": 135810
+   }
+  },
+  "iforest": {
+   "params": {
+    "contamination": 0.01,
+    "n_estimators": 100
+   },
+   "metrics": {
+    "accuracy": 0.9867241211005592,
+    "macro_f1": 0.9250050779540651,
+    "weighted_f1": 0.9876273312380697,
+    "attack_recall": 1.0,
+    "attack_precision": 0.7497371188222923,
+    "attack_f1": 0.8569711538461539,
+    "far": 0.01382575482521748,
+    "tp": 5704,
+    "fp": 1904,
+    "fn": 0,
+    "tn": 135810
+   }
+  },
+  "hbos": {
+   "params": {
+    "contamination": 0.01,
+    "n_bins": 5
+   },
+   "metrics": {
+    "accuracy": 0.9865707233401665,
+    "macro_f1": 0.9242576130511505,
+    "weighted_f1": 0.9874933198963659,
+    "attack_recall": 1.0,
+    "attack_precision": 0.7475753604193971,
+    "attack_f1": 0.8555572221388931,
+    "far": 0.013985506193996253,
+    "tp": 5704,
+    "fp": 1926,
+    "fn": 0,
+    "tn": 135788
+   }
+  }
+ },
+ "runtime_seconds": 121.58903884887695
+}
