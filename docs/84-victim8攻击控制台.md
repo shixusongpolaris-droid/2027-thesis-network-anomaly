@@ -16,7 +16,7 @@
 ## 2. 启动 / 停止
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 
 # 启动控制台（默认端口 8766；不带 --no-open 会自动打开浏览器）
 .venv/bin/python lab/attack_console.py 8766 --no-open

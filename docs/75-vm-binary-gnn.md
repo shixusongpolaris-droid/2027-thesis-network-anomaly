@@ -388,7 +388,7 @@ GAT ensemble（主规则 `window_max_train_calibrated`；三个 budget 的窗口
 ## 8. 复现
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 DYLD_LIBRARY_PATH="$PWD/.tools/libomp/23.1.8/lib" .venv/bin/python lab/vm_binary_gnn.py \
   --epochs 30 --seeds 42 2027 3407 --budgets full 5% 1% \
   --out results/vm_binary_gnn.json

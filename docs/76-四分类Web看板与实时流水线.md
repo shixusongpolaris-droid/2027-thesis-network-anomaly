@@ -166,7 +166,7 @@ victim8 HTTP :8765  <-- victim8 Firefox 镜像 / 宿主机可选访问
 命令：
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 .venv/bin/python lab/run_live_multiclass_campaign.py
 ```
 
@@ -194,7 +194,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8765/
 # 若没跑：.venv/bin/python lab/serve_dashboard.py 8765 --no-open
 
 # Mac 终端 1：启动手工演示（必须先 cd 到仓库）
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 .venv/bin/python lab/run_live_multiclass_campaign.py --manual
 # 可先预览：.venv/bin/python lab/run_live_multiclass_campaign.py --manual --dry-run
 ```
@@ -270,7 +270,7 @@ timeout 45 sudo -n /usr/sbin/hping3 -S -p 80 -i u5000 -c 3000 192.168.64.17 2>&1
 ## 5. 复现命令
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 
 # 1) 重建实时四分类 checkpoint（约 106 s CPU；victim8 仅用于训练后自检）
 .venv/bin/python lab/train_live_multiclass.py

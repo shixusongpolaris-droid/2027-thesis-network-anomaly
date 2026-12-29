@@ -165,7 +165,7 @@
 ## 6. 复现
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 .venv/bin/python lab/vm_multiclass_lovo.py \
   --folds 4 5 6 7 --budgets full 1% \
   --seeds 42 2027 3407 --epochs 30 \

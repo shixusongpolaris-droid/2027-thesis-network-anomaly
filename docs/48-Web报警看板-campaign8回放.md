@@ -8,7 +8,7 @@
 ## 1. 怎么打开
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 .venv/bin/python lab/serve_dashboard.py 8765
 # 浏览器打开 http://127.0.0.1:8765/
 ```

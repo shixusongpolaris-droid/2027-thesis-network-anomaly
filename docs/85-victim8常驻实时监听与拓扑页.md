@@ -55,7 +55,7 @@ victim8:
 ## 4. 运行与停止
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 
 # 启动常驻监听（当前已经在后台运行；重启用）
 nohup .venv/bin/python -u lab/victim8_realtime_service.py > /tmp/victim8_realtime_service.log 2>&1 &

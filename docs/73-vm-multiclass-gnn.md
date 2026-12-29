@@ -296,7 +296,7 @@ GAT 的 3 个攻击窗（attack-priority；全 budget 一致）：
 ## 6. 复现
 
 ```bash
-cd /Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly
+cd /Users/polaris/项目/2027-thesis-network-anomaly
 .venv/bin/python lab/vm_multiclass_gnn.py \
   --epochs 30 --seeds 42 2027 3407 --budgets full 5% 1% \
   --out results/vm_multiclass_gnn.json
