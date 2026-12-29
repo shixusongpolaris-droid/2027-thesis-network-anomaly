@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VM 实验床 · 攻击类型识别</title>
   <link rel="stylesheet" href="./multiclass.css?v=20261229a" />
+  <link rel="stylesheet" href="./shadow15.css" />
 </head>
 <body>
   <div class="bg-grid" aria-hidden="true"></div>
@@ -110,6 +111,12 @@
   <main>
     <!-- ================= LIVE ================= -->
     <section id="liveView" class="view" aria-label="实时检测">
+      <section class="shadow15" aria-label="最新批次对照">
+        <div class="shadow-head"><strong>最新批次对照</strong><span id="shadowStatus">连接影子模型…</span>
+          <small>15 秒分窗 · 随主服务约每分钟更新 · 不触发正式告警</small></div>
+        <div id="shadowCards"></div>
+        <div id="shadowInfo"></div>
+      </section>
       <div id="liveEmpty" class="card empty-state">
         <div class="empty-icon" aria-hidden="true">◌</div>
         <h2 id="liveEmptyTitle">常驻监听未启动</h2>
@@ -411,5 +418,6 @@
   </footer>
 
   <script src="./multiclass.js?v=20261229a"></script>
+  <script src="./shadow15.js"></script>
 </body>
 </html>

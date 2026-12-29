@@ -1,7 +1,7 @@
 # 助手交接文档（毕业设计网络异常检测项目）
 
-> 最后更新：2026-12-29 16:33（Asia/Shanghai）  
-> 给下一位接手/续接的助手看。**先读本文件**，再看 `HANDOVER.md`、`README.md` 和 `docs/85`–`docs/87`。  
+> 最后更新：2026-12-29 17:33（Asia/Shanghai）  
+> 给下一位接手/续接的助手看。**先读本文件**，再看 `HANDOVER.md`、`README.md` 和 `docs/85`–`docs/91`（尤其 `docs/88` 评审、`docs/91` 优化总表）。  
 > 因 DeepSeek 服务器出现波动，本文件重点记录：项目现在在哪、怎么恢复运行、已经做了什么、还有什么没做/有坑。
 
 ---
@@ -12,17 +12,19 @@
 - **用户说的 `/polaris/项目` 并不存在**；本机实际新建的是 `/Users/polaris/项目`（即 `~/项目`），项目放在其下，保留原目录名。
 - **旧路径**：`/Users/polaris/Documents/deepseek-harness/default-workspace/2027-thesis-network-anomaly` 已移除，无软链接。
 - **项目大小**：约 199 GB（`datasets/` 约 192 GB，Git 不跟踪；关键是别误删/误移动）。
-- **Git**：`main` 已推送到 `git@github.com:shixusongpolaris-droid/2027-thesis-network-anomaly.git`，最新提交 `3dc6eb1`。
-- **当前服务（2026-12-29 16:33 快照）**：
+- **Git**：`main` 已推送到 `git@github.com:shixusongpolaris-droid/2027-thesis-network-anomaly.git`；最新提交见 `git log -1`（本批新增实验/影子/文档已在 17:33 核对提交）。
+- **当前服务（2026-12-29 17:33 快照）**：
   - 8765 看板：`http://127.0.0.1:8765/`（pid 93306）
   - 8765 实时拓扑：`http://127.0.0.1:8765/topology.html`
   - 8766 攻击控制台：`http://127.0.0.1:8766/`（pid 93311）
   - 常驻监听：`lab/victim8_realtime_service.py`（pid 93314）
+  - **15 秒影子推理**：`lab/shadow15.py`（pid 16094，17:14 启动，只读、不触发正式告警）
   - 3 台 UTM VM 均 `started`：`lab-victim8`、`lab-attacker`、`lab-normal8`
-  - 迁移后新历史：11 个窗口（16:25–16:35），其中 16:34 窗为 **Scan 1080**（attacker 1024，1 条 Scan 告警）；历史从 16:25 重新累积。
-- **当前没有未提交的代码改动**（写本文件后会再提交一次）。
-- **两个用户提出但尚未完成的任务**：① 用 domcraft 美化前端布局；② 优化模型并缩短检测窗口、解决 BruteForce 漏检。
-- **最严重的未修 bug**：`tcpdump -G 60` 实际 60–66 秒轮转，窗口持续漂移；它会导致顺序攻击被切窗、BruteForce 漏检。详见 §6.1。
+  - 迁移后新历史：48 个窗口（16:25–17:30，滚动保留 48）；已含 17:17 Scan 1080、17:18 BruteForce 73、17:20 DoS/DDoS 3056 三次告警。
+  - 8765 实时检测页顶部已接入“最新批次对照”影子面板（15 秒分窗只展示分类，不触发正式告警）。
+- **本批新增（17:01–17:24，已核对）**：docs/88–91、冷启动/短窗实验脚本与 CSV、15 秒影子进程、前端影子面板；详见 §4.5。
+- **用户尚未完成的任务**：① 用 domcraft 美化前端布局（审计已做、未改代码）；② 按 docs/88/91 完成 15 秒检测 P0 修复、冷启动/多尺度等 P1 研究。**用户明确：先理清思路，暂不开始实现。**
+- **最严重的未修 bug**：`tcpdump -G 60` 实际 60–66 秒轮转，窗口持续漂移；导致顺序攻击被切窗、15:19–15:21 Brute 漏检。另：15 秒影子仍依赖 60 秒文件轮转，无法做到每 15 秒即时发布。详见 §6.1、§6.6。
 
 ---
 
@@ -84,10 +86,11 @@ SSH：`ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o BatchM
 93306  .venv/bin/python lab/serve_dashboard.py 8765 --no-open
 93311  .venv/bin/python lab/attack_console.py 8766 --no-open
 93314  .venv/bin/python -u lab/victim8_realtime_service.py
+16094  .venv/bin/python -B -u lab/shadow15.py
 ```
 
-- PID 文件：`/tmp/serve_dashboard.pid`、`/tmp/attack_console.pid`、`/tmp/victim8_realtime_service.pid`、`/tmp/victim8_realtime_service_shell.pid`。
-- 日志：`/tmp/serve_dashboard.log`、`/tmp/attack_console.log`、`/tmp/attack_console_job.log`、`/tmp/victim8_realtime_service.log`。
+- PID 文件：`/tmp/serve_dashboard.pid`、`/tmp/attack_console.pid`、`/tmp/victim8_realtime_service.pid`、`/tmp/victim8_realtime_service_shell.pid`；影子进程为 `datasets/experiments/vm_lab/shadow15.pid`。
+- 日志：`/tmp/serve_dashboard.log`、`/tmp/attack_console.log`、`/tmp/attack_console_job.log`、`/tmp/victim8_realtime_service.log`；影子日志为 `datasets/experiments/vm_lab/shadow15.log`。
 - 8765 与 8766 对 `127.0.0.1` 开放；常驻监听还通过 SSH 控制 victim8/normal8 的抓包与背景循环。
 
 ### 2.3 健康检查（先跑这一组）
@@ -218,6 +221,23 @@ kill "$(cat /tmp/attack_console.pid)" 2>/dev/null || true
 - 迁移后修 `.venv`，重启三服务，16:25 首个新窗口正常。
 - 迁移后于 16:35:02 通过 8766 发了一次只 Scan 攻击，16:34 窗（因漂移标签为 16:34）自动检出 **Scan 1080**（attacker `.3` 1024，告警 1 条），并在迁移后的最近回放中可点击显示“回放告警 · Scan”；说明迁移后 8766→常驻检测→告警→回放链路正常。
 
+### 4.5 17:01–17:24 新增：评审、冷启动/短窗实验、15 秒影子接入
+
+这批工作不是本助手在 16:33 前完成的；17:33 由本助手核对、提交并推送到 Git。
+
+- **独立评审** `docs/88`：综合 85/100；最强证据是异构图消融（97.40% vs 同构 81.72%）和时序特征增益；指出 GAT 未稳定赢 XGBoost（98.83%）、严格活动留出仅 69.80%、移除历史 99.13%→42.17% 是输入敏感性、VM 留出不能证明未知攻击；实时漏检暴露窗口时间归属、Naive 汇总、失败可能落入 Normal 等问题。
+- **冷启动 + 短窗实验** `docs/89`：
+  - CICIDS 重启协议：验证集选 `k=2` 自适应融合；集成 Macro-F1 **0.9585**（直接重启 0.8403、固定等权 0.9226）；单模型均值下固定等权（0.9209）高于自适应（0.8896），仅支持集成结论。
+  - VM 短窗：60/30/15 秒自然对齐时序集成 Macro-F1 0.9982/0.9991/1.0000；固定后移 7 秒压力实验中 BruteForce 片段召回 **0% / 36% / 81.82%**，15 秒命中 4/4 相关窗。建议先做 15 秒影子验证；不能宣布线上漏检已修复。
+- **15 秒影子接入** `docs/90`：`lab/shadow15.py` 只读主服务已发布 pcap，按包时间切 15 秒窗，三 seed 集成；权重 `datasets/experiments/vm_lab/shadow15_v1.pt`；状态 `web/data/shadow15.json`（已 gitignore）；8765 顶部新增“最新批次对照”面板，只展示分类、不触发正式告警。仍随 60 秒文件轮转，等待可达 66 秒，前三个窗还要多等 15–45 秒。
+- **优化总表** `docs/91`：P0 15 秒可信检测（A1–A8，约 9 人日）、P1 论文证据（B1–B7，约 10.5 人日）、P2 工程/展示/论文（C1–C5，约 7 人日），合计约 26.5 人日。**用户要求先理清思路，暂不开始实施。**
+- **17:17–17:20 的一次顺序攻击复测**：
+  - 主模型：17:17 Scan 1080、17:18 BruteForce 73（17 条 Brute flow）、17:20 DoS/DDoS 3056 —— 本次没有漏 Brute；
+  - 15 秒影子：17:18:00 Scan 1024；17:19:00/15/45 BruteForce 9/8/8；17:20:00/15 DoS 2366/634；
+  - 说明 15:19–15:21 漏检未在该次复现，窗口/时间对齐影响很大，仍需按 docs/91 A6 做受控复盘。
+- **核对结果**：新脚本 py_compile 通过、shadow15.js 语法通过、docs/88–91 全部本地链接存在；CICIDS 与 VM CSV 数值与 docs/89 一致（之前我误把 ensemble 行混入单模型均值，文档数值正确）；带影子面板的 8765 页面已用 Chrome headless 渲染验证。
+- **Git 注意**：`datasets/`（含 `shadow15_v1.pt` 1.7 MB、`short_window_v1/` 57 MB、`shadow15.log`、`shadow15.pid`）和 `web/data/shadow15.json` 按项目惯例不跟踪，仅在本地；如需异地备份需单独处理。
+
 ---
 
 ## 5. 模型、数据与基线摘要
@@ -283,22 +303,16 @@ kill "$(cat /tmp/attack_console.pid)" 2>/dev/null || true
 | 15:22 | Normal | 56 | 0 | 恢复 |
 
 - 告警只有：15:18 Scan 756、15:19 Scan 277、15:20 DoS 1103、15:21 DoS 1906；**无 BruteForce 告警**。
-- 原始证据：hydra 的 SSH 流量（约 17 条）被漂移窗口切分，9 条进入 15:19 窗（与 Scan 尾部同窗），8 条进入 15:20 窗（与 DoS 同窗）；两个窗里模型都没把它们判成 Brute。
+- 原始证据：hydra 的 SSH 流量（约 17 条）被漂移窗口切分，9 条进入 15:19 窗（与 Scan 尾部同窗），8 条进入 15:20 窗（与 DoS 同窗）；两个窗里模型都没把它们判成 Brute。**注意：docs/88 明确指出“窗口切分”与“混合上下文”各占多少影响尚未隔离，不能把二者当作已证实因果。**
 - 迁移前归档（可离线复现）：
   - `results/realtime_archive_20261229/realtime_state_before_migration.json`（48 窗完整状态）
   - `results/realtime_archive_20261229/victim8_realtime_service.log`
   - `results/realtime_archive_20261229/attack_console_job.log`
   - `results/realtime_archive_20261229/win_0020_flows_raw.csv` ~ `win_0023_flows_raw.csv`（15:18–15:21 原始 flow）
   - `topology_live_before_migration.json`
-- 初步结论：不是 hydra 没发包，而是 **窗口漂移切分 + 混合窗中 Brute 被 Scan/DoS 压制**；与 15:08 混合攻击实验一致（同窗 Brute 0）。
-- 下一步（与“优化模型+缩短时间”一起做）：
-  1. 先修真窗口对齐；
-  2. 30 秒短窗数据重切 + 重训基线，观察 Brute 在小窗（8–17 条 flow）是否还保得住；
-  3. 混合攻击/多标签训练：构造 Scan+Brute、DoS+Brute 同时出现的混合窗口，flow 级仍四分类，但 window 级用多热标签/每类独立阈值，不再只取 argmax 主类型；
-  4. 多尺度历史分支（前 K 个短窗）补短窗历史不足；
-  5. 训练时 class-balanced / 稀有类加权；不要只做单一 focal（此前 CICIDS focal 负结果）；
-  6. 用真实顺序/混合攻击验证：目标是不再漏 Brute、告警延迟 ≤ 30–35 秒；
-  7. 离线验证通过后再接 live；实时演示仍不能用预录历史。
+- 初步结论：不是 hydra 没发包；窗口切分与混合上下文都相关，但**归因尚未分离**，需按 docs/91 A6 在归档上逐环节重放/替换。
+- 后续受控复测：2026-12-29 17:17–17:20 再次顺序攻击，主模型 **17:17 Scan 1080、17:18 BruteForce 73（17 条 Brute flow）、17:20 DoS/DDoS 3056**，本次没有漏 Brute；15 秒影子在 17:19:00/15/45 识别 Brute 9/8/8。说明漏检不是每次必现，窗口/时间对齐**可能**是重要因素，但仍需 A6 的逐环节证据。
+- 后续工作不要按旧设想直接做“30 秒 + 混合 + 多尺度”三合一；按 docs/89/91 拆分变量，先做 15 秒影子与 P0 可信度，再决定是否升级正式告警。
 
 ### 6.3 P0/P1：模型是单标签窗口分类，混合攻击 OOD
 
@@ -339,26 +353,65 @@ kill "$(cat /tmp/attack_console.pid)" 2>/dev/null || true
 
 - 老版演示模式（`multiclass_live_state.json`）仍保留，控制台在常驻运行时禁用“完整/单演示”；主看板会优先常驻，常驻停掉后若旧演示在跑会切到演示状态。
 - 最近回放没有人工真实标签；离线评估是 2026-12-28 的静态留出测试，不是实时。
-- 常驻服务重启/迁移后历史从 0 重新累积；当前 16:25 起的新历史只有 Normal 窗口。
+- 常驻服务重启/迁移后历史从 0 重新累积；当前从 16:25 起滚动保留 48 窗，已含 17:17 Scan、17:18 BruteForce、17:20 DoS 三次攻击窗。
 - 未做开机自启（无 launchd/systemd）；机器/VM 重启后需要按 §2.4 手动启动。
 - 8765 看板/拓扑/控制台均为 localhost；8766 控制台可停止常驻监听和远端抓包。
 - 当前未启用 `--no-normal-loop`，normal8 背景循环在跑；远端网关 `192.168.64.1` 已从拓扑过滤。
+- **15 秒影子（`lab/shadow15.py`，pid 16094）**：只读主服务已发布 pcap，只展示分类、不触发正式告警；仍依赖 60 秒文件轮转，末窗等待可达约 21–66 秒，前三个短窗还要多等 15–45 秒，不是真正的 15 秒在线发布。
+- 影子只保存最近 60 个短窗历史；启动时从最近最多 4 份文件恢复部分历史，更早连续访问特征可能截断；主服务换会话或落后超过 3 批时重新预热（docs/90）。
+- 影子权重 `datasets/experiments/vm_lab/shadow15_v1.pt`（1.7 MB）、短窗缓存 `datasets/experiments/vm_lab/short_window_v1/`（57 MB）、`shadow15.log`、`shadow15.pid` 均被 `.gitignore` 的 `datasets/`/`*.pt` 忽略，**只在本地**；需要异地备份时单独处理。
+- 15 秒实验的每类事件只有 1 个（偏移测试也来自同一事件切片），不能把多个短窗/切片当作独立事件数；旧 victim8 数据已被用于分析，后续只能作回归样例，最终验证需新数据（docs/88/91）。
+- 影子进程不是正式告警链路；演示时不要把影子的 15 秒分类当作正式告警，也不要把拓扑实时流量变化当作模型判定。
 
 ---
 
 ## 7. 下一步建议（优先级顺序）
 
-1. **保护项目**：任何改动后尽早 commit + push；大改前确认 `git status`；不要随手删除 `datasets/`、`results/`、`/tmp/victim8_realtime/work`（可能需要用于离线分析）。
-2. **前端美化**（用户已提，独立可做）：按 domcraft 审计和人工判断，重做 spacing/对比度/交互态/去紫光；保持功能；用截图 + CDP 验证；更新 docs。
-3. **修窗口漂移**：先把抓包改成严格整分 60 秒（或直接做 30 秒），验证文件启动时刻与标签一致；重启常驻监听。
-4. **短窗模型实验**：
-   - Step A：从现有 pcap 重切 30 秒窗口，保留 victim8 留出；重训现有 temporal hetero GAT 基线；
-   - Step B：评估 flow-level 各类 Recall/F1（尤其 Brute）、窗口级误报、victim8 + LOVO；与 60 秒模型对比；
-   - Step C：如果掉点，做多尺度（前 K 个短窗历史）与混合攻击训练（Scan+Brute、DoS+Brute、三合一），多标签窗口聚合；
-   - Step D：用真实 live 顺序/混合攻击复测，确认 Brute 不再漏检、延迟降到约 30–35 秒；
-   - Step E：接入常驻服务/看板/拓扑，更新文档。
-5. **真实演示回归**：顺序 Normal→Scan→Brute→DoS（约 4 分钟）与混合攻击；保留诚实边界；不要用预录历史。
-6. **更新本文件**：每次重要改动后追加“变更记录”和“当前状态快照”。
+**2026-12-29 17:33 用户要求：先按 docs/88–91 理清思路，暂不开始实现。** 以下为待确认的执行计划，排序以 docs/91 为准。
+
+### 7.1 当前状态判断
+
+- 60 秒主链路已经能连续检测、告警、回放；17:17–17:20 复测甚至没有漏 Brute；
+- 15 秒离线实验有希望，影子进程已运行并展示最近 4 个短窗；但**在线仍受 60 秒文件轮转限制**，所以还不能叫“15 秒实时检测”；
+- 15:19–15:21 漏检的归因没有分离：窗口切分、混合上下文、流级误判、汇总策略都需按 docs/91 A6 逐项验证；
+- 数据质量与失败状态（空输入/失败→Normal）、多类别告警、逐窗延迟/积压等 P0 尚未完成；
+- 前端美化不是研究主线阻塞项，可以在 P0 状态字段稳定后一起做，避免返工；
+- 未开始改代码；本文件更新和核对提交仅为保护项目和理清计划。
+
+### 7.2 P0：先让 15 秒检测可用、可信（约 9 人日，docs/91）
+
+| 编号 | 内容 | 状态（按 docs/91） | 前置 |
+|---|---|---|---|
+| A1 | 冻结评估数据/模型/指标/随机种子；旧 victim8 只作回归，不能当未见测试集 | 待做 | 无 |
+| A2 | 逐窗计时：会话、起止、可读、提流完成、推理完成、发布、浏览器显示；两机时钟 | 部分 | 无 |
+| A3 | 15 秒自然时间采集与交付：包时间归属、跨文件边界、空闲/跨窗、只消费完整文件 | 待做 | A2 |
+| A4 | 每个 15 秒窗独立推理发布；60 秒对照从同一包重新提流；统一时间轴 | 部分 | A3 |
+| A5 | 故障状态：正常/无流量/数据不足/采集失败/推理失败/离线；重试上限、缺窗可追踪、异常不得显示 Normal | 部分 | A2 |
+| A6 | 原始漏检复盘：15:19/15:20 归档逐环节替换，核对过滤/特征/历史/概率/汇总；无法恢复的包边界标未知 | 部分 | A1 |
+| A7 | 多类别正式告警：保留流级四分类，按类独立汇总，验证集选阈值/去重；主类型仅摘要；先影子 | 部分 | A1、A6 |
+| A8 | 端到端验收与回退：影子并行、固定回放 + 独立正常时段；验证停用影子后主链路 | 待做 | A4、A5、A7 |
+
+**最短演示路径**：A2 → A3 → A4（约 4 人日），先证明“每窗能否及时到达”，再谈模型效果；之后做 A5–A8。
+**关键顺序**：先 A1/A2/A6 做可信度与归因，再 A3/A4 做真正的 15 秒交付；不先改模型架构。
+
+### 7.3 P1：补齐论文核心证据（约 10.5 人日，docs/91）
+
+- **主创新优先 B1/B2**：VM 四分类冷启动（配对静态/时序模型，比较纯静态、直接重启、固定融合、自适应；在 VM 验证集重新选切换时长，不沿用 CICIDS k=2）；真实中断恢复（重启/短时缺窗/长中断，至少 3 次重复、恢复耗时/首窗错误/历史串用检查）。
+- **B3** 窗长与历史范围解耦：固定 15/60 分钟物理历史，分别用 15/30/60 秒步长重训，区分窗口长度与历史覆盖影响。
+- **B4** 偏移与混合行为：固定模型、多种边界重放，按流/窗/事件三层评估；重复切片不增加独立样本。
+- **B5** 强基线与计算成本：同划分/输入/种子比较 GAT、MLP、XGBoost，单模型与集成分开，报告训练/推理耗时、模型大小、内存。
+- **B6** 独立泛化与少标签：域内、独立活动、跨主机/日期；新增未调参时段；单列仅正常训练/开放集限制；公开类别/事件数/实际标签数。
+- **B7** 异构贡献展示：匿名窗口局部 Flow/Host/Service 图 + 消融表。
+
+### 7.4 P2 / 前端美化
+
+- C1 历史状态管理（内存/耗时、截断对比）；C2 看板状态/详情（实际窗起止、新鲜度、逐窗延迟、类计数、事件详情、窄屏/断连）；C3 复现/回归；C4 运维/演示；C5 论文图表与答辩。
+- **前端美化（用户 17:00 左右提出）**：domcraft 审计已做（score 23、453 findings，部分 CSS 变量/gradient 误报），代码尚未改。建议作为独立 UI 任务，在 P0 的 A2/A5/A7 状态字段确定后统一改，避免改两次；保留所有 id/data-* 与事件绑定，用 Chrome headless/CDP 验证。
+
+### 7.5 明确暂缓
+
+- P3：新增大量公开数据集、复杂动态图模型、大规模超参搜索、追逐小数位、整体重构、装饰性 3D 展示（docs/88/91）。
+- 在 P0 完成前，不把 15 秒影子升级为正式告警，不宣称线上漏检已修复，不把 15 秒切片当成多个独立事件。
 
 ---
 
@@ -373,19 +426,30 @@ kill "$(cat /tmp/attack_console.pid)" 2>/dev/null || true
 - `lab/auto_attack_victim8.py`、`lab/run_live_multiclass_campaign.py`：攻击/演示编排
 - `web/index.html`、`web/multiclass.js`、`web/multiclass.css`：8765 主看板
 - `web/topology.html`：实时拓扑/告警页
+- `web/shadow15.js`、`web/shadow15.css`：8765 顶部“最新批次对照”面板
 - `lab/live_multiclass_state.pt`：当前 live 模型 bundle
+- `lab/shadow15.py`、`lab/shadow15_extract.py`：15 秒影子推理与按包分窗提流
+- `lab/eval_cicids_restart.py`、`lab/eval_vm_short_windows.py`、`lab/extract_vm_short_windows.py`：冷启动/短窗离线实验
+- `datasets/experiments/vm_lab/shadow15_v1.pt`、`shadow15.log`、`shadow15.pid`：影子权重/日志/pid（本地，未跟踪）
+- `datasets/experiments/vm_lab/short_window_v1/`：短窗提流缓存（约 57 MB，本地，未跟踪）
 
 ### 数据/结果/文档
 
 - `docs/85-victim8常驻实时监听与拓扑页.md`：常驻服务/拓扑页/混合攻击实测/窗口漂移
 - `docs/86-8765看板信息架构调整-实时检测与最近回放.md`：三标签改造
 - `docs/87-毕业设计项目整体迁移到用户项目目录.md`：迁移详情
+- `docs/88-本科毕业设计综合评审与优化建议.md`：独立评审 85/100、问题与答辩清单
+- `docs/89-冷启动适配与短窗口实验.md`：CICIDS 重启融合 + VM 60/30/15 秒短窗 + 7 秒偏移
+- `docs/90-victim8短窗影子接入.md`：15 秒影子进程与 8765 对照面板
+- `docs/91-毕业设计优化总表与验收计划.md`：A/B/C 任务、验收指标与排期
 - `docs/73-vm-multiclass-gnn.md`、`docs/76-四分类Web看板与实时流水线.md`、`docs/84-victim8攻击控制台.md`
 - `docs/79`–`docs/83`：复现/校准/边级/二分类稳定性/总览（历史研究线）
 - `results/realtime_archive_20261229/`：迁移前漏检证据（48 窗状态 + 15:18–15:21 原始 flow + 日志）
+- `results/cicids_restart*.csv`、`results/vm_short_windows.csv`、`results/victim8_15s_passive_dec29.csv`：新实验结果
 - `docs/screenshots/`：20261229 混合攻击/看板截图
 - `/tmp/victim8_realtime/work/`：本次运行窗口 pcap + raw flow（会被后续运行覆盖）
 - `web/data/realtime_state.json`、`web/data/topology_live.json`：运行时状态（Git 忽略）
+- `web/data/shadow15.json`：影子最近 60 个短窗（Git 忽略）
 - `datasets/experiments/vm_lab/`：VM 原始 pcap / raw flow / 指标；`datasets/experiments/window_graphs_*`：窗口图/特征
 
 ### 常用命令
@@ -416,18 +480,19 @@ git push origin main
 
 ---
 
-## 9. 当前实况快照（2026-12-29 16:33）
+## 9. 当前实况快照（2026-12-29 17:33）
 
 - 项目路径：`/Users/polaris/项目/2027-thesis-network-anomaly`
 - 旧路径：不存在
-- Git：clean at `3dc6eb1`（写本文件后追加提交）；remote `origin` 正常
+- Git：本批核对提交已推送（`git log -1`）；remote `origin` 正常
 - 8765/8766/拓扑：HTTP 200；`realtime.running=true`、`dashboard_ok=true`
-- 常驻状态：`status=running`，`updated=16:36:00` 左右，11 窗（16:25–16:35；16:34 窗 Scan 1080、1 条告警，其余 Normal）；远程抓包文件持续产生
+- 常驻状态：`status=running`，`updated≈17:33`，48 窗滚动（16:25–17:30）；近期 17:17 Scan 1080、17:18 BruteForce 73、17:20 DoS/DDoS 3056 告警；远程抓包持续产生
+- 影子状态：`lab/shadow15.py` pid 16094 运行中；`web/data/shadow15.json` 最近 60 短窗，17:18–17:20 攻击回放记录到 Scan 1024 / Brute 9,8,8 / DoS 2366,634；最近窗口为 Normal
 - VMs：lab-victim8 / lab-attacker / lab-normal8 均 started
 - 磁盘：926Gi 总，607Gi 可用
 - 迁移前漏检证据：`results/realtime_archive_20261229/` 已归档
-- 未完成任务：前端美化（domcraft 审计已做，未改代码）；模型优化 + 缩短窗口（仅完成漏检诊断，未开始训练）；窗口漂移未修
-- 服务器波动风险：代码/文档/归档已 push；`datasets/` 仅本机，不在 Git
+- 未完成任务：docs/91 P0（A1–A8）、P1（B1–B7）、P2（C1–C5）；前端美化待做；用户要求先理清方案，暂未开始实现
+- 服务器波动风险：代码/文档/结果/评审/影子代码已 push；`datasets/`（含影子权重与短窗缓存）仅本机，不在 Git
 
 ---
 
@@ -440,4 +505,6 @@ git push origin main
 | 2026-12-29 15:17 | 8765 看板三标签改造 | `eda432f`、docs/86 |
 | 2026-12-29 16:23 | 整体迁移到 `~/项目` + venv 修复 + 归档 | `3dc6eb1`、docs/87 |
 | 2026-12-29 16:33 | 本交接文档创建 | `4d93e29` |
-| 2026-12-29 16:36 | 迁移后 Scan 只攻击验证：16:34 窗 Scan 1080，告警 1 条，回放可点；更新快照 | 待提交 |
+| 2026-12-29 16:36 | 迁移后 Scan 只攻击验证：16:34 窗 Scan 1080，告警 1 条，回放可点；更新快照 | `1bff265` |
+| 2026-12-29 17:01–17:24 | 另一批新增：docs/88–91、冷启动/短窗实验、15 秒影子与看板面板；17:17–17:20 复测 | 本批核对提交 |
+| 2026-12-29 17:33 | 核对新文档/脚本/CSV/页面，更新交接文档与后续计划 | 本批核对提交 |
