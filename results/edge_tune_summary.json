@@ -1,0 +1,166 @@
+{
+  "protocol": {
+    "dataset": "CICIDS2017 six-class host:port edge graph, 76 features, service-aware + edge residual + class-balanced CE",
+    "screen": "seed 42 only, validation-only (--skip-test), 200 epochs, patience 20; selected by val macro-F1",
+    "confirm": "3 seeds 42/2027/3407, full train, test evaluated after selection",
+    "selection": "lr=2e-3 was the only screening config above base (0.8671 vs 0.8610 on seed42 val); confirmed 3 seeds below",
+    "note": "Single-seed screening with 7 threads showed thread/run nondeterminism (~1pp); baseline historical 3-seed is the reference (15 threads). Final confirmation uses default threads."
+  },
+  "screen_seed42_val": [
+    {
+      "name": "lr2e-3",
+      "hidden": 128,
+      "dropout": 0.2,
+      "lr": 0.002,
+      "seed": 42,
+      "best_epoch": 185,
+      "val_macro_f1": 0.8670540140646247,
+      "val_accuracy": 0.8896280663911603
+    },
+    {
+      "name": "base",
+      "hidden": 128,
+      "dropout": 0.2,
+      "lr": 0.001,
+      "seed": 42,
+      "best_epoch": 195,
+      "val_macro_f1": 0.8609617730867036,
+      "val_accuracy": 0.8889410288452065
+    },
+    {
+      "name": "drop03",
+      "hidden": 128,
+      "dropout": 0.3,
+      "lr": 0.001,
+      "seed": 42,
+      "best_epoch": 195,
+      "val_macro_f1": 0.8567385255788542,
+      "val_accuracy": 0.8907351042482253
+    },
+    {
+      "name": "h256",
+      "hidden": 256,
+      "dropout": 0.2,
+      "lr": 0.001,
+      "seed": 42,
+      "best_epoch": 100,
+      "val_macro_f1": 0.845285353759205,
+      "val_accuracy": 0.8918525124833426
+    },
+    {
+      "name": "lr5e-4",
+      "hidden": 128,
+      "dropout": 0.2,
+      "lr": 0.0005,
+      "seed": 42,
+      "best_epoch": 195,
+      "val_macro_f1": 0.8111959455434089,
+      "val_accuracy": 0.8800588000435556
+    },
+    {
+      "name": "drop01",
+      "hidden": 128,
+      "dropout": 0.1,
+      "lr": 0.001,
+      "seed": 42,
+      "best_epoch": 55,
+      "val_macro_f1": 0.7723749564706183,
+      "val_accuracy": 0.864363232861654
+    },
+    {
+      "name": "h64",
+      "hidden": 64,
+      "dropout": 0.2,
+      "lr": 0.001,
+      "seed": 42,
+      "best_epoch": 100,
+      "val_macro_f1": 0.7670486582067663,
+      "val_accuracy": 0.8706865708789414
+    }
+  ],
+  "baseline_3seed_lr1e-3": {
+    "val_macro_f1_mean": 0.8342027089748688,
+    "val_macro_f1_std": 0.012692259356627798,
+    "test_macro_f1_mean": 0.8566702271265879,
+    "test_macro_f1_std": 0.0070522341300824545,
+    "test_accuracy_mean": 0.9178441985598186,
+    "test_weighted_f1_mean": 0.9165043706281066,
+    "per_seed": [
+      {
+        "seed": 42,
+        "best_epoch": 160,
+        "val_macro_f1": 0.8454335078212503,
+        "test_macro_f1": 0.8603561115030879,
+        "accuracy": 0.9087464674043205
+      },
+      {
+        "seed": 2027,
+        "best_epoch": 110,
+        "val_macro_f1": 0.8164612203503755,
+        "test_macro_f1": 0.8468015948365114,
+        "accuracy": 0.9253340997269722
+      },
+      {
+        "seed": 3407,
+        "best_epoch": 140,
+        "val_macro_f1": 0.8407133987529806,
+        "test_macro_f1": 0.8628529750401642,
+        "accuracy": 0.9194520285481631
+      }
+    ],
+    "config": {
+      "hidden": 128,
+      "dropout": 0.2,
+      "lr": 0.001,
+      "epochs": 200,
+      "patience": 20,
+      "edge_residual": true,
+      "class_weight": "balanced",
+      "service_rel": true,
+      "use_temporal": false
+    }
+  },
+  "confirm_3seed_lr2e-3": {
+    "val_macro_f1_mean": 0.8384596008625689,
+    "val_macro_f1_std": 0.035849713297716815,
+    "test_macro_f1_mean": 0.8580617578085491,
+    "test_macro_f1_std": 0.028826010611638874,
+    "test_accuracy_mean": 0.9321837428749341,
+    "test_weighted_f1_mean": 0.9320995722357317,
+    "per_seed": [
+      {
+        "seed": 42,
+        "best_epoch": 135,
+        "val_macro_f1": 0.8586592697481965,
+        "test_macro_f1": 0.8754966409972201,
+        "accuracy": 0.9375149686257604
+      },
+      {
+        "seed": 2027,
+        "best_epoch": 55,
+        "val_macro_f1": 0.7880884000662776,
+        "test_macro_f1": 0.8174315136450013,
+        "accuracy": 0.930033050725679
+      },
+      {
+        "seed": 3407,
+        "best_epoch": 180,
+        "val_macro_f1": 0.8686311327732325,
+        "test_macro_f1": 0.8812571187834259,
+        "accuracy": 0.929003209273363
+      }
+    ],
+    "config": {
+      "hidden": 128,
+      "dropout": 0.2,
+      "lr": 0.002,
+      "epochs": 200,
+      "patience": 20,
+      "edge_residual": true,
+      "class_weight": "balanced",
+      "service_rel": true,
+      "use_temporal": false
+    }
+  },
+  "conclusion": "No lightweight hyperparameter setting reliably beats the baseline (hidden=128, dropout=0.2, lr=1e-3); lr=2e-3 mean +0.0014 but std 0.0288 vs 0.0071, so keep baseline."
+}

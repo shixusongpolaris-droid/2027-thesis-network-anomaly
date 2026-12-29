@@ -196,6 +196,7 @@ def main():
     ap.add_argument("--class-weight", default="none", choices=["none", "balanced"])
     ap.add_argument("--service-rel", action="store_true")
     ap.add_argument("--save-probs", default="", help="optional .npz path for val/test probabilities (original flow edges only)")
+    ap.add_argument("--skip-test", action="store_true", help="screening mode: train/select on validation only; do not evaluate test")
     ap.add_argument("--out", default=str(REPO / "results/repro_egraphsage_cicids_hostport.json"))
     args = ap.parse_args()
     t0 = time.time()
@@ -233,6 +234,7 @@ def main():
         },
         "runs": [],
         "summary": {},
+        "val_summary": {},
         "runtime_seconds": None,
     }
     x_tr = torch.ones(tr["num_nodes"], feat_dim)
@@ -275,7 +277,8 @@ def main():
                     _log(f"early stop seed {seed} at epoch {ep}")
                     break
         model.load_state_dict(best["state"])
-        test_m = _eval(model, te, x_te)
+        val_m = _eval(model, va, x_va)
+        test_m = None if args.skip_test else _eval(model, te, x_te)
         if args.save_probs:
             nva = int(va["n_original_edges"])
             nte = int(te["n_original_edges"])
@@ -289,15 +292,25 @@ def main():
                 seed=seed,
             )
             _log(f"saved probabilities to {args.save_probs} (val={nva}, test={nte})")
-        run = {"seed": seed, "best_epoch": best["epoch"], "val": best["val_metrics"], "test": test_m, "curve": curve}
+        run = {"seed": seed, "best_epoch": best["epoch"], "val": val_m, "test": test_m, "curve": curve}
         out["runs"].append(run)
-        _log(f"seed {seed} TEST macroF1={test_m['macro_f1']:.4f} acc={test_m['accuracy']:.4f} weightedF1={test_m['weighted_f1']:.4f}")
+        if test_m is not None:
+            _log(f"seed {seed} TEST macroF1={test_m['macro_f1']:.4f} acc={test_m['accuracy']:.4f} weightedF1={test_m['weighted_f1']:.4f}")
+        else:
+            _log(f"seed {seed} VAL-only macroF1={val_m['macro_f1']:.4f} acc={val_m['accuracy']:.4f} weightedF1={val_m['weighted_f1']:.4f}")
     for key in ["macro_f1", "accuracy", "weighted_f1"]:
-        vals = [r["test"][key] for r in out["runs"]]
-        out["summary"][key] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
+        vals = [r["val"][key] for r in out["runs"]]
+        out["val_summary"][key] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
     for c in CLASSES:
-        vals = [r["test"]["per_class"][c]["recall"] for r in out["runs"]]
-        out["summary"][f"recall_{c}"] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
+        vals = [r["val"]["per_class"][c]["recall"] for r in out["runs"]]
+        out["val_summary"][f"recall_{c}"] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
+    if not args.skip_test:
+        for key in ["macro_f1", "accuracy", "weighted_f1"]:
+            vals = [r["test"][key] for r in out["runs"]]
+            out["summary"][key] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
+        for c in CLASSES:
+            vals = [r["test"]["per_class"][c]["recall"] for r in out["runs"]]
+            out["summary"][f"recall_{c}"] = {"mean": float(np.mean(vals)), "std": float(np.std(vals)), "values": vals}
     out["runtime_seconds"] = float(time.time() - t0)
     Path(args.out).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     _log(f"saved {args.out} ({out['runtime_seconds']:.1f}s)")
