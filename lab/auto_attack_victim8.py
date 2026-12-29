@@ -20,6 +20,11 @@
     .venv/bin/python lab/auto_attack_victim8.py --tail-normal       # 5 窗（多 1 个 Normal）
     .venv/bin/python lab/auto_attack_victim8.py --start-vms        # VM 没开则自动启动
 
+单个攻击演示（含抓包+monitor，1 个 Normal 窗 + 1 个攻击窗，约 2 分钟）：
+    .venv/bin/python lab/auto_attack_victim8.py --only scan
+    .venv/bin/python lab/auto_attack_victim8.py --only bruteforce
+    .venv/bin/python lab/auto_attack_victim8.py --only dos
+
 只攻击、不启动抓包/monitor（给已经有 monitor 的场合用）：
     .venv/bin/python lab/auto_attack_victim8.py --mode attack-only
     .venv/bin/python lab/auto_attack_victim8.py --mode attack-only --kind scan
@@ -171,6 +176,9 @@ def print_state(expect_total: int | None = None) -> bool:
 
 
 def run_demo(args: argparse.Namespace) -> int:
+    if args.only and args.tail_normal:
+        print("ERROR: --only 不能和 --tail-normal 一起用。", flush=True)
+        return 2
     print("\n[1/3] 检查 VM SSH ...", flush=True)
     if not check_hosts(args):
         start_vms_if_requested(args)
@@ -191,6 +199,8 @@ def run_demo(args: argparse.Namespace) -> int:
 
     print("\n[3/3] 运行 live campaign（自动攻击 v8 一次）...", flush=True)
     cmd = [PY, str(CAMPAIGN)]
+    if args.only:
+        cmd += ["--only", args.only]
     if args.tail_normal:
         cmd.append("--tail-normal")
     if args.dry_run:
@@ -209,7 +219,8 @@ def run_demo(args: argparse.Namespace) -> int:
         return 0
 
     print("\n验证结果 ...", flush=True)
-    ok = print_state(expect_total=5 if args.tail_normal else 4)
+    expect = 2 if args.only else (5 if args.tail_normal else 4)
+    ok = print_state(expect_total=expect)
     return 0 if ok else 4
 
 
@@ -271,6 +282,8 @@ def main() -> int:
     ap.add_argument("--attacker", default="192.168.64.3")
     ap.add_argument("--normal", default="192.168.64.18")
     ap.add_argument("--tail-normal", action="store_true", help="demo 模式：末尾再加一个 Normal 窗口（5 分钟）")
+    ap.add_argument("--only", choices=["scan", "bruteforce", "dos"], default=None,
+                    help="demo 模式：只演示单个攻击（1 个 Normal 窗 + 1 个目标攻击窗，共 2 窗约 2 分钟）")
     ap.add_argument("--no-dashboard", action="store_true", help="demo 模式：不检查/不启动看板")
     ap.add_argument("--start-vms", action="store_true", help="SSH 不通时尝试用 utmctl 启动 3 台 VM")
     ap.add_argument("--dry-run", action="store_true", help="只打印计划，不启动抓包、不发攻击")
@@ -279,6 +292,9 @@ def main() -> int:
     print("=" * 78)
     print(f"victim8 auto attack | mode={args.mode} | python={PY}")
     print("=" * 78, flush=True)
+    if args.mode == "attack-only" and args.only:
+        print("ERROR: --only 仅用于 demo 模式；attack-only 请用 --kind。", flush=True)
+        return 2
     if args.mode == "demo":
         return run_demo(args)
     return run_attack_only(args)

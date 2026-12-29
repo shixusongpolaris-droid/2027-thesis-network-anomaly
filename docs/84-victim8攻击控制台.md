@@ -27,6 +27,11 @@ pkill -f 'lab/attack_console.py'
   - 确保检测看板 8765；
   - 启动抓包、monitor、normal8 背景；
   - 自动发起 Normal → Scan → BruteForce → DoS/DDoS（4 窗，约 4 分钟；勾选后 5 窗）。
+- **单个攻击演示**（含抓包 + monitor，约 2 分钟）：
+  - `Scan 演示`：自动 Normal 窗 + Scan 窗（2 窗），约 2 分钟；
+  - `BruteForce 演示`：自动 Normal 窗 + BruteForce 窗（2 窗），约 2 分钟；
+  - `DoS/DDoS 演示`：自动 Normal 窗 + DoS/DDoS 窗（2 窗），约 2 分钟；
+  - 调用 `auto_attack_victim8.py --mode demo --only scan|bruteforce|dos`，再走 `run_live_multiclass_campaign.py --only ...`；抓包、monitor、看板 8765 全部自动启动，结果会出现在状态表和 8765 看板。
 - **只发送攻击**（不启动抓包/monitor）：
   - 全部三种（Scan → BruteForce → DoS/DDoS，约 2–3 分钟）；
   - 单个 Scan / BruteForce / DoS/DDoS。
@@ -49,6 +54,7 @@ pkill -f 'lab/attack_console.py'
 - 页面 `GET /` HTTP 200；前端 JS 语法检查通过；headless Chrome 渲染截图正常；
 - 当前 campaign 运行期间 `POST /api/action {"action":"demo"}` 正确返回 409，不会重复启动；
 - 当前 live campaign `live_multiclass_20261229_1417`（由 VS Code 运行 `auto_attack_victim8.py` 发起）完整跑通：14:17 Normal 45、14:18 Scan 1,080、14:19 BruteForce 73、14:20 DoS/DDoS 3,044，四窗全部与计划一致；状态 `completed`。
+- 单演示已通过控制台 API 实际验证：`demo_scan` 启动 `live_multiclass_single_scan_20261229_1425`，14:25 Normal 45、14:26 Scan 1,080，2/2，状态 `completed`，exit 0。
 
 ## 6. 边界
 

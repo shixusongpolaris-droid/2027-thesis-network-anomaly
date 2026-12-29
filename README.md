@@ -212,7 +212,7 @@ CICIDS2017 清洗后标签：
 - **VM 二分类 GAT 稳定性实验（10-seed 压测）**：full budget 10 seeds 中 **9/10 完美**，仅 seed 2027 崩塌（AUROC 0.5288、窗口 1/0/2/33）；**3/5/9/10-seed 概率集成全部 AUROC 1.0、36 窗 3/0/0/33**，120 个 3-seed / 210 个 4-seed 组合全部通过。结论：单 seed GAT 仍有约 10% 崩塌风险，但部署用 ≥3-seed 集成即可稳住；这是系统级缓解，不是修好了坏 seed。详见 [docs/82](docs/82-VM二分类GAT稳定性实验.md)。
 - **各条线结果与模型对比总览**：[docs/83](docs/83-各条研究线结果与模型对比总览.md) 汇总 CICIDS 主模型、边级服务感知、VM 四分类、VM 二分类、normal-only 与复现/外部线的走向、最终最好模型和比较对象。
 - **victim8 一键自动演示脚本**：`lab/auto_attack_victim8.py`。在 VS Code 中打开并 Run（无参数）默认执行完整 live 演示：检查 3 台 VM SSH → 确保 Mac 看板 8765 → 启动抓包/monitor/normal 背景 → 自动攻击 v8 一次（Normal→Scan→BruteForce→DoS/DDoS，约 4 分钟）→ 打印四窗结果。支持 `--dry-run`（只预演）、`--tail-normal`（5 窗）、`--start-vms`（VM 未开则启动）、`--mode attack-only --kind scan|bruteforce|dos|all`（只攻击、不启动抓包/monitor）。
-- **victim8 攻击控制台（Web，8766）**：`http://127.0.0.1:8766/`；后端 `lab/attack_console.py`、页面 `lab/attack_console.html`。专门控制对 v8 的攻击：一键完整演示、只发全部/单个攻击（Scan/BruteForce/DoS）、停止当前任务；实时显示看板/VM/campaign 状态、四窗结果和日志。与检测看板 8765 独立并用链接互跳；只绑定 localhost。详见 [docs/84](docs/84-victim8攻击控制台.md)。
+- **victim8 攻击控制台（Web，8766）**：`http://127.0.0.1:8766/`；后端 `lab/attack_console.py`、页面 `lab/attack_console.html`。专门控制对 v8 的攻击：一键完整演示（Normal→Scan→Brute→DoS）；**单个攻击演示** Scan/BruteForce/DoS（各为 Normal+攻击 2 窗约 2 分钟，含抓包+monitor+看板联动）；只发全部/单个攻击（不启动抓包/monitor）；停止当前任务；实时显示看板/VM/campaign 状态、窗口结果和日志。与检测看板 8765 独立并互跳；只绑定 localhost。详见 [docs/84](docs/84-victim8攻击控制台.md)。
 
 ---
 

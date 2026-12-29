@@ -68,7 +68,16 @@ def wait_until(ts):
         time.sleep(d)
 
 
-def build_segments(tail_normal: bool):
+def build_segments(tail_normal: bool, only: str | None = None):
+    """Build contiguous 60s windows.
+
+    Default: Normal -> Scan -> BruteForce -> DoS/DDoS (+ optional tail Normal).
+    ``only``: single-attack demo = one leading Normal window + the selected
+    attack window (2 windows, ~2 minutes), with capture + monitor running.
+    """
+    if only:
+        label = {"scan": "Scan", "bruteforce": "BruteForce", "dos": "DoS/DDoS"}[only]
+        return [(0, 60, "Normal", None), (60, 120, label, only)]
     segs = [
         (0, 60, "Normal", None),
         (60, 120, "Scan", "scan"),
@@ -167,6 +176,8 @@ def main() -> None:
     ap.add_argument("--normal", default="192.168.64.18")
     ap.add_argument("--victim-iface", default="enp0s1")
     ap.add_argument("--tail-normal", action="store_true", help="append a 5th Normal window (5 min total)")
+    ap.add_argument("--only", choices=["scan", "bruteforce", "dos"], default=None,
+                    help="single-attack demo: one leading Normal window + this attack window (2 windows, ~2 min); starts capture+monitor")
     ap.add_argument("--attack-delay", type=float, default=2.0,
                     help="seconds after each minute boundary before starting an attack; avoids tcpdump rotation bleed into the previous window")
     ap.add_argument("--tag", default=None, help="campaign name (default live_multiclass_YYYYMMDD_HHMM)")
@@ -181,11 +192,18 @@ def main() -> None:
     ap.add_argument("--monitor-timeout", type=int, default=180)
     args = ap.parse_args()
 
-    segs = build_segments(args.tail_normal)
+    if args.tail_normal and args.only:
+        raise SystemExit("--tail-normal cannot be combined with --only")
+    segs = build_segments(args.tail_normal, args.only)
     n_windows = len(segs)
     now = time.time()
     t0_planned = (int(now // 60) + 1) * 60 + 2
-    campaign = args.tag or ("live_multiclass_" + datetime.datetime.fromtimestamp(t0_planned).strftime("%Y%m%d_%H%M"))
+    if args.tag:
+        campaign = args.tag
+    elif args.only:
+        campaign = "live_multiclass_single_" + args.only + "_" + datetime.datetime.fromtimestamp(t0_planned).strftime("%Y%m%d_%H%M")
+    else:
+        campaign = "live_multiclass_" + datetime.datetime.fromtimestamp(t0_planned).strftime("%Y%m%d_%H%M")
     schedule = {
         "t0": t0_planned,
         "t0_iso": datetime.datetime.fromtimestamp(t0_planned).isoformat(),

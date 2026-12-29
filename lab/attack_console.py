@@ -223,7 +223,8 @@ def stop_all() -> str:
 
 
 def start_action(action: str, tail_normal: bool = False, start_vms: bool = True) -> tuple[int, str]:
-    valid = {"demo", "attack_all", "attack_scan", "attack_bruteforce", "attack_dos"}
+    valid = {"demo", "demo_scan", "demo_bruteforce", "demo_dos",
+             "attack_all", "attack_scan", "attack_bruteforce", "attack_dos"}
     if action not in valid:
         return 400, f"未知动作 {action!r}"
     with _LOCK:
@@ -239,6 +240,12 @@ def start_action(action: str, tail_normal: bool = False, start_vms: bool = True)
             if start_vms:
                 cmd.append("--start-vms")
             label = "完整演示 Normal→Scan→Brute→DoS" + ("（5窗）" if tail_normal else "")
+        elif action in ("demo_scan", "demo_bruteforce", "demo_dos"):
+            kind = action.replace("demo_", "")
+            cmd = [PY, str(AUTO_ATTACK), "--mode", "demo", "--only", kind]
+            if start_vms:
+                cmd.append("--start-vms")
+            label = f"单个演示：Normal → {kind}"
         elif action in ("attack_all", "attack_scan", "attack_bruteforce", "attack_dos"):
             kind = action.replace("attack_", "")
             cmd = [PY, str(AUTO_ATTACK), "--mode", "attack-only", "--kind", kind]
@@ -254,7 +261,7 @@ def start_action(action: str, tail_normal: bool = False, start_vms: bool = True)
                          "started_at": time.strftime("%Y-%m-%d %H:%M:%S"), "log_file": logf})
             _VM_CACHE["t"] = 0.0
             msg = f"已启动：{label}（pid={proc.pid}，日志 /tmp/attack_console_job.log）"
-            if action != "demo":
+            if action in ("attack_all", "attack_scan", "attack_bruteforce", "attack_dos"):
                 mon = pgrep(PATTERNS["monitor"])
                 if not mon:
                     msg += "；注意：当前没有检测 monitor，仅发送攻击不会出现在检测看板。"

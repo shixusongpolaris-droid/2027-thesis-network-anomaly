@@ -64,6 +64,11 @@ h1{font-size:22px;margin:0;letter-spacing:.4px}
   cursor:pointer;font-size:13px;transition:background .12s,border-color .12s;text-align:left;line-height:1.35}
 .attack-btn small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 .attack-btn:hover:not(:disabled){background:#15283b;border-color:#3a5a75}
+.single-demo-btn{border:1px solid #2c506b;background:linear-gradient(180deg,#122a3d,#0f202f);color:#d9edfb;border-radius:11px;padding:11px 10px;
+  cursor:pointer;font-size:13px;transition:background .12s,border-color .12s;text-align:left;line-height:1.35}
+.single-demo-btn small{display:block;color:#9db6ca;font-size:11px;margin-top:3px}
+.single-demo-btn:hover:not(:disabled){background:#16344d;border-color:#3e7397}
+.single-demo-btn:last-child{grid-column:1/-1}
 .stop-btn{width:100%;margin-top:16px;padding:12px;border-radius:11px;border:1px solid rgba(248,113,113,.4);
   background:rgba(248,113,113,.08);color:#ffb4b4;font-size:13.5px;cursor:pointer;font-weight:600}
 .stop-btn:hover:not(:disabled){background:rgba(248,113,113,.15)}
@@ -137,6 +142,14 @@ pre.log{background:#080d13;border:1px solid #1e2d3e;border-radius:11px;padding:1
       <label class="opt"><input type="checkbox" id="chkTail"> 末尾多一个 Normal 窗（5 分钟）</label>
       <label class="opt"><input type="checkbox" id="chkStartVms" checked> VM 未启动时自动启动（--start-vms）</label>
     </div>
+
+    <div class="section-label">单个攻击演示 <span style="text-transform:none;letter-spacing:0">（含抓包 + monitor，约 2 分钟）</span></div>
+    <div class="attack-grid">
+      <button class="single-demo-btn" data-action="demo_scan">Scan 演示<small>Normal → Scan</small></button>
+      <button class="single-demo-btn" data-action="demo_bruteforce">BruteForce 演示<small>Normal → BruteForce</small></button>
+      <button class="single-demo-btn" data-action="demo_dos">DoS/DDoS 演示<small>Normal → DoS/DDoS</small></button>
+    </div>
+    <div class="note">每个单独演示都会自动启动抓包 + monitor：先跑 1 个 Normal 窗，再打对应攻击；结果会出现在右侧状态表和 8765 看板。</div>
 
     <div class="section-label">只发送攻击 <span style="text-transform:none;letter-spacing:0">（不启动抓包/monitor）</span></div>
     <div class="hint hidden" id="attackHint">⚠ 当前没有检测 monitor 在运行。这里的按钮只会向 v8 发攻击，不会出现在检测看板；要完整检测请用上面的“一键完整演示”。</div>
@@ -268,7 +281,7 @@ function render(s){
   $('attackHint').classList.toggle('hidden', monRunning || busy);
 
   // buttons disabled while busy
-  document.querySelectorAll('.demo-btn, .attack-btn').forEach(b => b.disabled = busy);
+  document.querySelectorAll('.demo-btn, .single-demo-btn, .attack-btn').forEach(b => b.disabled = busy);
   $('btnStop').disabled = false;
 
   // logs
@@ -297,7 +310,7 @@ async function refresh(){
 async function action(name){
   if(name === 'stop'){
     if(!confirm('确定停止当前攻击/演示并清理抓包与背景流量？')) return;
-  } else if(name !== 'demo'){
+  } else if(!(name === 'demo' || name.startsWith('demo_'))){
     const monRunning = !!(lastStatus && lastStatus.processes && lastStatus.processes.monitor && lastStatus.processes.monitor.length);
     if(!monRunning){
       if(!confirm('当前没有检测 monitor 在运行。只发送攻击不会出现在检测看板，继续？')) return;
@@ -320,7 +333,7 @@ async function action(name){
   }
 }
 
-document.querySelectorAll('.attack-btn').forEach(btn => {
+document.querySelectorAll('.attack-btn, .single-demo-btn').forEach(btn => {
   btn.addEventListener('click', () => action(btn.dataset.action));
 });
 $('btnDemo').addEventListener('click', () => action('demo'));
