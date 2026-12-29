@@ -1,0 +1,94 @@
+{
+  "method": "AutoGraphAD official checkpoint + official processed graphs (CPU inference)",
+  "protocol": {
+    "dataset": "RefinedDatasetsL2 unsw-nb15-heterogenous-no-anomalous-graphs-sage-0.2-masking (0% contamination, 20% masking)",
+    "val_file_id": 59656250,
+    "test_file_id": 59656235,
+    "checkpoint_file_id": 59647037,
+    "checkpoint_name": "epoch=14-step=2580.ckpt",
+    "model": "GraphVariationalAutoencoderHeterogenousMultipleDraws",
+    "version": "multi-draws",
+    "checkpoint_epoch": 7,
+    "checkpoint_global_step": 1776,
+    "n_params": 28503,
+    "score": "alpha * robust_z(structural NLL) + beta * robust_z(feature MSE) + gamma * robust_z(KL)",
+    "alpha": 0.5,
+    "beta": 0.1,
+    "gamma": 0.5,
+    "mse": true,
+    "percentile": 95.0,
+    "threshold": 7.115619659423828,
+    "threshold_source": "val node-level ELBO 95th percentile",
+    "evaluation_level": "connection (con) node-level, as in run_test_elbo()",
+    "training_performed": false,
+    "note": "Uses the authors' released 0%-contamination checkpoint; no retraining, no hyperparameter search (params from upstream README).",
+    "data_md5": {
+      "val": "c2b6d8f69ce46836e6e8a50c2ca06262",
+      "test": "65b75009718399b9210f05c59652f0fd"
+    },
+    "ckpt_md5": "6c82c804b637c63e58649143a75caa94"
+  },
+  "val_node_level": {
+    "n_nodes": 553162,
+    "anomaly_nodes": 18936,
+    "anomaly_rate": 0.034232286382651016,
+    "threshold": 7.115619659423828,
+    "confusion": {
+      "tn": 521849,
+      "fp": 12377,
+      "fn": 3654,
+      "tp": 15282
+    },
+    "ap": 0.5237114428129676,
+    "roc_auc": 0.9481333633416462,
+    "f1_macro@predict": 0.8204113784270356,
+    "accuracy@predict": 0.9710193397232637,
+    "precision@predict": 0.7727806070926901,
+    "recall@predict": 0.8919330615676688,
+    "fbeta_macro@predict": 0.8594928847299239,
+    "anomaly_precision": 0.5525145522253154,
+    "anomaly_recall": 0.8070342205323194
+  },
+  "test_node_level_official": {
+    "n_nodes": 274168,
+    "anomaly_nodes": 9374,
+    "anomaly_rate": 0.034190715181932244,
+    "threshold": 7.115619659423828,
+    "confusion": {
+      "tn": 261163,
+      "fp": 3631,
+      "fn": 3316,
+      "tp": 6058
+    },
+    "ap": 0.5147866360119766,
+    "roc_auc": 0.9402141674187976,
+    "f1_macro@predict": 0.8112256101464086,
+    "accuracy@predict": 0.9746615214029354,
+    "precision@predict": 0.8063536329438511,
+    "recall@predict": 0.8162715271203033,
+    "fbeta_macro@predict": 0.8142317313442268,
+    "anomaly_precision": 0.6252451233357416,
+    "anomaly_recall": 0.6462556005973971
+  },
+  "test_graph_level_auxiliary": {
+    "n_graphs": 33,
+    "n_anomalous_graphs": 19,
+    "mean_score": {
+      "roc_auc": 0.8759398496240601,
+      "ap": 0.8849956630916382,
+      "threshold": 7.115619659423828,
+      "recall_at_threshold": 0.0,
+      "false_positive_graphs": 0,
+      "n_normal_graphs": 14
+    },
+    "max_score": {
+      "roc_auc": 0.5939849624060151,
+      "ap": 0.740367589188899,
+      "threshold": 7.115619659423828,
+      "recall_at_threshold": 0.8947368421052632,
+      "false_positive_graphs": 12,
+      "n_normal_graphs": 14
+    },
+    "note": "Auxiliary: aggregates node ELBO to graph label; official paper metric is node-level in run_test_elbo()."
+  }
+}
