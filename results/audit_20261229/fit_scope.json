@@ -1,0 +1,123 @@
+{
+ "old_train_stats": {
+  "flow": {
+   "rows": 433932,
+   "dim": 76,
+   "mean_abs_max": 0.0005353391170501709,
+   "std_min": 0.0,
+   "std_max": 1.0035381317138672
+  },
+  "host": {
+   "rows": 37639,
+   "dim": 2,
+   "mean_abs_max": 0.0003252282622270286,
+   "std_min": 0.9999244213104248,
+   "std_max": 0.9999271631240845
+  },
+  "service": {
+   "rows": 64359,
+   "dim": 3,
+   "mean_abs_max": 0.0010059323394671082,
+   "std_min": 0.999998152256012,
+   "std_max": 1.0002104043960571
+  }
+ },
+ "old_val_stats": {
+  "flow": {
+   "rows": 192857,
+   "dim": 76,
+   "mean_abs_max": 0.7042814493179321,
+   "std_min": 0.0,
+   "std_max": 1.811457872390747
+  },
+  "host": {
+   "rows": 7787,
+   "dim": 2,
+   "mean_abs_max": 0.08740172535181046,
+   "std_min": 1.0434234142303467,
+   "std_max": 2.1179487705230713
+  },
+  "service": {
+   "rows": 18718,
+   "dim": 3,
+   "mean_abs_max": 0.06598059833049774,
+   "std_min": 0.7956374883651733,
+   "std_max": 0.986399233341217
+  }
+ },
+ "old_test_stats": {
+  "flow": {
+   "rows": 104385,
+   "dim": 76,
+   "mean_abs_max": 0.5912384986877441,
+   "std_min": 0.0,
+   "std_max": 4.871684551239014
+  },
+  "host": {
+   "rows": 8583,
+   "dim": 2,
+   "mean_abs_max": 0.012744700536131859,
+   "std_min": 0.851056694984436,
+   "std_max": 1.0262622833251953
+  },
+  "service": {
+   "rows": 17630,
+   "dim": 3,
+   "mean_abs_max": 0.15033921599388123,
+   "std_min": 0.8787450194358826,
+   "std_max": 1.1320370435714722
+  }
+ },
+ "activity_new_train_stats": {
+  "flow": {
+   "rows": 185385,
+   "dim": 76,
+   "mean_abs_max": 0.49308526515960693,
+   "std_min": 0.0,
+   "std_max": 1.527010202407837
+  },
+  "host": {
+   "rows": 24105,
+   "dim": 2,
+   "mean_abs_max": 0.02534136362373829,
+   "std_min": 0.42627182602882385,
+   "std_max": 0.9882312417030334
+  },
+  "service": {
+   "rows": 30242,
+   "dim": 3,
+   "mean_abs_max": 0.13727310299873352,
+   "std_min": 1.1653679609298706,
+   "std_max": 1.1837931871414185
+  }
+ },
+ "graph_count": 307,
+ "profile_window_attributes": [
+  "y",
+  "x",
+  "host_ips",
+  "window",
+  "service_keys",
+  "edge_index",
+  "y7"
+ ],
+ "scaler_6class_sha256": "f962b7da077dae7465538ad35846b3bbd7e1601f5cb54596ba60ca6701c29d7b",
+ "scaler_7class_sha256": "f962b7da077dae7465538ad35846b3bbd7e1601f5cb54596ba60ca6701c29d7b",
+ "evidence": {
+  "build7_fit_scope": "scripts/_build_7class.py lines 131-143: flow mean/std over train windows; host/service over all-normal train windows; all graphs standardized in-place; scaler_7class.npz saved",
+  "build6": "scripts/_build_6class.py copies scaler_7class.npz to scaler_6class.npz and loads/re-saves already standardized graphs; only label taxonomy changes",
+  "activity_holdout": "scripts/_eval_activity_holdout.py lines 56-83 loads six_window_graphs (already standardized) and refits only 23 temporal features on new activity train; lines 111-130 feed old node features + new temporal features",
+  "old_split_counts": {
+   "train": 212,
+   "val": 43,
+   "test": 52
+  },
+  "activity_split_counts": {
+   "train": 136,
+   "val": 43,
+   "test": 105
+  },
+  "activity_new_train_windows_used_for_node_scaler": false,
+  "note": "No evidence that test labels entered training; issue is old training distribution scaling reused for new split."
+ }
+}
