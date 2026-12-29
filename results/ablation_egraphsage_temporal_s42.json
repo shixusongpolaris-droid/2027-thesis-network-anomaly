@@ -1,0 +1,317 @@
+{
+ "config": {
+  "use_temporal": true,
+  "seeds": [
+   42
+  ],
+  "epochs": 120,
+  "patience": 20,
+  "hidden": 128,
+  "dropout": 0.2,
+  "lr": 0.001,
+  "edge_residual": false,
+  "class_weight": "none",
+  "service_rel": false,
+  "out": "results/ablation_egraphsage_temporal_s42.json"
+ },
+ "data": {
+  "dataset": "CICIDS2017 six-class windows; host:port nodes",
+  "feature_dim": 99,
+  "temporal_cols": [
+   "ss_prev15_count",
+   "ss_prev15_windows",
+   "ss_prev60_count",
+   "ss_prev60_windows",
+   "ss_last_gap",
+   "ss_streak",
+   "ss_gap_cv",
+   "ds_prev15_count",
+   "ds_prev15_windows",
+   "ds_prev60_count",
+   "ds_prev60_windows",
+   "ds_last_gap",
+   "ds_streak",
+   "ds_prev15_extra_sum",
+   "ds_gap_cv",
+   "sd_prev15_count",
+   "sd_prev15_windows",
+   "sd_prev60_count",
+   "sd_prev60_windows",
+   "sd_last_gap",
+   "sd_streak",
+   "sh_prev15_windows",
+   "sh_prev60_windows"
+  ],
+  "train": {
+   "windows": 212,
+   "nodes": 348234,
+   "original_flows": 433932
+  },
+  "val": {
+   "windows": 43,
+   "nodes": 142255,
+   "original_flows": 192857
+  },
+  "test": {
+   "windows": 52,
+   "nodes": 80852,
+   "original_flows": 104385
+  }
+ },
+ "runs": [
+  {
+   "seed": 42,
+   "best_epoch": 55,
+   "val": {
+    "accuracy": 0.9616114530455208,
+    "macro_f1": 0.6302201679313547,
+    "weighted_f1": 0.960320470085907,
+    "per_class": {
+     "Normal": {
+      "precision": 0.9466498288768096,
+      "recall": 0.9236593510598403,
+      "f1": 0.9350132865742331,
+      "support": 111998
+     },
+     "Scan": {
+      "precision": 0.9745191785287406,
+      "recall": 0.9935194416749751,
+      "f1": 0.983927591881514,
+      "support": 18054
+     },
+     "DoS/DDoS": {
+      "precision": 0.9702406880875633,
+      "recall": 0.9799812811980033,
+      "f1": 0.9750866594234909,
+      "support": 250016
+     },
+     "BruteForce": {
+      "precision": 0.8195857558139535,
+      "recall": 0.9671955403087479,
+      "f1": 0.8872934697088907,
+      "support": 4664
+     },
+     "WebAttack": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 542
+     },
+     "Botnet": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 440
+     }
+    }
+   },
+   "test": {
+    "accuracy": 0.9532020884226661,
+    "macro_f1": 0.6347626364012691,
+    "weighted_f1": 0.9507538641971566,
+    "per_class": {
+     "Normal": {
+      "precision": 0.9609430635152091,
+      "recall": 0.9579220471908593,
+      "f1": 0.9594301772443331,
+      "support": 118328
+     },
+     "Scan": {
+      "precision": 0.9893482578082686,
+      "recall": 0.9933834859059186,
+      "f1": 0.9913617656370133,
+      "support": 22066
+     },
+     "DoS/DDoS": {
+      "precision": 0.9346684071444491,
+      "recall": 0.94422823325078,
+      "f1": 0.939424,
+      "support": 62182
+     },
+     "BruteForce": {
+      "precision": 0.8590753424657535,
+      "recall": 0.9864333464412112,
+      "f1": 0.9183598755262676,
+      "support": 5086
+     },
+     "WebAttack": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 632
+     },
+     "Botnet": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 476
+     }
+    }
+   },
+   "curve": [
+    {
+     "epoch": 1,
+     "loss": 1.8534284830093384,
+     "val_macro_f1": 0.2498162157269419,
+     "val_acc": 0.6936227360168415
+    },
+    {
+     "epoch": 5,
+     "loss": 1.0748012065887451,
+     "val_macro_f1": 0.2580861758563342,
+     "val_acc": 0.7677009390377326
+    },
+    {
+     "epoch": 10,
+     "loss": 0.6484978199005127,
+     "val_macro_f1": 0.281423508401255,
+     "val_acc": 0.8451054408188451
+    },
+    {
+     "epoch": 15,
+     "loss": 0.46096253395080566,
+     "val_macro_f1": 0.2778267713010691,
+     "val_acc": 0.8327024686684953
+    },
+    {
+     "epoch": 20,
+     "loss": 0.3882843255996704,
+     "val_macro_f1": 0.27180420737021666,
+     "val_acc": 0.8127550464852196
+    },
+    {
+     "epoch": 25,
+     "loss": 0.3268177807331085,
+     "val_macro_f1": 0.2870626094541353,
+     "val_acc": 0.8579647096034886
+    },
+    {
+     "epoch": 30,
+     "loss": 0.26828840374946594,
+     "val_macro_f1": 0.30398756777983954,
+     "val_acc": 0.9061662267897976
+    },
+    {
+     "epoch": 35,
+     "loss": 0.23370540142059326,
+     "val_macro_f1": 0.31238533968977755,
+     "val_acc": 0.9067288197991258
+    },
+    {
+     "epoch": 40,
+     "loss": 0.194787859916687,
+     "val_macro_f1": 0.48135268477107856,
+     "val_acc": 0.952511446304775
+    },
+    {
+     "epoch": 45,
+     "loss": 0.16693894565105438,
+     "val_macro_f1": 0.48168279276576303,
+     "val_acc": 0.9523688536065582
+    },
+    {
+     "epoch": 50,
+     "loss": 0.1426112949848175,
+     "val_macro_f1": 0.5601806865576907,
+     "val_acc": 0.9553140409733637
+    },
+    {
+     "epoch": 55,
+     "loss": 0.12345169484615326,
+     "val_macro_f1": 0.6302201679313547,
+     "val_acc": 0.9616114530455208
+    },
+    {
+     "epoch": 60,
+     "loss": 0.11215406656265259,
+     "val_macro_f1": 0.6235392186581596,
+     "val_acc": 0.9609970081459319
+    },
+    {
+     "epoch": 65,
+     "loss": 0.10215049237012863,
+     "val_macro_f1": 0.620126729039263,
+     "val_acc": 0.9604810818378384
+    },
+    {
+     "epoch": 70,
+     "loss": 0.09465094655752182,
+     "val_macro_f1": 0.5427611151078243,
+     "val_acc": 0.9275629093058587
+    },
+    {
+     "epoch": 75,
+     "loss": 0.09068708121776581,
+     "val_macro_f1": 0.5341393478772202,
+     "val_acc": 0.9171899386592138
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "macro_f1": {
+   "mean": 0.6347626364012691,
+   "std": 0.0,
+   "values": [
+    0.6347626364012691
+   ]
+  },
+  "accuracy": {
+   "mean": 0.9532020884226661,
+   "std": 0.0,
+   "values": [
+    0.9532020884226661
+   ]
+  },
+  "weighted_f1": {
+   "mean": 0.9507538641971566,
+   "std": 0.0,
+   "values": [
+    0.9507538641971566
+   ]
+  },
+  "recall_Normal": {
+   "mean": 0.9579220471908593,
+   "std": 0.0,
+   "values": [
+    0.9579220471908593
+   ]
+  },
+  "recall_Scan": {
+   "mean": 0.9933834859059186,
+   "std": 0.0,
+   "values": [
+    0.9933834859059186
+   ]
+  },
+  "recall_DoS/DDoS": {
+   "mean": 0.94422823325078,
+   "std": 0.0,
+   "values": [
+    0.94422823325078
+   ]
+  },
+  "recall_BruteForce": {
+   "mean": 0.9864333464412112,
+   "std": 0.0,
+   "values": [
+    0.9864333464412112
+   ]
+  },
+  "recall_WebAttack": {
+   "mean": 0.0,
+   "std": 0.0,
+   "values": [
+    0.0
+   ]
+  },
+  "recall_Botnet": {
+   "mean": 0.0,
+   "std": 0.0,
+   "values": [
+    0.0
+   ]
+  }
+ },
+ "runtime_seconds": 160.6425940990448
+}
