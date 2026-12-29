@@ -19,7 +19,7 @@
   - 8766 攻击控制台：`http://127.0.0.1:8766/`（pid 93311）
   - 常驻监听：`lab/victim8_realtime_service.py`（pid 93314）
   - 3 台 UTM VM 均 `started`：`lab-victim8`、`lab-attacker`、`lab-normal8`
-  - 迁移后新历史：7 个窗口（16:25–16:31，全部 Normal），0 告警；历史从 16:25 重新累积。
+  - 迁移后新历史：11 个窗口（16:25–16:35），其中 16:34 窗为 **Scan 1080**（attacker 1024，1 条 Scan 告警）；历史从 16:25 重新累积。
 - **当前没有未提交的代码改动**（写本文件后会再提交一次）。
 - **两个用户提出但尚未完成的任务**：① 用 domcraft 美化前端布局；② 优化模型并缩短检测窗口、解决 BruteForce 漏检。
 - **最严重的未修 bug**：`tcpdump -G 60` 实际 60–66 秒轮转，窗口持续漂移；它会导致顺序攻击被切窗、BruteForce 漏检。详见 §6.1。
@@ -216,6 +216,7 @@ kill "$(cat /tmp/attack_console.pid)" 2>/dev/null || true
 - 整个项目迁移到 `/Users/polaris/项目/2027-thesis-network-anomaly`；旧路径已移除。
 - 迁移前归档运行证据到 `results/realtime_archive_20261229/`（见 §6.2）。
 - 迁移后修 `.venv`，重启三服务，16:25 首个新窗口正常。
+- 迁移后于 16:35:02 通过 8766 发了一次只 Scan 攻击，16:34 窗（因漂移标签为 16:34）自动检出 **Scan 1080**（attacker `.3` 1024，告警 1 条），并在迁移后的最近回放中可点击显示“回放告警 · Scan”；说明迁移后 8766→常驻检测→告警→回放链路正常。
 
 ---
 
@@ -421,7 +422,7 @@ git push origin main
 - 旧路径：不存在
 - Git：clean at `3dc6eb1`（写本文件后追加提交）；remote `origin` 正常
 - 8765/8766/拓扑：HTTP 200；`realtime.running=true`、`dashboard_ok=true`
-- 常驻状态：`status=running`，`updated=16:32:36`，7 窗（16:25–16:31 全部 Normal），0 告警；远程抓包文件持续产生
+- 常驻状态：`status=running`，`updated=16:36:00` 左右，11 窗（16:25–16:35；16:34 窗 Scan 1080、1 条告警，其余 Normal）；远程抓包文件持续产生
 - VMs：lab-victim8 / lab-attacker / lab-normal8 均 started
 - 磁盘：926Gi 总，607Gi 可用
 - 迁移前漏检证据：`results/realtime_archive_20261229/` 已归档
@@ -438,4 +439,5 @@ git push origin main
 | 2026-12-29 15:10 | 混合攻击实测 | docs/85 §7、`7d5424b` / `f5377bb` |
 | 2026-12-29 15:17 | 8765 看板三标签改造 | `eda432f`、docs/86 |
 | 2026-12-29 16:23 | 整体迁移到 `~/项目` + venv 修复 + 归档 | `3dc6eb1`、docs/87 |
-| 2026-12-29 16:33 | 本交接文档创建 | 待提交 |
+| 2026-12-29 16:33 | 本交接文档创建 | `4d93e29` |
+| 2026-12-29 16:36 | 迁移后 Scan 只攻击验证：16:34 窗 Scan 1080，告警 1 条，回放可点；更新快照 | 待提交 |
