@@ -150,6 +150,13 @@ def _eval(model, graph, x):
     return {"accuracy": acc, "macro_f1": macro, "weighted_f1": weighted, "per_class": per}
 
 
+@torch.no_grad()
+def _probs(model, graph, x):
+    model.eval()
+    logits = model(x, graph["edge_index"], graph["edge_attr"])
+    return torch.softmax(logits, dim=1).numpy()
+
+
 class EGraphSAGEWithResidual(nn.Module):
     """E-GraphSAGE plus a residual connection from the edge's own features.
 
@@ -188,6 +195,7 @@ def main():
     ap.add_argument("--edge-residual", action="store_true")
     ap.add_argument("--class-weight", default="none", choices=["none", "balanced"])
     ap.add_argument("--service-rel", action="store_true")
+    ap.add_argument("--save-probs", default="", help="optional .npz path for val/test probabilities (original flow edges only)")
     ap.add_argument("--out", default=str(REPO / "results/repro_egraphsage_cicids_hostport.json"))
     args = ap.parse_args()
     t0 = time.time()
@@ -268,6 +276,19 @@ def main():
                     break
         model.load_state_dict(best["state"])
         test_m = _eval(model, te, x_te)
+        if args.save_probs:
+            nva = int(va["n_original_edges"])
+            nte = int(te["n_original_edges"])
+            np.savez(
+                args.save_probs,
+                val_probs=_probs(model, va, x_va)[:nva],
+                val_y=va["edge_y"].numpy()[:nva],
+                test_probs=_probs(model, te, x_te)[:nte],
+                test_y=te["edge_y"].numpy()[:nte],
+                best_epoch=best["epoch"],
+                seed=seed,
+            )
+            _log(f"saved probabilities to {args.save_probs} (val={nva}, test={nte})")
         run = {"seed": seed, "best_epoch": best["epoch"], "val": best["val_metrics"], "test": test_m, "curve": curve}
         out["runs"].append(run)
         _log(f"seed {seed} TEST macroF1={test_m['macro_f1']:.4f} acc={test_m['accuracy']:.4f} weightedF1={test_m['weighted_f1']:.4f}")
