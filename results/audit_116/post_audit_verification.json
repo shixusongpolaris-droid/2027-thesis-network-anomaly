@@ -1,0 +1,583 @@
+{
+  "addendum_id": "audit_116_post_audit_addendum",
+  "created_at": "2026-12-30T17:08:04+0800",
+  "reason": "After audit_116 PASS (22/0/0/0, 70.6 s), lead added audit PASS status to docs/116 (§0 bullet, §7 pending->PASS details) with no numeric/table/run change. Original 5 PASS artifacts preserved byte-identical; this addendum binds final docs/116 80ad2d75 and confirms all technical/numeric/table results unchanged.",
+  "hash_bindings": {
+    "docs_116": {
+      "sha256": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+      "bytes": 24558,
+      "lines": 178,
+      "previous_addendum_sha256": "62c49407ad13498ccc57ee00497e3af6d0027d20cf4ddf5f4f2b1aed11fe853f",
+      "original_pass_sha256": "dafe254fae0b629b2a26cbbba376acccd0c2dc59d49a30430451435e4a944527"
+    },
+    "m4a_checksums": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+    "m3_checksums": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+    "m3_train": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+  },
+  "original_pass_artifact_hashes": {
+    "verify.py": "3ca769f1bcb6b35468a128d24d780a9f1e6e9dca943bb8e2ea2533e49672df4e",
+    "check.txt": "0501db95aa7fb18343040da1bf618ce1edb288ffa3046c08e74b03ec2ffddbfe",
+    "report.md": "ebbee9df9a7d82bc9fdfaad7e043b2de102ca92d7f24146b36173527e82878e4",
+    "manifest.json": "0a851853ac1203b96047fb3071b55f111932a56e2fef41fd3243ceadd4831e33",
+    "checksums.txt": "b0dd1f237a782416d97d5e228b62725bf62926b7aebea1f50b5191f682d9e582"
+  },
+  "original_pass_artifacts_preserved": true,
+  "checks": {
+    "summary": {
+      "PASS": 24,
+      "FAIL": 0,
+      "INFO": 0,
+      "WARN": 0
+    },
+    "failed": [],
+    "warnings": [],
+    "replaced": [
+      [
+        "docs116_hash_links",
+        "FAIL"
+      ],
+      [
+        "docs116_content_claims",
+        "PASS"
+      ]
+    ],
+    "results": [
+      {
+        "id": "m3_run_untouched",
+        "status": "PASS",
+        "detail": "M3 run dir unchanged: 450 files, 449/449 checksums OK, checksums SHA 8863527d…, m3_train.py 52af8e41…",
+        "expected": {
+          "files": 450,
+          "hashes": 449
+        },
+        "actual": {
+          "files": 450,
+          "hashes": 449
+        }
+      },
+      {
+        "id": "m3_ranking_unchanged",
+        "status": "PASS",
+        "detail": "M3 ranking/champion unchanged: winner C4-zero-service-attrs, 15 M3 candidates, M4A not in M3 registry/manifest, 0 failures",
+        "expected": {
+          "winner": "C4-zero-service-attrs",
+          "m3_candidates": 15
+        },
+        "actual": {
+          "winner": "C4-zero-service-attrs",
+          "m3_candidates": 15,
+          "m3_ids": [
+            "C0-GAT",
+            "C0-XGB99",
+            "C0-MLP99"
+          ]
+        }
+      },
+      {
+        "id": "m4a_checksums_60",
+        "status": "PASS",
+        "detail": "M4-A run dir: 61 files incl checksums, 60/60 checksums verify and cover every file except checksums.txt; helper hash acae615a…; checksums_info counts match",
+        "expected": {
+          "files_hashed": 60,
+          "bad": []
+        },
+        "actual": {
+          "files": 60,
+          "n_ck": 60,
+          "bad": [],
+          "helper": "acae615a595ab0817771b55eb39617f55eb7ab827bc98fd6a1c49c008cdd2a6f"
+        }
+      },
+      {
+        "id": "m4a_manifest_6tasks",
+        "status": "PASS",
+        "detail": "run_manifest: candidate M4A-zero-service-attrs-shuffle, 6/6 tasks ok, 0 failures, all_six_complete, status complete_technical_verified, frozen unchanged after training",
+        "expected": {
+          "tasks": 6,
+          "failures": 0,
+          "grid": [
+            [
+              "fold_a",
+              42
+            ],
+            [
+              "fold_a",
+              2027
+            ],
+            [
+              "fold_a",
+              3407
+            ],
+            [
+              "fold_b",
+              42
+            ],
+            [
+              "fold_b",
+              2027
+            ],
+            [
+              "fold_b",
+              3407
+            ]
+          ]
+        },
+        "actual": {
+          "tasks": 6,
+          "failures": [],
+          "status": "complete_technical_verified"
+        }
+      },
+      {
+        "id": "m4a_task_artifacts",
+        "status": "PASS",
+        "detail": "6 tasks: order trace, result JSON, per-run parquet, epoch log and checkpoint exist and match run_manifest hashes",
+        "expected": {
+          "bad": []
+        },
+        "actual": {
+          "bad": []
+        }
+      },
+      {
+        "id": "m4a_config_entry",
+        "status": "PASS",
+        "detail": "configs/p2/m4a_protocol.yaml = config_snapshot = config_sha256 3af05e9f…; candidate M4A = C4 zero_attrs + C1 shuffle (gat/full99/ce/pooled, parent C0-GAT, 2 folds x 3 seeds = 6); frozen M3 refs bound (protocol/folds/prepared/449/manifest/7 code), docs_115 5bdea8f0…; M3 ranking unchanged, M4-B not started",
+        "expected": {
+          "config_sha": "3af05e9f…",
+          "runs": 6
+        },
+        "actual": {
+          "config_sha": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+          "snapshot_sha": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+          "input_audit_sha": "6589e6a1aa071a460f8f38a8a4ebdc2820181ff733cfea8f0ae6a5aa08e3601e"
+        }
+      },
+      {
+        "id": "frozen_baseline_91",
+        "status": "PASS",
+        "detail": "frozen_baseline 91/91 checks before and after training; frozen path+hash snapshot identical; hashes match run_manifest",
+        "expected": {
+          "checks": 91,
+          "failed": 0,
+          "same": true
+        },
+        "actual": {
+          "before": [
+            91,
+            0
+          ],
+          "after": [
+            91,
+            0
+          ]
+        }
+      },
+      {
+        "id": "pilot_then_rest_and_resume",
+        "status": "PASS",
+        "detail": "seed 42 pilot two folds completed and pilot_verification all_passed before 2027/3407 results (file mtimes), then remaining four via --resume --seeds 2027 3407; resume --seeds 42 log shows SKIP verified complete (no retrain); last_invocation resume=True",
+        "expected": {
+          "pilot": [
+            42
+          ],
+          "pilot_before_rest": true,
+          "skip_log": true
+        },
+        "actual": {
+          "pilot_all_passed": true,
+          "pilot_before_rest": true,
+          "resume_log": true,
+          "last": [
+            2027,
+            3407
+          ]
+        }
+      },
+      {
+        "id": "no_extra_training",
+        "status": "PASS",
+        "detail": "only M4-A training dir m4a_20261230_1640 exists beside m4_preflight; no M4-B/VM/long/full-retrain/M5 run directory; 6 runs only",
+        "expected": {
+          "m4_dirs": [
+            "m4_preflight_20261230_1608",
+            "m4a_20261230_1640"
+          ]
+        },
+        "actual": {
+          "m4_dirs": [
+            "m4_preflight_20261230_1608",
+            "m4a_20261230_1640"
+          ]
+        }
+      },
+      {
+        "id": "input_equivalence",
+        "status": "PASS",
+        "detail": "independent prepared-cache check: both folds cover the same 301 target windows (142 fit+159 val each); every graph has 99-dim float32 flow_x=[flow76(76),temporal(23)] finite, labels/mask/keys/4-relation edges/service_x([S,3]); M4A zero_attrs = zero service_x with service keys/edges/history unchanged (C4 semantics); val supervised keys = 704,192 OOF keys exactly; supports match; input_audit all_ok with 2,408 digests",
+        "expected": {
+          "windows": 301,
+          "views": 2408,
+          "flow_dim": 99,
+          "oof_keys": 704192
+        },
+        "actual": {
+          "bad": [],
+          "val_keys": 704192,
+          "oof_match": true,
+          "input_audit_ok": true
+        }
+      },
+      {
+        "id": "order_traces_77",
+        "status": "PASS",
+        "detail": "6 actual order traces replayed: 77 epochs (10+15+20+10+15+7) all match independent M3 formula RandomState(seed*100000+epoch).permutation(n_train), complete permutations/same graph set; first two epochs match C1-shuffle preflight plans 12/12; technical_verification all 6 tasks passed; no order mismatch",
+        "expected": {
+          "epochs": 77,
+          "first2_c1_match": 12,
+          "mismatches": []
+        },
+        "actual": {
+          "epochs": 77,
+          "mismatches": [],
+          "first2": 12
+        }
+      },
+      {
+        "id": "oof_6run_3merged",
+        "status": "PASS",
+        "detail": "6 per-run prediction files: exact fold keys (227,699/476,493), y/fold/activity/batch match OOF manifest, probs finite/5 cols/sum≤1e-5 (max dev 1.93e-07), argmax=pred; 3 merged OOF files each 704,192 rows with exact OOF keys and equal concat of fold predictions",
+        "expected": {
+          "per_run_bad": [],
+          "oof_bad": [],
+          "max_sum_dev": "<=1e-5"
+        },
+        "actual": {
+          "per_run_bad": [],
+          "oof_bad": [],
+          "max_sum_dev": 1.9312574295327067e-07
+        }
+      },
+      {
+        "id": "checkpoint_replay_6",
+        "status": "PASS",
+        "detail": "independent replay: 6 checkpoints loaded (torch.load weights_only=True) into fresh M4A GAT, re-inferred on frozen val views; 6/6 max probability abs diff 0.0, class flips 0, y mismatch 0; total rows 2,112,576; matches technical_verification 6/6 summary (0.0/0)",
+        "expected": {
+          "tasks": 6,
+          "rows": 2112576,
+          "max_diff": 0.0,
+          "flips": 0
+        },
+        "actual": {
+          "tasks": [
+            {
+              "fold": "fold_a",
+              "seed": 42,
+              "n": 227699,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            },
+            {
+              "fold": "fold_b",
+              "seed": 42,
+              "n": 476493,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            },
+            {
+              "fold": "fold_a",
+              "seed": 2027,
+              "n": 227699,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            },
+            {
+              "fold": "fold_b",
+              "seed": 2027,
+              "n": 476493,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            },
+            {
+              "fold": "fold_a",
+              "seed": 3407,
+              "n": 227699,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            },
+            {
+              "fold": "fold_b",
+              "seed": 3407,
+              "n": 476493,
+              "max_diff": 0.0,
+              "flips": 0,
+              "y_mismatch": 0
+            }
+          ],
+          "bad": [],
+          "tv_ok": true
+        }
+      },
+      {
+        "id": "main_table_180",
+        "status": "PASS",
+        "detail": "main 704,192 table independently recomputed from 12 OOF parquet files (C0/C1/C4/M4A x 3 seeds): all 48 rows (per-seed fold/OOF + means) match accuracy, Macro-F1, worst-class recall, per-class precision/recall/F1/support, FTP/SSH, normal-FP count/rate, zero flags; 120-row per-fold class CSV matches; M4A mean F1 0.752639, per-seed 0.892902/0.789666/0.575348, seed3407 fold_b DoS 0.001184 & normal FP 37,760 (22.775%); only M4A zero-recall is seed2027 fold_a DoS",
+        "expected": {
+          "main_rows": 48,
+          "class_rows": 120,
+          "mismatches": [],
+          "claims": true
+        },
+        "actual": {
+          "mismatches": [],
+          "pf_bad": [],
+          "n_mismatch": 0,
+          "claims": {
+            "M4A_mean_macro": true,
+            "M4A_acc": true,
+            "seed_vals": true,
+            "C4_mean": true,
+            "C1_mean": true,
+            "C0_mean": true,
+            "seed3407_foldb_DoS": true,
+            "seed3407_foldb_normalFP": true,
+            "m4a_zero_only_2027_a_DoS": true
+          },
+          "m4a_mean": 0.7526388804143599,
+          "m4a_zero": [
+            [
+              2027,
+              "fold_a",
+              "DoS/DDoS"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "group_equal_148278",
+        "status": "PASS",
+        "detail": "groups independently rebuilt from raw keys: 148,278 (fold_a 67,696 / fold_b 80,582), largest 17,868, mixed truth 0; group-equal (each group weight 1) recomputed for 4 configs x 3 seeds x scopes: all 48 CSV rows match macro-F1/accuracy/recalls/zero flags/multi-pred groups; OOF means M4A 0.68532, C4 0.68884, C1 0.70822, C0 0.66633 (C0/C1/C4 match 115)",
+        "expected": {
+          "groups": 148278,
+          "means": {
+            "M4A-zero-service-attrs-shuffle": 0.68532,
+            "C4-zero-service-attrs": 0.68884,
+            "C1-shuffle": 0.70822,
+            "C0-GAT": 0.66633
+          },
+          "mismatches": []
+        },
+        "actual": {
+          "groups": {
+            "n_groups": 148278,
+            "fold": {
+              "fold_a": 67696,
+              "fold_b": 80582
+            },
+            "largest": 17868,
+            "mixed": 0
+          },
+          "computed_means": {
+            "C0-GAT": 0.66633,
+            "C1-shuffle": 0.70822,
+            "C4-zero-service-attrs": 0.68884,
+            "M4A-zero-service-attrs-shuffle": 0.68532
+          },
+          "mismatches": [],
+          "n_mismatch": 0
+        }
+      },
+      {
+        "id": "extended_original_match",
+        "status": "PASS",
+        "detail": "extended_predictions.parquet: 1,820,455 rows, old/original 704,192 + additional 1,116,263; original rows match OOF manifest keys/y/fold/avail_window; M4A original predictions equal saved OOF for all 3 seeds: matched 704,192 per seed, flips 0",
+        "expected": {
+          "extended": 1820455,
+          "old": 704192,
+          "flips": 0
+        },
+        "actual": {
+          "old": 704192,
+          "flips": 0,
+          "bad": []
+        }
+      },
+      {
+        "id": "extended_1820455",
+        "status": "PASS",
+        "detail": "extended 1,820,455 (old 704,192 + additional 1,116,263): M4A metrics recomputed for original/additional/all_valid x 3 seeds; matches extended_coverage.json rows/means and m4a_extended_table.csv; C0/C1/C4 rows match 114B comparisons/coverage; all_valid M4A 0.768691 vs C4 0.745171 / C1 0.739161 / C0 0.638153; supports/by_fold match; extended is same-source diagnostic only",
+        "expected": {
+          "M4A_all_valid": 0.768691,
+          "M4A_original": 0.752639,
+          "M4A_additional": 0.470852,
+          "mismatches": []
+        },
+        "actual": {
+          "means": {
+            "original": 0.7526388804143599,
+            "all_valid": 0.7686910107817965,
+            "additional": 0.4708519460267337
+          },
+          "mismatches": [],
+          "ref_ok": true,
+          "claims": {
+            "M4A_all_valid": true,
+            "M4A_original": true,
+            "M4A_additional": true,
+            "C4_all_valid": true,
+            "C1_all_valid": true,
+            "C0_all_valid": true,
+            "supports": true,
+            "by_fold": true
+          }
+        }
+      },
+      {
+        "id": "interaction_2x2",
+        "status": "PASS",
+        "detail": "2x2 interaction M4A-C4-C1+C0 independently recomputed per seed x fold (6 cells) and summarized: all 42 per-cell rows and 22 summary rows match m4a_interaction_cells/summary.csv; all-6 cell mean macro -0.09907, accuracy -0.08395, DoS -0.20815, BF -0.17422, normal-FP rate +0.02719, FTP +0.14310, SSH -0.49155; fold_a/b summaries match; equal-weight 6-cell mean (not pooled OOF)",
+        "expected": {
+          "cells": 42,
+          "summary": 22,
+          "claims": true,
+          "mismatches": []
+        },
+        "actual": {
+          "cbad": [],
+          "sbad": [],
+          "claims": {
+            "all6_macro": true,
+            "all6_acc": true,
+            "all6_dos": true,
+            "all6_bf": true,
+            "all6_fpr": true,
+            "all6_ftp": true,
+            "all6_ssh": true
+          },
+          "n_rows": [
+            42,
+            22
+          ]
+        }
+      },
+      {
+        "id": "docs116_exists",
+        "status": "PASS",
+        "detail": "docs/116-M4A实验报告.md exists",
+        "expected": {
+          "n": 1
+        },
+        "actual": {
+          "files": [
+            "116-M4A实验报告.md"
+          ]
+        }
+      },
+      {
+        "id": "docs116_tables_spotcheck",
+        "status": "PASS",
+        "detail": "docs/116 table spot-checks match independent recomputation: M4A mean row, seed3407 row, extended all_valid row, interaction all_6 Macro-F1 row, group-equal M4A row, M4A seed3407 fold_b per-class row",
+        "expected": {
+          "all": true
+        },
+        "actual": {
+          "t1": true,
+          "t2": true,
+          "t3": true,
+          "t4": true,
+          "t5": true,
+          "t6": true
+        }
+      },
+      {
+        "id": "docs116_final_state",
+        "status": "PASS",
+        "detail": "docs/116 SHA 80ad2d75… (178 lines, 24,558 B, 19 links/0 broken): audit PASS status added in §0 bullet and §7 (22 PASS / 0 FAIL / 0 INFO / 0 WARN, 70.6 s, audit checksums 4/4 OK, independent checks/scope caveats); no pending/待其最终 text; all numeric tokens (M4A 0.752639, per-seed, seed3407 fold_b, group 0.68532, extended 0.768691, interaction values, 148,278/1,820,455/704,192/71,303/166,237/23.61% etc.) and negative-conclusion/boundary claims unchanged; table spot-checks pass",
+        "expected": {
+          "sha": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+          "lines": 178,
+          "bytes": 24558,
+          "links": 19,
+          "pending": 0,
+          "missing": []
+        },
+        "actual": {
+          "missing": [],
+          "pending": [],
+          "checks": {
+            "negative_conclusion": true,
+            "tech_pass": true,
+            "interaction_negative": true,
+            "seeds_all_retained": true,
+            "ext_group_not_ranking": true,
+            "m3_unchanged": true,
+            "not_started": true,
+            "clock_limit": true,
+            "boundary": true,
+            "pass_recorded": true,
+            "scope_caveats_in_doc": true
+          },
+          "tables": true
+        }
+      },
+      {
+        "id": "numeric_tables_and_tech_unchanged",
+        "status": "PASS",
+        "detail": "all independent recomputations still pass unchanged: 6/6 tasks, 60/60 checksums, 77/77 order epochs, independent replay 0.0/0 (2,112,576 rows), main 48/48, per-fold class 120/120, group-equal 48/48 (148,278 groups), extended 48/48 (1,820,455, original match 704,192 flips 0), interaction 42+22 rows; only docs audit-status text changed",
+        "expected": {
+          "all_pass": true
+        },
+        "actual": {
+          "failed": [],
+          "n": 20
+        }
+      },
+      {
+        "id": "original_pass_artifacts_preserved",
+        "status": "PASS",
+        "detail": "original PASS artifacts preserved byte-identical (verify.py 3ca769f1…, check.txt 0501db95…, report.md ebbee9df…, manifest.json 0a851853…, checksums.txt b0dd1f23…); original audit checksums 4/4 OK; addendum files are separate",
+        "expected": {
+          "original_5": true,
+          "checksums_4_4": true
+        },
+        "actual": {
+          "preserved": true,
+          "ck_bad": []
+        }
+      },
+      {
+        "id": "run_dir_and_no_training",
+        "status": "PASS",
+        "detail": "M4-A run and M3 run untouched: M4-A checksums 5dd41d91… (60/60), M3 8863527d… (449/449), m3_train 52af8e41…; only m4_preflight + m4a dirs; training 0 beyond the 6 M4-A runs",
+        "expected": {
+          "m4a_checksums": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+          "m3_checksums": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51"
+        },
+        "actual": {
+          "m4a": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+          "m3": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51"
+        }
+      }
+    ]
+  },
+  "changes_bound": {
+    "docs_116": "audit PASS status added: §0 bullet (22 PASS / 0 FAIL / 0 INFO / 0 WARN, 70.6 s, 4/4 checksums, independent checks) and §7 (PASS details + scope caveats); no pending text; numeric claims/tables/links unchanged",
+    "run": "M4-A run untouched (60/60 checksums, 5dd41d91…); M3 untouched (449/449, 8863527d…, m3_train 52af8e41…); training 0 beyond 6 M4-A runs"
+  },
+  "timing_s": 72.2,
+  "log_file": "results/audit_116/post_audit_targeted.log",
+  "log_sha256": "202a882c5d9994d40da47f47b473ced9a998f55ec39d69aa3a5fc3332252fe16",
+  "addendum_artifacts": [
+    "post_audit_addendum.py",
+    "post_audit_targeted.log",
+    "post_audit_verification.json",
+    "post_audit_addendum.md",
+    "post_audit_checksums.txt"
+  ],
+  "caveat": "Byte-level diff vs the previous docs/116 copy is not available (only hashes retained); check rests on all numeric/table recomputation and docs checks passing, PASS tokens present, pending absent, and direct inspection of the updated regions."
+}

@@ -1,0 +1,282 @@
+{
+  "audit_id": "audit_116",
+  "auditor": "p2-verifier (independent verifier, delegated by lead)",
+  "created_at": "2026-12-30T17:04:47+0800",
+  "scope": "Independent audit of M4-A run m4a_20261230_1640 (6 runs, 2 folds x 3 seeds, M4A-zero-service-attrs-shuffle) and docs/116: frozen M3/M4-A integrity, input/order/replay, main 704,192 table, group-equal 148,278, extended 1,820,455, 2x2 interaction, docs content/boundaries. Read-only; writes only results/audit_116/.",
+  "verdict": "PASS on all substantive checks (22 PASS / 0 FAIL / 0 INFO / 0 WARN, 70.6 s, exit 0). M4-A technical: 6/6 tasks 0 failures, 60/60 checksums, 77/77 actual order epochs match M3 formula, first two epochs C1 12/12, independent checkpoint replay 6/6 max prob diff 0.0/flips 0 (2,112,576 rows), pilot seed42 before 2027/3407, resume skip no retrain, frozen baseline 91/91 before/after, M3 untouched (450/449/449, 8863527d, 52af8e41). Scoring: main 48 rows + 120 per-fold class rows independently recomputed; M4A mean Macro-F1 0.752639 (per-seed .892902/.789666/.575348), acc 71.30%, DoS 39.35%, FTP 97.04%, SSH 31.87%, BF 69.26%, normal-FP 3.657% (12,714) vs C4 0.844029/0.853%; seed3407 fold_b DoS .001184 & normal-FP 37,760 (22.775%); only zero-recall seed2027 fold_a DoS. Group-equal 148,278: M4A .68532, C4 .68884, C1 .70822, C0 .66633. Extended 1,820,455: M4A original .752639/all_valid .768691/additional .470852, original=OOF 704,192 flips 0; C4 .745171/C1 .739161/C0 .638153. Interaction all-6: macro -0.09907, acc -0.08395, DoS -0.20815, BF -0.17422, normal-FP +0.02719, FTP +0.14310, SSH -0.49155; 42 cells + 22 summary rows match. docs/116 (SHA 62c49407..., 177 lines, 19 links) negative conclusion/limits/M3 ranking unchanged/M4-B not started verified. No WARN.",
+  "evidence_hashes": {
+    "docs_116": {
+      "bytes": 23307,
+      "sha256": "62c49407ad13498ccc57ee00497e3af6d0027d20cf4ddf5f4f2b1aed11fe853f"
+    },
+    "m4a_run_manifest": {
+      "bytes": 11818,
+      "sha256": "aa0e2c1f310f4e41502488bf0513574c3f433ccfe0be21653dbead39b26e607a"
+    },
+    "m4a_checksums": {
+      "bytes": 6700,
+      "sha256": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138"
+    },
+    "m4a_config_snapshot": {
+      "bytes": 4749,
+      "sha256": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4"
+    },
+    "m4a_protocol_config": {
+      "bytes": 4749,
+      "sha256": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4"
+    },
+    "m4a_input_audit": {
+      "bytes": 116307,
+      "sha256": "6589e6a1aa071a460f8f38a8a4ebdc2820181ff733cfea8f0ae6a5aa08e3601e"
+    },
+    "m4a_pilot_verification": {
+      "bytes": 8869,
+      "sha256": "ad49bfc84df6eb1f2bd5c1a240d83ac0b6897cde936375d5848ad4467d60b42b"
+    },
+    "m4a_technical_verification": {
+      "bytes": 25327,
+      "sha256": "3a7291ecac9ca46c9e4f69c61626f48ba99c59a1d746bbe6a47df68d6475a947"
+    },
+    "m4a_extended_coverage": {
+      "bytes": 5537,
+      "sha256": "e03a27a4e20163b47123de6c30f953510fa64c53c23ee9a5351c37ff6b2a0584"
+    },
+    "m4a_extended_predictions": {
+      "bytes": 9418402,
+      "sha256": "d21d72e505ff25fd064e2d156668ab5f5a1d5d32cd19afbe6b36ef2eec9a531f"
+    },
+    "m4a_main_table": {
+      "bytes": 24003,
+      "sha256": "6d067c93b85cd6cc4dca50755e9179de9f2ac79d4fc886c8a02fc994c96339fb"
+    },
+    "m4a_per_fold_class_recall": {
+      "bytes": 19734,
+      "sha256": "fb5668d894d91b0c6b526f96eea969b6bf2c8762e7b81e4cbd398f6306e2d747"
+    },
+    "m4a_group_equal": {
+      "bytes": 9654,
+      "sha256": "e22da60aee4f3341304ce7bd56fa8e5e1a06855e53f415ec20e97398e3fab68f"
+    },
+    "m4a_extended_table": {
+      "bytes": 9026,
+      "sha256": "32d10f4dd5eef01d509ed403c5a8e4d7e5b0443965d9320eeb55ef6b87ee3ef7"
+    },
+    "m4a_interaction_cells": {
+      "bytes": 9375,
+      "sha256": "814665dc1dcd50477fe5230d1363405e74c4da56cc03765430b28b14c18415d8"
+    },
+    "m4a_interaction_summary": {
+      "bytes": 5391,
+      "sha256": "15134388df8e5dd392931c67092b03a8965e77a94d03ace702602477ef703374"
+    },
+    "m4a_summary": {
+      "bytes": 40010,
+      "sha256": "0ee81796bd85dc8a0b0c5e5581d0426ba756d9ed078fcb54a39271b57b12472b"
+    },
+    "m4a_frozen_baseline_before": {
+      "bytes": 80645,
+      "sha256": "7e1f7dd52a1950d470a015b5b26eb1627ebb0cefecbed02ab5d0cec5c6bc970a"
+    },
+    "m4a_frozen_baseline_after": {
+      "bytes": 80645,
+      "sha256": "5a1ac740dc0ab7e0687ae5673e62a2520898c527c09f7186ae56ae01ebbf9252"
+    },
+    "scripts_m4a_train": {
+      "bytes": 24495,
+      "sha256": "a7a3b1ba1e6bacaf9976188da2bec4ea902d4fe036a8acdc2ee544b5d38bc1c2"
+    },
+    "scripts_m4a_verify": {
+      "bytes": 13864,
+      "sha256": "711de106fcc9126b3ae0edd6f4df2e54e21ba610ee72e91eb97ffe6320f6885c"
+    },
+    "scripts_m4a_extended": {
+      "bytes": 10967,
+      "sha256": "b9fd10abcc9870bf6305ba2a8a8f555d6dc7c786125265edd97f423fd796db60"
+    },
+    "scripts_m4a_report": {
+      "bytes": 22221,
+      "sha256": "72ddc70567b4cba82857da01a9bfc6798f4f3a8e4249a558289dca5104f6d325"
+    },
+    "scripts_m4a_checksums": {
+      "bytes": 2315,
+      "sha256": "acae615a595ab0817771b55eb39617f55eb7ab827bc98fd6a1c49c008cdd2a6f"
+    },
+    "m3_run_checksums": {
+      "bytes": 50030,
+      "sha256": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51"
+    },
+    "m3_run_manifest": {
+      "bytes": 8723,
+      "sha256": "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1"
+    },
+    "m3_train": {
+      "bytes": 63267,
+      "sha256": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+    },
+    "m3_protocol": {
+      "bytes": 32798,
+      "sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791"
+    },
+    "m3_folds": {
+      "bytes": 50706,
+      "sha256": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+    },
+    "m3_prepared_manifest": {
+      "bytes": 3555,
+      "sha256": "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf"
+    },
+    "m3_prepared_checksums": {
+      "bytes": 962,
+      "sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482"
+    },
+    "m4_preflight_order_plans": {
+      "bytes": 4337977,
+      "sha256": "1b79778cc7572ec011ab3a4eb36403f223be9f4b38ace1c7196ad3b02fa5aa71"
+    },
+    "114B_comparisons": {
+      "bytes": 6297,
+      "sha256": "f898608b4f60d1eaea850fb5d1b87dc98e96d0e556f64fa9eba76f7d2c66bbc2"
+    },
+    "114B_coverage": {
+      "bytes": 1488,
+      "sha256": "1301884f8c2b60bc308cd4f0c04ef0fa8d534e9089e1208f248d0eac05511c81"
+    }
+  },
+  "audit_artifacts": {
+    "verify.py": {
+      "bytes": 61231,
+      "sha256": "3ca769f1bcb6b35468a128d24d780a9f1e6e9dca943bb8e2ea2533e49672df4e"
+    },
+    "check.txt": {
+      "bytes": 11489,
+      "sha256": "0501db95aa7fb18343040da1bf618ce1edb288ffa3046c08e74b03ec2ffddbfe"
+    },
+    "report.md": {
+      "bytes": 15583,
+      "sha256": "ebbee9df9a7d82bc9fdfaad7e043b2de102ca92d7f24146b36173527e82878e4"
+    }
+  },
+  "summary": {
+    "PASS": 22,
+    "FAIL": 0,
+    "INFO": 0,
+    "WARN": 0,
+    "exit_code": 0,
+    "verify_elapsed_s": 70.6,
+    "warn_checks": [],
+    "fail_checks": []
+  },
+  "independent_results": {
+    "technical": {
+      "tasks": 6,
+      "failures": 0,
+      "run_files": 61,
+      "hashed_files": 60,
+      "order_epochs": 77,
+      "first2_c1_match": 12,
+      "flow_dim": 99,
+      "target_windows": 301,
+      "views": 2408,
+      "oof_keys": 704192,
+      "replay_tasks": 6,
+      "replay_rows": 2112576,
+      "replay_max_prob_diff": 0.0,
+      "replay_flips": 0,
+      "frozen_baseline_checks": 91,
+      "m3_run_files": 450,
+      "m3_hashed": 449,
+      "pilot_seed": 42,
+      "resume_skip": true,
+      "no_extra_training": true
+    },
+    "main": {
+      "rows": 48,
+      "class_rows": 120,
+      "mismatches": 0,
+      "M4A_mean_macro_f1": 0.752639,
+      "M4A_accuracy": 0.713,
+      "M4A_per_seed_macro_f1": {
+        "42": 0.892902,
+        "2027": 0.789666,
+        "3407": 0.575348
+      },
+      "M4A_seed3407_fold_b_DoS": 0.001184,
+      "M4A_seed3407_fold_b_normal_fp": 37760,
+      "M4A_seed3407_fold_b_normal_fp_rate": 0.22775,
+      "M4A_normal_fp_rate": 0.03657,
+      "M4A_normal_fp_count_mean": 12714,
+      "C4_mean": 0.844029,
+      "C0_mean": 0.792089,
+      "C1_mean": 0.791005,
+      "M4A_zero_recall": [
+        [
+          "2027",
+          "fold_a",
+          "DoS/DDoS"
+        ]
+      ]
+    },
+    "group": {
+      "groups": 148278,
+      "fold_a": 67696,
+      "fold_b": 80582,
+      "largest": 17868,
+      "mixed_truth": 0,
+      "M4A_mean": 0.68532,
+      "M4A_per_seed": [
+        0.77011,
+        0.76027,
+        0.52557
+      ],
+      "C4_mean": 0.68884,
+      "C1_mean": 0.70822,
+      "C0_mean": 0.66633
+    },
+    "extended": {
+      "extended": 1820455,
+      "original": 704192,
+      "additional": 1116263,
+      "original_match": 704192,
+      "flips": 0,
+      "M4A_original": 0.752639,
+      "M4A_all_valid": 0.768691,
+      "M4A_additional": 0.470852,
+      "C4_all_valid": 0.745171,
+      "C1_all_valid": 0.739161,
+      "C0_all_valid": 0.638153
+    },
+    "interaction": {
+      "cells": 42,
+      "summary_rows": 22,
+      "all6_macro": -0.09907,
+      "all6_accuracy": -0.08395,
+      "all6_DoS": -0.20815,
+      "all6_BF": -0.17422,
+      "all6_normal_FP_rate": 0.02719,
+      "all6_FTP": 0.1431,
+      "all6_SSH": -0.49155,
+      "formula": "M4A - C4 - C1 + C0 per seed x fold; equal-weight 6-cell mean"
+    },
+    "docs_116": {
+      "sha": "62c49407ad13498ccc57ee00497e3af6d0027d20cf4ddf5f4f2b1aed11fe853f",
+      "lines": 177,
+      "links": 19,
+      "broken": 0,
+      "conclusion": "negative: no stable gain; M3 ranking unchanged; M4-B/VM/long/full/M5 not started"
+    }
+  },
+  "warnings": [],
+  "notes": [
+    "docs/116 changed once during the audit (dafe254f -> 62c49407) because lead added the 71,303 streak sentence in §6; final audit run binds 62c49407. The added numbers match independent clock evidence; no run artifact changed.",
+    "Independent checkpoint replay used the frozen prepared cache and the project M3 model factory (fresh model + weights_only load), independent of m4a_verify.py but not a second model implementation; it reproduced 0.0/0 for 6/6.",
+    "M4A additional-row inference was produced by the run and verified via extended_predictions.parquet + original-segment equality + denominator/identities; C0/C1/C4 extended rows reuse 114B outputs. Extended/group tables are same-source development diagnostics, not independent validation or ranking.",
+    "Negative fault-injection cases in m4a_verify.py were not re-executed; order formula, inputs, OOF alignment and replay were independently checked.",
+    "M4-A run dir untouched by the auditor; M3 run dir unchanged (450/449/449); no M4-B/VM/long/full-retrain/M5 started; no edits outside results/audit_116/; no git commit."
+  ],
+  "reproduce": ".venv/bin/python -B results/audit_116/verify.py",
+  "limitations": [
+    "Audit is not an M4-B/M5 GO decision; the M4-A result is a negative development result (no stable gain) and all six runs must be retained.",
+    "Development 2-fold CV, shared sessions/hosts/services, weak labels, in-fold early stopping; no independent validation/M5; extended coverage same-source diagnostic only.",
+    "docs/116 marks audit_116 pending; if lead adds PASS status, docs hash changes require a short addendum binding."
+  ]
+}

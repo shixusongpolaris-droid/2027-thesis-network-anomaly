@@ -1,0 +1,89 @@
+# M4-A independent protocol — frozen before any M4-A training (114C/115/115A).
+# One new cell only: C4 service_view=zero_attrs + C1 training_order=shuffle.
+# Reuses frozen M3 prepared cache/features/model/optimizer/early-stop/order logic.
+# Does NOT edit frozen M3 protocol/scripts/prepared/run directory or registry.
+version: p2-m4a-protocol-v1
+created_at: "2026-12-30T16:39:00+08:00"
+status: frozen_for_M4A_training
+milestone: M4-A
+authorization:
+  docs_115: docs/115-M4开跑核验.md
+  docs_115_sha256: "5bdea8f0bd9307921a03cec39878c95b6174058c56b0d93fb234afcc88e47b0d"
+  docs_115A: ../毕设复核-115A/115A-独立复核与M4A准入意见.md
+  decision: "M4-A GO (user, 2026-12-30): 6 runs; seed 42 two folds first; technical pass then 2027/3407; no M4-B/VM/long/full retrain/M5."
+  allowed_new_runs: 6
+  pilot_seed: 42
+  remaining_seeds: [2027, 3407]
+
+frozen_m3:
+  run_dir: results/p2/m3_20261230_1400
+  protocol: configs/p2/m3_protocol.yaml
+  protocol_sha256: "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791"
+  folds: configs/p2/m3_folds.csv
+  folds_sha256: "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+  prepared_dir: results/p2/m3_20261230_1400/prepared
+  prepared_manifest_sha256: "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf"
+  prepared_checksums_sha256: "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482"
+  manifest_sha256: "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1"
+  run_checksums_sha256: "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51"
+  m3_code_sha256:
+    m3_train.py: "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+    m3_models.py: "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf"
+    m3_features.py: "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50"
+    m3_metrics.py: "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4"
+    m3_common.py: "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1"
+    m3_prepare.py: "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6"
+    m3_folds.py: "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307"
+  preflight_config: configs/p2/m4_preflight/m4a_preflight.yaml
+  preflight_config_sha256: "4d8dd5f6c40ad15c3b10d6fcc2bbc22c037526171bb9185861a243c0de4cfac6"
+
+candidate:
+  id: M4A-zero-service-attrs-shuffle
+  family: M4-A
+  parent: C0-GAT
+  model: gat
+  input: full99
+  loss: ce
+  selector: pooled
+  training_order: shuffle
+  service_view: zero_attrs
+  description: "M4-A missing 2x2 cell: C4 zero service attributes + C1 per-epoch deterministic training graph shuffle; service edges/keys/history kept; history time-ordered and frozen in prepared cache."
+  reused_references: [C0-GAT, C1-shuffle, C4-zero-service-attrs]
+
+folds: [fold_a, fold_b]
+seeds: [42, 2027, 3407]
+budget:
+  max_epochs: 61
+  patience: 6
+  torch_threads: 4
+  optimizer: "Adam lr=0.005 wd=1e-4 (inherited M3/G0)"
+  selector_improvement: ">1e-5; earliest best retained; patience=6; max_epochs=61"
+  early_stopping: "per-fold pooled validation fixed5 Macro-F1 (M3 pre-registered)"
+  no_oof_reselection: true
+  device: cpu
+  forbid_mps: true
+  forbid_cuda: true
+
+training_order:
+  formula: "fixed -> np.arange(n_train, dtype=int64); shuffle -> np.random.RandomState(int(seed)*100000 + int(epoch)).permutation(n_train)"
+  history_generation: "frozen time-ordered history in prepared cache; shuffle only reorders independent training target graphs; no cross-graph state"
+  validation_order: "fixed, sorted by target_order; never shuffled"
+  actual_order_logging: "new entry wraps mmodel._forward_item read-only: records window_key/target_order for every training forward when model.training=True; per-epoch actual order is compared with the M3 formula plan and saved to order_traces/"
+
+output:
+  run_id: "20261230_1640"
+  run_dir: "results/p2/m4a_20261230_1640"
+  new_artifacts_only: true
+  refuse_overwrite_m3: true
+  pilot_run: "seed 42 x {fold_a,fold_b} = 2 runs"
+  completion_run: "seeds 2027,3407 x {fold_a,fold_b} = 4 runs"
+  total_new_runs: 6
+
+reporting:
+  main_scope: "original 704,192 OOF rows; per fold x seed; DoS, FTP(fold_a)/SSH(fold_b), normal-FP count/rate, per-class recall, full-class misses"
+  group_scope: "148,278 directed (target_window,src,dst,service) groups equal total weight 1; same 704,192 rows"
+  extended_scope: "1,820,455 available five-class flows; same-source development sensitivity only; not independent validation, not for ranking"
+  interaction: "M4A - C4 - C1 + C0 per seed x fold (and mean) for Macro-F1, DoS, FTP/SSH, normal-FP rate, accuracy"
+  m3_ranking_unchanged: true
+  m4b_started: false
+  formal_training_this_entry: ["M4A-zero-service-attrs-shuffle"]
