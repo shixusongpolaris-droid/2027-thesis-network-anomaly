@@ -1,0 +1,360 @@
+{
+  "run_id": "m4_preflight_20261230_1608",
+  "stage": "114C M4 preflight (clock evidence + M4-A input/order/negative + scoring comparability)",
+  "created_at": "2026-12-30T16:22:25+08:00",
+  "status": "complete_independent_audit_pass_addendum_pending",
+  "conclusion": "限范围推进 (only M4-A 6 development runs after GPT review; M4-B not started; max 0 training runs this round)",
+  "training_runs": 0,
+  "m4a_runs": 0,
+  "m4b_runs": 0,
+  "docs_115": "docs/115-M4开跑核验.md",
+  "docs_115_sha256": "6f472ee1275e9c7662cc6221ff016c2a9e3966a0a5b0244287b7c3e2a725c5a5",
+  "docs_115_bytes": 22589,
+  "independent_audit": {
+    "dir": "results/audit_115",
+    "verifier": "p2-verifier",
+    "original_status": "PASS: 34 PASS / 0 FAIL / 0 INFO / 1 WARN, exit 0, 20.0 s; audit checksums 4/4 OK",
+    "warn": "clock/clock_evidence.md official Hulk/GoldenEye boundary cells were mislabeled (used raw label ranges); docs/115 and UNB schedule correct; fixed clock_evidence.md/.json/verify_clock.py (counts unchanged: Hulk +0/+7, GoldenEye 0/-4 min)",
+    "note": "p2-verifier final-state addendum binds updated docs/115 + clock files + this manifest; see results/audit_115/"
+  },
+  "frozen_m3": {
+    "run_id": "m4_preflight_20261230_1608",
+    "created_at": "2026-12-30T16:01:09+08:00",
+    "frozen_baseline_sha256": {
+      "configs/p2/m3_protocol.yaml": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+      "configs/p2/m3_folds.csv": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+      "results/p2/m3_20261230_1400/manifest.json": "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1",
+      "results/p2/m3_20261230_1400/prepared/prepared_manifest.json": "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf",
+      "results/p2/m3_20261230_1400/prepared/prepared_checksums.txt": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+      "scripts/p2/m3_train.py": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+      "scripts/p2/m3_models.py": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+      "scripts/p2/m3_features.py": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+      "scripts/p2/m3_common.py": "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1",
+      "scripts/p2/m3_prepare.py": "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6",
+      "scripts/p2/m3_folds.py": "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307",
+      "scripts/p2/m3_metrics.py": "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4"
+    },
+    "m3_run_dir": "results/p2/m3_20261230_1400",
+    "note": "read-only preflight; no training; M3 frozen artifacts not modified"
+  },
+  "existing_checks": {
+    "steps": [
+      {
+        "script": "results/audit_114/clock_check.py",
+        "sha256": "c35312da434c3e9e6ed14e1ec9908f86623993bed430f3413812f4c7d1b346d2",
+        "reference": "results/audit_114/check.txt",
+        "exit_code": 0,
+        "stdout_identical": true,
+        "seconds": 2.5
+      },
+      {
+        "script": "results/audit_112/verify.py",
+        "sha256": "d3365cc12db0e0fd48dbbacaeda59504feba16c9475cdcc357da85b5da4daf44",
+        "reference": "results/audit_112/check.txt",
+        "exit_code": 0,
+        "stdout_identical": true,
+        "seconds": 7.66
+      },
+      {
+        "script": "results/audit_112/preflight.py",
+        "sha256": "2d2438dd85ba4782faf9775e90c97c49a991335edd089bacb26a957cf3832feb",
+        "reference": "results/audit_112/preflight.txt",
+        "exit_code": 0,
+        "stdout_identical": true,
+        "seconds": 4.46
+      },
+      {
+        "script": "../毕设独立复核-114B/timeline.py",
+        "sha256": "999d700952a07ccdc7bffaf1197dbb797b72398c4c30a660da040336bbc197ff",
+        "reference": "../毕设独立复核-114B/timeline.txt",
+        "exit_code": 0,
+        "stdout_identical": true,
+        "seconds": 12.6
+      }
+    ],
+    "all_ok": true
+  },
+  "configs": {
+    "configs/p2/m4_preflight/m4a_preflight.json": {
+      "sha256": "2ad8ef7c80e0ff1bc7305b6d2aad84af05a0d7c096821deb0f0b300a0bd2a34c",
+      "bytes": 10210
+    },
+    "configs/p2/m4_preflight/m4a_preflight.yaml": {
+      "sha256": "4d8dd5f6c40ad15c3b10d6fcc2bbc22c037526171bb9185861a243c0de4cfac6",
+      "bytes": 9853
+    }
+  },
+  "new_code": {
+    "scripts/p2/m4_preflight/frozen_baseline.py": {
+      "sha256": "9a69e1a7557df08d33b783485f371483cc1b5bc02ab18615dffac0fc92a6eee6",
+      "bytes": 19157
+    },
+    "scripts/p2/m4_preflight/input_checks.py": {
+      "sha256": "62106ff39f2083afd5d16b392c40394b506e23b733868b28a0ec12d34fb77509",
+      "bytes": 92173
+    },
+    "scripts/p2/m4_preflight/run_preflight.py": {
+      "sha256": "92a4549a943d3a5a110467bd72698039c24283f8c811d8204ad87b3214c6ce08",
+      "bytes": 26707
+    }
+  },
+  "reuse": {
+    "m3_code_hashes_verified": true,
+    "officially_reused_replay": "113A 18 weights (max prob error 0, flips 0); 114B 30 weights class predictions match; no new inference",
+    "m3_original_results_untouched": true
+  },
+  "clock_summary": {
+    "timestamps": 1821190,
+    "minutes": 1481,
+    "shifted_windows": 735,
+    "old_mapped_shifted": 99,
+    "extra_shifted": 636,
+    "extra_breakdown": {
+      "context_only": 630,
+      "target_windows": 6,
+      "target_oof_rows": 469,
+      "candidate_history_context_windows": 221,
+      "after_last_target_context_windows": 409
+    },
+    "old99_oof_rows": 304508,
+    "extra_oof_rows": 469,
+    "streak_gt60_rows": 71303,
+    "cicids_pcap": 0,
+    "official_schedule_correction": "Hulk official 10:43-11:00 (raw label end 11:07, +7); GoldenEye official 11:10-11:23 (raw label end 11:19, -4); hour-band consistent; counts/conclusion unchanged",
+    "limitation": "schedule-supported, minute-start simulated, not packet-verified; no real second-level latency claim"
+  },
+  "input_summary": {
+    "candidate": "M4A-zero-service-attrs-shuffle",
+    "new_runs": 6,
+    "views": 2408,
+    "windows": 602,
+    "spot_windows": 13,
+    "plans": 48,
+    "order_complete_permutations": 48,
+    "c1_m4a_first2_epochs_match": "12/12",
+    "frozen_baseline_checks": "91/91",
+    "negative_cases": 6,
+    "negative_all_as_expected": true,
+    "m3_frozen_unchanged": true,
+    "total_elapsed_s": 52.03
+  },
+  "scoring_summary": {
+    "extended_available": 1820455,
+    "original": 704192,
+    "additional": 1116263,
+    "dup_copies": 25,
+    "out_of_scope": 11,
+    "groups": 148278,
+    "groups_fold_a": 67696,
+    "groups_fold_b": 80582,
+    "largest_group": 17868,
+    "mixed_truth_groups": 0,
+    "main_table_rows": 180,
+    "main_candidates": 15,
+    "all_passed": true,
+    "delta_114B": "C2 extended Scan in 114B report 56.99% is additional-only; all_valid mean is 65.64%; all other report cells match; no main table/ranking change"
+  },
+  "artifact_files": [
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/RUN_COMMANDS.md",
+      "bytes": 1562,
+      "sha256": "62e4e025460cab794d8814cb367f6780b0b621a96749a2c97c9a766d5530aafd"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/baseline_frozen_sha256.json",
+      "bytes": 1534,
+      "sha256": "bdf3c209d42e7935ca8ad80b8a72037a96582a735de3c2009d23aaf437d10d03"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/clock/clock_evidence.json",
+      "bytes": 60587,
+      "sha256": "8455062dbe07ab426814696f8e1cba2c663584898b827110c847c93c187696ab"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/clock/clock_evidence.md",
+      "bytes": 19363,
+      "sha256": "2ffe4f2b25e8bfa31750abc84f90c00b7356f7682583986953d860427b6c45b8"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/clock/run_log.txt",
+      "bytes": 450,
+      "sha256": "f9fc3bc7f86dc7bd7ce0d455b23e0cd816bc8e44763946422e2f72ed1ac9936c"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/clock/verify_clock.py",
+      "bytes": 58370,
+      "sha256": "10a60224b8dd8301f918560df0d2227c19989327a1b679cf0ae7eb74f7e79dc8"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/1_clock_check.txt",
+      "bytes": 952,
+      "sha256": "dfebb77d6acb0d6a29a94039d07828237adec1add039caa4edd4e79253c6e86b"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/2_verify.txt",
+      "bytes": 1519,
+      "sha256": "ea32828b9396ff68f2ed0d709b690ef3d5205147382de1caec9c4b748fe2f22f"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/3_preflight.stderr",
+      "bytes": 230,
+      "sha256": "7aeae95b9bb0e9344408bba25588fb863bb7c7672555cdb627616c40d041ef69"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/3_preflight.txt",
+      "bytes": 158,
+      "sha256": "d04fbb72744c7f5dd902e4e59ae324d839a6f5592c174099af852d9a469e6fbe"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/4_timeline.txt",
+      "bytes": 1163,
+      "sha256": "d0a374faae3c020b3384bac41f368891a0af0a52634e6558c0c4db0880245826"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/existing_checks/timing.json",
+      "bytes": 1187,
+      "sha256": "2e9e9dc51ed8d4033bcbfb9eb9423ea34f10b6c48d4c9955b0b9197c47ddace7"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/delayed_flow_evidence.json",
+      "bytes": 2500,
+      "sha256": "e79fbe8db5e31fecbb83944588b21618bf966578a6a8deb6c47a980d7aed800a"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/frozen_baseline.json",
+      "bytes": 80645,
+      "sha256": "5120a1885a73222f70f7513f860b11d992bc367f005b90660b328029f14cfdc3"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/frozen_baseline_after.json",
+      "bytes": 80645,
+      "sha256": "f8b85468d9910a310d80c1c3e34e24ff257315c8f45e629a971dc8a274925341"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/hashes.txt",
+      "bytes": 3619,
+      "sha256": "d90d22c6fc75deb3c11e568fa474a749dc0a8c94f76ab5e3076ef9c35e7d4f09"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/input_checks.json",
+      "bytes": 105651,
+      "sha256": "12163de8b73bc216b9ca708c8576b57076fa0662bef12b9cc66ecd95df622269"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/input_manifest.json",
+      "bytes": 10268,
+      "sha256": "30af157fb2575be418a46e0cf3f1c89aa40711f7168db7eca6c20589a1cf01c4"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/input_preflight_summary.md",
+      "bytes": 13838,
+      "sha256": "ed07a78b28a876410fa20727553b0e4c38de7ef5401364ac6fb9387414d6ca8f"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/negative_tests.json",
+      "bytes": 14030,
+      "sha256": "a2c1f9def2241b3b965ff709bccab826032fdce2a6de1fb37f661047219e299a"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/order_plans.csv",
+      "bytes": 4337977,
+      "sha256": "1b79778cc7572ec011ab3a4eb36403f223be9f4b38ace1c7196ad3b02fa5aa71"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/input/window_digests.csv",
+      "bytes": 3481727,
+      "sha256": "1f873fb1bee6055824ae3e98ae8a171c3c524da0127cb38554a26a2cc7541f83"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/assemble_report.py",
+      "bytes": 48651,
+      "sha256": "fc27f1f61c89d9ac5f8ebcaae4990ca71ff3d5b8a2aa22f80920e08241e6bc76"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/build_comparability.py",
+      "bytes": 42165,
+      "sha256": "90badd292b91a3a014abc3472fd61b549f8b97acbbce897ae9264ea2eb24c2cd"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/comparability_extended.csv",
+      "bytes": 14187,
+      "sha256": "77d05f6f5d15eb00b236e4c3ddfc57c631722ec0cf029d02560ce440c7709b21"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/comparability_group.csv",
+      "bytes": 13533,
+      "sha256": "6e47a64d843f93a2dbe6625f1710572533851333157e8585203ce14164e62ad3"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/comparability_main.csv",
+      "bytes": 65839,
+      "sha256": "a9744a213825ad8638d2b210b30a1f2324dbe114184d8d06fc50db7d51c2ca8f"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/extended_verification.json",
+      "bytes": 16474,
+      "sha256": "4edc6414d16b0f8757bc969fc8f24479fd2c7ddcc55c216c86488a7f64ca6404"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/group_assign.parquet",
+      "bytes": 4983002,
+      "sha256": "9b4f4479b4e4418ca19cbe9e777f2bde929ef94e90a0c39b39764cc32fa6aaf9"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/groups_verification.json",
+      "bytes": 54698,
+      "sha256": "723532c841b4678a58405b1ef2d8abc51f758c660c3c77e4f1a0452200253daf"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/raw_old_rows.parquet",
+      "bytes": 8544855,
+      "sha256": "c650f94d40e40badd9e5d52eb90cac996a8b27ceffaf28c7ce2e05a2a4911fc9"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/scoring_verification.json",
+      "bytes": 92088,
+      "sha256": "acf48668853e803b5a23f89be5758ec800953c260c11a6782d7cf108ab574d09"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/scoring_verification.md",
+      "bytes": 26769,
+      "sha256": "c9462738fd8cd87be3eb77ee7012538a1e0595bca6cb22b8572cfdeeb47e4c3d"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/tables_verification.json",
+      "bytes": 27585,
+      "sha256": "12aa4592de44a236e2022768c8790a8faf2ad785aff4c69b409eb364c904a1f1"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/verify_groups.py",
+      "bytes": 21781,
+      "sha256": "ae4ae12ce62828a51609483ca2baf1506272dd85e191cb744dde6b2f673a8d9f"
+    },
+    {
+      "path": "results/p2/m4_preflight_20261230_1608/scoring/verify_raw_scoring.py",
+      "bytes": 14549,
+      "sha256": "551e6f576376789d159a5839b7ab6b642f822d6df4d9c2149bd4c960b1fe0005"
+    }
+  ],
+  "notes": [
+    "M3 original results, protocol, folds, prepared cache and frozen run directory are untouched.",
+    "No training, no model inference, no M4-B/VM/long/full retrain/M5.",
+    "Extended and group-equal tables are same-source development diagnostics, not model ranking.",
+    "114B C2 extended Scan 56.99% is additional-only; all_valid mean 65.64%; all other 29 report cells match; D1 recorded.",
+    "Clock evidence WARN fixed after audit_115: Hulk/GoldenEye official boundaries corrected; counts and clock conclusion unchanged.",
+    "Command record: RUN_COMMANDS.md; independent review results: results/audit_115/."
+  ],
+  "actual_timing": {
+    "started": "2026-12-30T16:00:00+08:00",
+    "checkpoint": "2026-12-30T16:30:00+08:00",
+    "approx_completion": "2026-12-30T16:40:00+08:00",
+    "approx_minutes": 40,
+    "no_major_error": true,
+    "quickcheck_reference_s": 26.26,
+    "existing_rerun_s": 27.22,
+    "input_and_negative_s": 52.03,
+    "clock_verify_s": 4.5,
+    "scoring_wall_s": 621.9,
+    "audit_115_s": 20.0
+  }
+}

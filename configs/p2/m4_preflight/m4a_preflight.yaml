@@ -1,0 +1,164 @@
+# P2 M4 preflight configuration (114C 2.2): NEW M4-A candidate + next-batch matrix.
+# Additive only. Frozen M3 protocol/folds/prepared/code are NOT modified.
+# No training happens from this config; it is consumed read-only by
+# scripts/p2/m4_preflight/input_checks.py, frozen_baseline.py, run_preflight.py.
+version: p2-m4-preflight-v1
+created_at: "2026-12-30T16:08:00+08:00"
+status: no_training_preflight_only
+scope: "114C section 2.2 new candidate input/order consistency, frozen baseline check and negative tests; no model fit, no retraining of M3"
+milestone: M4-preflight
+evidence_commands:
+  - ".venv/bin/python -B scripts/p2/m4_preflight/run_preflight.py"
+
+# ---------------------------------------------------------------------------
+# Frozen M3 references (paths + SHA-256 recorded 2026-12-30 16:01, re-verified
+# read-only by frozen_baseline.py against M3 manifest/checksums).
+# ---------------------------------------------------------------------------
+frozen_m3:
+  run_dir: results/p2/m3_20261230_1400
+  protocol: configs/p2/m3_protocol.yaml
+  protocol_sha256: "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791"
+  folds: configs/p2/m3_folds.csv
+  folds_sha256: "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+  prepared_dir: results/p2/m3_20261230_1400/prepared
+  prepared_manifest: results/p2/m3_20261230_1400/prepared/prepared_manifest.json
+  prepared_manifest_sha256: "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf"
+  prepared_checksums: results/p2/m3_20261230_1400/prepared/prepared_checksums.txt
+  prepared_checksums_sha256: "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482"
+  manifest: results/p2/m3_20261230_1400/manifest.json
+  manifest_sha256: "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1"
+  m3_code_sha256:
+    m3_train.py: "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+    m3_models.py: "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf"
+    m3_features.py: "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50"
+    m3_metrics.py: "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4"
+    m3_common.py: "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1"
+    m3_prepare.py: "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6"
+    m3_folds.py: "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307"
+  reused_reference_candidates: [C0-GAT, C1-shuffle, C4-zero-service-attrs]
+  reused_reference_checkpoints: "checkpoints/<candidate>/fold_<fold>_seed_<seed>.pt; 3 candidates x 2 folds x 3 seeds = 18 files"
+  reused_reference_oof: "predictions/<candidate>_seed_<seed>_oof.parquet; 3 candidates x 3 seeds = 9 files"
+  run_checksums: results/p2/m3_20261230_1400/checksums.txt
+  run_checksums_note: "regenerated 14:48 by scripts/p2/m3_regenerate_checksums.py; 449/449 entries re-verified read-only by frozen_baseline.py"
+
+# ---------------------------------------------------------------------------
+# NEW candidate: M4-A = C4 service_view zero_attrs + C1 training_order shuffle.
+# Parent C0-GAT; 2x2 combination of the C1 and C4 factors.
+# Registry in frozen scripts/p2/m3_common.py is NOT edited; this file is the
+# sole definition of the new candidate.
+# ---------------------------------------------------------------------------
+new_candidates:
+  - id: M4A-zero-service-attrs-shuffle
+    family: M4-A
+    parent: C0-GAT
+    model: gat
+    input: full99
+    loss: ce
+    selector: pooled
+    training_order: shuffle
+    service_view: zero_attrs
+    factor_fields: [model, input, loss, selector, training_order, service_view]
+    factors_vs_parent:
+      model: unchanged (gat)
+      input: unchanged (full99 = flow76_std[76] + temporal_std[23])
+      loss: unchanged (ce)
+      selector: unchanged (pooled validation fixed5 Macro-F1)
+      training_order: "changed: fixed -> shuffle (per-epoch deterministic permutation; same formula as C1-shuffle)"
+      service_view: "changed: baseline -> zero_attrs (all 3 service_x columns set to 0; service keys/edges/history unchanged; same as C4-zero-service-attrs)"
+    one_factor_differences:
+      vs_C1-shuffle: [service_view]
+      vs_C4-zero-service-attrs: [training_order]
+      vs_C0-GAT: [training_order, service_view]
+    description: >-
+      M4-A: zero-service-attributes service view combined with per-epoch deterministic
+      shuffle of training target graphs. Training graph set is identical every epoch;
+      only the processing order changes. History remains the frozen time-ordered
+      23-dim temporal_std already materialized in the prepared cache (no recompute).
+    folds: [fold_a, fold_b]
+    seeds: [42, 2027, 3407]
+    runs: 6
+    expected_runs:
+      - {fold: fold_a, seed: 42}
+      - {fold: fold_b, seed: 42}
+      - {fold: fold_a, seed: 2027}
+      - {fold: fold_b, seed: 2027}
+      - {fold: fold_a, seed: 3407}
+      - {fold: fold_b, seed: 3407}
+    output_layout_for_future_training: "results/p2/m4_<runid>/ (NOT created by this preflight); checkpoints/<candidate>/fold_<fold>_seed_<seed>.pt"
+    note: "Definition only. No training/GO is implied by this preflight config."
+
+# ---------------------------------------------------------------------------
+# 2x2 comparison design already available from frozen M3 artifacts + new M4-A.
+# ---------------------------------------------------------------------------
+comparison_design:
+  grid:
+    service_view: [baseline, zero_attrs]
+    training_order: [fixed, shuffle]
+  cells:
+    baseline_fixed: {candidate: C0-GAT, source: frozen_M3}
+    baseline_shuffle: {candidate: C1-shuffle, source: frozen_M3}
+    zero_attrs_fixed: {candidate: C4-zero-service-attrs, source: frozen_M3}
+    zero_attrs_shuffle: {candidate: M4A-zero-service-attrs-shuffle, source: new_M4-A}
+  note: "M4-A is the missing 2x2 cell combining C1 and C4 factors; comparison against reused C0/C1/C4 is paired by fold and seed."
+
+# ---------------------------------------------------------------------------
+# Next-batch matrix (114C: only M4-A, six runs total; M4-B NOT started).
+# ---------------------------------------------------------------------------
+next_batch_matrix:
+  M4-A:
+    candidate: M4A-zero-service-attrs-shuffle
+    new_runs: 6
+    run_grid: {folds: [fold_a, fold_b], seeds: [42, 2027, 3407]}
+    execution_order:
+      - phase: pilot
+        seeds: [42]
+        folds: [fold_a, fold_b]
+        runs: 2
+        counted: true
+        gate: "run first; replay-check against frozen M3 references before completing the remaining four"
+      - phase: completion
+        seeds: [2027, 3407]
+        folds: [fold_a, fold_b]
+        runs: 4
+        counted: true
+        gate: "only after pilot replay check is explained"
+    reused_frozen_references:
+      candidates: [C0-GAT, C1-shuffle, C4-zero-service-attrs]
+      checkpoints: 18
+      oof_predictions: 9
+      note: "reference weights/OOF reused read-only; no reference re-training"
+    total_new_runs: 6
+  M4-B:
+    status: not_started
+    note: "budget to be fixed after same-protocol heterogeneous controls; do not reuse the old 42-run total"
+  not_started: [M4-B, VM, long runs, full retraining, M5]
+
+# ---------------------------------------------------------------------------
+# Planned preflight checks (implemented in scripts/p2/m4_preflight/).
+# ---------------------------------------------------------------------------
+preflight_checks:
+  window_selection_per_fold: "first, last and one middle target window by target_order, for both fit and val graph lists; plus the delayed-availability graph used in negative test (a); digests are computed for all 301 unique target windows per fold (602 fold-window instances, 2,408 candidate views: 4 candidates x 2 folds x 301 windows)"
+  input_equivalence:
+    - "flow_x = 99 dims float32 = [flow76_std(76), temporal_std(23)] exactly"
+    - "supervised mask and true labels identical across candidates"
+    - "edge_index tensors, edge counts, 23-dim history, host_x, service keys/node count/service edges identical across candidates"
+    - "M4-A service_x: [S,3] all zeros; service nodes/keys/edges/history unchanged vs C4"
+    - "validation graph order fixed = sorted by target_order and not shuffled"
+  order_checks:
+    training_order_formula: "fixed -> np.arange(n); shuffle -> np.random.RandomState(seed*100000 + epoch).permutation(n), with seed reset at run start (M3 m3_models.train_torch_candidate)"
+    epochs_checked: [1, 2]
+    seeds: [42, 2027, 3407]
+    checks:
+      - "each epoch order is a complete permutation of 0..n_train-1 (n unique, no repeats/omissions)"
+      - "each epoch's training target-graph set is identical (same target_order/window_key set)"
+      - "history digests already frozen: per-window history digest identical across epochs/candidates; no recompute"
+      - "validation order fixed for all candidates and not shuffled"
+      - "C1-shuffle and M4-A share the same shuffle formula; first two epochs match"
+  negative_tests_in_memory_only:
+    - {name: delete_delayed_graph, fault: drop_delayed_graph, expect: "nonzero exit; missing expected graph + support/key mismatch"}
+    - {name: swap_supervised_label, fault: swap_label, expect: "nonzero exit; key->label mismatch"}
+    - {name: swap_supervised_row_key, fault: swap_key, expect: "nonzero exit; key->label mismatch"}
+    - {name: storage_order_only, fault: storage_order_reverse, expect: "zero exit; views/order/digests equal canonical after target_order sort"}
+    - {name: validation_order_shuffled, fault: val_order_shuffled, expect: "nonzero exit; validation order not fixed"}
+    - {name: training_order_reversed, fault: train_order_reversed, expect: "nonzero exit; planned order mismatch vs M3 formula"}
+  no_mutation: "all negative tests operate on in-memory copies; prepared cache and frozen M3 artifacts are never rewritten"

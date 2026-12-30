@@ -1,0 +1,1608 @@
+{
+  "meta": {
+    "created_at": "2026-12-30 16:21:56",
+    "script": "results/p2/m4_preflight_20261230_1608/clock/verify_clock.py",
+    "command": ".venv/bin/python -B results/p2/m4_preflight_20261230_1608/clock/verify_clock.py",
+    "scope": "114C section 2.1 clock evidence only; no training; read-only inputs; writes only this clock directory",
+    "inputs": {
+      "raw_csvs": "datasets/raw/CICIDS2017/extracted/TrafficLabelling",
+      "strict_split_epochs": "results/p2/m2_strict_v2_20261230_1337/strict_split_epochs.csv",
+      "stream_meta": "results/p2/m2_strict_v2_20261230_1337/strict_stream_meta.csv",
+      "m3_folds": "configs/p2/m3_folds.csv",
+      "time_map_reference_284": "results/activity_clock/time_map.csv",
+      "fold_graph_indexes": "results/p2/m2_strict_v2_foldcache_20261230_1326",
+      "prepared_oof_manifest": "results/p2/m3_20261230_1400/prepared/oof_manifest.csv.gz",
+      "audit_114_clock_check": "results/audit_114/clock_check.py",
+      "timeline_114b": "/Users/polaris/项目/毕设独立复核-114B/timeline.py"
+    },
+    "runtime_s": 4.23,
+    "raw_files_modified": false,
+    "m3_frozen_inputs_modified": false
+  },
+  "conclusion": {
+    "clock_rule": "For the five M3 sessions: raw hour < 6 -> +12 hours; raw 08:xx-12:59 unchanged; Friday afternoon files are entirely raw 01:00-05:xx and all +12. Morning/afternoon interpretation is schedule-supported, not packet-verified.",
+    "evidence_level": "L1 raw-string/grid observations + L2 schedule-supported inference; L3 for packet/wall-clock confirmation",
+    "shifted_windows": 735,
+    "old_284_reference_shifted": 99,
+    "extra_shifted_windows": 636,
+    "extra_breakdown": "630 context-only (not target graphs); 6 target graph windows with 469 OOF supervised rows; 0 extra windows are strict_split_epochs.scored=True",
+    "not_636_errors": true,
+    "verdict": "No evidence in the repo overturns the hour-level clock interpretation; it remains schedule-supported, not packet-verified."
+  },
+  "raw_timestamps": {
+    "scope_files": {
+      "Tue": {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "rows_total": 445909,
+        "timestamps_nonempty": 445909,
+        "timestamps_empty": 0,
+        "parse_format": "%d/%m/%Y %H:%M",
+        "minute_precision_all": true,
+        "raw_min": "2017-07-04 01:00",
+        "raw_max": "2017-07-04 12:59",
+        "raw_hour_set": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "raw_unique_minutes": 488,
+        "corrected_min": "2017-07-04 08:53",
+        "corrected_max": "2017-07-04 17:00",
+        "corrected_unique_minutes": 488,
+        "corrected_contiguous_minute_step": true,
+        "corrected_gaps": [],
+        "raw_gaps_gt_1min": [
+          {
+            "from": "05:00",
+            "to": "08:53",
+            "missing_minutes": 232
+          }
+        ],
+        "raw_minutes_with_multiple_rows": 487,
+        "rows_per_raw_minute": {
+          "min": 1,
+          "median": 763.5,
+          "max": 3685,
+          "mean": 913.748
+        },
+        "raw_row_order_nonmonotonic_rows": 159424,
+        "shifted_minutes_hour_lt_6": 241,
+        "reference_windows_in_session": 125,
+        "reference_offset12_windows": 63,
+        "equals_strict_v2_grid": true
+      },
+      "Wed": {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "rows_total": 692703,
+        "timestamps_nonempty": 692703,
+        "timestamps_empty": 0,
+        "parse_format": "%d/%m/%Y %H:%M",
+        "minute_precision_all": true,
+        "raw_min": "2017-07-05 01:00",
+        "raw_max": "2017-07-05 12:59",
+        "raw_hour_set": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "raw_unique_minutes": 509,
+        "corrected_min": "2017-07-05 08:42",
+        "corrected_max": "2017-07-05 17:10",
+        "corrected_unique_minutes": 509,
+        "corrected_contiguous_minute_step": true,
+        "corrected_gaps": [],
+        "raw_gaps_gt_1min": [
+          {
+            "from": "05:10",
+            "to": "08:42",
+            "missing_minutes": 211
+          }
+        ],
+        "raw_minutes_with_multiple_rows": 507,
+        "rows_per_raw_minute": {
+          "min": 1,
+          "median": 759.0,
+          "max": 18353,
+          "mean": 1360.91
+        },
+        "raw_row_order_nonmonotonic_rows": 163908,
+        "shifted_minutes_hour_lt_6": 251,
+        "reference_windows_in_session": 65,
+        "reference_offset12_windows": 0,
+        "equals_strict_v2_grid": true
+      },
+      "ThuAM": {
+        "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "rows_total": 458968,
+        "timestamps_nonempty": 170366,
+        "timestamps_empty": 288602,
+        "parse_format": "%d/%m/%Y %H:%M",
+        "minute_precision_all": true,
+        "raw_min": "2017-07-06 08:59",
+        "raw_max": "2017-07-06 12:59",
+        "raw_hour_set": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "raw_unique_minutes": 241,
+        "corrected_min": "2017-07-06 08:59",
+        "corrected_max": "2017-07-06 12:59",
+        "corrected_unique_minutes": 241,
+        "corrected_contiguous_minute_step": true,
+        "corrected_gaps": [],
+        "raw_gaps_gt_1min": [],
+        "raw_minutes_with_multiple_rows": 241,
+        "rows_per_raw_minute": {
+          "min": 6,
+          "median": 567.0,
+          "max": 3077,
+          "mean": 706.913
+        },
+        "raw_row_order_nonmonotonic_rows": 0,
+        "shifted_minutes_hour_lt_6": 0,
+        "reference_windows_in_session": 58,
+        "reference_offset12_windows": 0,
+        "equals_strict_v2_grid": true
+      },
+      "FriPortScan": {
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "rows_total": 286467,
+        "timestamps_nonempty": 286467,
+        "timestamps_empty": 0,
+        "parse_format": "%d/%m/%Y %H:%M",
+        "minute_precision_all": true,
+        "raw_min": "2017-07-07 01:00",
+        "raw_max": "2017-07-07 03:29",
+        "raw_hour_set": [
+          1,
+          2,
+          3
+        ],
+        "raw_unique_minutes": 150,
+        "corrected_min": "2017-07-07 13:00",
+        "corrected_max": "2017-07-07 15:29",
+        "corrected_unique_minutes": 150,
+        "corrected_contiguous_minute_step": true,
+        "corrected_gaps": [],
+        "raw_gaps_gt_1min": [],
+        "raw_minutes_with_multiple_rows": 150,
+        "rows_per_raw_minute": {
+          "min": 35,
+          "median": 795.0,
+          "max": 46216,
+          "mean": 1909.78
+        },
+        "raw_row_order_nonmonotonic_rows": 0,
+        "shifted_minutes_hour_lt_6": 150,
+        "reference_windows_in_session": 15,
+        "reference_offset12_windows": 15,
+        "equals_strict_v2_grid": true
+      },
+      "FriDDoS": {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "rows_total": 225745,
+        "timestamps_nonempty": 225745,
+        "timestamps_empty": 0,
+        "parse_format": "%d/%m/%Y %H:%M",
+        "minute_precision_all": true,
+        "raw_min": "2017-07-07 03:30",
+        "raw_max": "2017-07-07 05:02",
+        "raw_hour_set": [
+          3,
+          4,
+          5
+        ],
+        "raw_unique_minutes": 93,
+        "corrected_min": "2017-07-07 15:30",
+        "corrected_max": "2017-07-07 17:02",
+        "corrected_unique_minutes": 93,
+        "corrected_contiguous_minute_step": true,
+        "corrected_gaps": [],
+        "raw_gaps_gt_1min": [],
+        "raw_minutes_with_multiple_rows": 93,
+        "rows_per_raw_minute": {
+          "min": 84,
+          "median": 757.0,
+          "max": 11188,
+          "mean": 2427.366
+        },
+        "raw_row_order_nonmonotonic_rows": 0,
+        "shifted_minutes_hour_lt_6": 93,
+        "reference_windows_in_session": 21,
+        "reference_offset12_windows": 21,
+        "equals_strict_v2_grid": true
+      }
+    },
+    "auxiliary_same_source_files_not_in_m3_grid": {
+      "FriMorning(unused in M3)": {
+        "file": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "in_m3_five_file_grid": false,
+        "rows": 191033,
+        "timestamps_nonempty": 191033,
+        "minute_precision_all": true,
+        "raw_min": "2017-07-07 08:59",
+        "raw_max": "2017-07-07 12:59",
+        "raw_unique_minutes": 241,
+        "raw_hour_set": [
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "ThuAfternoon(unused in M3)": {
+        "file": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "in_m3_five_file_grid": false,
+        "rows": 288602,
+        "timestamps_nonempty": 288602,
+        "minute_precision_all": true,
+        "raw_min": "2017-07-06 01:00",
+        "raw_max": "2017-07-06 05:04",
+        "raw_unique_minutes": 245,
+        "raw_hour_set": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "totals": {
+      "rows_total": 2109792,
+      "timestamps_nonempty": 1821190,
+      "timestamps_empty": 288602,
+      "unique_raw_minutes": 1481,
+      "all_minute_precision": true,
+      "shifted_windows_all_sessions": 735,
+      "old_reference_windows": 284,
+      "old_reference_shifted": 99,
+      "extra_shifted": 636,
+      "strict_grid_windows": 1481
+    },
+    "checks": {
+      "five_files_nonempty_equals_1821190": true,
+      "five_files_unique_minutes_equals_1481": true,
+      "all_five_minute_precision": true,
+      "corrected_set_equals_strict_v2_grid_per_session": true,
+      "corrected_contiguous_no_gaps_per_session": true,
+      "raw_minute_keys_unique_within_file": true,
+      "raw_has_dup_timestamp_strings_by_minute": "multiple rows share a minute by design; vc check in each file",
+      "time_map_284_equals_strict_scored_set": true
+    }
+  },
+  "continuity": {
+    "tue_wed_within_file_noon": {
+      "Tue": {
+        "within_file": true,
+        "raw_12_59_present": true,
+        "raw_01_00_present": true,
+        "corrected_12_59_present": true,
+        "corrected_13_00_present": true,
+        "raw_gap_from_last_early_to_first_morning": [
+          {
+            "from": "05:00",
+            "to": "08:53",
+            "missing_minutes": 232
+          }
+        ],
+        "corrected_all_minutes_from_min_to_max": true,
+        "explanation": "Raw hour<6 rows are PM in a 12-hour clock: morning block 08:xx-12:59 is followed by raw 01:00-05:xx which, after +12h, is 13:00-17:xx. This makes 12:59 -> 13:00 adjacent and removes the 05:xx -> 08:xx gap."
+      },
+      "Wed": {
+        "within_file": true,
+        "raw_12_59_present": true,
+        "raw_01_00_present": true,
+        "corrected_12_59_present": true,
+        "corrected_13_00_present": true,
+        "raw_gap_from_last_early_to_first_morning": [
+          {
+            "from": "05:10",
+            "to": "08:42",
+            "missing_minutes": 211
+          }
+        ],
+        "corrected_all_minutes_from_min_to_max": true,
+        "explanation": "Raw hour<6 rows are PM in a 12-hour clock: morning block 08:xx-12:59 is followed by raw 01:00-05:xx which, after +12h, is 13:00-17:xx. This makes 12:59 -> 13:00 adjacent and removes the 05:xx -> 08:xx gap."
+      }
+    },
+    "cross_file_same_source_noon": {
+      "Friday_Morning_to_PortScan": {
+        "morning_file_not_in_M3_grid": true,
+        "friday_morning_raw_max": "2017-07-07 12:59",
+        "portscan_raw_min": "2017-07-07 01:00",
+        "portscan_corrected_min": "2017-07-07 13:00",
+        "raw_delta_minutes": -719,
+        "corrected_delta_minutes": 1,
+        "raw_delta_note": "negative = raw clock wraps back 12h01m at noon; corrected value is +1 minute (adjacent)",
+        "corrected_is_adjacent": true
+      },
+      "Thursday_Morning_to_Afternoon": {
+        "afternoon_file_not_in_M3_grid": true,
+        "thuam_raw_max": "2017-07-06 12:59",
+        "thu_afternoon_raw_min": "2017-07-06 01:00",
+        "thu_afternoon_corrected_min": "2017-07-06 13:00",
+        "raw_delta_minutes": -719,
+        "corrected_delta_minutes": 1,
+        "raw_delta_note": "negative = raw clock wraps back 12h01m at noon; corrected value is +1 minute (adjacent)",
+        "corrected_is_adjacent": true
+      }
+    },
+    "friday_portscan_to_ddos_boundary": {
+      "portscan_raw_max": "2017-07-07 03:29",
+      "ddos_raw_min": "2017-07-07 03:30",
+      "portscan_corrected_max": "2017-07-07 15:29",
+      "ddos_corrected_min": "2017-07-07 15:30",
+      "raw_gap_minutes": 1,
+      "corrected_gap_minutes": 1,
+      "corrected_is_adjacent": true,
+      "combined_corrected_range": [
+        "2017-07-07 13:00",
+        "2017-07-07 17:02"
+      ],
+      "schedule_portscan_end": "15:29",
+      "schedule_ddos_start": "15:56",
+      "schedule_gap_minutes": 27,
+      "note": "The corrected 15:29 -> 15:30 handoff is continuous and grid-complete. The official schedule leaves 15:30-15:55 as benign-pre/attack-gap; prepared DDoS file contains benign flows from 15:30 and DDoS labels start at 15:56."
+    }
+  },
+  "official_schedule_crosscheck": {
+    "reference_note": "UNB/CIC schedule values: Tue FTP 09:20-10:20 / SSH 14:00-15:00; Wed slowloris 09:47-10:10, Slowhttptest 10:14-10:35, Hulk 10:43-11:00, GoldenEye 11:10-11:23, Heartbleed 15:12-15:32; Fri PortScan 13:55-15:29 / DDoS 15:56-16:16. Page read by lead on 2026-12-30; docs/15 and docs/97 consistent. The auditor-side Python fetch of https://www.unb.ca/cic/datasets/ids-2017.html timed out; no local page snapshot.",
+    "checks": [
+      {
+        "session": "Tue",
+        "label": "FTP-Patator",
+        "found": true,
+        "rows": 7938,
+        "schedule": [
+          "09:20",
+          "10:20"
+        ],
+        "raw_range": [
+          "09:17",
+          "10:30"
+        ],
+        "corrected_range": [
+          "09:17",
+          "10:30"
+        ],
+        "corrected_minus_schedule_minutes": [
+          -3,
+          10
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Tue",
+        "label": "SSH-Patator",
+        "found": true,
+        "rows": 5897,
+        "schedule": [
+          "14:00",
+          "15:00"
+        ],
+        "raw_range": [
+          "02:09",
+          "03:11"
+        ],
+        "corrected_range": [
+          "14:09",
+          "15:11"
+        ],
+        "corrected_minus_schedule_minutes": [
+          9,
+          11
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": false,
+        "raw_early_rows": 5897,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Wed",
+        "label": "DoS slowloris",
+        "found": true,
+        "rows": 5796,
+        "schedule": [
+          "09:47",
+          "10:10"
+        ],
+        "raw_range": [
+          "02:24",
+          "10:11"
+        ],
+        "corrected_range": [
+          "09:48",
+          "10:11"
+        ],
+        "corrected_minus_schedule_minutes": [
+          1,
+          1
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 5,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": true,
+        "anomaly": {
+          "outlier_rows": 6,
+          "early_rows_hour_lt_6": 5,
+          "other_outlier_rows": 1,
+          "outliers": [
+            {
+              "rows": 5,
+              "raw_range": "02:24-02:25",
+              "corrected_range": "14:24-14:25"
+            },
+            {
+              "rows": 1,
+              "raw_range": "09:01",
+              "corrected_range": "09:01"
+            }
+          ],
+          "main_mass_raw_range": "09:48-10:11",
+          "main_mass_corrected_range": "09:48-10:11",
+          "in_oof_rows": 0,
+          "in_strict_exclusions_rows": 0,
+          "note": "6 outlier rows (5 early-hour rows at 02:24-02:25 -> 14:24-14:25, and one at 09:01); none is in OOF. The 5 early rows map to 14:24-14:25, after the last Wed target (11:20), so they have no target-graph/history effect. The 09:01 row is before Wed fold_a targets (09:48-10:37) and is not in strict_exclusions; it is therefore a candidate history/context observation (not a target node or OOF row); its per-key history effect was not quantified here."
+        },
+        "main_mass_raw_range": [
+          "09:48",
+          "10:11"
+        ],
+        "main_mass_corrected_range": [
+          "09:48",
+          "10:11"
+        ],
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Wed",
+        "label": "DoS Slowhttptest",
+        "found": true,
+        "rows": 5499,
+        "schedule": [
+          "10:14",
+          "10:35"
+        ],
+        "raw_range": [
+          "10:15",
+          "10:37"
+        ],
+        "corrected_range": [
+          "10:15",
+          "10:37"
+        ],
+        "corrected_minus_schedule_minutes": [
+          1,
+          2
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Wed",
+        "label": "DoS Hulk",
+        "found": true,
+        "rows": 231073,
+        "schedule": [
+          "10:43",
+          "11:00"
+        ],
+        "raw_range": [
+          "10:43",
+          "11:07"
+        ],
+        "corrected_range": [
+          "10:43",
+          "11:07"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          7
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Wed",
+        "label": "DoS GoldenEye",
+        "found": true,
+        "rows": 10293,
+        "schedule": [
+          "11:10",
+          "11:23"
+        ],
+        "raw_range": [
+          "11:10",
+          "11:19"
+        ],
+        "corrected_range": [
+          "11:10",
+          "11:19"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          -4
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "hour-band match; boundary minutes differ",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "Wed",
+        "label": "Heartbleed",
+        "found": true,
+        "rows": 11,
+        "schedule": [
+          "15:12",
+          "15:32"
+        ],
+        "raw_range": [
+          "03:12",
+          "03:32"
+        ],
+        "corrected_range": [
+          "15:12",
+          "15:32"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          0
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": false,
+        "raw_early_rows": 11,
+        "support_level": "exact minute match to schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "ThuAM",
+        "label": "Web Attack - Brute Force",
+        "found": true,
+        "rows": 1507,
+        "schedule": [
+          "09:15",
+          "10:00"
+        ],
+        "raw_range": [
+          "09:15",
+          "10:00"
+        ],
+        "corrected_range": [
+          "09:15",
+          "10:00"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          0
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "exact minute match to schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "ThuAM",
+        "label": "Web Attack - XSS",
+        "found": true,
+        "rows": 652,
+        "schedule": [
+          "10:15",
+          "10:35"
+        ],
+        "raw_range": [
+          "10:15",
+          "10:35"
+        ],
+        "corrected_range": [
+          "10:15",
+          "10:35"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          0
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "exact minute match to schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "ThuAM",
+        "label": "Web Attack - Sql Injection",
+        "found": true,
+        "rows": 21,
+        "schedule": [
+          "10:40",
+          "10:42"
+        ],
+        "raw_range": [
+          "10:40",
+          "10:42"
+        ],
+        "corrected_range": [
+          "10:40",
+          "10:42"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          0
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": true,
+        "raw_early_rows": 0,
+        "support_level": "exact minute match to schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "FriPortScan",
+        "label": "PortScan",
+        "found": true,
+        "rows": 158930,
+        "schedule": [
+          "13:55",
+          "15:29"
+        ],
+        "raw_range": [
+          "01:05",
+          "03:23"
+        ],
+        "corrected_range": [
+          "13:05",
+          "15:23"
+        ],
+        "corrected_minus_schedule_minutes": [
+          -50,
+          -6
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": false,
+        "raw_early_rows": 158930,
+        "support_level": "hour-band only (partial); early sparse labels, start 50 min before schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      },
+      {
+        "session": "FriDDoS",
+        "label": "DDoS",
+        "found": true,
+        "rows": 128027,
+        "schedule": [
+          "15:56",
+          "16:16"
+        ],
+        "raw_range": [
+          "03:56",
+          "04:16"
+        ],
+        "corrected_range": [
+          "15:56",
+          "16:16"
+        ],
+        "corrected_minus_schedule_minutes": [
+          0,
+          0
+        ],
+        "corrected_same_start_end_hour_bands": true,
+        "raw_same_start_end_hour_bands": false,
+        "raw_early_rows": 128027,
+        "support_level": "exact minute match to schedule",
+        "is_anomaly": false,
+        "anomaly": null,
+        "main_mass_raw_range": null,
+        "main_mass_corrected_range": null,
+        "schedule_source": "UNB/CIC page schedule: Tue FTP/SSH, Wed DoS block 9:47-11:23 and Fri PortScan/DDoS as read by lead; individual Wed campaign boundaries from the standard published UNB schedule; DDoS 15:56-16:16 also in docs/15"
+      }
+    ],
+    "portscan_detail": {
+      "label_minute_count": 27,
+      "first_5_minutes_first_last": [
+        "2017-07-07 01:05",
+        "2017-07-07 03:23"
+      ],
+      "rows_at_or_before_01_54": 8,
+      "rows_at_or_before_02_50": 372,
+      "rows_after_02_50": 158558,
+      "bulk_first_minute_raw": "02:51",
+      "bulk_first_minute_corrected": "14:51",
+      "note": "Only 27 raw minutes carry PortScan labels; 8 rows before 01:55, 372 through 02:50, then 02:51-02:56 carries 138,493 rows. The old 284-window activity selection started at corrected 13:55, aligned to the official schedule, but the raw CSV contains sparse earlier PortScan labels from 13:05."
+    },
+    "no_shift_alternative_conflicts": [
+      {
+        "item": "Tuesday SSH-Patator 02:09-03:11 would be early morning; official schedule says 14:00-15:00 afternoon; it would also precede Tuesday FTP (09:17-10:30), contradicting the published Tuesday order."
+      },
+      {
+        "item": "Friday Afternoon PortScan/DDoS raw 01:00-05:02 would precede the same day's Friday Morning file (08:59-12:59), contradicting the 'Afternoon' file names and official schedule."
+      },
+      {
+        "item": "Wednesday Heartbleed raw 03:12-03:32 would be early morning; official schedule says 15:12-15:32 afternoon."
+      },
+      {
+        "item": "Within Tuesday/Wednesday the raw sequence wraps at noon: raw 01:00-05:xx then 08:xx-12:59, with a 232-minute (Tue) / 211-minute (Wed) raw gap and a backward 12:59 -> 01:00 wrap. No shift leaves a non-monotonic 17:xx/05:xx boundary instead of a continuous day."
+      },
+      {
+        "item": "Friday DDoS raw 03:56-04:16 would be early morning; official schedule says DDoS LOIT 15:56-16:16 (docs/15)."
+      },
+      {
+        "item": "A blanket per-file +12h alternative also conflicts: it would move Tuesday FTP (morning, raw 09:17-10:30) to 21:17-22:30 and Wednesday morning DoS to evening. The current hour<6 rule is needed to keep morning labels in the morning."
+      }
+    ]
+  },
+  "label_periods": {
+    "Tue": {
+      "FTP-Patator": {
+        "rows": 7938,
+        "raw_start": "2017-07-04 09:17",
+        "raw_end": "2017-07-04 10:30",
+        "corrected_start": "2017-07-04 09:17",
+        "corrected_end": "2017-07-04 10:30",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "09:17",
+        "raw_end_hhmm": "10:30",
+        "corrected_start_hhmm": "09:17",
+        "corrected_end_hhmm": "10:30"
+      },
+      "Normal": {
+        "rows": 432074,
+        "raw_start": "2017-07-04 01:00",
+        "raw_end": "2017-07-04 12:59",
+        "corrected_start": "2017-07-04 08:53",
+        "corrected_end": "2017-07-04 17:00",
+        "early_rows_hour_lt_6": 214869,
+        "raw_start_hhmm": "01:00",
+        "raw_end_hhmm": "12:59",
+        "corrected_start_hhmm": "08:53",
+        "corrected_end_hhmm": "17:00"
+      },
+      "SSH-Patator": {
+        "rows": 5897,
+        "raw_start": "2017-07-04 02:09",
+        "raw_end": "2017-07-04 03:11",
+        "corrected_start": "2017-07-04 14:09",
+        "corrected_end": "2017-07-04 15:11",
+        "early_rows_hour_lt_6": 5897,
+        "raw_start_hhmm": "02:09",
+        "raw_end_hhmm": "03:11",
+        "corrected_start_hhmm": "14:09",
+        "corrected_end_hhmm": "15:11"
+      }
+    },
+    "Wed": {
+      "DoS GoldenEye": {
+        "rows": 10293,
+        "raw_start": "2017-07-05 11:10",
+        "raw_end": "2017-07-05 11:19",
+        "corrected_start": "2017-07-05 11:10",
+        "corrected_end": "2017-07-05 11:19",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "11:10",
+        "raw_end_hhmm": "11:19",
+        "corrected_start_hhmm": "11:10",
+        "corrected_end_hhmm": "11:19"
+      },
+      "DoS Hulk": {
+        "rows": 231073,
+        "raw_start": "2017-07-05 10:43",
+        "raw_end": "2017-07-05 11:07",
+        "corrected_start": "2017-07-05 10:43",
+        "corrected_end": "2017-07-05 11:07",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "10:43",
+        "raw_end_hhmm": "11:07",
+        "corrected_start_hhmm": "10:43",
+        "corrected_end_hhmm": "11:07"
+      },
+      "DoS Slowhttptest": {
+        "rows": 5499,
+        "raw_start": "2017-07-05 10:15",
+        "raw_end": "2017-07-05 10:37",
+        "corrected_start": "2017-07-05 10:15",
+        "corrected_end": "2017-07-05 10:37",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "10:15",
+        "raw_end_hhmm": "10:37",
+        "corrected_start_hhmm": "10:15",
+        "corrected_end_hhmm": "10:37"
+      },
+      "DoS slowloris": {
+        "rows": 5796,
+        "raw_start": "2017-07-05 02:24",
+        "raw_end": "2017-07-05 10:11",
+        "corrected_start": "2017-07-05 09:01",
+        "corrected_end": "2017-07-05 14:25",
+        "early_rows_hour_lt_6": 5,
+        "raw_start_hhmm": "02:24",
+        "raw_end_hhmm": "10:11",
+        "corrected_start_hhmm": "09:01",
+        "corrected_end_hhmm": "14:25"
+      },
+      "Heartbleed": {
+        "rows": 11,
+        "raw_start": "2017-07-05 03:12",
+        "raw_end": "2017-07-05 03:32",
+        "corrected_start": "2017-07-05 15:12",
+        "corrected_end": "2017-07-05 15:32",
+        "early_rows_hour_lt_6": 11,
+        "raw_start_hhmm": "03:12",
+        "raw_end_hhmm": "03:32",
+        "corrected_start_hhmm": "15:12",
+        "corrected_end_hhmm": "15:32"
+      },
+      "Normal": {
+        "rows": 440031,
+        "raw_start": "2017-07-05 01:00",
+        "raw_end": "2017-07-05 12:59",
+        "corrected_start": "2017-07-05 08:42",
+        "corrected_end": "2017-07-05 17:10",
+        "early_rows_hour_lt_6": 227321,
+        "raw_start_hhmm": "01:00",
+        "raw_end_hhmm": "12:59",
+        "corrected_start_hhmm": "08:42",
+        "corrected_end_hhmm": "17:10"
+      }
+    },
+    "ThuAM": {
+      "Normal": {
+        "rows": 168186,
+        "raw_start": "2017-07-06 08:59",
+        "raw_end": "2017-07-06 12:59",
+        "corrected_start": "2017-07-06 08:59",
+        "corrected_end": "2017-07-06 12:59",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "08:59",
+        "raw_end_hhmm": "12:59",
+        "corrected_start_hhmm": "08:59",
+        "corrected_end_hhmm": "12:59"
+      },
+      "Web Attack - Brute Force": {
+        "rows": 1507,
+        "raw_start": "2017-07-06 09:15",
+        "raw_end": "2017-07-06 10:00",
+        "corrected_start": "2017-07-06 09:15",
+        "corrected_end": "2017-07-06 10:00",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "09:15",
+        "raw_end_hhmm": "10:00",
+        "corrected_start_hhmm": "09:15",
+        "corrected_end_hhmm": "10:00"
+      },
+      "Web Attack - Sql Injection": {
+        "rows": 21,
+        "raw_start": "2017-07-06 10:40",
+        "raw_end": "2017-07-06 10:42",
+        "corrected_start": "2017-07-06 10:40",
+        "corrected_end": "2017-07-06 10:42",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "10:40",
+        "raw_end_hhmm": "10:42",
+        "corrected_start_hhmm": "10:40",
+        "corrected_end_hhmm": "10:42"
+      },
+      "Web Attack - XSS": {
+        "rows": 652,
+        "raw_start": "2017-07-06 10:15",
+        "raw_end": "2017-07-06 10:35",
+        "corrected_start": "2017-07-06 10:15",
+        "corrected_end": "2017-07-06 10:35",
+        "early_rows_hour_lt_6": 0,
+        "raw_start_hhmm": "10:15",
+        "raw_end_hhmm": "10:35",
+        "corrected_start_hhmm": "10:15",
+        "corrected_end_hhmm": "10:35"
+      }
+    },
+    "FriPortScan": {
+      "Normal": {
+        "rows": 127537,
+        "raw_start": "2017-07-07 01:00",
+        "raw_end": "2017-07-07 03:29",
+        "corrected_start": "2017-07-07 13:00",
+        "corrected_end": "2017-07-07 15:29",
+        "early_rows_hour_lt_6": 127537,
+        "raw_start_hhmm": "01:00",
+        "raw_end_hhmm": "03:29",
+        "corrected_start_hhmm": "13:00",
+        "corrected_end_hhmm": "15:29"
+      },
+      "PortScan": {
+        "rows": 158930,
+        "raw_start": "2017-07-07 01:05",
+        "raw_end": "2017-07-07 03:23",
+        "corrected_start": "2017-07-07 13:05",
+        "corrected_end": "2017-07-07 15:23",
+        "early_rows_hour_lt_6": 158930,
+        "raw_start_hhmm": "01:05",
+        "raw_end_hhmm": "03:23",
+        "corrected_start_hhmm": "13:05",
+        "corrected_end_hhmm": "15:23"
+      }
+    },
+    "FriDDoS": {
+      "DDoS": {
+        "rows": 128027,
+        "raw_start": "2017-07-07 03:56",
+        "raw_end": "2017-07-07 04:16",
+        "corrected_start": "2017-07-07 15:56",
+        "corrected_end": "2017-07-07 16:16",
+        "early_rows_hour_lt_6": 128027,
+        "raw_start_hhmm": "03:56",
+        "raw_end_hhmm": "04:16",
+        "corrected_start_hhmm": "15:56",
+        "corrected_end_hhmm": "16:16"
+      },
+      "Normal": {
+        "rows": 97718,
+        "raw_start": "2017-07-07 03:30",
+        "raw_end": "2017-07-07 05:02",
+        "corrected_start": "2017-07-07 15:30",
+        "corrected_end": "2017-07-07 17:02",
+        "early_rows_hour_lt_6": 97718,
+        "raw_start_hhmm": "03:30",
+        "raw_end_hhmm": "05:02",
+        "corrected_start_hhmm": "15:30",
+        "corrected_end_hhmm": "17:02"
+      }
+    }
+  },
+  "shifted_636": {
+    "definition": "shifted = corrected grid windows from raw hour<6 (735); extra = shifted minus the 284-window time_map reference, of which 99 are shifted; 735-99=636. The 284 reference equals strict_split_epochs.scored=True exactly.",
+    "session_counts_asserted": {
+      "Tue": 178,
+      "Wed": 251,
+      "FriPortScan": 135,
+      "FriDDoS": 72
+    },
+    "by_session_fold_target_context": [
+      {
+        "session": "FriDDoS",
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "fold": "fold_b",
+        "extra_shifted_windows": 72,
+        "target_graph_windows": 1,
+        "context_only_windows": 71,
+        "target_window_list": [
+          "2017-07-07 16:17"
+        ],
+        "oof_rows_in_extra": 120,
+        "strict_split_epochs_scored_true": 0
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "fold": "fold_a",
+        "extra_shifted_windows": 111,
+        "target_graph_windows": 4,
+        "context_only_windows": 107,
+        "target_window_list": [
+          "2017-07-07 13:58",
+          "2017-07-07 14:52",
+          "2017-07-07 14:54",
+          "2017-07-07 15:24"
+        ],
+        "oof_rows_in_extra": 304,
+        "strict_split_epochs_scored_true": 0
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "fold": "fold_b",
+        "extra_shifted_windows": 24,
+        "target_graph_windows": 0,
+        "context_only_windows": 24,
+        "target_window_list": [],
+        "oof_rows_in_extra": 0,
+        "strict_split_epochs_scored_true": 0
+      },
+      {
+        "session": "Tue",
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "fold": "fold_b",
+        "extra_shifted_windows": 178,
+        "target_graph_windows": 1,
+        "context_only_windows": 177,
+        "target_window_list": [
+          "2017-07-04 15:12"
+        ],
+        "oof_rows_in_extra": 45,
+        "strict_split_epochs_scored_true": 0
+      },
+      {
+        "session": "Wed",
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "fold": "fold_b",
+        "extra_shifted_windows": 251,
+        "target_graph_windows": 0,
+        "context_only_windows": 251,
+        "target_window_list": [],
+        "oof_rows_in_extra": 0,
+        "strict_split_epochs_scored_true": 0
+      },
+      {
+        "session": "TOTAL",
+        "file": "",
+        "fold": "fold_a+fold_b",
+        "extra_shifted_windows": 636,
+        "target_graph_windows": 6,
+        "context_only_windows": 630,
+        "target_window_list": [
+          "2017-07-04 15:12",
+          "2017-07-07 13:58",
+          "2017-07-07 14:52",
+          "2017-07-07 14:54",
+          "2017-07-07 15:24",
+          "2017-07-07 16:17"
+        ],
+        "oof_rows_in_extra": 469,
+        "strict_split_epochs_scored_true": 0
+      }
+    ],
+    "target_windows_in_extra": [
+      {
+        "session": "Tue",
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "window_start": "2017-07-04 15:12",
+        "raw_minute": "2017-07-04 03:12",
+        "fold": "fold_b",
+        "capture_batch": null,
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_fit,fold_b_val",
+        "n_flows": 689,
+        "n_context": 644,
+        "n_supervised": 45,
+        "oof_rows": 45,
+        "oof_fold_breakdown": {
+          "fold_b": 45
+        }
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "window_start": "2017-07-07 13:58",
+        "raw_minute": "2017-07-07 01:58",
+        "fold": "fold_a",
+        "capture_batch": "cb07",
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_val,fold_b_fit",
+        "n_flows": 846,
+        "n_context": 773,
+        "n_supervised": 73,
+        "oof_rows": 73,
+        "oof_fold_breakdown": {
+          "fold_a": 73
+        }
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "window_start": "2017-07-07 14:52",
+        "raw_minute": "2017-07-07 02:52",
+        "fold": "fold_a",
+        "capture_batch": "cb09",
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_val,fold_b_fit",
+        "n_flows": 44079,
+        "n_context": 44064,
+        "n_supervised": 15,
+        "oof_rows": 15,
+        "oof_fold_breakdown": {
+          "fold_a": 15
+        }
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "window_start": "2017-07-07 14:54",
+        "raw_minute": "2017-07-07 02:54",
+        "fold": "fold_a",
+        "capture_batch": "cb09",
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_val,fold_b_fit",
+        "n_flows": 35949,
+        "n_context": 35867,
+        "n_supervised": 82,
+        "oof_rows": 82,
+        "oof_fold_breakdown": {
+          "fold_a": 82
+        }
+      },
+      {
+        "session": "FriPortScan",
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "window_start": "2017-07-07 15:24",
+        "raw_minute": "2017-07-07 03:24",
+        "fold": "fold_a",
+        "capture_batch": null,
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_val,fold_b_fit",
+        "n_flows": 560,
+        "n_context": 426,
+        "n_supervised": 134,
+        "oof_rows": 134,
+        "oof_fold_breakdown": {
+          "fold_a": 134
+        }
+      },
+      {
+        "session": "FriDDoS",
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "window_start": "2017-07-07 16:17",
+        "raw_minute": "2017-07-07 04:17",
+        "fold": "fold_b",
+        "capture_batch": null,
+        "strict_scored": false,
+        "old_start_scored": false,
+        "graph_files": "fold_a_fit,fold_b_val",
+        "n_flows": 368,
+        "n_context": 248,
+        "n_supervised": 120,
+        "oof_rows": 120,
+        "oof_fold_breakdown": {
+          "fold_b": 120
+        }
+      }
+    ],
+    "target_windows_by_session_fold": {
+      "FriDDoS|fold_b": 1,
+      "FriPortScan|fold_a": 4,
+      "Tue|fold_b": 1
+    },
+    "all_636_strict_split_epochs_scored_false": true,
+    "target_windows_among_17_old_start_unscored": 6,
+    "all_301_target_graphs": 301,
+    "target_graph_count_284_old_scored_plus_17_unscored": 301
+  },
+  "oof_impact": {
+    "total_oof_rows": 704192,
+    "all_shifted_735_windows_oof_rows": 304977,
+    "all_shifted_pct": 43.3088,
+    "old_mapped_99_windows": {
+      "windows": 99,
+      "oof_rows": 304508,
+      "pct": 43.2422,
+      "by_session_fold_oof": {
+        "FriDDoS|fold_b": 179995,
+        "FriPortScan|fold_a": 34249,
+        "FriPortScan|fold_b": 17094,
+        "Tue|fold_b": 73170
+      },
+      "by_session_fold_windows": {
+        "FriDDoS|fold_b": 21,
+        "FriPortScan|fold_a": 10,
+        "FriPortScan|fold_b": 5,
+        "Tue|fold_b": 63
+      }
+    },
+    "extra_636_windows": {
+      "windows": 636,
+      "oof_rows": 469,
+      "pct": 0.0666,
+      "six_target_windows_oof_rows": 469,
+      "fold_a": 304,
+      "fold_b": 165,
+      "by_session_fold_oof": {
+        "FriDDoS|fold_b": 120,
+        "FriPortScan|fold_a": 304,
+        "FriPortScan|fold_b": 0,
+        "Tue|fold_b": 45,
+        "Wed|fold_b": 0
+      }
+    },
+    "unshifted_oof_rows": 399215,
+    "note": "Percentages are of the 704,192 canonical M3 OOF supervised rows."
+  },
+  "history_and_target_graph_effects": {
+    "extra_target_windows": {
+      "count": 6,
+      "enter_target_graphs_as_supervised_nodes": true,
+      "enter_target_graphs_as_context_only": false,
+      "oof_rows": 469,
+      "detail": "The 6 windows each appear in two graph indexes: own-fold val and other-fold fit; 469 OOF rows = sum of n_supervised (45+73+15+82+134+120)."
+    },
+    "extra_context_windows": {
+      "context_only_windows": 630,
+      "all_in_grid_with_n_visible_gt_0": true,
+      "positioned_before_a_later_same_fold_target_graph": 221,
+      "after_last_target_in_their_fold_epoch_no_target_history_effect": 409,
+      "by_session_fold": {
+        "FriDDoS|fold_b": {
+          "context_windows": 71,
+          "before_later_target": 26,
+          "after_last_target": 45,
+          "ranges_before_later_target": [
+            [
+              "15:30",
+              "15:55"
+            ]
+          ],
+          "ranges_after_last_target": [
+            [
+              "16:18",
+              "17:02"
+            ]
+          ]
+        },
+        "FriPortScan|fold_a": {
+          "context_windows": 107,
+          "before_later_target": 102,
+          "after_last_target": 5,
+          "ranges_before_later_target": [
+            [
+              "13:00",
+              "13:54"
+            ],
+            [
+              "14:16",
+              "14:50"
+            ],
+            [
+              "14:55",
+              "14:55"
+            ],
+            [
+              "15:11",
+              "15:21"
+            ]
+          ],
+          "ranges_after_last_target": [
+            [
+              "15:25",
+              "15:29"
+            ]
+          ]
+        },
+        "FriPortScan|fold_b": {
+          "context_windows": 24,
+          "before_later_target": 24,
+          "after_last_target": 0,
+          "ranges_before_later_target": [
+            [
+              "14:01",
+              "14:13"
+            ],
+            [
+              "14:57",
+              "15:07"
+            ]
+          ],
+          "ranges_after_last_target": []
+        },
+        "Tue|fold_b": {
+          "context_windows": 177,
+          "before_later_target": 69,
+          "after_last_target": 108,
+          "ranges_before_later_target": [
+            [
+              "13:00",
+              "14:08"
+            ]
+          ],
+          "ranges_after_last_target": [
+            [
+              "15:13",
+              "17:00"
+            ]
+          ]
+        },
+        "Wed|fold_b": {
+          "context_windows": 251,
+          "before_later_target": 0,
+          "after_last_target": 251,
+          "ranges_before_later_target": [],
+          "ranges_after_last_target": [
+            [
+              "13:00",
+              "17:10"
+            ]
+          ]
+        }
+      },
+      "no_downstream_by_session": {
+        "FriDDoS": 45,
+        "FriPortScan": 5,
+        "Tue": 108,
+        "Wed": 251
+      },
+      "downstream_by_session": {
+        "FriDDoS": 26,
+        "FriPortScan": 126,
+        "Tue": 69
+      },
+      "minutes_to_nearest_later_target": {
+        "min": 1.0,
+        "median": 19.0,
+        "max": 69.0
+      },
+      "note": "History is reset at session and fold-epoch boundaries. Context windows before a later target in the same fold epoch are candidate history inputs (actual per-key effect depends on key overlap and the 15/60-minute or streak rules). Windows after the last target of their fold epoch cannot reach any target-graph history or graph."
+    },
+    "overall": "6 of 636 enter target graphs (469 OOF rows); 630 never enter a target graph. Of those 630, 221 are positioned before a later target in the same fold epoch (candidate history inputs), 409 are after the last target in their fold epoch and have no target-graph/history effect under fold resets. All 636 are in the strict grid with n_visible>0."
+  },
+  "streak_gt60": {
+    "definition": "offline 23-dim temporal features: ss_streak, ds_streak, sd_streak (TCOLS indices 5,12,20)",
+    "scored_rows_checked": 704192,
+    "rows_with_any_streak_gt_60": 71303,
+    "pct_of_scored_rows": 10.1255,
+    "by_session": {
+      "FriDDoS": 0,
+      "FriPortScan": 0,
+      "ThuAM": 0,
+      "Tue": 48895,
+      "Wed": 22408
+    },
+    "rows_checked_by_session": {
+      "FriDDoS": 180115,
+      "FriPortScan": 51647,
+      "ThuAM": 58082,
+      "Tue": 164192,
+      "Wed": 250156
+    },
+    "verified_from": "frozen foldcache val graphs (301 graphs, supervised nodes only); matches 114B timeline.txt and 114B section 2.2",
+    "independent_114b_claim": {
+      "total": 71303,
+      "Tue": 48895,
+      "Wed": 22408,
+      "match": true
+    },
+    "implementation_support": {
+      "file": "scripts/p2/build_stream.py",
+      "TCOLS_definition_line": 54,
+      "60_minute_retention_line": 178,
+      "streak_increment_line": 204,
+      "len_last6_line": 227,
+      "state_write_line": 229,
+      "m3_full99_line": 79,
+      "timeline_114b_check_line": 95,
+      "explanation": "Only count windows are bounded to the prior 60 minutes; the streak state is not truncated at 60 steps. If consecutive active minutes have gap==1, streak increments from the previous streak, so a long continuous active run can produce streak >60. 114B section 2.2 states this; VM/live15 truncates to the last 60 steps (docs/92, docs/104) and is a different pipeline."
+    },
+    "vm_60_step_truncation_refs": [
+      "docs/92-15秒实时上线与验收记录.md: live15 keeps the latest 60 historical steps",
+      "docs/104-P1实施与验收记录.md: causal_history_steps60_v2 / 60 steps",
+      "docs/108-P2首轮M0-M2与G0-G2交付.md: 15s session reaches 60 steps; 60s reaches 19 steps"
+    ],
+    "frozen_history_modified": false
+  },
+  "pcap_inventory": {
+    "cicids2017_raw_dir": "datasets/raw/CICIDS2017/extracted/TrafficLabelling",
+    "cicids2017_raw_files": [
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ],
+    "cicids2017_pcap_or_pcapng_found": 0,
+    "cicids2017_pcap_paths": [],
+    "zip_archive": "datasets/raw/CICIDS2017/GeneratedLabelledFlows.zip",
+    "zip_members": [
+      "TrafficLabelling /",
+      "TrafficLabelling /Wednesday-workingHours.pcap_ISCX.csv",
+      "TrafficLabelling /Tuesday-WorkingHours.pcap_ISCX.csv",
+      "TrafficLabelling /Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "TrafficLabelling /Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "TrafficLabelling /Monday-WorkingHours.pcap_ISCX.csv",
+      "TrafficLabelling /Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "TrafficLabelling /Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "TrafficLabelling /Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv"
+    ],
+    "zip_csv_count": 8,
+    "zip_pcap_count": 0,
+    "vm_lab_pcap_count": 57,
+    "vm_lab_examples": [
+      "datasets/experiments/vm_lab/new_machine7_normal_ext.pcap",
+      "datasets/experiments/vm_lab/lab_campaign.pcap",
+      "datasets/experiments/vm_lab/new_machine3_attack.pcap",
+      "datasets/experiments/vm_lab/new_machine8_normal_ext.pcap",
+      "datasets/experiments/vm_lab/new_machine_normal.pcap"
+    ],
+    "other_pcap": [
+      "lab/fixtures/cicflowmeter_patch/sample.pcap"
+    ],
+    "total_real_pcap_files": 58,
+    "note": "No CICIDS2017 PCAP exists in this repo. All real .pcap files are VM lab captures (private testbed, Dec 2026) or a cicflowmeter fixture; they are a different source and cannot confirm the CICIDS2017 wall clock."
+  },
+  "evidence_register": {
+    "support": [
+      {
+        "id": "S1",
+        "level": "L1",
+        "source": "five raw CSVs (Timestamp strings)",
+        "claim": "1,821,190 non-empty timestamps, 1,481 unique raw minutes, all minute precision; five files have 08:xx-12:59 morning blocks and 01:00-05:xx early-hour blocks; +12 on hour<6 produces a contiguous 08:xx-17:xx day covering the strict v2 grid exactly."
+      },
+      {
+        "id": "S2",
+        "level": "L2",
+        "source": "raw label periods vs UNB schedule (docs/15, docs/97, lead reading)",
+        "claim": "Heartbleed 03:12-03:32 -> 15:12-15:32 exact; DDoS 03:56-04:16 -> 15:56-16:16 exact; Tue SSH/FTP, Wed morning DoS, Thu morning Web, Fri PortScan align at hour-band level."
+      },
+      {
+        "id": "S3",
+        "level": "L2",
+        "source": "same-source file order and noon rollover (Tue/Wed within file; Friday Morning -> PortScan; Thursday Morning -> Afternoon)",
+        "claim": "Afternoon-named raw files start at 01:00 after the same day's morning file ends 12:59; +12 yields 13:00 immediately after 12:59; corrected weekday grids have no internal minute gaps."
+      },
+      {
+        "id": "S4",
+        "level": "L1",
+        "source": "Friday PortScan -> DDoS raw boundary 03:29 -> 03:30",
+        "claim": "After +12 this is 15:29 -> 15:30, continuous in the strict grid; official schedule leaves 15:30-15:55 benign before DDoS labels at 15:56."
+      },
+      {
+        "id": "S5",
+        "level": "L2",
+        "source": "docs/93, docs/94, docs/97",
+        "claim": "Earlier audit identified the noon/afternoon ambiguity and adopted schedule-supported correction for the 284-window activity protocol; docs/114 extended the same assumption to the full 1,481-window grid and flagged 636 windows for verification."
+      }
+    ],
+    "conflict": [
+      {
+        "id": "C1",
+        "level": "L1",
+        "source": "raw Wednesday rows: 6 DoS slowloris outliers (5 at 02:24-02:25 -> 14:24-14:25; 1 at 09:01 -> 09:01; records 6560, 26702-26706)",
+        "claim": "The 5 early-hour rows map to 14:24-14:25, outside official morning slowloris 09:47-10:10 and not aligned to afternoon Heartbleed 15:12-15:32; the 09:01 row is also before the official 09:47 start. Main mass is 09:48-10:11. None of the 6 outliers is in OOF; the 5 early rows are after the last Wed target (11:20), so they have no target-graph/history effect; the 09:01 row is a candidate history/context observation before Wed fold_a targets (not OOF/target node; per-key effect not quantified). Local label/flow-record anomaly, not a clock-rule refutation."
+      },
+      {
+        "id": "C2",
+        "level": "L1/L2",
+        "source": "raw Friday PortScan labels 01:05-03:23 -> 13:05-15:23 vs schedule 13:55-15:29",
+        "claim": "Same afternoon hour bands, but sparse early labels begin 50 minutes before official start (8 rows <=01:54, 372 through 02:50, bulk from 02:51/14:51 with 138,493 rows in 02:51-02:56). Exact-minute alignment is not claimed."
+      },
+      {
+        "id": "C3",
+        "level": "L2",
+        "source": "docs/02, docs/02b, docs/03 (legacy reports)",
+        "claim": "Legacy reports state naive parsed range 2017-07-03 01:00:01 ~ 2017-07-07 12:59:00 and say day splits are unaffected. If read as wall clock this conflicts with corrected interpretation; these are stale descriptions identified by docs/93/94, not independent evidence."
+      },
+      {
+        "id": "C4",
+        "level": "L2",
+        "source": "official schedule boundaries for FTP/SSH and morning DoS",
+        "claim": "Corrected CSV label boundaries differ from official schedule by several minutes (e.g., Tue FTP -3/+10, SSH +9/+11; slowloris main +1/+1; Slowhttptest +1/+2). Hour-band support only; exact-minute times are not claimed."
+      }
+    ],
+    "cannot_confirm": [
+      {
+        "id": "U1",
+        "level": "L3",
+        "source": "CICIDS2017 PCAP / packet timestamps",
+        "claim": "No CICIDS2017 .pcap/.pcapng exists (raw dir has 8 CSVs + zip of 8 CSVs; 58 real PCAPs are all VM lab/fixture). Cannot verify per-packet/second-level wall clock."
+      },
+      {
+        "id": "U2",
+        "level": "L3",
+        "source": "audit_114/clock_check.py and 114B/timeline.py",
+        "claim": "Both start from the same 12-hour shift assumption (raw hour<6 -> +12h via session ranges or grid min). They independently check internal grid/index/history consistency under that assumption and cannot mutually prove wall clock."
+      },
+      {
+        "id": "U3",
+        "level": "L3",
+        "source": "raw CSV metadata",
+        "claim": "No timezone, AM/PM marker, capture log, or official schedule file is bundled in the repo; CSV timestamps are minute-only. UNB page fetch from this machine timed out; schedule values are secondary citations."
+      },
+      {
+        "id": "U4",
+        "level": "L3",
+        "source": "6 slowloris outlier rows and label periods generally",
+        "claim": "Labels are not an independent clock source: they come from the same CSV and contain 6 mismatched Wednesday slowloris rows (5 early-hour + 1 at 09:01). Labels/scores were not used to choose the shift rule."
+      }
+    ]
+  },
+  "overturn_conditions": [
+    "Same-source CICIDS2017 packet capture, flow export, or sensor log with explicit date/AM-PM/timezone that shows raw 01:00-05:xx rows were morning (before 08:xx), not afternoon.",
+    "An authoritative UNB capture schedule/timezone record or original per-file capture start/end logs that contradicts the schedule-supported mapping (e.g., shows Tuesday SSH at 02:00 or Friday PortScan/DDoS in the early morning).",
+    "A verified row-level mapping from another independent CICIDS2017 release that pairs the same flow/time rows with corrected wall-clock timestamps (e.g., seconds/AM-PM) inconsistent with +12 for hour<6.",
+    "Evidence that the noon rollover is not 12:59 -> 01:00 PM but a different date/clock reset, which would invalidate the within-day continuity argument.",
+    "A finding that the 5 early slowloris rows (or the sparse early PortScan labels) are representative of the whole afternoon block rather than localized anomalies (would force boundary re-examination, though not necessarily hour-level reversal)."
+  ],
+  "unknowns": [
+    "Absolute wall clock, timezone and DST status of CICIDS2017 CSV timestamps are not recorded in the repo.",
+    "No same-source packet-level timestamps exist; VM lab PCAPs are a different testbed and cannot confirm CICIDS2017 time.",
+    "True second-level flow start/end and whether raw minute values were floored, rounded or truncated are unknown; minute_start is a simulation/earliest-start assumption.",
+    "Official schedule boundary minutes and exact UNB page text were not fetched in this run (network timeout); schedule comparisons rely on local citations and lead reading.",
+    "6 Wednesday slowloris outlier rows (5 at raw 02:24-02:25 that would become 14:24-14:25; 1 at 09:01) conflict with the schedule boundaries; their provenance (label noise vs long-lived flow artifact) is unknown. None is in OOF; the 5 early rows are after the last Wed target and have no target-graph/history effect; the 09:01 row is a candidate history context before Wed targets (per-key effect not quantified).",
+    "630 context-only extra windows: 409 are after the last target of their fold epoch and cannot affect target-graph history; the precise feature deltas from the 221 candidate history contributors were not recomputed here (114B timeline already recomputed history under the same clock assumption).",
+    "The '636' is the set difference between the full-grid shifted windows (735) and the old 284-window mapping shifted (99); it is a verification scope, not an error count."
+  ],
+  "limitations": {
+    "status": "schedule-supported, minute-start simulated, not packet-verified; no real second-level latency claim",
+    "allowed_claim": "The 12-hour correction is supported at the hour/session level by the published CICIDS2017 schedule and same-source label periods/noon rollover; it is not packet-verified. Analysis uses minute-start availability as a simulated assumption, not a measured real-time clock.",
+    "forbidden_claim": "No claim of packet-verified wall clock, true second-level flow availability, or real online latency on CICIDS2017; no clock rule chosen from labels or model scores."
+  },
+  "dependencies_and_prior_evidence": {
+    "audit_114_clock_check": "results/audit_114/clock_check.py",
+    "audit_114_check_txt": "results/audit_114/check.txt",
+    "timeline_114b": "/Users/polaris/项目/毕设独立复核-114B/timeline.py",
+    "timeline_114b_txt": "/Users/polaris/项目/毕设独立复核-114B/timeline.txt",
+    "docs": [
+      "docs/93-毕业设计全路线复评与下一步执行方案.md",
+      "docs/94-审计核查结果-20261229.md",
+      "docs/97-P0-2时序修正实验与DeepSeek修复交接.md",
+      "docs/110-P2遗留问题修复与独立复核材料.md",
+      "docs/114-DeepSeek工作清单-M4时序核验与架构实验.md"
+    ],
+    "114b_sections": [
+      "2.1 independent reconstruction",
+      "2.2 streak > 60"
+    ],
+    "shared_assumption_warning": "clock_check.py and timeline.py both assume the same shift; their agreement cannot prove the wall clock."
+  }
+}

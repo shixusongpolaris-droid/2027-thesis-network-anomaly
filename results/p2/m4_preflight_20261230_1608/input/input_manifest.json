@@ -1,0 +1,206 @@
+{
+  "stage": "m4_preflight_input_manifest",
+  "run_id": "m4_preflight_20261230_1608",
+  "created_at": "2026-12-30T16:12:37+08:00",
+  "scope": "114C section 2.2 input/order consistency + negative tests + frozen M3 baseline; no training",
+  "milestone": "M4-preflight",
+  "total_elapsed_s": 52.03,
+  "reproduce": ".venv/bin/python -B scripts/p2/m4_preflight/run_preflight.py",
+  "commands": {
+    "orchestrate": ".venv/bin/python -B scripts/p2/m4_preflight/run_preflight.py",
+    "baseline": ".venv/bin/python -B scripts/p2/m4_preflight/frozen_baseline.py",
+    "input_positive": ".venv/bin/python -B scripts/p2/m4_preflight/input_checks.py",
+    "negative_tests": ".venv/bin/python -B scripts/p2/m4_preflight/input_checks.py --run-negative-tests",
+    "step_cmds": [
+      {
+        "step": "baseline_before",
+        "cmd": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4_preflight/frozen_baseline.py --out /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4_preflight_20261230_1608/input/frozen_baseline.json",
+        "exit_code": 0,
+        "wall_s": 1.27,
+        "stdout_tail": "[frozen_baseline] checks=91 failed=0 elapsed=1.17s passed=True",
+        "stderr_tail": ""
+      },
+      {
+        "step": "input_positive",
+        "cmd": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4_preflight/input_checks.py --out-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4_preflight_20261230_1608/input",
+        "exit_code": 0,
+        "wall_s": 13.39,
+        "stdout_tail": "[input_checks] PASS views=2408 spot=13 plans=48 windows=602 elapsed=10.92s",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn("
+      },
+      {
+        "step": "negative_tests",
+        "cmd": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4_preflight/input_checks.py --out-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4_preflight_20261230_1608/input --run-negative-tests",
+        "exit_code": 0,
+        "wall_s": 36.11,
+        "stdout_tail": "[negative] delete_delayed_availability_graph: exit=1 expected=nonzero passed=True\n[negative] swap_supervised_label: exit=1 expected=nonzero passed=True\n[negative] swap_supervised_row_key: exit=1 expected=nonzero passed=True\n[negative] storage_order_only: exit=0 expected=zero passed=True\n[negative] validation_order_shuffled: exit=1 expected=nonzero passed=True\n[negative] wrong_training_shuffle_seed: exit=1 expected=nonzero passed=True\n[negative] all_passed_as_expected=True n=6 elapsed=34.0s",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn("
+      },
+      {
+        "step": "baseline_after",
+        "cmd": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4_preflight/frozen_baseline.py --out /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4_preflight_20261230_1608/input/frozen_baseline_after.json",
+        "exit_code": 0,
+        "wall_s": 1.27,
+        "stdout_tail": "[frozen_baseline] checks=91 failed=0 elapsed=1.17s passed=True",
+        "stderr_tail": ""
+      }
+    ]
+  },
+  "no_training": true,
+  "no_model_fit": true,
+  "no_m3_rewrite": true,
+  "new_configs": {
+    "configs/p2/m4_preflight/m4a_preflight.yaml": {
+      "size": 9853,
+      "sha256": "4d8dd5f6c40ad15c3b10d6fcc2bbc22c037526171bb9185861a243c0de4cfac6"
+    },
+    "configs/p2/m4_preflight/m4a_preflight.json": {
+      "size": 10210,
+      "sha256": "2ad8ef7c80e0ff1bc7305b6d2aad84af05a0d7c096821deb0f0b300a0bd2a34c"
+    }
+  },
+  "new_code": {
+    "scripts/p2/m4_preflight/frozen_baseline.py": {
+      "size": 19157,
+      "sha256": "9a69e1a7557df08d33b783485f371483cc1b5bc02ab18615dffac0fc92a6eee6"
+    },
+    "scripts/p2/m4_preflight/input_checks.py": {
+      "size": 92173,
+      "sha256": "62106ff39f2083afd5d16b392c40394b506e23b733868b28a0ec12d34fb77509"
+    },
+    "scripts/p2/m4_preflight/run_preflight.py": {
+      "size": 26707,
+      "sha256": "92a4549a943d3a5a110467bd72698039c24283f8c811d8204ad87b3214c6ce08"
+    }
+  },
+  "frozen_m3_reference": {
+    "run_dir": "results/p2/m3_20261230_1400",
+    "paths_and_hashes": {
+      "manifest": {
+        "path": "results/p2/m3_20261230_1400/manifest.json",
+        "sha256": "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1",
+        "size": 8723
+      },
+      "protocol": {
+        "path": "configs/p2/m3_protocol.yaml",
+        "sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+        "size": 32798
+      },
+      "folds": {
+        "path": "configs/p2/m3_folds.csv",
+        "sha256": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+        "size": 50706
+      },
+      "prepared_dir": "results/p2/m3_20261230_1400/prepared",
+      "prepared_manifest": {
+        "path": "results/p2/m3_20261230_1400/prepared/prepared_manifest.json",
+        "sha256": "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf",
+        "size": 3555
+      },
+      "prepared_checksums": {
+        "path": "results/p2/m3_20261230_1400/prepared/prepared_checksums.txt",
+        "sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+        "size": 962
+      },
+      "run_checksums": {
+        "path": "results/p2/m3_20261230_1400/checksums.txt",
+        "sha256": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+        "size": 50030
+      },
+      "code_sha256": {
+        "m3_train.py": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+        "m3_models.py": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+        "m3_features.py": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+        "m3_metrics.py": "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4",
+        "m3_common.py": "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1",
+        "m3_prepare.py": "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6",
+        "m3_folds.py": "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307"
+      }
+    },
+    "prepared_dir": "results/p2/m3_20261230_1400/prepared",
+    "counts": {
+      "prepared_checksums_files": 11,
+      "run_checksums_files": 449,
+      "oof_files": 45,
+      "oof_total_bytes": 616250782,
+      "target_weight_files": 18,
+      "target_weight_total_bytes": 6531354,
+      "reused_reference_runs": 18
+    },
+    "note": "read-only; see frozen_baseline.json for all 449 checks and 45 OOF / 18 weight records"
+  },
+  "outputs": {
+    "results/p2/m4_preflight_20261230_1608/input/delayed_flow_evidence.json": {
+      "size": 2500,
+      "sha256": "e79fbe8db5e31fecbb83944588b21618bf966578a6a8deb6c47a980d7aed800a"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/frozen_baseline.json": {
+      "size": 80645,
+      "sha256": "5120a1885a73222f70f7513f860b11d992bc367f005b90660b328029f14cfdc3"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/frozen_baseline_after.json": {
+      "size": 80645,
+      "sha256": "f8b85468d9910a310d80c1c3e34e24ff257315c8f45e629a971dc8a274925341"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/input_checks.json": {
+      "size": 105651,
+      "sha256": "12163de8b73bc216b9ca708c8576b57076fa0662bef12b9cc66ecd95df622269"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/input_preflight_summary.md": {
+      "size": 13838,
+      "sha256": "ed07a78b28a876410fa20727553b0e4c38de7ef5401364ac6fb9387414d6ca8f"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/negative_tests.json": {
+      "size": 14030,
+      "sha256": "a2c1f9def2241b3b965ff709bccab826032fdce2a6de1fb37f661047219e299a"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/order_plans.csv": {
+      "size": 4337977,
+      "sha256": "1b79778cc7572ec011ab3a4eb36403f223be9f4b38ace1c7196ad3b02fa5aa71"
+    },
+    "results/p2/m4_preflight_20261230_1608/input/window_digests.csv": {
+      "size": 3481727,
+      "sha256": "1f873fb1bee6055824ae3e98ae8a171c3c524da0127cb38554a26a2cc7541f83"
+    }
+  },
+  "frozen_unchanged_after_preflight": true,
+  "verification": {
+    "frozen_baseline_passed": true,
+    "frozen_baseline_after_passed": true,
+    "frozen_baseline_checks": 91,
+    "input_checks_passed": true,
+    "input_views_checked": 2408,
+    "unique_target_windows": 301,
+    "fold_window_instances": 602,
+    "order_plans": 48,
+    "negative_tests_all_passed_as_expected": true,
+    "negative_cases": 6,
+    "per_window_digests": "window_digests.csv",
+    "delayed_graph": {
+      "fold": "fold_a",
+      "scope": "fit",
+      "target_order": 181,
+      "window_key": "Wed|2017-07-05 10:56:00",
+      "n_flows": 14605,
+      "n_supervised": 14605,
+      "n_services": 631,
+      "n_hosts": 147
+    }
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "torch": "2.15.0",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "pyarrow": "26.0.1",
+    "cpu_count": 15
+  },
+  "mutations": "none: prepared cache and frozen M3 artifacts read-only; all negative faults injected in memory copies/views only",
+  "limitations": [
+    "scope limited to 114C section 2.2 input/order/negative + M3 frozen baseline; clock and scoring/coverage are separate 115 parts",
+    "no weight re-replay executed here; 113A/114B replay evidence cited because m3 model/feature entry hashes are unchanged",
+    "raw delayed-flow verification uses the frozen clock rule on raw CSV timestamps/durations for graph 181 only",
+    "cross-fold feature standardization differs by design (each fold fits on its training partition), so only target-window structure is compared across folds"
+  ]
+}

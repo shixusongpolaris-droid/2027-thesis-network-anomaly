@@ -1,0 +1,216 @@
+{
+  "stage": "m4_preflight_negative_tests",
+  "created_at": "2026-12-30T16:12:35+08:00",
+  "elapsed_s": 34.0,
+  "note": "All faults are injected only into in-memory copies/views. Prepared cache and frozen M3 artifacts are never modified. Each case runs in its own subprocess; CLI exits nonzero on injected fault. storage_order_only is a positive control (exit 0 after target_order sort).",
+  "cases": [
+    {
+      "name": "delete_delayed_availability_graph",
+      "fault": "drop_delayed_graph",
+      "description": "delete one fold_a fit target graph containing delayed-availability flows (target_order 181, 10,095 delayed flows) from an in-memory copy before build_view_pair",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "nonzero",
+        "error_contains": [
+          "missing expected target_order",
+          "support mismatch",
+          "expected graph remains"
+        ],
+        "storage_order_control_all_equal": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "exit_nonzero": true,
+        "status": "CHECK_FAILED",
+        "detected": true,
+        "error": "C0-GAT/fold_a/fit: expected 142 graphs / n_supervised=train 476493, actual 141 graphs / 461888; support mismatch=-14605; missing expected target_order=[181] window_key=['Wed|2017-07-05 10:56:00']; extra=[]; expected graph remains in frozen prepared metadata=yes",
+        "error_type": "CheckFailure",
+        "fault_injected": "delete one fold_a fit target graph containing delayed-availability flows (target_order 181, 10,095 delayed flows) from an in-memory copy before build_view_pair",
+        "storage_order_control": null,
+        "elapsed_s": null,
+        "stdout_tail": "{\"status\": \"CHECK_FAILED\", \"detected_fault\": true, \"error_type\": \"CheckFailure\", \"error\": \"C0-GAT/fold_a/fit: expected 142 graphs / n_supervised=train 476493, actual 141 graphs / 461888; support mismatch=-14605; missing expected target_order=[181] window_key=['Wed|2017-07-05 10:56:00']; extra=[]; expected graph remains in frozen prepared metadata=yes\", \"details\": {\"summary\": {\"candidate\": \"C0-GAT\", \"fold\": \"fold_a\", \"scope\": \"fit\", \"n_expected\": 142, \"n_actual\": 141, \"expected_supervised\": 476493, \"actual_supervised\": 461888, \"missing_target_orders\": [181], \"extra_target_orders\": [], \"order_sorted\": true, \"order_equals_canonical\": false, \"expected_graph_kept\": true, \"delayed_graph_present\": false}}, \"fault\": \"drop_delayed_graph\", \"elapsed_s\": null, \"mutations\": \"in-memory only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 3.27
+    },
+    {
+      "name": "swap_supervised_label",
+      "fault": "swap_label",
+      "description": "swap the labels of two supervised records in one M4-A fit graph in memory",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "nonzero",
+        "error_contains": [
+          "label mismatch"
+        ],
+        "storage_order_control_all_equal": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "exit_nonzero": true,
+        "status": "CHECK_FAILED",
+        "detected": true,
+        "error": "M4A-zero-service-attrs-shuffle/fold_a/fit target_order=181 window_key=Wed|2017-07-05 10:56:00: label mismatch (2 nodes); first at flow key=('Wed', 243190) expected y=2 actual y=0 supervised=True",
+        "error_type": "CheckFailure",
+        "fault_injected": "swap the labels of two supervised records in one M4-A fit graph in memory",
+        "storage_order_control": null,
+        "elapsed_s": null,
+        "stdout_tail": "{\"status\": \"CHECK_FAILED\", \"detected_fault\": true, \"error_type\": \"CheckFailure\", \"error\": \"M4A-zero-service-attrs-shuffle/fold_a/fit target_order=181 window_key=Wed|2017-07-05 10:56:00: label mismatch (2 nodes); first at flow key=('Wed', 243190) expected y=2 actual y=0 supervised=True\", \"details\": {}, \"fault\": \"swap_label\", \"elapsed_s\": null, \"mutations\": \"in-memory only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 5.05
+    },
+    {
+      "name": "swap_supervised_row_key",
+      "fault": "swap_key",
+      "description": "swap flow_keys at two supervised positions in one M4-A fit graph in memory",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "nonzero",
+        "error_contains": [
+          "row key mismatch"
+        ],
+        "storage_order_control_all_equal": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "exit_nonzero": true,
+        "status": "CHECK_FAILED",
+        "detected": true,
+        "error": "M4A-zero-service-attrs-shuffle/fold_a/fit target_order=181 window_key=Wed|2017-07-05 10:56:00: row key mismatch at position 0: expected key=('Wed', 243190) actual key=('Wed', 243317) (expected y at that position=2, actual y=2, supervised=True)",
+        "error_type": "CheckFailure",
+        "fault_injected": "swap flow_keys at two supervised positions in one M4-A fit graph in memory",
+        "storage_order_control": null,
+        "elapsed_s": null,
+        "stdout_tail": "{\"status\": \"CHECK_FAILED\", \"detected_fault\": true, \"error_type\": \"CheckFailure\", \"error\": \"M4A-zero-service-attrs-shuffle/fold_a/fit target_order=181 window_key=Wed|2017-07-05 10:56:00: row key mismatch at position 0: expected key=('Wed', 243190) actual key=('Wed', 243317) (expected y at that position=2, actual y=2, supervised=True)\", \"details\": {}, \"fault\": \"swap_key\", \"elapsed_s\": null, \"mutations\": \"in-memory only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 5.08
+    },
+    {
+      "name": "storage_order_only",
+      "fault": "storage_order_reverse",
+      "description": "reverse storage order of fit/val graph lists before build_view_pair; target_order sort must restore canonical views/order/digests",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "zero",
+        "error_contains": [],
+        "storage_order_control_all_equal": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "exit_nonzero": false,
+        "status": "OK",
+        "detected": false,
+        "error": null,
+        "error_type": null,
+        "fault_injected": "reverse storage order of fit/val graph lists before build_view_pair; target_order sort must restore canonical views/order/digests",
+        "storage_order_control": {
+          "canonical_csv_exists": true,
+          "n_rows_compared": 2408,
+          "columns_compared": [
+            "flow_dim",
+            "history_dim",
+            "n_flows",
+            "n_hosts",
+            "n_services",
+            "n_supervised",
+            "n_edges_total",
+            "edge_counts_json",
+            "flow_x_digest",
+            "flow76_digest",
+            "history23_digest",
+            "labels_digest",
+            "supervised_digest",
+            "keys_digest",
+            "edges_digest",
+            "host_x_digest",
+            "service_x_digest",
+            "service_keys_digest",
+            "core_input_fingerprint",
+            "full_input_fingerprint",
+            "graph_fingerprint"
+          ],
+          "all_equal": true
+        },
+        "elapsed_s": 9.58,
+        "stdout_tail": "{\"status\": \"OK\", \"detected_fault\": false, \"fault\": \"storage_order_reverse\", \"fault_injected_in_memory\": null, \"storage_order_control\": {\"canonical_csv_exists\": true, \"n_rows_compared\": 2408, \"columns_compared\": [\"flow_dim\", \"history_dim\", \"n_flows\", \"n_hosts\", \"n_services\", \"n_supervised\", \"n_edges_total\", \"edge_counts_json\", \"flow_x_digest\", \"flow76_digest\", \"history23_digest\", \"labels_digest\", \"supervised_digest\", \"keys_digest\", \"edges_digest\", \"host_x_digest\", \"service_x_digest\", \"service_keys_digest\", \"core_input_fingerprint\", \"full_input_fingerprint\", \"graph_fingerprint\"], \"all_equal\": true}, \"elapsed_s\": 9.58, \"note\": \"no check failed; expected for positive control only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 11.81
+    },
+    {
+      "name": "validation_order_shuffled",
+      "fault": "val_order_shuffled",
+      "description": "reverse validation view list in memory for fold_a; validation order check must fail",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "nonzero",
+        "error_contains": [
+          "validation order must be fixed",
+          "order mismatch"
+        ],
+        "storage_order_control_all_equal": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "exit_nonzero": true,
+        "status": "CHECK_FAILED",
+        "detected": true,
+        "error": "C0-GAT/fold_a/val: validation order must be fixed (sorted by target_order) and not shuffled; expected 159 graphs, actual 159; first order mismatch at position 0: expected target_order=0 actual=278; set_equal=True",
+        "error_type": "CheckFailure",
+        "fault_injected": "reverse validation view list in memory for fold_a; validation order check must fail",
+        "storage_order_control": null,
+        "elapsed_s": null,
+        "stdout_tail": "{\"status\": \"CHECK_FAILED\", \"detected_fault\": true, \"error_type\": \"CheckFailure\", \"error\": \"C0-GAT/fold_a/val: validation order must be fixed (sorted by target_order) and not shuffled; expected 159 graphs, actual 159; first order mismatch at position 0: expected target_order=0 actual=278; set_equal=True\", \"details\": {\"summary\": {\"candidate\": \"C0-GAT\", \"fold\": \"fold_a\", \"scope\": \"val\", \"n_expected\": 159, \"n_actual\": 159, \"expected_supervised\": 227699, \"actual_supervised\": 227699, \"missing_target_orders\": [], \"extra_target_orders\": [], \"order_sorted\": false, \"order_equals_canonical\": false, \"expected_graph_kept\": false, \"delayed_graph_present\": false, \"validation_order_fixed\": false}}, \"fault\": \"val_order_shuffled\", \"elapsed_s\": null, \"mutations\": \"in-memory only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 3.29
+    },
+    {
+      "name": "wrong_training_shuffle_seed",
+      "fault": "wrong_shuffle_seed",
+      "description": "plan M4-A shuffle with seed*100000+epoch+1 instead of M3 formula; formula/C1 comparison must fail",
+      "injected_in_memory_only": true,
+      "expected": {
+        "exit": "nonzero",
+        "error_contains": [
+          "training order mismatch",
+          "M4A-zero-service-attrs-shuffle"
+        ],
+        "storage_order_control_all_equal": null
+      },
+      "actual": {
+        "exit_code": 1,
+        "exit_nonzero": true,
+        "status": "CHECK_FAILED",
+        "detected": true,
+        "error": "training order mismatch: M4A-zero-service-attrs-shuffle/fold_a/seed=42/epoch=1: shuffle M3 formula np.random.RandomState(int(seed) * 100000 + int(epoch)).permutation(n_train) gives index_order_digest=937b77568bf8d20a..., planned index_order_digest=73ce79c808aed5d4... (injected wrong shuffle (seed*100000+epoch+1)); first mismatch at position 0: expected index 31 actual index 135",
+        "error_type": "CheckFailure",
+        "fault_injected": "plan M4-A shuffle with seed*100000+epoch+1 instead of M3 formula; formula/C1 comparison must fail",
+        "storage_order_control": null,
+        "elapsed_s": null,
+        "stdout_tail": "{\"status\": \"CHECK_FAILED\", \"detected_fault\": true, \"error_type\": \"CheckFailure\", \"error\": \"training order mismatch: M4A-zero-service-attrs-shuffle/fold_a/seed=42/epoch=1: shuffle M3 formula np.random.RandomState(int(seed) * 100000 + int(epoch)).permutation(n_train) gives index_order_digest=937b77568bf8d20a..., planned index_order_digest=73ce79c808aed5d4... (injected wrong shuffle (seed*100000+epoch+1)); first mismatch at position 0: expected index 31 actual index 135\", \"details\": {}, \"fault\": \"wrong_shuffle_seed\", \"elapsed_s\": null, \"mutations\": \"in-memory only\"}",
+        "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\n"
+      },
+      "missing_expected_error_substrings": [],
+      "passed_as_expected": true,
+      "wall_s": 5.5
+    }
+  ],
+  "n_cases": 6,
+  "n_passed": 6,
+  "all_passed_as_expected": true,
+  "command": ".venv/bin/python -B scripts/p2/m4_preflight/input_checks.py --run-negative-tests",
+  "verify_frozen_after": "run_preflight.py re-runs frozen_baseline.py after these tests and compares hashes"
+}

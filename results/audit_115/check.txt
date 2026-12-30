@@ -1,0 +1,122 @@
+Independent audit 115 - 114C M4 preflight + docs/115 - results/audit_115/verify.py
+started=2026-12-30T16:20:03+0800 root=/Users/polaris/项目/2027-thesis-network-anomaly
+evidence=results/p2/m4_preflight_20261230_1608 docs=docs/115-M4开跑核验.md
+
+== 1. Frozen M3 baseline, run-dir integrity, no training started ==
+[PASS] frozen_baseline_hashes: 12 baseline-frozen paths (M3 protocol, folds, manifest, prepared manifest/checksums, 7 M3 code files) equal 16:01 baseline snapshot and current files
+       expected={'n': 12, 'mismatches': []}
+       actual  ={'n': 12, 'mismatches': []}
+[PASS] frozen_baseline_before_after: frozen_baseline.py 91/91 checks pass (7 code hashes, protocol/folds/prepared, 449 run checksums, 45 OOF, 18 reuse weights, 90 logs/results/per-run/checkpoints); the frozen path+hash snapshot is identical before/after negative tests (files differ only in generation metadata)
+       expected={'checks': 91, 'failed': 0, 'same_paths_and_hashes': True}
+       actual  ={'before': (91, 0), 'after': (91, 0), 'same_paths_and_hashes': True}
+[PASS] run_dir_checksums_subset: M3 run dir untouched: 450 files, 449/449 checksums verify, checksums SHA 8863527d…, frozen m3_train.py 52af8e41…
+       expected={'files': 450, 'hashed': 449, 'bad': [], 'checksums_sha': '8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51'}
+       actual  ={'files': 450, 'hashed': 449, 'bad': [], 'checksums_sha': '8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51'}
+[PASS] reuse_weights_45oof_hashes: 45 OOF prediction parquet and 18 reused reference weights (C0-GAT/C1-shuffle/C4-zero-service-attrs x 2 folds x 3 seeds) exist and match M3 checksums
+       expected={'oof': 45, 'weights': 18, 'bad': []}
+       actual  ={'oof_bad': [], 'weight_bad': []}
+[PASS] checkpoints_30_114B: 30 checkpoints used by 114B (5 configs x 2 folds x 3 seeds) exist and match M3 checksums
+       expected={'n': 30, 'bad': []}
+       actual  ={'n': 30, 'bad': []}
+[PASS] no_training_started: training runs this round = 0; no M4 training run directory / smoke dir exists; only m4_preflight_20261230_1608 under results/p2; M4-A/M4-B/VM/long/full-retrain/M5 not started
+       expected={'training_runs': 0, 'm4a_runs': 0, 'm4b_runs': 0, 'm4_dirs': ['m4_preflight_20261230_1608']}
+       actual  ={'training_runs': 0, 'm4a': 0, 'm4b': 0, 'm4_dirs': ['m4_preflight_20261230_1608']}
+[PASS] preflight_manifest: m4_preflight manifest SHA c3fef29e…, RUN_COMMANDS SHA 62e4e025…, docs_115 SHA c087de35…, status complete_pending_independent_audit, conclusion 限范围推进, artifact files present
+       expected={'manifest': 'c3fef29e1800faa6c01bb6878ec9b1f842dd2dfc6135190fe49b32d3d7457d19', 'run_commands': '62e4e025460cab794d8814cb367f6780b0b621a96749a2c97c9a766d5530aafd', 'docs': 'c087de35d072f77d48928ce77bcbe6c6e08bc4504d71643cad000cf2fa655ee8'}
+       actual  ={'manifest': 'c3fef29e1800faa6c01bb6878ec9b1f842dd2dfc6135190fe49b32d3d7457d19', 'run_commands': '62e4e025460cab794d8814cb367f6780b0b621a96749a2c97c9a766d5530aafd', 'docs': 'c087de35d072f77d48928ce77bcbe6c6e08bc4504d71643cad000cf2fa655ee8', 'missing': []}
+
+== 2. Clock evidence: raw timestamps, shift, 636 decomposition, label periods, PCAP, streak ==
+[PASS] raw_timestamps: independent raw reads: 5 files 2,109,792 rows / 1,821,190 non-null minute-precision timestamps / 288,602 blank; 1,481 unique minutes; shifted windows 241/251/0/150/93
+       expected={'rows': 2109792, 'ts': 1821190, 'blank': 288602, 'uniq': 1481}
+       actual  ={'files': {'Tue': {'rows': 445909, 'ts': 445909, 'blank': 0, 'uniq_min': 488, 'shifted_windows': 241, 'raw_min': '01:00', 'raw_max': '12:59', 'corr_min': '08:53', 'corr_max': '17:00'}, 'Wed': {'rows': 692703, 'ts': 692703, 'blank': 0, 'uniq_min': 509, 'shifted_windows': 251, 'raw_min': '01:00', 'raw_max': '12:59', 'corr_min': '08:42', 'corr_max': '17:10'}, 'ThuAM': {'rows': 458968, 'ts': 170366, 'blank': 288602, 'uniq_min': 241, 'shifted_windows': 0, 'raw_min': '08:59', 'raw_max': '12:59', 'corr_min': '08:59', 'corr_max': '12:59'}, 'FriPortScan': {'rows': 286467, 'ts': 286467, 'blank': 0, 'uniq_min': 150, 'shifted_windows': 150, 'raw_min': '01:00', 'raw_max': '03:29', 'corr_min': '13:00', 'corr_max': '15:29'}, 'FriDDoS': {'rows': 225745, 'ts': 225745, 'blank': 0, 'uniq_min': 93, 'shifted_windows': 93, 'raw_min': '03:30', 'raw_max': '05:02', 'corr_min': '15:30', 'corr_max': '17:02'}}, 'total_rows': 2109792, 'total_ts': 1821190, 'blank': 288602, 'uniq_sum': 1481}
+[PASS] label_periods_schedule: raw label periods independently reproduced: FTP 09:17–10:30; SSH raw 02:09–03:11 -> 14:09–15:11; slowloris 5,796 (main 09:48–10:11; 5 outliers 02:24–02:25; 1 at 09:01); Hulk 10:43–11:07; GoldenEye 11:10–11:19; Heartbleed 15:12–15:32; Thu Web exact; PortScan 158,930/27 bands (8 ≤01:54, 372 ≤02:50, 138,493 in 02:51–02:56) 13:05–15:23; DDoS 15:56–16:16
+       expected={'slowloris': {'total': 5796, 'main': '09:48-10:11', 'outliers': 5}, 'portscan': {'n': 158930, 'bands': 27, 'le0154': 8, 'le0250': 372, 'band': 138493}}
+       actual  ={'slowloris': {'total': 5796, 'early_n': 5, 'early_raw': ('02:24', '02:25'), 'main_n': 5790, 'main_raw': ('09:48', '10:11'), 'n0901': 1}, 'portscan': {'n': 158930, 'n_bands': 27, 'le0154': 8, 'le0250': 372, 'band_0251_0256': 138493, 'corr_min': '13:05', 'corr_max': '15:23'}}
+[WARN] schedule_narrative_note: raw corrected Hulk ends 11:07 and GoldenEye ends 11:19; against UNB official 10:43–11:00 / 11:10–11:23 (docs/115) deviations are +0/+7 and 0/−4 min (hour band consistent). clock_evidence.md's table used 11:07/11:19 as 'official' and claimed 0/0 — minor narrative inconsistency, no effect on hour-level conclusion
+       expected={'Hulk': '0/+7', 'GoldenEye': '0/-4'}
+       actual  ={'Hulk': '11:07', 'GoldenEye': '11:19'}
+[PASS] clock_shift_636: independent clock decomposition: 735 shifted = old 99 + extra 636; all extra scored=False; 6 extra target windows (630 context) carrying 469 OOF rows (fold_a 304 / fold_b 165); old 99 carry 304,508 OOF rows; all shifted 304,977 / unshifted 399,215; 221 context windows before a later target and 409 after last target (Tue 108 / Wed 251 / FriPortScan 5 / FriDDoS 45)
+       expected={'shifted': 735, 'extra': 636, 'extra_target': 6, 'extra_context': 630, 'extra_oof': 469, 'old99_oof': 304508, 'context_before_later_target': 221, 'context_after_last': 409}
+       actual  ={'grid': 1481, 'tm': 284, 'shifted': 735, 'old99': 99, 'extra': 636, 'breakdown': {'FriDDoS|fold_b|context': 71, 'FriDDoS|fold_b|target': 1, 'FriPortScan|fold_a|context': 107, 'FriPortScan|fold_a|target': 4, 'FriPortScan|fold_b|context': 24, 'Tue|fold_b|context': 177, 'Tue|fold_b|target': 1, 'Wed|fold_b|context': 251}, 'oof_extra_target': 469, 'oof_old99': 304508, 'after': {'Tue': 108, 'Wed': 251, 'ThuAM': 0, 'FriPortScan': 5, 'FriDDoS': 45}, 'before': 221}
+[PASS] extra_target_windows_6: 6 extra target windows independently verified: Tue 15:12 (45 rows, fold_b), FriPortScan 13:58 (73), 14:52 (15), 14:54 (82), 15:24 (134) fold_a, FriDDoS 16:17 (120) fold_b; OOF rows = n_supervised = 469, n_flows = n_supervised + n_context
+       expected={'windows': 6, 'oof': 469}
+       actual  ={'windows': {'FriDDoS 16:17': {'fold': 'fold_b', 'scope': 'val', 'n_flows': 368, 'n_supervised': 120, 'n_context': 248}, 'Tue 15:12': {'fold': 'fold_b', 'scope': 'val', 'n_flows': 689, 'n_supervised': 45, 'n_context': 644}, 'FriPortScan 13:58': {'fold': 'fold_a', 'scope': 'fit', 'n_flows': 846, 'n_supervised': 73, 'n_context': 773}, 'FriPortScan 14:52': {'fold': 'fold_a', 'scope': 'fit', 'n_flows': 44079, 'n_supervised': 15, 'n_context': 44064}, 'FriPortScan 14:54': {'fold': 'fold_a', 'scope': 'fit', 'n_flows': 35949, 'n_supervised': 82, 'n_context': 35867}, 'FriPortScan 15:24': {'fold': 'fold_a', 'scope': 'fit', 'n_flows': 560, 'n_supervised': 134, 'n_context': 426}}}
+[PASS] aux_continuity: auxiliary same-source files support noon wrap: FriMorning raw 08:59–12:59 then FriPortScan raw from 01:00 (->13:00); ThuAM ends 12:59 then ThuAfternoon raw 01:00–05:04; FriPortScan raw ends 03:29 then FriDDoS starts 03:30 (->15:29/15:30)
+       expected={'FriMorning': ['08:59', '12:59'], 'ThuAfternoon': ['01:00', '05:04'], 'PortScan->DDoS': ['03:29', '03:30']}
+       actual  ={'aux': {'FriMorning': ('08:59', '12:59'), 'ThuAfternoon': ('01:00', '05:04')}, 'PS_min': '01:00', 'DDoS_min': '03:30'}
+[PASS] pcap_inventory: no CICIDS2017 PCAP: raw dir has 8 CSVs + zip (8 CSVs, 0 PCAP); project has 58 PCAPs = 57 vm_lab + 1 fixture (different source, cannot confirm CICIDS wall clock)
+       expected={'cicids_pcap': 0, 'project_pcap': 58, 'vm_lab': 57, 'fixture': 1}
+       actual  ={'raw_csv': 8, 'zip_csv': 8, 'zip_pcap': 0, 'project_pcap': 58, 'vm_lab': 57, 'fixture': 1}
+[PASS] streak_gt60: independently recomputed from frozen prepared val graphs via inverse temporal transform: 71,303 / 704,192 rows have any streak >60 (Tue 48,895 / Wed 22,408, others 0); build_stream.py keeps streak in state (last_streak+1 when gap==1) while 60-minute cutoff applies to counts and last6 only to gap/cv — no future use, VM 60-step truncation is a different pipeline
+       expected={'rows': 704192, 'streak_gt60': 71303, 'Tue': 48895, 'Wed': 22408}
+       actual  ={'rows': 704192, 'streak_gt60': 71303, 'by_session': {'FriPortScan': 0, 'ThuAM': 0, 'Tue': 48895, 'Wed': 22408, 'FriDDoS': 0}, 'build_stream_logic_tokens': True}
+[PASS] clock_evidence_json_crosscheck: clock_evidence.json/md agree with independent counts (735/636/6/630/469/304,508/71,303; PCAP 0/58); the only narrative discrepancy is the Hulk/GoldenEye 'official' boundary used in clock_evidence.md table (noted separately)
+       expected={'status': 'consistent on all counts'}
+       actual  ={'json_present': True}
+
+== 3. Input equivalence (2,408 views), order plans (48), negative tests ==
+[PASS] candidate_config: new candidate M4A-zero-service-attrs-shuffle = C4 service_view zero_attrs + C1 training_order shuffle (gat/full99/ce/pooled; 2 folds x 3 seeds = 6 runs); only M4-A 6 runs allowed, M4-B not started; frozen M3 registry unchanged (15 candidates)
+       expected={'id': 'M4A-zero-service-attrs-shuffle', 'runs': 6, 'm4b': 'not_started'}
+       actual  ={'id': 'M4A-zero-service-attrs-shuffle', 'fields': {'model': 'gat', 'input': 'full99', 'loss': 'ce', 'selector': 'pooled', 'training_order': 'shuffle', 'service_view': 'zero_attrs'}, 'protocol_ids': 15, 'm4b': 'not_started'}
+[PASS] prepared_views_equivalence: independent prepared-cache check: both folds cover the same 301 target windows (fit+val=301 each, sorted by target_order); all 602 fold-window graphs have 99-dim flow_x=[flow76(76),temporal(23)] float32 finite, labels/mask/keys/4-relation edges/host_x/service_x([S,3])/history intact; C4/M4A service_x = zeros([S,3]) with keys/edges/history unchanged; val supervised keys = 704,192 OOF keys exactly; supports Normal 347,698/Scan 36,269/DoS 304,275/BF 13,833/Web 2,117
+       expected={'target_windows': 301, 'fold_window_instances': 602, 'views': 2408, 'flow_dim': 99, 'oof_keys': 704192}
+       actual  ={'window_sets_equal': True, 'spot_ok': True, 'bad': [], 'val_keys': 704192, 'oof_match': True}
+[PASS] order_plans_48: 48 planned epochs (4 candidates x 2 folds x 3 seeds x epochs 1–2; 7,224 rows) independently recomputed with M3 formula np.random.RandomState(seed*100000+epoch).permutation(n): 48/48 complete permutations/training sets; C1-shuffle and M4A first two epochs match 12/12; C0/C4 fixed 24/24; shuffle differs from fixed 24/24
+       expected={'plans': 48, 'rows': 7224, 'C1_M4A_match': 12, 'fixed': 24, 'shuffle_differs': 24}
+       actual  ={'plans_total': 48, 'm4a_plans': 12, 'c1_m4a': 12, 'fixed': 24, 'diff_m4a': 12, 'diff_c1': 12, 'rows': 7224}
+[PASS] negative_tests_6: 6 in-memory negative tests all as expected (~/exit 1,1,1,0,1,1): delayed graph delete (support −14,605, missing target_order 181), label swap, row-key swap, storage-order control (exit 0, 2,408 digests equal), validation-order shuffle, wrong shuffle seed; expected error substrings found; frozen baseline unchanged before/after
+       expected={'cases': 6, 'exits': {'delete_delayed_availability_graph': 1, 'swap_supervised_label': 1, 'swap_supervised_row_key': 1, 'storage_order_only': 0, 'validation_order_shuffled': 1, 'wrong_training_shuffle_seed': 1}}
+       actual  ={'passed': 6, 'cases': {'delete_delayed_availability_graph': (1, True), 'swap_supervised_label': (1, True), 'swap_supervised_row_key': (1, True), 'storage_order_only': (0, True), 'validation_order_shuffled': (1, True), 'wrong_training_shuffle_seed': (1, True)}}
+[PASS] input_evidence_crosscheck: preflight input_checks.json agrees with independent recomputation: 2,408 views all passed, 602 window instances/301 unique targets, 48 plans complete permutations, validation order fixed, C1-M4A 12/12, negative tests in memory
+       expected={'views': 2408, 'windows': 602, 'plans': 48}
+       actual  ={'status': 'OK', 'elapsed_s': 10.92}
+[PASS] reuse_replay_evidence: 113A replay.txt SHA 4111228e… (18 C4/C0-GAT/C2 weights; replay reports max probability difference 0, flips 0) and 114B full.txt/compare.txt/diagnose.txt hashes match the cited evidence; no new inference repeated (entry hashes unchanged)
+       expected={'113A_replay': '4111228e…', '114B_full': '397d51fd…', '114B_compare': 'b4005510…'}
+       actual  ={'113A_match': True, '114B_full_match': True}
+
+== 4. Scoring: extended denominator, communication groups, tables, 114B D1 ==
+[PASS] extended_denominator: independent raw rebuild of the extended set: 1,820,491 valid context - 11 out-of-scope (Heartbleed, Wed fold_b) - 25 non-canonical duplicate copies = 1,820,455; original 704,192 + additional 1,116,263; every OOF row is available (old not available 0); all OOF window/label/y match raw derivation
+       expected={'valid_ctx': 1820491, 'outscope': 11, 'dups': 25, 'available': 1820455, 'original': 704192, 'additional': 1116263}
+       actual  ={'available': 1820455, 'original': 704192, 'additional': 1116263, 'old_not_avail': 0, 'sessions': {'Tue': {'rows': 445909, 'valid_ctx': 445880, 'outscope': 0, 'dups': 4, 'avail': 445876, 'oof_win_match': 164192, 'oof_label_match': 0, 'oof_y_match': 164192, 'oof_n': 164192}, 'Wed': {'rows': 692703, 'valid_ctx': 692590, 'outscope': 11, 'dups': 17, 'avail': 692562, 'oof_win_match': 250156, 'oof_label_match': 0, 'oof_y_match': 250156, 'oof_n': 250156}, 'ThuAM': {'rows': 170366, 'valid_ctx': 170318, 'outscope': 0, 'dups': 1, 'avail': 170317, 'oof_win_match': 58082, 'oof_label_match': 0, 'oof_y_match': 58082, 'oof_n': 58082}, 'FriPortScan': {'rows': 286467, 'valid_ctx': 285958, 'outscope': 0, 'dups': 1, 'avail': 285957, 'oof_win_match': 51647, 'oof_label_match': 0, 'oof_y_match': 51647, 'oof_n': 51647}, 'FriDDoS': {'rows': 225745, 'valid_ctx': 225745, 'outscope': 0, 'dups': 2, 'avail': 225743, 'oof_win_match': 180115, 'oof_label_match': 0, 'oof_y_match': 180115, 'oof_n': 180115}}}
+[PASS] communication_groups: independent grouping from raw keys: 148,278 directed groups (fold_a 67,696 / fold_b 80,582), largest 17,868 (Wed 10:59, 172.16.0.1->192.168.10.50, svc 20486, DoS/DDoS, fold_b), mixed-truth 0; group counts Normal 139,991 / Scan 8,013 / DoS 91 / BF 125 / Web 58
+       expected={'groups': 148278, 'fold_a': 67696, 'fold_b': 80582, 'largest': 17868, 'mixed': 0}
+       actual  ={'groups': 148278, 'fold': {'fold_a': 67696, 'fold_b': 80582}, 'largest': 17868, 'mixed': 0, 'class_groups': {'Normal': 139991, 'Scan': 8013, 'DoS/DDoS': 91, 'BruteForce': 125, 'WebAttack': 58}}
+[PASS] main_table_704192: main 704,192 table independently recomputed from all 45 OOF parquet files: 180/180 rows (15 candidates x 3 seeds x fold_a/fold_b/OOF + 3-seed means) match accuracy, Macro-F1, worst-class recall, per-class recall/precision/TP/pred counts, FTP(fold_a BF)/SSH(fold_b BF) recall, normal-FP count/rate and zero-recall flags; 47 zero-recall rows (39 fold + 8 OOF)
+       expected={'rows': 180, 'mismatches': [], 'zero_recall': 47, 'zero_fold': 39}
+       actual  ={'mismatches': [], 'n_mismatch': 0, 'rows_checked': 180, 'nzero': 47, 'nzero_fold': 39}
+[PASS] group_equal_table: group-equal OOF Macro-F1 independently recomputed (each group weight 1, 704,192 flows) for five configs: C1 0.70822, C4 0.68884, C0-GAT 0.66633, C2 0.56402, C0-MLP99 0.52989; 60-row group CSV per-seed/mean values and recalls match; group table is a different question from flow-level main table
+       expected={'C4': 0.68884, 'C1': 0.70822, 'C2': 0.56402, 'C0': 0.66633, 'MLP99': 0.52989}
+       actual  ={'computed': {'C4-zero-service-attrs': 0.68884, 'C1-shuffle': 0.70822, 'C2-activity-equal': 0.56402, 'C0-GAT': 0.66633, 'C0-MLP99': 0.52989}, 'mismatches': [], 'n_mismatch': 0}
+[PASS] extended_table_recheck: extended coverage table (20 rows = 5 configs x 3 seeds + means) on 1,820,455 all_valid flows: n/original/additional, Macro-F1, accuracy, normal-FP, Scan/DoS/Web/BF recalls equal 114B comparisons.csv; original segment equals our saved-prediction recomputation; C2 all_valid Scan mean 65.64% (47.60/99.64/49.69) vs additional-only 56.99% (35.47/99.78/35.71) independently confirmed; extra BF = 2; extended is same-source diagnostic only
+       expected={'rows': 20, 'C2_all_valid_scan': 0.656411, 'C2_additional_only_scan': 0.5699}
+       actual  ={'mismatches': [], 'n_mismatch': 0, 'C2_all_scan': 0.656410579080937, 'C2_add_scan': 0.5698877393792647}
+[PASS] 114B_report_D1: 114B report §3 table: 30 cells checked against its own comparisons.csv; 29 match all_valid means, the single mismatch is C2 extended Scan 56.99% (report) vs 65.64% (all_valid; 56.99 is additional-only). All other columns/candidates and C2 Macro-F1 0.6786 unaffected; docs/115 records D1
+       expected={'cells': 30, 'mismatch': 'C2 Scan 56.99 vs 65.64'}
+       actual  ={'cells_checked': 30, 'mismatches': [('C2-activity-equal', 4, 56.99, 65.6410579080937)]}
+[PASS] no_model_reinference: scoring verification records no training / no model inference / no git commit; M3 still has exactly 45 OOF files and no new M4 predictions or run dir; 114B 30-weight inference outputs are reused read-only after 30 checkpoint hash checks
+       expected={'no_training': True, 'no_inference': True, 'oof_files': 45}
+       actual  ={'no_training': True, 'no_inference': True, 'oof_files': 45}
+
+== 5. docs/115 content, links, numbers, claims and timing ==
+[PASS] docs115_exists: docs/115-M4开跑核验.md exists (exactly one 115*.md)
+       expected={'n': 1}
+       actual  ={'files': ['115-M4开跑核验.md']}
+[PASS] docs115_hash_links: docs/115 SHA c087de35…, bytes equal preflight manifest docs_115_bytes, 12 local links all resolve
+       expected={'sha': 'c087de35d072f77d48928ce77bcbe6c6e08bc4504d71643cad000cf2fa655ee8', 'bytes': 21658, 'broken': []}
+       actual  ={'sha': 'c087de35d072f77d48928ce77bcbe6c6e08bc4504d71643cad000cf2fa655ee8', 'bytes': 21658, 'links': 12, 'broken': []}
+[PASS] docs115_content_numbers: docs/115 contains conclusion 限范围推进, M4-A six-run matrix (seed 42 two folds first, then 4), M4-B not started, training 0, clock decomposition (636/6/469/304,508/71,303/48,895/22,408/221/409/PCAP), input/order (2,408/99-dim/48/12-12/18/30/10,095/-14,605), scoring (1,820,455/148,278/67,696/80,582/17,868/56.99/65.64/D1; group means 0.70822/0.68884/0.66633/0.56402/0.52989), timings 26.26/27.22/52.03/10.4 min, reuse/no-retrain/not-independent/M5 boundary
+       expected={'missing': []}
+       actual  ={'missing': [], 'n_tokens': 50}
+[PASS] docs115_claims_boundary: docs/115 claims match evidence boundaries: 限范围推进; only M4-A six dev runs after GPT review with seed 42 two folds first; M4-B not started/budget deferred; training 0; not independent validation; extended/group diagnostics not for ranking; clock limitation fixed wording; 0 CICIDS PCAP / 58 project PCAP; D1 correction; no M4-B/VM/long/full-retrain/M5; audit marked pending
+       expected={'failed': []}
+       actual  ={'checks': {'conclusion': True, 'only_m4a': True, 'pilot_first': True, 'm4b_budget_deferred': True, 'no_training': True, 'not_independent': True, 'ext_not_ranking': True, 'clock_caveat': True, 'pcaf_0': True, 'd1': True, 'no_m4b_vm_long': True, 'audit_pending': True, 'sources': True}, 'failed': []}
+[PASS] docs115_tables_spotcheck: docs/115 table spot-check: C4 seed42 per-fold row (DoS 0.0571/0.4502, FTP 0.8116, SSH 0.0499, normal-FP 232/141, OOF F1 0.7591), C2 extended row with corrected Scan 65.64%*, C4/C1 mean rows consistent with independent recomputation
+       expected={'C4_seed42': True, 'C2_ext': True, 'means': True}
+       actual  ={'t1': True, 't2': True, 't3': True, 't4': True}
+[PASS] existing_checks_replay: existing four-program rerun: 4/4 exit 0 and stdout byte-identical to prior references; existing_checks timing sums to 27.22 s; 114C quickcheck reference 26.26 s; matches docs/115
+       expected={'114C_sum': 26.26, 'rerun_sum': 27.22, 'identical': True}
+       actual  ={'114C_sum': 26.28, 'rerun_sum': 27.22, 'identical': True}
+
+== Summary ==
+checks: {'PASS': 34, 'FAIL': 0, 'INFO': 0, 'WARN': 1}; elapsed=20.0s
+all FAIL-able checks passed
