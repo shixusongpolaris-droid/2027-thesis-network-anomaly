@@ -1,0 +1,205 @@
+{
+  "run_id": "20261230_1134",
+  "stage": "P2 time precision sensitivity (docs/109 issue 2)",
+  "started_at": "2026-12-30T11:33:37+08:00",
+  "status": "running",
+  "guide": {
+    "path": "docs/109-P2首轮独立复核与M3准入条件.md",
+    "sha256": "9d7f67770a248a76c4484829cb1effe7b6f8da45e700d444987733fa107c47c1"
+  },
+  "config": "configs/p2/time_precision.yaml",
+  "config_sha256": "34cca69bc8e9028ff9f199dd86989f103ac6ceec10316bfb651dfd19b5767242",
+  "time_assumptions": {
+    "minute_start": {
+      "offset_seconds": 0,
+      "offset_us": 0,
+      "role": "simulation / earliest-start assumption; current compute_availability; primary for reproducing old M2 diagnostics",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": false,
+      "claim_limit": "Not real second-level availability. Only a simulation convention."
+    },
+    "minute_mid": {
+      "offset_seconds": 30,
+      "offset_us": 30000000,
+      "role": "central sensitivity",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": false,
+      "claim_limit": "Not real second-level availability. Central sensitivity only."
+    },
+    "minute_end": {
+      "offset_seconds": 59.999999,
+      "offset_us": 59999999,
+      "role": "latest start under a floor/left-truncation assumption; conditional upper bound",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": true,
+      "claim_limit": "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+    }
+  },
+  "raw_timestamp_expectations": {
+    "scope": "the five raw CSVs listed in inputs.sessions; all non-blank physical data rows (observation records), before any dedup or panel/label filtering",
+    "observed_format": "M/D/YYYY H:MM (minute precision; no seconds or sub-second field in the public CSVs)",
+    "expected_nonblank_rows": 1821190,
+    "expected_blank_rows": 288602,
+    "expected_blank_rows_with_timestamp": 0,
+    "expected_nonblank_rows_with_empty_timestamp": 0,
+    "expected_seconds_nonzero": 0,
+    "expected_microseconds_nonzero": 0,
+    "unique_minute_timestamps": "one distinct minute string per grid window per session (Tue 488, Wed 509, ThuAM 241, FriPortScan 150, FriDDoS 93)",
+    "can_recover_exact_seconds": false,
+    "rounding_rule": "unknown; the public CSVs cannot confirm whether the true start was floored, rounded, or had seconds dropped. No exact seconds can be recovered.",
+    "blank_rows": "empty Timestamp -> NaT (pandas); 288,602 all-blank rows occur only in Thursday Morning WebAttacks",
+    "interpretation": "All valid observation timestamps have seconds=0 because the source field itself is minute-only. This is NOT evidence that real flows started at second 00; it is missing precision."
+  },
+  "availability_rule": {
+    "flow_start": "corrected recorded start (12h schedule clock correction); flow_start_window = floor(corrected recorded start)",
+    "flow_end": "corrected recorded start + offset + max(Flow Duration microseconds, 0)",
+    "duration_negative_sentinel": "CICFlowMeter -1 us sentinel clipped to 0 (counted; 87 rows in canonical observations)",
+    "start_window": "flow_start_window stays the recorded minute for every offset; offsets never change flow_start_window or start-split assignment",
+    "cutoff": "window_cutoff = window_start + 1min; a flow is visible at a window iff flow_end <= window_cutoff (inclusive)",
+    "availability_window": "first grid window whose cutoff >= flow_end, clamped to >= flow_start_window; implemented by calling build_stream.compute_availability on (corrected start + offset, max(duration,0)) so the cutoff logic is identical",
+    "pending": "availability window after the session grid max -> pending_at_session_end; not backfilled",
+    "cross_split": "start-split epoch != availability-window split epoch -> cross_split_online; flagged and (for strict) excluded",
+    "grid": "frozen M2 split_epochs.csv (1,481 one-minute windows across the five sessions) defines split epochs and session grid max",
+    "partial_flows": "CICIDS2017 has no partial-flow snapshots; only completed-flow records are used; no prefix features are invented"
+  },
+  "universe_definitions": {
+    "raw_nonblank_records": "all 1,821,190 non-blank raw observation rows (including the 25 exact-duplicate extra rows); raw timestamp audit denominator",
+    "canonical_observations": "1,821,165 label-free canonical observations from raw_observations (exact duplicates flagged context_only/scorable=False); matches old M2 valid flow count",
+    "scored_old": "canonical observations whose flow_start_window is one of the 284 frozen scored windows (704,738 flows); used to compare with the audit 108 baseline table",
+    "strict_eligible": "for a given variant: not pending_at_session_end and not cross_split_online (scored_old subset reported separately)",
+    "note": "Availability shift counts are reported for all canonical observations and for scored_old. All-raw nonblank rows are reported only as a denominator/context check. The audit baseline table is scored_old under minute_start."
+  },
+  "strict_comparison": {
+    "reference": "minute_start",
+    "compare": [
+      "minute_mid",
+      "minute_end"
+    ],
+    "engine": "scripts/p2/strict_isolation.py analyze_strict / CLI via p2-strict; our script only passes time_assumption and reads returned statistics. No duplication of strict isolation/fit logic.",
+    "expect": {
+      "temporal_features": 23,
+      "flow_features": 76,
+      "host_features": 2,
+      "service_features": 3
+    },
+    "required_report": [
+      "training sample counts and exclusions by split for each variant",
+      "temporal 23 fit mean/scale (n, max abs mean diff, max abs scale diff vs minute_start)",
+      "flow76 fit statistics (median/mean/scale, n, missing counts) and diffs vs minute_start",
+      "host/service node feature fit mean/scale and diffs vs minute_start",
+      "history changes vs minute_start (any of 23 history columns changed; per-column change rates; common strict-eligible flows by (session, record))",
+      "counts and exclusions attributable to availability shift; cross-split and pending",
+      "strict-eligible sample counts by split and comparison to audit baseline under minute_start"
+    ],
+    "history_comparison_universe": "canonical strict-eligible flows (per p2-strict definition) that are present in both minute_start and the compared variant, keyed by (session, record); raw (pre-standardization) 23 history features",
+    "thresholds": {
+      "numerical_atol": 1e-06,
+      "sample_count_relative_large_effect": 0.01,
+      "fit_stat_abs_large_effect": 0.01,
+      "history_change_fraction_large_effect": 0.05
+    },
+    "large_effect_definition": "flag a comparison component as large if any: strict-eligible sample count changes by >1% (train or val or test), any temporal/flow76/host/service fit mean or scale differs by >0.01 absolute, or >5% of common strict-eligible flows change any history column",
+    "no_training": "No M3/M4 training, no new model weights, no model metrics."
+  },
+  "assumption_statement": {
+    "raw_timestamp_precision": "All valid observation timestamps in the five public CSVs are minute-only (format M/D/YYYY H:MM); parsed seconds=0 and microseconds=0. Blank rows have NaT.",
+    "seconds_recoverable": false,
+    "rounding_rule": "Unknown. The public CSVs cannot confirm whether true start seconds were floored, rounded, or dropped. No exact seconds can be recovered.",
+    "clock_correction": "Existing 12h schedule clock correction (raw hour < 6 -> +12h) is schedule-supported (results/activity_clock/time_map.csv + split_manifest.csv), not packet-verified.",
+    "minute_start": "Simulation / earliest-start assumption: recorded minute treated as :00, then Flow Duration added (current M2 compute_availability). Not an observation.",
+    "minute_mid": "Central sensitivity only (offset +30s); not a point estimate.",
+    "minute_end": "Conditional upper bound only if raw timestamps are left-truncated/floored (offset 60s - 1us); not a fact. Would not be a bound under rounding or arbitrary second-dropping.",
+    "public_data_claim": "Public data cannot establish real second-level availability and must not be used to claim it. This sensitivity is a simulation, not a measurement of true flow completion seconds.",
+    "true_latency_evidence": "Real 15-second latency must come from the VM/P1 exact-timestamp chain: P1-2 30m run 15s publish interval P95 15.114s, window-end->write P95 1,517.91ms (docs/104); M0 v2 20m 15s publish interval P95 15.122s, window-end->write P95 1,490.76ms, 80/80 windows (docs/108, results/p2/m0_p1_v2_20m_20261230_0950/report.md); P1-4 VM paired 15s/60s experiment first correct alert window-end 15s after event start for 15s windows vs 60s for 60s windows (docs/104 §4). These are exact-timestamp VM/P1 measurements, not derived from public CICIDS2017.",
+    "variants": {
+      "minute_start": {
+        "offset_seconds": 0,
+        "offset_us": 0,
+        "role": "simulation / earliest-start assumption; current compute_availability; primary for reproducing old M2 diagnostics",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Only a simulation convention."
+      },
+      "minute_mid": {
+        "offset_seconds": 30,
+        "offset_us": 30000000,
+        "role": "central sensitivity",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Central sensitivity only."
+      },
+      "minute_end": {
+        "offset_seconds": 59.999999,
+        "offset_us": 59999999,
+        "role": "latest start under a floor/left-truncation assumption; conditional upper bound",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": true,
+        "claim_limit": "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+      }
+    },
+    "limitations": [
+      "Public CICIDS2017 CSVs record minute-only timestamps; exact seconds cannot be recovered. We cannot confirm whether seconds were floored, rounded, or dropped.",
+      "minute_start (offset 0) is the current simulation/earliest-start assumption, not a measured start.",
+      "minute_end is a conditional upper bound only under a floor/left-truncation model; it is not a fact.",
+      "Public data cannot establish real second-level availability and must not be used to claim it.",
+      "The 12h clock correction is schedule-supported, not packet-verified.",
+      "Real 15-second online latency evidence must come from the VM/P1 exact-timestamp chain (docs/104, docs/108, M0/P1 results), not from public CICIDS2017."
+    ]
+  },
+  "code_sha256_at_start": {
+    "scripts/p2/time_precision.py": "8cf22d023a2c61db7195760fd7afa4157aed4637c4e8a522f4ed094ae4ae753a",
+    "configs/p2/time_precision.yaml": "34cca69bc8e9028ff9f199dd86989f103ac6ceec10316bfb651dfd19b5767242",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "tests/p2/test_time_precision.py": "ad31bb9f52663da1762e9f243db4097bf2aa55720ea9aba96bedf7ff7f588bed",
+    "docs/109-P2首轮独立复核与M3准入条件.md": "9d7f67770a248a76c4484829cb1effe7b6f8da45e700d444987733fa107c47c1",
+    "docs/108-P2首轮M0-M2与G0-G2交付.md": "6a6eebda2da9f14076d14dc64660f96666b11d9bd28ad9396082bced8f7117f2",
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+    "scripts/p2/strict_isolation.py": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078",
+    "configs/p2/features_strict.yaml": "33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91"
+  },
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/p2/m2_history_20261230_1023/split_epochs.csv": "7841c32363dabea1704f97022bef4133195c8119674a38fe6ec22b526ab17de1",
+    "results/p2/m2_history_20261230_1023/availability_summary.json": "62a8ba70dc309751dfab5f1b77ce2b3b72b80f9e4a8cd44133618a70629ce60b",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "scope": "read-only audit; new files only under results/p2/time_precision_<run_id>; no M3/M4 training; no dataset/P0/P1/M2 overwrite",
+  "planned_artifacts": [
+    "protocol.json",
+    "raw_timestamp_precision.json",
+    "availability_sensitivity.json",
+    "availability_sensitivity.csv",
+    "strict_variant_comparison.json",
+    "strict_variant_comparison.csv",
+    "test_output.txt",
+    "report.md",
+    "reproduce.sh",
+    "command_log.json",
+    "process_notes.md",
+    "manifest.json",
+    "checksums.txt"
+  ],
+  "commands": [
+    ".venv/bin/python -B scripts/p2/time_precision.py --run-id 20261230_1134",
+    ".venv/bin/python -B -m unittest tests.p2.test_time_precision -v",
+    "p2-strict CLI for minute_start/minute_mid/minute_end (exact command recorded in command_log.json)"
+  ],
+  "notes": [
+    "protocol written before any computation; output directory creation refuses overwrite",
+    "the five raw CSVs are scanned as-is; public timestamps are minute-only",
+    "labels do not enter availability or sensitivity; p2-strict handles label-free isolation separately",
+    "minute_start is a simulation/earliest-start assumption; minute_end is conditional on floor/left-truncation"
+  ]
+}

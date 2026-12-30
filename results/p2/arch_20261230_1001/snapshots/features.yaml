@@ -1,0 +1,174 @@
+# M2 历史特征协议（label-free causal full-grid history）
+# 版本与哈希记录在 results/p2/m2_history_<run_id>/protocol.json。
+# 本文件只覆盖 M2 特征/建图口径；模型与训练配置见 configs/p2/architecture.yaml。
+version: p2-features-v1
+feature_version: p2_history_fullgrid_v1
+created_at: "2026-12-30T09:56:00+08:00"
+status: frozen_for_M2
+guide:
+  path: docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md
+  sha256: a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9
+  lines: 187
+
+inputs:
+  split_manifest: results/activity_clock/activity/split_manifest.csv
+  old_graphs: results/activity_clock/activity/graphs.pt
+  old_rows: results/activity_clock/activity/rows.csv.gz
+  old_fit_scope: results/activity_clock/activity/fit_scope.json
+  old_preprocess_stats: results/activity_clock/activity/preprocess_stats.npz
+  old_time_map: results/activity_clock/time_map.csv
+  clean_summary: datasets/CICIDS2017_clean/clean_summary.json
+  label_mapping: datasets/CICIDS2017_clean/label_mapping.csv
+  raw_dir: datasets/raw/CICIDS2017/extracted/TrafficLabelling
+  sessions:
+    - Tuesday-WorkingHours.pcap_ISCX.csv
+    - Wednesday-workingHours.pcap_ISCX.csv
+    - Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+
+classes:
+  order: [Normal, Scan, DoS/DDoS, BruteForce, WebAttack]
+  raw_to_class:
+    Normal: Normal
+    Scan: Scan
+    DoS: DoS/DDoS
+    DDoS: DoS/DDoS
+    BruteForce: BruteForce
+    WebAttack: WebAttack
+  out_of_scope: [Botnet, Other]
+  dominant_6_order: [Normal, Scan, DoS/DDoS, BruteForce, WebAttack, Botnet]
+
+clock:
+  basis: "results/activity_clock/time_map.csv + clean_summary per-file spans; schedule-supported, not packet-verified"
+  rule: "raw clock hour < shift_cutoff_hour -> add shift_hours; otherwise unchanged"
+  shift_cutoff_hour: 6
+  shift_hours: 12
+  note: "Both observed raw capture chunks per file become one contiguous workday 08:42-17:10. Scored windows reproduce split_manifest.csv window_1min and offset_hours exactly (asserted)."
+  physical_timezone: "unresolved; corrected time is the P0-2 activity clock, not packet-verified"
+
+grid:
+  window: 1min
+  session_unit: capture_file
+  build: "all 1-minute windows from first to last flow_start window of the capture session (inclusive)"
+  include_empty: true
+  states: [nonempty, empty, pending_only, error]
+  empty_semantics: "empty = zero visible flows in an observed session minute. CICIDS2017 has no per-minute capture health log, so empty cannot be proven to be true no-flow vs a brief capture gap; no empty windows occur in the five sessions."
+  error_semantics: "error = at least one invalid/unparseable row (timestamp/duration/topology) in the window; invalid rows are excluded from features and counted."
+  capture_missing_semantics: "minutes outside the session span (overnight/lunch gaps between capture files) are not materialized as windows; they are reported as capture_missing in coverage."
+
+reset:
+  policy: "reset on real session change, fixed timeout, or frozen experiment split change; label-free online stream receives no y/dominant"
+  on_session_change: true
+  on_gap_gt_min: 5
+  on_split_change: true
+  on_label_change: false
+  on_dominant_change: false
+  diagnostic_label_reset:
+    on_dominant_change: true
+    note: "diagnostic only (legacy-style label-driven reset); not a candidate and expected to change under label perturbation"
+  primary_online_reset: [session, timeout, split]
+  timeout_definition: "gap between consecutive processed grid windows > 5 minutes; empty windows still advance the grid clock"
+
+history:
+  read_predict_update: true
+  lookback_min: {short: 15, long: 60}
+  prefix_keys:
+    ss: {keys: [src, service], extra: null, with_cv: true}
+    ds: {keys: [dst, service], extra: src_unique, with_cv: true}
+    sd: {keys: [src, dst], extra: null, with_cv: false}
+    sh: {keys: [src], extra: null, with_cv: false, output: [sh_prev15_windows, sh_prev60_windows]}
+  log1p_columns: [ss_prev15_count, ss_prev15_windows, ss_prev60_count, ss_prev60_windows, ss_streak, ds_prev15_count, ds_prev15_windows, ds_prev60_count, ds_prev60_windows, ds_streak, ds_prev15_extra_sum, sd_prev15_count, sd_prev15_windows, sd_prev60_count, sd_prev60_windows, sd_streak]
+  no_history_defaults:
+    counts_and_windows: 0
+    extra_sum: 0
+    last_gap: 61
+    streak: 0
+    gap_cv: 0
+  note: "Features depend only on previous non-empty windows of the same key in the same segment; current window is never in its own history. Empty windows add no key rows; they only affect last_gap/streak/timeout."
+
+availability:
+  offline_full_flow:
+    visibility_window: flow_start_window
+    flow_end_formula: "flow_start + Flow Duration (microseconds)"
+    available_at: flow_end
+    uses_end_of_flow_stats: true
+    causal: false
+    used_for: "same-scored-sample old-vs-new history diff (keeps identical 704,738 flow-to-window assignment as old)"
+    flag: "available_by_cutoff = flow_end <= window_cutoff; backfilled if false"
+  online_complete_only:
+    visibility_window: "first window whose cutoff >= flow_end, clamped to at least flow_start_window; cutoff inclusive (flow_end <= cutoff)"
+    flow_end_formula: "flow_start + Flow Duration (microseconds)"
+    available_at: flow_end
+    uses_end_of_flow_stats: true
+    causal: true
+    partial_flow_snapshots: "not available in CICIDS2017 published records; in-flight flows are not represented with prefix statistics"
+    used_for: "recommended primary protocol for M3/online; sample composition and visibility differ from old and must be retrained/reported separately"
+    pending: "flows whose availability window is after the last grid window are pending_at_session_end and excluded (counted)"
+  cutoff: "window_cutoff = window_start + 1min"
+  cross_split: "flag flows whose start split epoch differs from end/visibility split epoch; recommended strict scoring excludes cross-split flows (reported, not silently dropped)"
+
+split_epochs:
+  source: results/activity_clock/activity/split_manifest.csv
+  rule: "scored window -> its frozen split; unscored window in a session -> split of the next scored window (pre-roll), or of the last scored window if none follows"
+  warmup: "full-grid pre-roll normal windows are allowed as history inside the same split epoch; epoch starts immediately after the last scored window of the preceding split"
+  label_free_after_freeze: "split assignment is frozen metadata; changing y after freezing does not change it"
+
+fit_scope:
+  primary: "train_scored_windows (135 windows, 201,720 flows) for temporal log1p+z-score; mirrors old fit rows and excludes val/test"
+  full_train_epoch_alt: "all full-grid windows assigned to the train split epoch (includes normal pre-roll); recorded for M3 if training uses full-grid windows, never val/test"
+  flow76: "unchanged from old build: train median imputation and z-score fit on the same 201,720 train scored flows; missing counts re-audited from raw"
+  note: "No val/test rows enter any imputation, scaler, vocabulary or threshold. M3 must refit on its exact training fold if training sample set changes."
+
+alignment:
+  int_columns: [ss_prev15_count, ss_prev15_windows, ss_prev60_count, ss_prev60_windows, ss_last_gap, ss_streak, ds_prev15_count, ds_prev15_windows, ds_prev60_count, ds_prev60_windows, ds_last_gap, ds_streak, ds_prev15_extra_sum, sd_prev15_count, sd_prev15_windows, sd_prev60_count, sd_prev60_windows, sd_last_gap, sd_streak, sh_prev15_windows, sh_prev60_windows]
+  float_columns: [ss_gap_cv, ds_gap_cv]
+  int_exact: true
+  float_atol: 1.0e-6
+  float_rtol: 0.0
+  standardized_atol: 1.0e-6
+  key: "(session, record)"
+  note: "Pre-registered before running alignment; integers compared after int64 conversion exactly, floats with atol=1e-6."
+
+graphs:
+  source: scripts/p2/graph.py
+  roles: [src_host, dst_host, service]
+  flow_to_host_edges: "built from raw endpoints with explicit role arrays; legacy shared relation concatenates [src edges, dst edges]; G2 uses separate src/dst relations"
+  node_features:
+    host: [log1p(degree), degree]
+    service: [log1p(port), protocol, log1p(degree)]
+  degree: "host degree = number of flow endpoint incidences (src occurrences + dst occurrences); service degree = number of flows using the service"
+  label_free: true
+  note: "No cached edge order is trusted; roles are preserved for G2."
+
+variants:
+  old:
+    windows: frozen 284 scored windows (selected-only)
+    reset: [session, split, dominant, gap>5]
+    visibility: offline_full_flow
+    features: recomputed with shared stream from old topology; validated against frozen old graphs
+  selected_nolabel_reset:
+    windows: frozen 284 scored windows (selected-only)
+    reset: [session, split, gap>5]
+    visibility: offline_full_flow
+    purpose: "isolate removing dominant/label reset on the same scored samples"
+  full_label_reset:
+    windows: full 1,726-window grid of the 5 capture sessions
+    reset: [session, split, dominant, gap>5]
+    visibility: offline_full_flow
+    purpose: "diagnostic: legacy-style label reset on full timeline; expected to depend on labels"
+  full_nolabel:
+    windows: full 1,726-window grid of the 5 capture sessions
+    reset: [session, split, gap>5]
+    visibility: offline_full_flow
+    purpose: "primary label-free continuous history on same scored flows; offline full-flow for same-sample comparison"
+  online_full_nolabel:
+    windows: full 1,726-window grid of the 5 capture sessions
+    reset: [session, split, gap>5]
+    visibility: online_complete_only
+    purpose: "recommended causal online protocol; sample visibility differs, report separately"
+
+tests:
+  command: ".venv/bin/python -B -m unittest discover -s tests/p2 -v"
+  framework: unittest
+  files: [tests/p2/test_asof.py, tests/p2/test_split.py, tests/p2/test_graph.py, tests/p2/test_replay.py]

@@ -1,0 +1,2092 @@
+{
+  "run_id": "20261230_1325",
+  "feature_version": "p2_history_fullgrid_strict_v2",
+  "previous_feature_version": "p2_history_fullgrid_strict_v1",
+  "n_checks": 156,
+  "n_passed": 150,
+  "all_passed": false,
+  "strict_scope_assertions": {
+    "isolation_applies_before": [
+      "history_update",
+      "graph_edges",
+      "degree",
+      "imputation",
+      "standardization",
+      "training",
+      "scoring"
+    ],
+    "applies_to_context": true,
+    "labels_in_stream": false,
+    "fit_epochs": [
+      "train"
+    ],
+    "fit_includes_val_or_test": false,
+    "scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "context_kept_total": 1820035,
+    "target_windows_by_split": {
+      "test": 110,
+      "train": 144,
+      "val": 49
+    },
+    "v1_old_start_graph_windows": {
+      "test": 106,
+      "train": 135,
+      "val": 43
+    },
+    "coverage_gap_v1": {
+      "scored_flows_without_start_window_graph": 19348,
+      "by_split": {
+        "test": 432,
+        "train": 517,
+        "val": 18399
+      },
+      "by_split_class": {
+        "train": {
+          "Normal": 513,
+          "Scan": 4
+        },
+        "val": {
+          "Normal": 1284,
+          "DoS/DDoS": 17115
+        },
+        "test": {
+          "Normal": 432
+        }
+      },
+      "missing_windows": 19,
+      "missing_windows_by_split": {
+        "test": 4,
+        "train": 9,
+        "val": 6
+      }
+    },
+    "supervision": {
+      "n_scored_keys": 703736,
+      "n_supervised_nodes_from_graphs": 703736,
+      "missing": 0,
+      "extra_candidates": 0,
+      "extra_supervised": 0,
+      "duplicate": 0,
+      "cross_partition": 0,
+      "avail_window_mismatch": 0,
+      "split_mismatch": 0,
+      "y_mismatch": 0,
+      "supports_identical": true,
+      "by_split_identical": true,
+      "context": {
+        "n_context_nodes": 134749,
+        "context_only_duplicates": 6,
+        "label_invalid": 0,
+        "unscored_canonical": 134749,
+        "label_conflict": 0,
+        "graph_nodes_total": 838485
+      }
+    },
+    "host_n_v1_v2": [
+      27418,
+      28679
+    ],
+    "service_n_v1_v2": [
+      31733,
+      35345
+    ],
+    "temporal_flow_v1_identical": true,
+    "m3_candidate_oof": {
+      "oof_kept": 704192,
+      "oof_lost": 546,
+      "lost_by_reason": {
+        "invalid_observation": 0,
+        "pending_online": 0,
+        "unavailable_no_availability_split": 0,
+        "cross_split_online": 546
+      },
+      "lost_by_frozen_split": {
+        "train": 213,
+        "val": 333
+      },
+      "oof_supports": {
+        "Normal": 347698,
+        "Scan": 36269,
+        "DoS/DDoS": 304275,
+        "BruteForce": 13833,
+        "WebAttack": 2117
+      },
+      "by_fold": {
+        "fold_a": 227699,
+        "fold_b": 476493
+      },
+      "reconciliation_vs_v1": {
+        "n_v1_strict_keys": 703736,
+        "n_oof_keys": 703736,
+        "n_v1_strict_intersection": 703736,
+        "v1_lost_vs_oof": 0,
+        "old_frozen_extra_kept_vs_v1": 0,
+        "lost_vs_frozen_scored": 1002,
+        "n_frozen_scored_keys": 704738
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "raw_availability",
+      "category": "raw",
+      "name": "raw flow_end/avail_window equals recomputed minute_start compute_availability",
+      "expected": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "actual": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "frozen_scoring_crosscheck",
+      "category": "raw",
+      "name": "old rows.csv.gz scoring keys agree with raw['frozen_scoring']",
+      "expected": {
+        "only_old": 0,
+        "only_raw": 0,
+        "split_mismatch": 0,
+        "window_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "actual": {
+        "only_old": 0,
+        "only_raw": 0,
+        "split_mismatch": 0,
+        "window_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_full",
+      "category": "grid",
+      "name": "full-grid window count",
+      "expected": 1481,
+      "actual": 1481,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_split_windows",
+      "category": "grid",
+      "name": "old start-window scored windows train/val/test",
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "actual": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_matches_m2_epochs",
+      "category": "grid",
+      "name": "grid session clocks and split epochs equal M2 split_epochs.csv",
+      "expected": {
+        "rows": 1481,
+        "only_grid": 0,
+        "only_m2": 0,
+        "split_mismatch": 0,
+        "scored_mismatch": 0
+      },
+      "actual": {
+        "rows": 1481,
+        "only_grid": 0,
+        "only_m2": 0,
+        "split_mismatch": 0,
+        "scored_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "observations_total",
+      "category": "raw",
+      "name": "observation count (incl. exact duplicates)",
+      "expected": 1821190,
+      "actual": 1821190,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_total",
+      "category": "raw",
+      "name": "canonical observations",
+      "expected": 1821165,
+      "actual": 1821165,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "exact_duplicate_extras",
+      "category": "raw",
+      "name": "exact-duplicate context-only extras",
+      "expected": 25,
+      "actual": 25,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_scored_total",
+      "category": "raw",
+      "name": "frozen old scored keys matched",
+      "expected": 704738,
+      "actual": 704738,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_scored_by_split",
+      "category": "raw",
+      "name": "old scored rows by frozen split",
+      "expected": {
+        "train": 201720,
+        "val": 222617,
+        "test": 280401
+      },
+      "actual": {
+        "train": 201720,
+        "val": 222617,
+        "test": 280401
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "frozen_key_audit",
+      "category": "raw",
+      "name": "frozen keys fully matched, canonical, label-valid, no-conflict, obs-valid",
+      "expected": {
+        "unmatched_frozen": 0,
+        "window_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0,
+        "frozen_not_scorable_mask": 0,
+        "extra_matched": 0
+      },
+      "actual": {
+        "unmatched_frozen": 0,
+        "window_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0,
+        "frozen_not_scorable_mask": 0,
+        "extra_matched": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_masks_matched",
+      "category": "raw",
+      "name": "all 704,738 frozen scored rows pass canonical/label_valid/no-conflict/context_only/obs_valid",
+      "expected": 704738,
+      "actual": 704738,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_cross_split_all",
+      "category": "isolation",
+      "name": "canonical observations with start split != availability split (all rows)",
+      "expected": 1002,
+      "actual": 1002,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_pending_all",
+      "category": "isolation",
+      "name": "canonical observations pending beyond session grid",
+      "expected": 153,
+      "actual": 153,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_cross_split",
+      "category": "isolation",
+      "name": "frozen scored rows excluded as cross-split-online",
+      "expected": 1002,
+      "actual": 1002,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_pending",
+      "category": "isolation",
+      "name": "frozen scored rows excluded as pending/unavailable",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_cross_crosstab",
+      "category": "isolation",
+      "name": "scored cross-split crosstab train->val / val->test (and only these)",
+      "expected": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "actual": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_cross_crosstab",
+      "category": "isolation",
+      "name": "canonical cross-split crosstab train->val / val->test (and only these)",
+      "expected": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "actual": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_by_split",
+      "category": "sample",
+      "name": "scored sample after strict isolation, by split (unchanged from v1)",
+      "expected": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401
+      },
+      "actual": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_total",
+      "category": "sample",
+      "name": "scored sample total after strict isolation",
+      "expected": 703736,
+      "actual": 703736,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_windows",
+      "category": "sample",
+      "name": "old start-scored windows per split (unchanged)",
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "actual": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_minus_strict",
+      "category": "sample",
+      "name": "old scored minus strict scored equals excluded scored rows",
+      "expected": {
+        "old_total": 704738,
+        "strict_total": 703736,
+        "excluded": 1002
+      },
+      "actual": {
+        "old_total": 704738,
+        "strict_total": 703736,
+        "excluded": 1002
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_kept_total",
+      "category": "isolation",
+      "name": "all strict-kept context rows",
+      "expected": 1820035,
+      "actual": 1820035,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_feature_finiteness",
+      "category": "isolation",
+      "name": "strict-kept rows have finite history features; excluded rows carry NaN",
+      "expected": {
+        "kept_all_finite": true,
+        "excluded_all_nan": true
+      },
+      "actual": {
+        "kept_all_finite": true,
+        "excluded_all_nan": true
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_vs_scored_delta",
+      "category": "context",
+      "name": "context_kept - scored explained by unscored canonical context + context-only dups",
+      "expected": {
+        "context_kept": 1820035,
+        "scored": 703736,
+        "delta": 1116299
+      },
+      "actual": {
+        "recomputed": 1116299,
+        "context_only_duplicates": 25,
+        "unscored_canonical": 1116274
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_dups_kept",
+      "category": "context",
+      "name": "context-only exact duplicates kept in stream (not scored)",
+      "expected": 25,
+      "actual": 25,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_old_start_graph_windows",
+      "category": "coverage",
+      "name": "v1 old start-window graph counts train/val/test",
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "actual": {
+        "test": 106,
+        "train": 135,
+        "val": 43
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_target_windows",
+      "category": "coverage",
+      "name": "v2 target windows train/val/test (minute_start)",
+      "expected": {
+        "train": 144,
+        "val": 49,
+        "test": 110
+      },
+      "actual": {
+        "test": 110,
+        "train": 144,
+        "val": 49
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_target_windows_total",
+      "category": "coverage",
+      "name": "v2 target windows total / added vs v1",
+      "expected": {
+        "total": 303,
+        "added": 19,
+        "dropped": 0
+      },
+      "actual": {
+        "total": 303,
+        "added": 19,
+        "dropped": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_coverage_gap_flows",
+      "category": "coverage",
+      "name": "v1 scored flows with no old-start-window graph (docs/111)",
+      "expected": {
+        "train": 517,
+        "val": 18399,
+        "test": 432,
+        "total": 19348
+      },
+      "actual": {
+        "test": 432,
+        "train": 517,
+        "val": 18399,
+        "total": 19348
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_coverage_gap_windows",
+      "category": "coverage",
+      "name": "v1 missing availability windows (docs/111)",
+      "expected": {
+        "train": 9,
+        "val": 6,
+        "test": 4,
+        "total": 19
+      },
+      "actual": {
+        "test": 4,
+        "train": 9,
+        "val": 6,
+        "total": 19
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_coverage_gap_by_class",
+      "category": "coverage",
+      "name": "v1 gap flows by split/class (docs/111)",
+      "expected": {
+        "train": {
+          "Normal": 513,
+          "Scan": 4
+        },
+        "val": {
+          "Normal": 1284,
+          "DoS/DDoS": 17115
+        },
+        "test": {
+          "Normal": 432
+        }
+      },
+      "actual": {
+        "train": {
+          "Normal": 513,
+          "Scan": 4
+        },
+        "val": {
+          "Normal": 1284,
+          "DoS/DDoS": 17115
+        },
+        "test": {
+          "Normal": 432
+        }
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_coverage_gap_resolved",
+      "category": "coverage",
+      "name": "scored flows with no target-window graph (v2)",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_old_windows_subset",
+      "category": "coverage",
+      "name": "all v1 old start-scored windows are v2 target windows (minute_start)",
+      "expected": {
+        "dropped": 0,
+        "old_start_windows_not_target": []
+      },
+      "actual": {
+        "dropped": 0,
+        "old_start_windows_not_target": []
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_target_windows_have_scored",
+      "category": "coverage",
+      "name": "every target window has >=1 scored flow and every scored avail_window is a target",
+      "expected": {
+        "min_n_scored": 1,
+        "missing": 0
+      },
+      "actual": {
+        "min_n_scored": 15,
+        "missing": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_start_target_windows",
+      "category": "coverage",
+      "name": "target windows under minute_start (same generator)",
+      "expected": {
+        "train": 144,
+        "val": 49,
+        "test": 110
+      },
+      "actual": {
+        "test": 110,
+        "train": 144,
+        "val": 49
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_start_scored_counts",
+      "category": "coverage",
+      "name": "scored strict counts under minute_start",
+      "expected": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401
+      },
+      "actual": {
+        "test": 280401,
+        "val": 222284,
+        "train": 201051
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_start_v2_missing",
+      "category": "coverage",
+      "name": "scored flows without target graph under minute_start",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_mid_target_windows",
+      "category": "coverage",
+      "name": "target windows under minute_mid (same generator)",
+      "expected": {
+        "train": 150,
+        "val": 53,
+        "test": 114
+      },
+      "actual": {
+        "test": 114,
+        "train": 150,
+        "val": 53
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_mid_scored_counts",
+      "category": "coverage",
+      "name": "scored strict counts under minute_mid",
+      "expected": {
+        "train": 200815,
+        "val": 222088,
+        "test": 280401
+      },
+      "actual": {
+        "test": 280401,
+        "val": 222088,
+        "train": 200815
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_mid_v2_missing",
+      "category": "coverage",
+      "name": "scored flows without target graph under minute_mid",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_end_target_windows",
+      "category": "coverage",
+      "name": "target windows under minute_end (same generator)",
+      "expected": {
+        "train": 150,
+        "val": 52,
+        "test": 113
+      },
+      "actual": {
+        "test": 113,
+        "train": 150,
+        "val": 52
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_end_scored_counts",
+      "category": "coverage",
+      "name": "scored strict counts under minute_end",
+      "expected": {
+        "train": 193808,
+        "val": 216627,
+        "test": 280401
+      },
+      "actual": {
+        "test": 280401,
+        "val": 216627,
+        "train": 193808
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_minute_end_v2_missing",
+      "category": "coverage",
+      "name": "scored flows without target graph under minute_end",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_missing",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: missing",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_extra_candidates",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: extra_candidates",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_extra_supervised",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: extra_supervised",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_duplicate",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: duplicate",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_cross_partition",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: cross_partition",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_avail_window_mismatch",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: avail_window_mismatch",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_split_mismatch",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: split_mismatch",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_y_mismatch",
+      "category": "supervision",
+      "name": "supervised nodes from target graphs vs scoring keys: y_mismatch",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_scored_keys",
+      "category": "supervision",
+      "name": "supervised node count equals strict scoring key count",
+      "expected": 703736,
+      "actual": 703736,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_n_keys",
+      "category": "supervision",
+      "name": "strict scoring keys count",
+      "expected": 703736,
+      "actual": 703736,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_supports",
+      "category": "supervision",
+      "name": "per-class/split supports identical between scoring keys and supervised graph nodes",
+      "expected": {
+        "supports_identical": true,
+        "by_split_identical": true
+      },
+      "actual": {
+        "supports_identical": true,
+        "by_split_identical": true
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "prediction_manifest_unique",
+      "category": "supervision",
+      "name": "prediction key manifest has one row per supervised node, unique keys",
+      "expected": {
+        "rows": 703736,
+        "unique": 703736
+      },
+      "actual": {
+        "rows": 703736,
+        "unique": 703736
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "prediction_manifest_columns",
+      "category": "supervision",
+      "name": "prediction key manifest required columns",
+      "expected": {
+        "required": [
+          "file",
+          "record",
+          "session",
+          "avail_window",
+          "split",
+          "y",
+          "node_index",
+          "target_order",
+          "window_key",
+          "graph_fingerprint"
+        ]
+      },
+      "actual": {
+        "columns": [
+          "file",
+          "record",
+          "session",
+          "avail_window",
+          "split",
+          "y",
+          "node_index",
+          "target_order",
+          "window_key",
+          "graph_fingerprint"
+        ]
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_context_only_excluded",
+      "category": "supervision",
+      "name": "context-only duplicate rows never supervised",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_label_invalid_excluded",
+      "category": "supervision",
+      "name": "label-invalid/out-of-scope rows never supervised",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_conflict_excluded",
+      "category": "supervision",
+      "name": "label-conflict rows never supervised",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "sup_in_correct_target_graph",
+      "category": "supervision",
+      "name": "every supervised node's window/target_order/split/y matches its target graph and observation",
+      "expected": {
+        "window_or_order_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "actual": {
+        "window_or_order_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "target_graph_completeness",
+      "category": "supervision",
+      "name": "each target window graph includes ALL strictly kept visible flows at that avail_window",
+      "expected": {
+        "mismatched_windows": 0,
+        "target_windows": 303,
+        "graph_nodes": 838485
+      },
+      "actual": {
+        "mismatched_windows": 0,
+        "target_windows": 303,
+        "graph_nodes": 838485
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "target_graph_context",
+      "category": "supervision",
+      "name": "supervised + context = graph nodes; context-only duplicates/label-invalid rows appear only as context",
+      "expected": {
+        "supervised": 703736,
+        "context": 134749,
+        "total": 838485
+      },
+      "actual": {
+        "supervised": 703736,
+        "context": 134749,
+        "total": 838485,
+        "context_only_duplicates": 6,
+        "label_invalid": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "delayed_flows_supervised_at_avail",
+      "category": "supervision",
+      "name": "delayed scored flows are supervised at their avail_window target graph (not moved back, not deleted)",
+      "expected": {
+        "delayed_scored_flows": 167724,
+        "delayed_supervised": 167724,
+        "deleted": 0,
+        "moved_back": 0
+      },
+      "actual": {
+        "delayed_scored_flows": 167724,
+        "delayed_supervised": 167724,
+        "deleted": 0,
+        "moved_back": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_scored_keys_equal",
+      "category": "supervision",
+      "name": "v2 strict scoring key set equals v1 scored key set (missing/extra)",
+      "expected": {
+        "missing_vs_v1": 0,
+        "extra_vs_v1": 0,
+        "v1": 703736,
+        "v2": 703736
+      },
+      "actual": {
+        "missing_vs_v1": 0,
+        "extra_vs_v1": 0,
+        "v1": 703736,
+        "v2": 703736
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v2_scored_key_sha",
+      "category": "supervision",
+      "name": "v2 scored key hash equals v1 sample_counts scored_strict.key_sha256",
+      "expected": "31397109c5e65505dbe1d12364843ff7e0473a7e461b37c1bc56939e8a0f4829",
+      "actual": "31397109c5e65505dbe1d12364843ff7e0473a7e461b37c1bc56939e8a0f4829",
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_supports_equal",
+      "category": "supervision",
+      "name": "per-class/split supports equal v1 strict scored keys",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fit_n_temporal",
+      "category": "fit",
+      "name": "temporal fit rows = strict train scored rows (unchanged from v1)",
+      "expected": 201051,
+      "actual": 201051,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fit_n_flow76",
+      "category": "fit",
+      "name": "flow76 fit rows = strict train scored rows (unchanged from v1)",
+      "expected": 201051,
+      "actual": 201051,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "temporal_flow_v1_identical",
+      "category": "fit",
+      "name": "temporal 23 and flow76 fit arrays/hashes bit-identical to v1 (201,051 rows)",
+      "expected": {
+        "all_equal": true,
+        "groups": [
+          "temporal",
+          "flow76"
+        ],
+        "rows": 201051
+      },
+      "actual": {
+        "all_equal": true,
+        "groups_ok": {
+          "temporal": true,
+          "flow76": true
+        },
+        "rows": 201051
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "host_service_refit_target_windows",
+      "category": "fit",
+      "name": "host/service refit on 144 strict training target-window graphs (all context nodes); node rows = graph sums",
+      "expected": {
+        "fit_windows": 144,
+        "host_n": 28679,
+        "service_n": 35345,
+        "target_windows_fit": 144,
+        "target_windows_aux": 159
+      },
+      "actual": {
+        "fit_windows": 144,
+        "host_n": 28679,
+        "service_n": 35345,
+        "target_windows_fit": 144,
+        "target_windows_aux": 159,
+        "node_graph_totals": {
+          "n_windows": 144,
+          "n_flows": 288677,
+          "n_hosts": 28679,
+          "n_services": 35345,
+          "n_unique_host_keys": 5553,
+          "n_unique_service_keys": 16187,
+          "context_keys_sha256": "6430b6bd301f5bceaf405aac7a1559b432cae5fe0c60ae58b5a58977869c538c",
+          "graph_fingerprints_sha256": "88435403927526a0c5142240b4d70b14698101d94064ac812977abfd7f7586a0",
+          "edges_sha256": "7eaa383bac8d7de0f3427423f668b9a609111eddaea89b978d618a24a095e876",
+          "degree_sha256": "8bca610b4e0d4f09901d79c9880823fc202be959e764cd43b99be6a3164f110b",
+          "node_keys_sha256": "8b8915b90d0d47607e2d528510810fb840e6f2f5e7585bcf15b4dc485b33a4d8",
+          "windows_sha256": "44653af6a3ae9f58c606da0cd2152bc016bcbaf1c1de3948016206a4bc0efaa4"
+        }
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "host_n_v1_v2",
+      "category": "fit",
+      "name": "host node rows v1 -> v2",
+      "expected": {
+        "v1": 27418,
+        "v2_gt_v1": true
+      },
+      "actual": {
+        "v1": 27418,
+        "v2": 28679,
+        "delta": 1261
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "service_n_v1_v2",
+      "category": "fit",
+      "name": "service node rows v1 -> v2",
+      "expected": {
+        "v1": 31733,
+        "v2_gt_v1": true
+      },
+      "actual": {
+        "v1": 31733,
+        "v2": 35345,
+        "delta": 3612
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "host_service_v2_differs",
+      "category": "fit",
+      "name": "v2 host/service mean/scale differ from v1 (refit on target-window graphs)",
+      "expected": {
+        "host_mean_diff_gt0": true,
+        "host_scale_diff_gt0": true,
+        "service_mean_diff_gt0": true,
+        "service_scale_diff_gt0": true
+      },
+      "actual": {
+        "host_mean_diff": 5.3735523844490025,
+        "host_scale_diff": 359.1888064872891,
+        "service_mean_diff": 0.15488355839926715,
+        "service_scale_diff": 0.2380786399485042
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fit_rows_train_only",
+      "category": "fit",
+      "name": "fit rows are exactly scored & strict_keep & start split train; zero val/test rows",
+      "expected": {
+        "fit_rows": 201051,
+        "val_in_fit": 0,
+        "test_in_fit": 0
+      },
+      "actual": {
+        "fit_rows": 201051,
+        "val_in_fit": 0,
+        "test_in_fit": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "temporal_scale_positive",
+      "category": "fit",
+      "name": "temporal scale has no zero values after zero-scale guard",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "temporal_clip",
+      "category": "fit",
+      "name": "standardized strict train temporal features clipped to +-20 (max abs <= 20)",
+      "expected": {
+        "max_abs_le_20": true
+      },
+      "actual": {
+        "max_abs_le_20": true,
+        "max_abs": 5.797940731048584
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fit_flow_finite",
+      "category": "fit",
+      "name": "flow76 strict transform finite on fit rows; missing counts unchanged from v1",
+      "expected": {
+        "train_finite": true,
+        "missing_total": 312
+      },
+      "actual": {
+        "train_finite": true,
+        "missing_total": 312
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "stream_input_label_free",
+      "category": "isolation",
+      "name": "FeatureStream receives only row_id/windows/src/dst/service (no label columns)",
+      "expected": {
+        "input_has_label_column": false
+      },
+      "actual": {
+        "input_has_label_column": false,
+        "columns": [
+          "row_id",
+          "flow_start_window",
+          "avail_window",
+          "src",
+          "dst",
+          "service"
+        ]
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "batch_vs_streaming_replay",
+      "category": "stream",
+      "name": "strict batch run_stream equals streaming replay_windows on session FriDDoS",
+      "expected": {
+        "integer_mismatch": 0,
+        "nan_pattern_mismatch": 0,
+        "max_abs_diff_le_1e-6": true
+      },
+      "actual": {
+        "integer_mismatch": 0,
+        "nan_pattern_mismatch": 0,
+        "max_abs_diff_le_1e-6": true,
+        "n_rows": 225745
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "history_unchanged_from_v1",
+      "category": "fit",
+      "name": "history change summary (strict vs old online) identical to v1",
+      "expected": {
+        "train_changed": 0,
+        "scored_changed": 186146,
+        "scored_max_abs": 135.0
+      },
+      "actual": {
+        "train_changed": 0,
+        "scored_changed": 186146,
+        "scored_max_abs": 135.0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_training_fingerprints_equal",
+      "category": "perturbation",
+      "name": "training_fingerprints_equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_training_fitted_params_equal",
+      "category": "perturbation",
+      "name": "training_fitted_params_equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_training_feature_matrix_equal",
+      "category": "perturbation",
+      "name": "training_feature_matrix_equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_training_target_graphs_equal",
+      "category": "perturbation",
+      "name": "training_target_graphs_equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_training_supervised_nodes_equal",
+      "category": "perturbation",
+      "name": "training_supervised_nodes_equal",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_target_windows_identical",
+      "category": "perturbation",
+      "name": "target_windows_identical",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_isolation_decisions_identical",
+      "category": "perturbation",
+      "name": "isolation_decisions_identical",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_perturbation_applied_to_val_test_excluded",
+      "category": "perturbation",
+      "name": "perturbation_applied_to_val_test_excluded",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_val_test_graphs_changed",
+      "category": "perturbation",
+      "name": "val_test_graphs_changed",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_excluded_rows_never_enter_stream",
+      "category": "perturbation",
+      "name": "excluded_rows_never_enter_stream",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "perturb_val_test_effect",
+      "category": "perturbation",
+      "name": "val/test/excluded rows actually perturbed (x76/labels/endpoints; aux target graphs differ)",
+      "expected": true,
+      "actual": {
+        "val_test_x76_rows_changed": 1304841,
+        "val_test_label_rows_changed": 502685,
+        "excluded_x76_rows_changed": 1155,
+        "aux_windows_changed": 159
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_observation_keys_unchanged",
+      "category": "label",
+      "name": "observation_keys_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_history_features_unchanged",
+      "category": "label",
+      "name": "history_features_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_reset_metadata_unchanged",
+      "category": "label",
+      "name": "reset_metadata_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_target_windows_unchanged",
+      "category": "label",
+      "name": "target_windows_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_graph_fingerprints_unchanged_fit_and_aux",
+      "category": "label",
+      "name": "graph_fingerprints_unchanged_fit_and_aux",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_fitted_params_unchanged",
+      "category": "label",
+      "name": "fitted_params_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_scored_sample_keys_unchanged",
+      "category": "label",
+      "name": "scored_sample_keys_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_supervised_node_keys_unchanged",
+      "category": "label",
+      "name": "supervised_node_keys_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_raw_layer_label_validity_conflict_unchanged",
+      "category": "label",
+      "name": "raw_layer_label_validity_conflict_unchanged",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "label_scoring_labels_changed",
+      "category": "label",
+      "name": "scoring_labels_changed",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_fold_a_fit_partition_is_fold_b",
+      "category": "fold",
+      "name": "fold_a_fit_partition_is_fold_b",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_distinct_fit_stats",
+      "category": "fold",
+      "name": "distinct_fit_stats",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_val_supports_consistent",
+      "category": "fold",
+      "name": "val_supports_consistent",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_scored_keys_disjoint",
+      "category": "fold",
+      "name": "scored_keys_disjoint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_cross_fold_flows_excluded",
+      "category": "fold",
+      "name": "cross_fold_flows_excluded",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_pending_flows_excluded_all_context",
+      "category": "fold",
+      "name": "pending_flows_excluded_all_context",
+      "expected": true,
+      "actual": false,
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "fold2_target_windows_derived_per_fold",
+      "category": "fold",
+      "name": "target_windows_derived_per_fold",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_fit_rows_equal_v1",
+      "category": "fold",
+      "name": "fit_rows_equal_v1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_val_supports_equal_v1",
+      "category": "fold",
+      "name": "val_supports_equal_v1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_host_service_target_node_rows",
+      "category": "fold",
+      "name": "host_service_target_node_rows",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_supervision_alignment_zero",
+      "category": "fold",
+      "name": "supervision_alignment_zero",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold2_temporal_flow_equal_v1_fold_stats",
+      "category": "fold",
+      "name": "temporal_flow_equal_v1_fold_stats",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_n_folds_12",
+      "category": "fold",
+      "name": "n_folds_12",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_val_rows_plus_excluded_equal_table_flows",
+      "category": "fold",
+      "name": "val_rows_plus_excluded_equal_table_flows",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_val_target_windows_derived",
+      "category": "fold",
+      "name": "val_target_windows_derived",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_val_supports_equal_v1",
+      "category": "fold",
+      "name": "val_supports_equal_v1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_fit_rows_equal_v1",
+      "category": "fold",
+      "name": "fit_rows_equal_v1",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_fit_rows_recomputed_per_fold",
+      "category": "fold",
+      "name": "fit_rows_recomputed_per_fold",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_cross_fold_flows_excluded",
+      "category": "fold",
+      "name": "cross_fold_flows_excluded",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_pending_flows_excluded_all_context",
+      "category": "fold",
+      "name": "pending_flows_excluded_all_context",
+      "expected": true,
+      "actual": false,
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_fit_partitions_exclude_heldout_fold",
+      "category": "fold",
+      "name": "fit_partitions_exclude_heldout_fold",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_missing_classes_reported",
+      "category": "fold",
+      "name": "missing_classes_reported",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_scored_keys_disjoint",
+      "category": "fold",
+      "name": "scored_keys_disjoint",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_host_service_target_node_rows",
+      "category": "fold",
+      "name": "host_service_target_node_rows",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_supervision_alignment_zero",
+      "category": "fold",
+      "name": "supervision_alignment_zero",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_temporal_flow_equal_v1_fold_stats",
+      "category": "fold",
+      "name": "temporal_flow_equal_v1_fold_stats",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_two_folds",
+      "category": "fold",
+      "name": "two_folds",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_oof_kept_equals_scored_after_isolation",
+      "category": "fold",
+      "name": "oof_kept_equals_scored_after_isolation",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_oof_lost_by_reason",
+      "category": "fold",
+      "name": "oof_lost_by_reason",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_cross_fold_flows_excluded",
+      "category": "fold",
+      "name": "cross_fold_flows_excluded",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_pending_flows_excluded_all_context",
+      "category": "fold",
+      "name": "pending_flows_excluded_all_context",
+      "expected": true,
+      "actual": false,
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_val_supports_consistent",
+      "category": "fold",
+      "name": "val_supports_consistent",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_target_windows_derived_per_fold",
+      "category": "fold",
+      "name": "target_windows_derived_per_fold",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_fit_rows_recomputed_per_fold",
+      "category": "fold",
+      "name": "fit_rows_recomputed_per_fold",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_host_service_target_node_rows",
+      "category": "fold",
+      "name": "host_service_target_node_rows",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m3_supervision_alignment_zero",
+      "category": "fold",
+      "name": "supervision_alignment_zero",
+      "expected": true,
+      "actual": true,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "fold_m1_status",
+      "category": "fold",
+      "name": "M1 cv_folds_batch per-fold v2 refit (no training) run for 12 folds",
+      "expected": "run_no_training",
+      "actual": "run_no_training",
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "m3_oof_kept",
+      "category": "fold",
+      "name": "M3 candidate OOF supervised keys = scored & strict_keep under fold epochs",
+      "expected": 704192,
+      "actual": 704192,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "m3_oof_lost",
+      "category": "fold",
+      "name": "M3 candidate frozen old-scored keys lost to cross-fold/pending exclusions (by reason sum)",
+      "expected": 546,
+      "actual": 546,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "m3_oof_supports_sum",
+      "category": "fold",
+      "name": "M3 candidate OOF supports sum to kept keys",
+      "expected": 704192,
+      "actual": 704192,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "m3_oof_reconcile_v1",
+      "category": "fold",
+      "name": "M3 candidate OOF vs v1 fixed-3split strict keys: intersection/lost/extra/lost-vs-frozen reconciliation",
+      "expected": {
+        "intersection": 703667,
+        "v1_lost": 69,
+        "extra_kept": 525,
+        "lost_vs_frozen": 546,
+        "oof": 704192,
+        "v1_keys": 703736
+      },
+      "actual": {
+        "intersection": 703736,
+        "v1_lost": 0,
+        "extra_kept": 0,
+        "lost_vs_frozen": 1002,
+        "oof": 703736,
+        "v1_keys": 703736
+      },
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "tests_focused_pass",
+      "category": "tests",
+      "name": "focused v1+v2 tests pass (test_strict_isolation + test_refit + test_strict_v2)",
+      "expected": {
+        "exit_code": 0,
+        "tests": 31
+      },
+      "actual": {
+        "exit_code": 0,
+        "tests": 31
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "tests_discover_pass",
+      "category": "tests",
+      "name": "full tests/p2 discover passes (all tests)",
+      "expected": {
+        "exit_code": 0,
+        "tests": 110
+      },
+      "actual": {
+        "exit_code": 0,
+        "tests": 163
+      },
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "v1_1127_untouched",
+      "category": "preserve",
+      "name": "v1 canonical run 1127 checksums match before and after (23 files)",
+      "expected": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 23
+      },
+      "actual": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 23
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_1135_untouched",
+      "category": "preserve",
+      "name": "v1 reproduction run 1135 checksums match before and after (23 files)",
+      "expected": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 23
+      },
+      "actual": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 23
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_m2_untouched",
+      "category": "preserve",
+      "name": "old M2 1023 checksums match before and after (34 files)",
+      "expected": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 34
+      },
+      "actual": {
+        "start_all_ok": true,
+        "end_all_ok": true,
+        "files_checked": 34
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "v1_code_untouched",
+      "category": "preserve",
+      "name": "v1 code/config/tests unchanged vs v1 protocol hashes",
+      "expected": {
+        "scripts/p2/strict_isolation.py": true,
+        "scripts/p2/build_strict.py": true,
+        "configs/p2/features_strict.yaml": true,
+        "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": true,
+        "scripts/p2/build_stream.py": true,
+        "scripts/p2/graph.py": true,
+        "configs/p2/features.yaml": true,
+        "tests/p2/test_strict_isolation.py": true,
+        "tests/p2/test_refit.py": true
+      },
+      "actual": {
+        "scripts/p2/strict_isolation.py": true,
+        "scripts/p2/build_strict.py": true,
+        "configs/p2/features_strict.yaml": true,
+        "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": true,
+        "scripts/p2/build_stream.py": true,
+        "scripts/p2/graph.py": true,
+        "configs/p2/features.yaml": true,
+        "tests/p2/test_strict_isolation.py": true,
+        "tests/p2/test_refit.py": true
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_code_untouched",
+      "category": "preserve",
+      "name": "old M2 code/configs/tests unchanged vs M2 protocol hashes",
+      "expected": {
+        "scripts/p2/build_stream.py": true,
+        "scripts/p2/graph.py": true,
+        "configs/p2/features.yaml": true,
+        "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": true,
+        "tests/p2/test_asof.py": true,
+        "tests/p2/test_split.py": true,
+        "tests/p2/test_graph.py": true,
+        "tests/p2/test_replay.py": true
+      },
+      "actual": {
+        "scripts/p2/build_stream.py": true,
+        "scripts/p2/graph.py": true,
+        "configs/p2/features.yaml": true,
+        "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": true,
+        "tests/p2/test_asof.py": true,
+        "tests/p2/test_split.py": true,
+        "tests/p2/test_graph.py": true,
+        "tests/p2/test_replay.py": true
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "no_git_commit",
+      "category": "preserve",
+      "name": "HEAD unchanged (no git commit made)",
+      "expected": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+      "actual": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "guide_hash",
+      "category": "protocol",
+      "name": "guide sha256 and 187 lines",
+      "expected": {
+        "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+        "lines": 187
+      },
+      "actual": {
+        "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+        "lines": 187
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "no_training",
+      "category": "protocol",
+      "name": "no model training / no optimizer / no checkpoint in this run",
+      "expected": {
+        "training_runs": 0,
+        "models_loaded": 0
+      },
+      "actual": {
+        "training_runs": 0,
+        "models_loaded": 0
+      },
+      "passed": true,
+      "note": "strict_v2.py/build_strict_v2.py contain no model training loop; only numpy/pandas statistics, graph fingerprints and supervised-node exports"
+    },
+    {
+      "id": "feature_version",
+      "category": "protocol",
+      "name": "new strict v2 feature version",
+      "expected": "p2_history_fullgrid_strict_v2",
+      "actual": "p2_history_fullgrid_strict_v2",
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "time_assumption_echo",
+      "category": "protocol",
+      "name": "time_assumption baseline echoed with offset 0",
+      "expected": {
+        "time_assumption": "minute_start",
+        "time_offset_us": 0
+      },
+      "actual": {
+        "time_assumption": "minute_start",
+        "time_offset_us": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "report_written",
+      "category": "protocol",
+      "name": "report.md generated from canonical results context",
+      "expected": true,
+      "actual": false,
+      "passed": false,
+      "note": "_strict_v2.py\", line 194, in _write_report_v2\n    L.append(f\"- 目标窗图节点={al['graph_nodes_total']:,}；受监督节点={al['n_supervised_nodes_from_graphs']:,}；上下文节点={al['context']['n_context_nodes']:,}（未评分 canonical {al['context']['unscored_canonical']:,}、context-only 重复 {al['context']['context_only_duplicates']}、标签无效 {al['context']['label_invalid']}、冲突 {al['context']['label_conflict']}）。每个目标窗图包含该窗全部严格可见流；仅监督掩码节点计损失/指标/分母。\")\n                               ~~^^^^^^^^^^^^^^^^^^^^^\nKeyError: 'graph_nodes_total'\n"
+    }
+  ]
+}

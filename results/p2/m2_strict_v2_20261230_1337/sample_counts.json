@@ -1,0 +1,402 @@
+{
+  "observations_total": 1821190,
+  "canonical_total": 1821165,
+  "exact_duplicate_context_extras": 25,
+  "context_only_total": 25,
+  "old_scored": {
+    "definition": "frozen old scoring keys (rows.csv.gz) matched by (file, record)",
+    "total": 704738,
+    "by_split": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    }
+  },
+  "scored_strict": {
+    "definition": "frozen_scored AND canonical AND label_valid AND NOT label_conflict AND NOT context_only AND obs_valid AND strict_keep",
+    "total": 703736,
+    "by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "key_sha256": "31397109c5e65505dbe1d12364843ff7e0473a7e461b37c1bc56939e8a0f4829"
+  },
+  "context_kept": {
+    "definition": "all observations with strict_keep=True (scored + unscored canonical context + exact-duplicate context-only rows + out-of-scope labels)",
+    "total": 1820035,
+    "by_start_split": {
+      "train": 515194,
+      "val": 611651,
+      "test": 693190
+    },
+    "canonical": 1820010,
+    "context_only_duplicates": 25,
+    "of_which_scored": 703736,
+    "of_which_unscored_canonical": 1116274,
+    "of_which_frozen_scored_but_masked": 0,
+    "unscored_context_total": 1116299
+  },
+  "scored_excluded": {
+    "total": 1002,
+    "by_start_split": {
+      "train": 669,
+      "val": 333,
+      "test": 0
+    },
+    "by_reason": {
+      "invalid_observation": 0,
+      "pending_online": 0,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 1002
+    }
+  },
+  "difference_explained": {
+    "context_kept_minus_scored": 1116299,
+    "unscored_canonical_context": 1116274,
+    "context_only_duplicates": 25,
+    "note": "context_kept - scored = unscored canonical context rows + context-only exact duplicates + (frozen-scored rows failing label masks, currently 0).",
+    "recomputed_delta": 1116299
+  },
+  "scoring_report": {
+    "frozen_rows": 704738,
+    "matched_rows": 704738,
+    "unmatched_frozen": 0,
+    "extra_matched": 0,
+    "window_mismatch": 0,
+    "split_mismatch": 0,
+    "y_mismatch": 0,
+    "frozen_by_mask": {
+      "canonical": 704738,
+      "label_valid": 704738,
+      "no_conflict": 704738,
+      "context_only": 0,
+      "obs_valid": 704738,
+      "strict_keep": 703736
+    },
+    "frozen_not_scorable_mask": 0,
+    "scored_rows": 703736,
+    "scored_before_keep": 704738,
+    "scored_excluded": 1002
+  },
+  "masks_ok": true,
+  "raw_summary": {
+    "run_id": null,
+    "raw_rows_total": 2109792,
+    "raw_rows_by_file": {
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 445909,
+      "Wednesday-workingHours.pcap_ISCX.csv": 692703,
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 458968,
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 286467,
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 225745
+    },
+    "observation_rows": 1821190,
+    "observation_valid_rows": 1821190,
+    "observation_invalid_parse_rows": 0,
+    "excluded_raw_rows": 288602,
+    "excluded_reason_counts": {
+      "blank_all_observation_columns": 288602
+    },
+    "excluded_rows_by_file": {
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 0,
+      "Wednesday-workingHours.pcap_ISCX.csv": 0,
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 288602,
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 0,
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 0
+    },
+    "blank_rows_all_observation_columns_missing": 288602,
+    "label": {
+      "valid": 1821179,
+      "missing": 0,
+      "unknown": 0,
+      "out_of_scope": 11,
+      "conflict_groups": 0,
+      "conflict_rows": 0,
+      "status_counts": {
+        "ok": 1821179,
+        "out_of_scope": 11
+      },
+      "y_counts": {
+        "-1": 11,
+        "0": 1265546,
+        "1": 158930,
+        "2": 380688,
+        "3": 13835,
+        "4": 2180
+      }
+    },
+    "duplicates": {
+      "groups": 14,
+      "rows_in_groups": 39,
+      "extra_rows": 25,
+      "canonical_rows": 1821165,
+      "noncanonical_rows": 25,
+      "context_only_rows": 25,
+      "is_exact_dup_rows": 39,
+      "hash_candidate_groups": 14,
+      "hash_candidate_rows": 39,
+      "candidate_rows_not_exact_group": 0,
+      "label_conflict_groups": 0,
+      "label_conflict_rows": 0,
+      "groups_by_file": {
+        "Tuesday-WorkingHours.pcap_ISCX.csv": 4,
+        "Wednesday-workingHours.pcap_ISCX.csv": 6,
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 1,
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 1,
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 2
+      },
+      "extra_rows_by_file": {
+        "Tuesday-WorkingHours.pcap_ISCX.csv": 4,
+        "Wednesday-workingHours.pcap_ISCX.csv": 17,
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 1,
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 1,
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 2
+      },
+      "rows_dropped": 0
+    },
+    "canonical_rows": 1821165,
+    "context_only_rows": 25,
+    "scorable_rows": 1821154,
+    "scorable_rows_by_file": {
+      "Tuesday-WorkingHours.pcap_ISCX.csv": 445905,
+      "Wednesday-workingHours.pcap_ISCX.csv": 692675,
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": 170365,
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": 286466,
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": 225743
+    },
+    "label_valid_scorable_relation": {
+      "scorable": 1821154,
+      "canonical": 1821165,
+      "canonical_not_scorable": 11,
+      "note": "difference is label-invalid / out-of-scope / conflict / obs-invalid canonical rows"
+    },
+    "old_scored_overlap": {
+      "available": true,
+      "n_old_keys": 704738,
+      "matched": 704738,
+      "unmatched": 0,
+      "matched_canonical": 704738,
+      "matched_noncanonical": 0,
+      "matched_scorable": 704738,
+      "matched_label_valid": 704738,
+      "matched_label_conflict": 0,
+      "matched_obs_valid": 704738,
+      "matched_duplicate_group_members": 6,
+      "matched_extra_duplicate_copies": 0,
+      "old_y_mismatch": 0,
+      "old_window_mismatch": 0,
+      "split_counts": {
+        "test": 280401,
+        "val": 222617,
+        "train": 201720
+      },
+      "matched_split_counts": {
+        "test": 280401,
+        "val": 222617,
+        "train": 201720
+      },
+      "matched_canonical_by_split": {
+        "test": 280401,
+        "train": 201720,
+        "val": 222617
+      },
+      "matched_scorable_by_split": {
+        "test": 280401,
+        "train": 201720,
+        "val": 222617
+      },
+      "note": "frozen old rows.csv.gz keys (file, record) matched to new observations; split counts are the pre-strict frozen split. Strict cross-split/pending exclusion and the final supervision mask are owned by the strict builder."
+    },
+    "negative_duration_sentinels": 87,
+    "seconds_nonzero": 0,
+    "n_features": 76,
+    "x76_shape": [
+      1821190,
+      76
+    ],
+    "x76_dtype": "float32",
+    "raw_dir": "/Users/polaris/项目/2027-thesis-network-anomaly/datasets/raw/CICIDS2017/extracted/TrafficLabelling",
+    "sessions": [
+      "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+    ],
+    "files": [
+      "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+    ],
+    "observations_sorted_by": [
+      "flow_start",
+      "session",
+      "record"
+    ],
+    "canonical_order": "first record by (cfg inputs.sessions order, record ascending)",
+    "frozen_scoring_available": true,
+    "observations": 1821190,
+    "canonical": 1821165,
+    "context_only": 25,
+    "scorable": 1821154,
+    "excluded_invalid": 288602,
+    "duplicate_groups": 14,
+    "duplicate_extras": 25,
+    "elapsed_s": 65.54
+  },
+  "audit_expectations": {
+    "note": "v2_host_n/v2_service_n are computed at runtime from target-window graphs (not hardcoded).",
+    "observations_total": 1821190,
+    "canonical_total": 1821165,
+    "exact_duplicate_extra": 25,
+    "old_scored_rows": 704738,
+    "old_scored_by_split": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "scored_strict_total": 703736,
+    "scored_cross_split": 1002,
+    "scored_pending": 0,
+    "canonical_cross_split_all": 1002,
+    "canonical_pending_all": 153,
+    "old_online_fit_n": 201720,
+    "strict_temporal_fit_n": 201051,
+    "old_host_n": 27097,
+    "old_service_n": 31733,
+    "grid_windows": 1481,
+    "scored_windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "time_precision_crosscheck_canonical": {
+      "minute_start": {
+        "cross_all": 1002,
+        "pending_all": 153,
+        "cross_scored": 1002,
+        "pending_scored": 0
+      },
+      "minute_mid": {
+        "cross_all": 1695,
+        "pending_all": 287,
+        "cross_scored": 1434,
+        "pending_scored": 0
+      },
+      "minute_end": {
+        "cross_all": 14276,
+        "pending_all": 2201,
+        "cross_scored": 13902,
+        "pending_scored": 0
+      }
+    },
+    "v1_feature_version": "p2_history_fullgrid_strict_v1",
+    "v1_canonical_run": "results/p2/m2_strict_20261230_1127",
+    "v2_target_windows": {
+      "minute_start": {
+        "train": 144,
+        "val": 49,
+        "test": 110
+      },
+      "minute_mid": {
+        "train": 150,
+        "val": 53,
+        "test": 114
+      },
+      "minute_end": {
+        "train": 150,
+        "val": 52,
+        "test": 113
+      }
+    },
+    "v1_graph_windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "v1_coverage_gap_flows": {
+      "train": 517,
+      "val": 18399,
+      "test": 432,
+      "total": 19348
+    },
+    "v1_coverage_gap_windows": {
+      "train": 9,
+      "val": 6,
+      "test": 4,
+      "total": 19
+    },
+    "v1_coverage_gap_by_class": {
+      "train": {
+        "Normal": 513,
+        "Scan": 4
+      },
+      "val": {
+        "Normal": 1284,
+        "DoS/DDoS": 17115
+      },
+      "test": {
+        "Normal": 432
+      }
+    },
+    "v1_host_n": 27418,
+    "v1_service_n": 31733,
+    "v1_supervised_rows": 703736,
+    "v2_supervised_rows": 703736,
+    "v2_prediction_manifest_rows": 703736,
+    "v1_scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "v2_scored_strict_by_split_same_as_v1": true,
+    "v1_temporal_flow_identical": true,
+    "v2_host_n": null,
+    "v2_service_n": null,
+    "v1_scored_key_sha256": "from v1 sample_counts.json scored_strict.key_sha256",
+    "m3_candidate_reconciliation": {
+      "note": "computed from M3-candidate 2-fold fold-epoch isolation (odd/even cb groups); used only as canonical assertions; fold cache reports the same reconciliation.",
+      "oof_keys": 704192,
+      "v1_strict_keys": 703736,
+      "v1_strict_intersection": 703667,
+      "v1_lost_vs_oof": 69,
+      "v1_lost_by_fold": {
+        "fold_a": 39,
+        "fold_b": 30
+      },
+      "old_frozen_extra_kept_vs_v1": 525,
+      "old_frozen_extra_kept_by_frozen_split": {
+        "train": 525
+      },
+      "lost_vs_frozen_scored": 546,
+      "lost_vs_frozen_by_frozen_split": {
+        "train": 213,
+        "val": 333
+      },
+      "frozen_scored_keys": 704738,
+      "explanation": "OOF under fold epochs is 704,192 = v1 strict 703,736 - 69 (old frozen keys that remain cross-fold) + 525 (old frozen train-split keys that were cross-split under fixed 3-split but are intra-fold under m3_2fold). 546 old frozen-scored keys are lost: 213 old train + 333 old val (of which 333 old val are lost in both v1 and m3)."
+    }
+  },
+  "matches_audit_expectations": {
+    "scored_by_split": true,
+    "scored_total": true,
+    "old_scored_total": true
+  }
+}

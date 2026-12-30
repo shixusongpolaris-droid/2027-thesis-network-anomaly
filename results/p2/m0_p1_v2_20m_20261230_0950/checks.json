@@ -1,0 +1,453 @@
+[
+  {
+    "check": "protocol_exists",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "path": "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/p1_v2_20m_20261230_0950/protocol.json",
+      "sha256": "29bda9c06b2cfb5a37475b5074c67eaa8a8a50cfea82fed3b48c5719fc3ff5e0"
+    }
+  },
+  {
+    "check": "block_matches_protocol_target",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "block_start": 1798595400,
+      "block_start_iso": "2026-12-30T09:50:00+08:00",
+      "block_end": 1798596600,
+      "block_end_iso": "2026-12-30T10:10:00+08:00",
+      "protocol_target": {
+        "target_seconds": 1200,
+        "expected_windows": {
+          "15": 80,
+          "60": 20
+        },
+        "duration_seconds": 1320,
+        "acceptance_note": "20-minute-only short test (80/20 windows); 8h not run; fresh run after earlier shared run stopped at user request.",
+        "planned_start_at": 1798595400,
+        "planned_start_iso": "2026-12-30T09:50:00+08:00"
+      }
+    }
+  },
+  {
+    "check": "alert_policy_is_frozen_victim7_15s",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "policies": [
+        "frozen_victim7_15s"
+      ]
+    }
+  },
+  {
+    "check": "frozen_rules_file_matches_expected_policy",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "file": "lab/fixtures/p1_thresholds_15s.json",
+      "sha256": "29069366172038331a3f7e67270897c2a358284c9421152b3977f9e14cbfdb35"
+    }
+  },
+  {
+    "check": "jsonl_parse_errors_zero",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "window": [],
+      "health": [],
+      "event": [],
+      "display": [],
+      "row_counts": {
+        "window": 103,
+        "health": 107,
+        "event": 0,
+        "display": 2
+      }
+    }
+  },
+  {
+    "check": "window_run_id_matches_protocol",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "wrong_run_windows": 0
+    }
+  },
+  {
+    "check": "model_files_match_protocol",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "15s": {
+        "path": "datasets/experiments/vm_lab/shadow15_v1.pt",
+        "protocol_sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+        "actual_file_sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+        "file_exists": true,
+        "file_matches_protocol": true
+      },
+      "60s": {
+        "path": "lab/live_multiclass_state.pt",
+        "protocol_sha256": "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952",
+        "actual_file_sha256": "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952",
+        "file_exists": true,
+        "file_matches_protocol": true
+      }
+    }
+  },
+  {
+    "check": "15s_complete_block_grid",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "expected": 80,
+      "observed": 80,
+      "missing_count": 0,
+      "missing_samples": [],
+      "unexpected": []
+    }
+  },
+  {
+    "check": "15s_no_duplicates",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "duplicate_starts": []
+    }
+  },
+  {
+    "check": "15s_all_status_ok",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "status_counts": {
+        "ok": 80
+      },
+      "errors": 0,
+      "empty": 0,
+      "no_flows": 0
+    }
+  },
+  {
+    "check": "15s_single_instance_session",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "instances": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025"
+      ],
+      "sessions": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025_s1"
+      ]
+    }
+  },
+  {
+    "check": "15s_model_hash_matches_protocol",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_hashes": [
+        "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037"
+      ],
+      "protocol": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+      "actual_file": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037"
+    }
+  },
+  {
+    "check": "15s_rule_hash_matches_frozen",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_hashes": [
+        "29069366172038331a3f7e67270897c2a358284c9421152b3977f9e14cbfdb35"
+      ],
+      "frozen_file": "29069366172038331a3f7e67270897c2a358284c9421152b3977f9e14cbfdb35",
+      "policy": [
+        "frozen_victim7_15s"
+      ]
+    }
+  },
+  {
+    "check": "15s_feature_version_recorded",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_values": [
+        "causal_history_steps60_v2"
+      ],
+      "protocol": "causal_history_steps60_v2"
+    }
+  },
+  {
+    "check": "15s_history_counts_monotonic_bounded",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "first": [
+        1,
+        2,
+        3
+      ],
+      "last": [
+        60,
+        60,
+        60
+      ],
+      "max": 60,
+      "configured_steps": [
+        60
+      ]
+    }
+  },
+  {
+    "check": "15s_history_span_matches_available_steps_no_gaps",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "span_first": [
+        15,
+        30,
+        45
+      ],
+      "span_last": [
+        900,
+        900,
+        900
+      ],
+      "available_first": [
+        1,
+        2,
+        3
+      ],
+      "available_last": [
+        60,
+        60,
+        60
+      ],
+      "max_span_s": 900,
+      "max_missing_steps": 0,
+      "history_gap_true_count": 0
+    }
+  },
+  {
+    "check": "15s_reaches_full_60_step_history_inside_block",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "full_windows": 21,
+      "first_full": "2026-12-30T10:04:45+08:00",
+      "cold_start": {
+        "start_at": 1798595385,
+        "start_iso": "2026-12-30T09:49:45+08:00",
+        "history_available_steps": 0,
+        "warmup": true,
+        "in_block": false
+      }
+    }
+  },
+  {
+    "check": "60s_complete_block_grid",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "expected": 20,
+      "observed": 20,
+      "missing_count": 0,
+      "missing_samples": [],
+      "unexpected": []
+    }
+  },
+  {
+    "check": "60s_no_duplicates",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "duplicate_starts": []
+    }
+  },
+  {
+    "check": "60s_all_status_ok",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "status_counts": {
+        "ok": 20
+      },
+      "errors": 0,
+      "empty": 0,
+      "no_flows": 0
+    }
+  },
+  {
+    "check": "60s_single_instance_session",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "instances": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025"
+      ],
+      "sessions": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025_s1"
+      ]
+    }
+  },
+  {
+    "check": "60s_model_hash_matches_protocol",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_hashes": [
+        "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952"
+      ],
+      "protocol": "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952",
+      "actual_file": "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952"
+    }
+  },
+  {
+    "check": "60s_branch_is_legacy_reference_without_15s_rule_snapshot",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_rules_hashes": [
+        "None"
+      ],
+      "legacy_alert_values": [
+        "None"
+      ],
+      "note": "60s reference retains legacy single-window alert path (docs/106); do not attribute 15s vs 60s alert differences to window width."
+    }
+  },
+  {
+    "check": "60s_feature_version_recorded",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "row_values": [
+        "causal_history_steps60_v2"
+      ],
+      "protocol": "causal_history_steps60_v2"
+    }
+  },
+  {
+    "check": "60s_history_counts_monotonic_bounded",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "first": [
+        0,
+        1,
+        2
+      ],
+      "last": [
+        17,
+        18,
+        19
+      ],
+      "max": 19,
+      "configured_steps": [
+        60
+      ]
+    }
+  },
+  {
+    "check": "60s_history_span_matches_available_steps_no_gaps",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "span_first": [
+        0,
+        60,
+        120
+      ],
+      "span_last": [
+        1020,
+        1080,
+        1140
+      ],
+      "available_first": [
+        0,
+        1,
+        2
+      ],
+      "available_last": [
+        17,
+        18,
+        19
+      ],
+      "max_span_s": 1140,
+      "max_missing_steps": 0,
+      "history_gap_true_count": 0
+    }
+  },
+  {
+    "check": "60s_cannot_reach_full_60_step_history_in_20m",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "max_available": 19,
+      "warmup_true_count": 20,
+      "full_windows": 0,
+      "note": "60 steps x 60 s = 60 min; 20-min block cannot fill cold-start history"
+    }
+  },
+  {
+    "check": "single_process_and_session_overall",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "process_starts": 1,
+      "session_starts": 1,
+      "health_error_events": 0,
+      "unique_instances": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025"
+      ],
+      "unique_sessions": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025_s1"
+      ],
+      "source_pids": [
+        "17788"
+      ],
+      "sessions_total_max": 1,
+      "health_errors_max": 0,
+      "error_count_max": 0
+    }
+  },
+  {
+    "check": "no_health_or_window_errors",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "process_starts": 1,
+      "session_starts": 1,
+      "health_error_events": 0,
+      "unique_instances": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025"
+      ],
+      "unique_sessions": [
+        "p1_v2_20m_20261230_0950_pid17786_1798595377025_s1"
+      ],
+      "source_pids": [
+        "17788"
+      ],
+      "sessions_total_max": 1,
+      "health_errors_max": 0,
+      "error_count_max": 0
+    }
+  },
+  {
+    "check": "long_run_archive_recorded",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "present": true
+    }
+  },
+  {
+    "check": "long_run_marked_not_completed",
+    "ok": true,
+    "required": true,
+    "detail": {
+      "status": "stopped_early_not_evaluable_as_20m_or_8h"
+    }
+  }
+]

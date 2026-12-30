@@ -1,0 +1,477 @@
+{
+  "schema": "p1_4_training_manifest_v1",
+  "created_at": "2026-12-30T07:19:31+08:00",
+  "cfg": {
+    "hidden": 32,
+    "heads": 4,
+    "dropout": 0.3,
+    "lr": 0.003,
+    "wd": 0.0001,
+    "epochs": 15
+  },
+  "batch_size": 6,
+  "epochs": 15,
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "train_hosts": [
+    4,
+    5,
+    6
+  ],
+  "val_hosts": [
+    7
+  ],
+  "test_hosts": [
+    8
+  ],
+  "selection": "fixed final-epoch weights; no early stopping, no checkpoint selection, no test-based tuning; all 3 seeds retained",
+  "loss_note": "vm.train_gat does not return epoch losses; fixed pre-registered budget is used",
+  "datasets": [
+    {
+      "width": 15,
+      "history_steps": 60,
+      "build_seconds": 12.5913,
+      "n_graphs": 538,
+      "counts": {
+        "train": {
+          "windows": 190,
+          "flows": 12732
+        },
+        "val": {
+          "windows": 61,
+          "flows": 5257
+        },
+        "test": {
+          "windows": 143,
+          "flows": 6073
+        },
+        "phase7": {
+          "windows": 144,
+          "flows": 6086
+        }
+      }
+    },
+    {
+      "width": 60,
+      "history_steps": 15,
+      "build_seconds": 3.1041,
+      "n_graphs": 140,
+      "counts": {
+        "train": {
+          "windows": 51,
+          "flows": 12374
+        },
+        "val": {
+          "windows": 16,
+          "flows": 5166
+        },
+        "test": {
+          "windows": 36,
+          "flows": 5886
+        },
+        "phase7": {
+          "windows": 37,
+          "flows": 5894
+        }
+      }
+    },
+    {
+      "width": 60,
+      "history_steps": 60,
+      "build_seconds": 3.2336,
+      "n_graphs": 140,
+      "counts": {
+        "train": {
+          "windows": 51,
+          "flows": 12374
+        },
+        "val": {
+          "windows": 16,
+          "flows": 5166
+        },
+        "test": {
+          "windows": 36,
+          "flows": 5886
+        },
+        "phase7": {
+          "windows": 37,
+          "flows": 5894
+        }
+      }
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "temporal_w15_h60",
+      "variant": "temporal",
+      "width": 15,
+      "history_steps": 60,
+      "feature_history_steps": 60,
+      "feature_dataset": {
+        "width": 15,
+        "history_steps": 60
+      },
+      "input_dim": 99,
+      "train": {
+        "windows": 190,
+        "flows": 12732
+      },
+      "val": {
+        "windows": 61,
+        "flows": 5257
+      },
+      "test_natural": {
+        "windows": 143,
+        "flows": 6073
+      },
+      "test_phase7": {
+        "windows": 144,
+        "flows": 6086
+      },
+      "n_batches_per_epoch": 32,
+      "batch_size": 6,
+      "epochs": 15,
+      "optimizer_steps": 480,
+      "scaler_path": "results/p1/p1_4_paired_20261230_0718/raw/scalers/temporal_w15_h60.json",
+      "scaler_sha256": "13364027a93dd849953dc8c39083a4dc1c51b40a89b48b6107f0aee0b6ecc86b",
+      "param_count": 143524,
+      "runs": [
+        {
+          "seed": 42,
+          "train_seconds": 3.0968,
+          "optimizer_steps": 480,
+          "param_count": 143524,
+          "weights_sha256": "e908949450d4e7687fa69519a9e7a465e7b7490e65b41535e4d5c3d45b08634d",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w15_h60_seed42.pt",
+          "model_sha256": "fff95eb79746ef9d74149c855d6db6a9f1038859c4fb84867093867719f8384b",
+          "trained_at": "2026-12-30T07:18:50+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 2027,
+          "train_seconds": 3.1465,
+          "optimizer_steps": 480,
+          "param_count": 143524,
+          "weights_sha256": "74e89f851c40b6f7bb0b25f3bd1ead823c85180ced2897b5b9a631147e44c552",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w15_h60_seed2027.pt",
+          "model_sha256": "dd847a3b64e21d8b35eef1345468405ba2f86479c7f65571eff61c061ce72c8f",
+          "trained_at": "2026-12-30T07:18:54+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 3407,
+          "train_seconds": 3.155,
+          "optimizer_steps": 480,
+          "param_count": 143524,
+          "weights_sha256": "4ceb61951df6db38e7602e12a1bd5c288f79c8e62c2fe27c629d60edfa3b9670",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w15_h60_seed3407.pt",
+          "model_sha256": "194fcaebc7d31b2ba4e957ad2a56819f69c82434bcf889a5340524a962378edd",
+          "trained_at": "2026-12-30T07:18:57+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        }
+      ],
+      "config_wall_seconds": 12.0508
+    },
+    {
+      "config_id": "temporal_w60_h15",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 15,
+      "feature_history_steps": 15,
+      "feature_dataset": {
+        "width": 60,
+        "history_steps": 15
+      },
+      "input_dim": 99,
+      "train": {
+        "windows": 51,
+        "flows": 12374
+      },
+      "val": {
+        "windows": 16,
+        "flows": 5166
+      },
+      "test_natural": {
+        "windows": 36,
+        "flows": 5886
+      },
+      "test_phase7": {
+        "windows": 37,
+        "flows": 5894
+      },
+      "n_batches_per_epoch": 9,
+      "batch_size": 6,
+      "epochs": 15,
+      "optimizer_steps": 135,
+      "scaler_path": "results/p1/p1_4_paired_20261230_0718/raw/scalers/temporal_w60_h15.json",
+      "scaler_sha256": "8f06cb1e2ba3838a473fe0815e7a20d3e0f054b0e8b41991d269cfefb7d61f1c",
+      "param_count": 143524,
+      "runs": [
+        {
+          "seed": 42,
+          "train_seconds": 1.3993,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "c9223fd2838667c47f49ebdc12c8c89c662089fdfd23eb0a101d3d4f38961ffe",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h15_seed42.pt",
+          "model_sha256": "672196b984f6c77d66ce150bbb969eee43aef7c96c30ebd5fdce8e81ffc8ec60",
+          "trained_at": "2026-12-30T07:19:02+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 2027,
+          "train_seconds": 1.3718,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "6f3970c0e5931f6ff03ec8ed4a6485f9bceba3ff878f00696475793a411032e3",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h15_seed2027.pt",
+          "model_sha256": "03bb19c6d2320ce457cf59e4b573221b9be1d59b44f65154f4cfdc5105786991",
+          "trained_at": "2026-12-30T07:19:04+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 3407,
+          "train_seconds": 1.3843,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "be941f32cb10c2c4eba28a272c84c13841119663345980d7f266c1651f228d02",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h15_seed3407.pt",
+          "model_sha256": "7a47f6965ce514a7da244b2f94790395b88228e3beed3ef6a0ec8b51c7e005a9",
+          "trained_at": "2026-12-30T07:19:06+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        }
+      ],
+      "config_wall_seconds": 4.9769
+    },
+    {
+      "config_id": "temporal_w60_h60",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 60,
+      "feature_history_steps": 60,
+      "feature_dataset": {
+        "width": 60,
+        "history_steps": 60
+      },
+      "input_dim": 99,
+      "train": {
+        "windows": 51,
+        "flows": 12374
+      },
+      "val": {
+        "windows": 16,
+        "flows": 5166
+      },
+      "test_natural": {
+        "windows": 36,
+        "flows": 5886
+      },
+      "test_phase7": {
+        "windows": 37,
+        "flows": 5894
+      },
+      "n_batches_per_epoch": 9,
+      "batch_size": 6,
+      "epochs": 15,
+      "optimizer_steps": 135,
+      "scaler_path": "results/p1/p1_4_paired_20261230_0718/raw/scalers/temporal_w60_h60.json",
+      "scaler_sha256": "6b75770ff485e8bf3dc14a30cdab7f1096e071fb7dd08da51fa1d835f454eb82",
+      "param_count": 143524,
+      "runs": [
+        {
+          "seed": 42,
+          "train_seconds": 1.4217,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "c9223fd2838667c47f49ebdc12c8c89c662089fdfd23eb0a101d3d4f38961ffe",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h60_seed42.pt",
+          "model_sha256": "2196eb9d29e0da80b844a583c67b6e7e9145116e5076486f912c102a2a407a04",
+          "trained_at": "2026-12-30T07:19:11+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 2027,
+          "train_seconds": 1.3714,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "6f3970c0e5931f6ff03ec8ed4a6485f9bceba3ff878f00696475793a411032e3",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h60_seed2027.pt",
+          "model_sha256": "fa67b6276d5b9babb231188eda135adfbf0c5e5c0c71f2d0cde89dc7f0844df3",
+          "trained_at": "2026-12-30T07:19:12+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 3407,
+          "train_seconds": 1.386,
+          "optimizer_steps": 135,
+          "param_count": 143524,
+          "weights_sha256": "be941f32cb10c2c4eba28a272c84c13841119663345980d7f266c1651f228d02",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/temporal_w60_h60_seed3407.pt",
+          "model_sha256": "ed2b47ffc4fb59b629944776dc808696343891e3f31387137b552ae3e0889619",
+          "trained_at": "2026-12-30T07:19:14+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        }
+      ],
+      "config_wall_seconds": 4.996
+    },
+    {
+      "config_id": "static_w15",
+      "variant": "static",
+      "width": 15,
+      "history_steps": 0,
+      "feature_history_steps": 60,
+      "feature_dataset": {
+        "width": 15,
+        "history_steps": 60
+      },
+      "input_dim": 76,
+      "train": {
+        "windows": 190,
+        "flows": 12732
+      },
+      "val": {
+        "windows": 61,
+        "flows": 5257
+      },
+      "test_natural": {
+        "windows": 143,
+        "flows": 6073
+      },
+      "test_phase7": {
+        "windows": 144,
+        "flows": 6086
+      },
+      "n_batches_per_epoch": 32,
+      "batch_size": 6,
+      "epochs": 15,
+      "optimizer_steps": 480,
+      "scaler_path": "results/p1/p1_4_paired_20261230_0718/raw/scalers/static_w15.json",
+      "scaler_sha256": "f1c6db11df823e323f895531e4b2cc076fa02908fdd2944ec1b54317177c3d73",
+      "param_count": 125860,
+      "runs": [
+        {
+          "seed": 42,
+          "train_seconds": 3.0772,
+          "optimizer_steps": 480,
+          "param_count": 125860,
+          "weights_sha256": "1dff80eb3c75e61a5ccfb988cb9d6fa8faa303bc4cf9c8c3f8586c0025206982",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w15_seed42.pt",
+          "model_sha256": "233b38b640fce60e5ed6b8d13a9c5e44fb68ad27f3477ebb766c9d74a1023c4c",
+          "trained_at": "2026-12-30T07:19:18+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 2027,
+          "train_seconds": 3.0295,
+          "optimizer_steps": 480,
+          "param_count": 125860,
+          "weights_sha256": "017c71fb2ba5fd5be189a085b86d607edd483c92e9c746d938cbcb9fcb37d051",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w15_seed2027.pt",
+          "model_sha256": "8a431557c89311b1ff84e91cf4a43ca15d0d58b85c56ae7098cacca97385e7bc",
+          "trained_at": "2026-12-30T07:19:22+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 3407,
+          "train_seconds": 2.9769,
+          "optimizer_steps": 480,
+          "param_count": 125860,
+          "weights_sha256": "7e26c349b6fe9cd449bfc3244da203a1af64b0ffc35d510318a516eb97fd991d",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w15_seed3407.pt",
+          "model_sha256": "c383780cf72aa1f36b164ca0be835d2e6b7860d7c3f983b01045c2cb3949f56b",
+          "trained_at": "2026-12-30T07:19:25+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        }
+      ],
+      "config_wall_seconds": 11.6037
+    },
+    {
+      "config_id": "static_w60",
+      "variant": "static",
+      "width": 60,
+      "history_steps": 0,
+      "feature_history_steps": 60,
+      "feature_dataset": {
+        "width": 60,
+        "history_steps": 60
+      },
+      "input_dim": 76,
+      "train": {
+        "windows": 51,
+        "flows": 12374
+      },
+      "val": {
+        "windows": 16,
+        "flows": 5166
+      },
+      "test_natural": {
+        "windows": 36,
+        "flows": 5886
+      },
+      "test_phase7": {
+        "windows": 37,
+        "flows": 5894
+      },
+      "n_batches_per_epoch": 9,
+      "batch_size": 6,
+      "epochs": 15,
+      "optimizer_steps": 135,
+      "scaler_path": "results/p1/p1_4_paired_20261230_0718/raw/scalers/static_w60.json",
+      "scaler_sha256": "b8186ec0f1eb642a0e4d1a6831283255128cdb439b0fc22841f9ba5b55941363",
+      "param_count": 125860,
+      "runs": [
+        {
+          "seed": 42,
+          "train_seconds": 1.3422,
+          "optimizer_steps": 135,
+          "param_count": 125860,
+          "weights_sha256": "6d7843237474042802ce6554f4f3657d104c31d1e655f43d2300e2434d5a637e",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w60_seed42.pt",
+          "model_sha256": "37c293d2956cfe3a733d51bb4d6b484386e6d2a385636433a7bc874839b591a1",
+          "trained_at": "2026-12-30T07:19:27+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 2027,
+          "train_seconds": 1.3463,
+          "optimizer_steps": 135,
+          "param_count": 125860,
+          "weights_sha256": "69607f5ccb8091d8b7e583f8265bccbde5fe650cf5bf58a58196845e5075b76e",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w60_seed2027.pt",
+          "model_sha256": "d05ccf9cb514e28fc1cadbb5f7eeaab5ef2344567a9bcd4fab8ae65fc543d72c",
+          "trained_at": "2026-12-30T07:19:29+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        },
+        {
+          "seed": 3407,
+          "train_seconds": 1.3404,
+          "optimizer_steps": 135,
+          "param_count": 125860,
+          "weights_sha256": "2e099264e6f490d00b202746961971b24874d1210b40ea4faaa04d99e589a56b",
+          "model_path": "results/p1/p1_4_paired_20261230_0718/raw/models/static_w60_seed3407.pt",
+          "model_sha256": "6c462bda6998905714393761e6cc913bccaea8b70b4c7d290f5103ca680fb15e",
+          "trained_at": "2026-12-30T07:19:30+08:00",
+          "note": "final-epoch weights; no early stopping; validation not used for selection"
+        }
+      ],
+      "config_wall_seconds": 4.9098
+    }
+  ],
+  "total_train_seconds": 30.8454,
+  "total_optimizer_steps": 4095,
+  "train_started_at": "2026-12-30T07:18:33+08:00",
+  "train_finished_at": "2026-12-30T07:19:31+08:00",
+  "weight_equality_checks": {
+    "60s_h15_vs_h60_equal_weights": true,
+    "note": "Training captures have <=11 non-empty 60s windows and <=40 15s windows; h15/h60/full features are identical on training data, so 60s h15 and h60 weights are expected identical. Test-time attack features are also identical (<15 windows); only victim8 normal_ext windows after step 15 differ in history-rule features."
+  },
+  "notes": [
+    "Each config fits an independent TargetNormalScaler on training hosts 4-6 only.",
+    "Static reference configs reuse width-matched temporal features (history=60 dataset) and drop the 23 temporal dims to 76 inputs.",
+    "60s fixed_seconds_900 (h15) and fixed_steps_60 (h60) are separately trained; 15s uses h60 for both rules.",
+    "15s has 190 train graphs => 32 batches/epoch => 480 optimizer steps; 60s has 51 train graphs => 9 batches/epoch => 135 optimizer steps under fixed-epoch CFG."
+  ]
+}

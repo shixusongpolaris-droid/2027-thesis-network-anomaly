@@ -1,0 +1,52 @@
+{
+  "commands": [
+    {
+      "step": "main",
+      "command": ".venv/bin/python -B scripts/p2/time_precision.py --run-id 20261230_1134 --config configs/p2/time_precision.yaml",
+      "argv": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "scripts/p2/time_precision.py",
+        "--run-id",
+        "20261230_1134",
+        "--config",
+        "configs/p2/time_precision.yaml"
+      ],
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+      "started_at": "2026-12-30T11:33:37+08:00",
+      "exit_code": 0,
+      "ended_at": "2026-12-30T11:41:16+08:00"
+    },
+    {
+      "step": "strict_minute_start",
+      "command": ".venv/bin/python -B scripts/p2/strict_isolation.py --config configs/p2/features_strict.yaml --time-assumption minute_start --out-dir results/p2/time_precision_20261230_1134/strict_minute_start --write-features",
+      "started_at": "2026-12-30T11:34:49+08:00",
+      "ended_at": "2026-12-30T11:36:20+08:00",
+      "exit_code": 0,
+      "elapsed_s": 91.3
+    },
+    {
+      "step": "strict_minute_mid",
+      "command": ".venv/bin/python -B scripts/p2/strict_isolation.py --config configs/p2/features_strict.yaml --time-assumption minute_mid --out-dir results/p2/time_precision_20261230_1134/strict_minute_mid --write-features",
+      "started_at": "2026-12-30T11:36:20+08:00",
+      "ended_at": "2026-12-30T11:38:00+08:00",
+      "exit_code": 0,
+      "elapsed_s": 100.1
+    },
+    {
+      "step": "strict_minute_end",
+      "command": ".venv/bin/python -B scripts/p2/strict_isolation.py --config configs/p2/features_strict.yaml --time-assumption minute_end --out-dir results/p2/time_precision_20261230_1134/strict_minute_end --write-features",
+      "started_at": "2026-12-30T11:38:00+08:00",
+      "ended_at": "2026-12-30T11:39:31+08:00",
+      "exit_code": 0,
+      "elapsed_s": 90.6
+    },
+    {
+      "step": "tests",
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_time_precision -v",
+      "started_at": "2026-12-30T11:41:16+08:00",
+      "exit_code": 0
+    }
+  ],
+  "tests_exit_code": 0,
+  "strict_engine": "p2-strict scripts/p2/strict_isolation.py CLI (analyze_strict, --write-features); configs/p2/features_strict.yaml"
+}

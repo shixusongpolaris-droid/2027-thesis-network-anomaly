@@ -1,0 +1,73 @@
+{
+  "check": "cicflowmeter_0.1.6_tcp_flag_patch_and_fixed_authorized_fixture",
+  "checked_at": "2026-12-30T06:14:56+08:00",
+  "ok": true,
+  "failures": [],
+  "files": {
+    "pcap": {
+      "path": "lab/fixtures/cicflowmeter_patch/sample.pcap",
+      "sha256": "4715165d2ff059238fd1aba4cffbe9a050889734eda806d87fb69738cab0401a",
+      "bytes": 555
+    },
+    "expected": {
+      "path": "lab/fixtures/cicflowmeter_patch/expected.json",
+      "sha256": "108ae5158a8d9cbb20b8ff3c3d8b15bcd351c122b24a0a169304ee538f60fec6",
+      "bytes": 5072
+    },
+    "cicflowmeter_binary": {
+      "path": ".venv-lab/bin/cicflowmeter",
+      "sha256": "8d2e6754b4dd10af18ac6651789be2a14397f12c949fedb2e61b11bbbd96e243",
+      "bytes": 222
+    },
+    "patch": {
+      "path": "patches/cicflowmeter-0.1.6-tcp-flags.patch",
+      "sha256": "a20dd164631e90fe7762ad4efc857b4b71ac8c6ec7d0c4bd61b3e6e80ef597f3",
+      "bytes": 504
+    },
+    "requirements_lab": {
+      "path": "requirements-lab.txt",
+      "sha256": "f23e8315d1d36ea844e942076f10f6e41fefcd61641bc63da99236ec5f0a1e64",
+      "bytes": 1051
+    }
+  },
+  "installed_patch": {
+    "candidates": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv-lab/lib/python3.9/site-packages/cicflowmeter/features/flag_count.py"
+    ],
+    "tcp_fix_present": true,
+    "old_ip_flag_pattern_absent": true,
+    "path": ".venv-lab/lib/python3.9/site-packages/cicflowmeter/features/flag_count.py",
+    "sha256": "dff0778134721941152965844e30d29cd2860054570f494c3af35561065750d6"
+  },
+  "extraction": {
+    "returncode": 0,
+    "stderr_tail": "WARNING: No IPv4 address found on anpi2 !\nWARNING: No IPv4 address found on anpi1 !\nWARNING: more No IPv4 address found on anpi0 !\n/Users/polaris/项目/2027-thesis-network-anomaly/.venv-lab/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\nreading from file /Users/polaris/项目/2027-thesis-network-anomaly/lab/fixtures/cicflowmeter_patch/sample.pcap, link-type EN10MB (Ethernet)\n",
+    "rows": 1,
+    "columns": 82,
+    "all_fields_match": true,
+    "mismatches": [],
+    "n_mismatches": 0,
+    "max_numeric_abs_diff": 0.0,
+    "timestamp": "2023-11-15 06:13:20",
+    "flag_fields": {
+      "fwd_psh_flags": "1",
+      "bwd_psh_flags": "0",
+      "fwd_urg_flags": "0",
+      "bwd_urg_flags": "0",
+      "fin_flag_cnt": "1",
+      "syn_flag_cnt": "1",
+      "rst_flag_cnt": "0",
+      "psh_flag_cnt": "1",
+      "ack_flag_cnt": "1",
+      "urg_flag_cnt": "0",
+      "ece_flag_cnt": "0",
+      "cwe_flag_count": "0"
+    },
+    "count_fields": {
+      "tot_fwd_pkts": "4",
+      "tot_bwd_pkts": "3",
+      "totlen_fwd_pkts": "257",
+      "totlen_bwd_pkts": "162"
+    }
+  }
+}

@@ -1,0 +1,543 @@
+version: p2-features-strict-v2
+feature_version: p2_history_fullgrid_strict_v2
+created_at: '2026-12-30T12:45:00+08:00'
+status: frozen_for_M3_candidate_v2
+guide:
+  path: docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md
+  sha256: a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9
+  lines: 187
+reference_docs:
+  audit: docs/111-P2严格隔离复核与评分图覆盖审计.md
+  previous_delivery: docs/110-P2遗留问题修复与独立复核材料.md
+  first_audit: docs/109-P2首轮独立复核与M3准入条件.md
+  v1_canonical_run: results/p2/m2_strict_20261230_1127
+  v1_config: configs/p2/features_strict.yaml
+  v1_module: scripts/p2/strict_isolation.py
+inputs:
+  split_manifest: results/activity_clock/activity/split_manifest.csv
+  old_graphs: results/activity_clock/activity/graphs.pt
+  old_rows: results/activity_clock/activity/rows.csv.gz
+  old_fit_scope: results/activity_clock/activity/fit_scope.json
+  old_preprocess_stats: results/activity_clock/activity/preprocess_stats.npz
+  old_time_map: results/activity_clock/time_map.csv
+  m2_split_epochs: results/p2/m2_history_20261230_1023/split_epochs.csv
+  m2_fit_stats: results/p2/m2_history_20261230_1023/fit_stats.npz
+  m2_fit_scope: results/p2/m2_history_20261230_1023/fit_scope.json
+  m2_checksums: results/p2/m2_history_20261230_1023/checksums.txt
+  clean_summary: datasets/CICIDS2017_clean/clean_summary.json
+  label_mapping: datasets/CICIDS2017_clean/label_mapping.csv
+  cv_folds_batch: results/p2/m1_public_20261230_1035/cv_folds_batch.csv
+  raw_dir: datasets/raw/CICIDS2017/extracted/TrafficLabelling
+  sessions:
+  - Tuesday-WorkingHours.pcap_ISCX.csv
+  - Wednesday-workingHours.pcap_ISCX.csv
+  - Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv
+  - Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv
+  - Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+  v1_canonical_dir: results/p2/m2_strict_20261230_1127
+  v1_repro_dir: results/p2/m2_strict_20261230_1135
+classes:
+  order:
+  - Normal
+  - Scan
+  - DoS/DDoS
+  - BruteForce
+  - WebAttack
+  raw_to_class:
+    Normal: Normal
+    Scan: Scan
+    DoS: DoS/DDoS
+    DDoS: DoS/DDoS
+    BruteForce: BruteForce
+    WebAttack: WebAttack
+  out_of_scope:
+  - Botnet
+  - Other
+  dominant_6_order:
+  - Normal
+  - Scan
+  - DoS/DDoS
+  - BruteForce
+  - WebAttack
+  - Botnet
+clock:
+  basis: results/activity_clock/time_map.csv + clean_summary per-file spans; schedule-supported,
+    not packet-verified
+  rule: raw clock hour < shift_cutoff_hour -> add shift_hours; otherwise unchanged
+  shift_cutoff_hour: 6
+  shift_hours: 12
+  note: Identical to configs/p2/features.yaml; scored windows reproduce split_manifest.csv
+    window_1min/offset_hours.
+grid:
+  window: 1min
+  session_unit: capture_file
+  build: all 1-minute windows from first to last observation flow_start_window of
+    the capture session (inclusive)
+  include_empty: true
+  states:
+  - nonempty
+  - empty
+  - pending_only
+  - error
+  empty_semantics: empty = zero visible flows in an observed session minute. CICIDS2017
+    has no per-minute capture health log.
+  note: Full-grid session clocks; no label-driven selection/reset.
+split_epochs:
+  source: results/activity_clock/activity/split_manifest.csv
+  rule: scored window -> its frozen split; unscored window in a session -> split of
+    the next scored window (pre-roll), or of the last scored window if none follows
+  warmup: full-grid pre-roll normal windows are allowed as history inside the same
+    split epoch
+  label_free_after_freeze: split assignment is frozen metadata from split_manifest.csv;
+    labels never change it
+reset:
+  policy: reset on real session change, fixed timeout, or epoch change (frozen split,
+    or fold label for per-fold refit); labels never enter the stream
+  on_session_change: true
+  on_gap_gt_min: 5
+  on_split_change: true
+  on_fold_change: true
+  on_label_change: false
+  on_dominant_change: false
+  note: Diagnostic legacy dominant_6 reset is not used for any strict output.
+history:
+  read_predict_update: true
+  lookback_min:
+    short: 15
+    long: 60
+  prefix_keys:
+    ss:
+      keys:
+      - src
+      - service
+      extra: null
+      with_cv: true
+    ds:
+      keys:
+      - dst
+      - service
+      extra: src_unique
+      with_cv: true
+    sd:
+      keys:
+      - src
+      - dst
+      extra: null
+      with_cv: false
+    sh:
+      keys:
+      - src
+      extra: null
+      with_cv: false
+      output:
+      - sh_prev15_windows
+      - sh_prev60_windows
+  log1p_columns:
+  - ss_prev15_count
+  - ss_prev15_windows
+  - ss_prev60_count
+  - ss_prev60_windows
+  - ss_streak
+  - ds_prev15_count
+  - ds_prev15_windows
+  - ds_prev60_count
+  - ds_prev60_windows
+  - ds_streak
+  - ds_prev15_extra_sum
+  - sd_prev15_count
+  - sd_prev15_windows
+  - sd_prev60_count
+  - sd_prev60_windows
+  - sd_streak
+  - sh_prev15_windows
+  - sh_prev60_windows
+  no_history_defaults:
+    counts_and_windows: 0
+    extra_sum: 0
+    last_gap: 61
+    streak: 0
+    gap_cv: 0
+  note: Reuses the single shared FeatureStream in scripts/p2/build_stream.py; only
+    strictly kept observations are fed to it.
+availability:
+  primary: online_complete_only
+  flow_end_formula: flow_start_effective + Flow Duration (microseconds)
+  available_at: flow_end
+  visibility_window: first window whose cutoff >= flow_end, clamped to at least flow_start_window;
+    cutoff inclusive (flow_end <= cutoff); identical to compute_availability in build_stream.py
+  partial_flow_snapshots: not available in CICIDS2017 published records; in-flight
+    flows are never represented with prefix statistics
+  baseline_time_assumption: minute_start
+time_assumption:
+  baseline: minute_start
+  supported:
+    minute_start:
+      offset_us: 0
+      description: recorded minute start + duration (baseline, identical to M2 compute_availability)
+    minute_mid:
+      offset_us: 30000000
+      description: recorded minute + 30s + duration
+    minute_end:
+      offset_us: 59999999
+      description: recorded minute + 59.999999s + duration; latest start consistent
+        with minute flooring
+  rule: offset is added to flow_start before adding duration; flow_start_window stays
+    the recorded minute; only flow_end/avail_window can move
+  note: Sensitivity only; minute_start is the canonical M3-candidate baseline. The
+    true source second is unresolved (raw seconds are zero).
+strict_isolation:
+  policy: Before history update, graph/degree construction, imputation, standardization,
+    training and scoring, exclude every observation that is not strictly online-isolated.
+  exclude_reasons:
+  - invalid_observation
+  - pending_online
+  - unavailable_no_availability_split
+  - cross_split_online
+  reason_rules:
+    invalid_observation: obs_valid is False
+    pending_online: avail_window > session grid max (not yet complete when the session
+      ends)
+    unavailable_no_availability_split: avail_window is not a window of the session
+      grid / has no availability epoch (e.g. NaT or before grid)
+    cross_split_online: start epoch != availability epoch, both defined
+  strict_keep: obs_valid and avail_window in session grid and start epoch == availability
+    epoch
+  applies_before:
+  - history_update
+  - graph_edges
+  - degree
+  - imputation
+  - standardization
+  - training
+  - scoring
+  applies_to_context: true
+  context_included: 'all strictly kept observation-valid rows: scored rows, unscored
+    canonical rows, exact-duplicate context-only rows, out-of-scope-label rows'
+  labels_in_stream: false
+  per_fold: 'For a fold assignment session/window->fold, each fold is an isolated
+    epoch: cross-fold and pending flows are excluded before stream/graph/fit, history
+    resets at fold boundaries, and statistics are refit on the held-out fold''s train
+    partition only.'
+scoring:
+  keys_source: results/activity_clock/activity/rows.csv.gz (704,738 frozen old scored
+    rows, matched by (file, record)); raw['frozen_scoring'] cross-checked when present
+  masks:
+  - frozen_scored
+  - canonical
+  - label_valid
+  - not label_conflict
+  - not context_only
+  - obs_valid
+  - strict_keep
+  definition: scored = frozen old scoring key AND canonical AND label_valid AND NOT
+    label_conflict AND NOT context_only AND obs_valid AND strict_keep
+  split: start split epoch of the observation (= availability split for every strictly
+    kept row)
+  note: Counts are computed from data, never hardcoded; audit expectations are used
+    only as canonical assertions.
+fit_scope:
+  primary: strict training scoring rows only (fit epochs = frozen train split; old
+    scoring keys; strict_keep; canonical/label_valid/no_conflict)
+  temporal:
+    rows: strict train scoring rows
+    space: log1p(LOG columns) then z-score with population std (ddof=0); scale < 1e-6
+      -> 1; clip +-20
+  flow76:
+    rows: same strict train scoring rows
+    imputation: median over strict train rows ignoring NaN; all-NaN column -> 0; non-finite
+      treated as missing
+    standardization: mean/std (ddof=0) on median-imputed strict train rows; scale
+      < 1e-6 -> 1; no clip
+  host:
+    rows: 'host nodes of strict training TARGET-window graphs: target windows whose
+      epoch is in the fit partition (144 train target windows for the fixed 3-split),
+      with all strictly kept context flows visible online at that avail_window'
+    features: '[log1p(degree), degree]; degree = source+destination endpoint incidences
+      in the window; z-score ddof=0, scale < 1e-6 -> 1'
+  service:
+    rows: service nodes of the same strict training target-window graphs
+    features: '[log1p(port), protocol, log1p(degree)]; degree = number of flows using
+      the service in the window; z-score ddof=0, scale < 1e-6 -> 1'
+  forbidden:
+  - val
+  - test
+  - cross_split_online
+  - pending_online
+  - unavailable_no_availability_split
+  - reused_old_fit_stats
+  - reused_old_preprocess_stats
+  per_fold: Given a fold assignment, temporal/flow76/host/service statistics are recomputed
+    from that fold's strict training partition only.
+  note: v2 temporal/flow76 fit rows and features are identical to v1; host/service
+    refit on training target-window graphs; old M2/M1/v1 fit artifacts are read-only
+    before-reference, never reused.
+  v1_host_service_reference:
+    host_n: 27418
+    service_n: 31733
+    source: results/p2/m2_strict_20261230_1127/fit_stats.npz
+    note: v1 fit on 135 old start-window train graphs (historical reference only,
+      not reused)
+graphs:
+  source: scripts/p2/graph.py
+  roles:
+  - src_host
+  - dst_host
+  - service
+  flow_to_host_edges: built from raw endpoints with explicit role arrays; legacy shared
+    relation concatenates [src edges, dst edges]
+  node_features:
+    host:
+    - log1p(degree)
+    - degree
+    service:
+    - log1p(port)
+    - protocol
+    - log1p(degree)
+  label_free: true
+  flow_order: obs row_id order within each window (deterministic)
+  fit_windows: scored windows whose epoch is in the fit partition (135 train scored
+    windows for the fixed 3-split)
+  note: No cached edge order is trusted; roles are preserved for G2.
+before_reference:
+  temporal:
+    source: M2 fit_stats.npz online_mean/online_scale (online_full_nolabel, 201,720
+      train rows); recomputed from the same raw layer with the non-strict online stream
+      and verified against stored values
+    n: 201720
+  flow76:
+    source: old results/activity_clock/activity/preprocess_stats.npz (same 201,720
+      old train scored rows); recomputed and verified
+    n: 201720
+  host:
+    source: old preprocess_stats.npz host_mean/host_scale (old train window graphs,
+      offline start-window assignment, 27,097 host node rows); recomputed and verified
+    n: 27097
+  service:
+    source: old preprocess_stats.npz service_mean/service_scale (31,733 service node
+      rows); recomputed and verified
+    n: 31733
+  note: Before-reference statistics (old M2 online temporal/flow/host/service, v1
+    host/service) are read/recomputed ONLY for before/after diff reporting; strict
+    v2 fit never reuses them.
+  v1_host:
+    source: v1 canonical run fit_stats.npz host_mean/host_scale (135 old start-window
+      train graphs, 27,418 host node rows)
+    n: 27418
+  v1_service:
+    source: v1 canonical run fit_stats.npz service_mean/service_scale (31,733 service
+      node rows)
+    n: 31733
+audit_expectations:
+  note: v2_host_n/v2_service_n are computed at runtime from target-window graphs (not
+    hardcoded).
+  observations_total: 1821190
+  canonical_total: 1821165
+  exact_duplicate_extra: 25
+  old_scored_rows: 704738
+  old_scored_by_split:
+    train: 201720
+    val: 222617
+    test: 280401
+  scored_strict_by_split:
+    train: 201051
+    val: 222284
+    test: 280401
+  scored_strict_total: 703736
+  scored_cross_split: 1002
+  scored_pending: 0
+  canonical_cross_split_all: 1002
+  canonical_pending_all: 153
+  old_online_fit_n: 201720
+  strict_temporal_fit_n: 201051
+  old_host_n: 27097
+  old_service_n: 31733
+  grid_windows: 1481
+  scored_windows:
+    train: 135
+    val: 43
+    test: 106
+  time_precision_crosscheck_canonical:
+    minute_start:
+      cross_all: 1002
+      pending_all: 153
+      cross_scored: 1002
+      pending_scored: 0
+    minute_mid:
+      cross_all: 1695
+      pending_all: 287
+      cross_scored: 1434
+      pending_scored: 0
+    minute_end:
+      cross_all: 14276
+      pending_all: 2201
+      cross_scored: 13902
+      pending_scored: 0
+  v1_feature_version: p2_history_fullgrid_strict_v1
+  v1_canonical_run: results/p2/m2_strict_20261230_1127
+  v2_target_windows:
+    minute_start:
+      train: 144
+      val: 49
+      test: 110
+    minute_mid:
+      train: 150
+      val: 53
+      test: 114
+    minute_end:
+      train: 150
+      val: 52
+      test: 113
+  v1_graph_windows:
+    train: 135
+    val: 43
+    test: 106
+  v1_coverage_gap_flows:
+    train: 517
+    val: 18399
+    test: 432
+    total: 19348
+  v1_coverage_gap_windows:
+    train: 9
+    val: 6
+    test: 4
+    total: 19
+  v1_coverage_gap_by_class:
+    train:
+      Normal: 513
+      Scan: 4
+    val:
+      Normal: 1284
+      DoS/DDoS: 17115
+    test:
+      Normal: 432
+  v1_host_n: 27418
+  v1_service_n: 31733
+  v1_supervised_rows: 703736
+  v2_supervised_rows: 703736
+  v2_prediction_manifest_rows: 703736
+  v1_scored_strict_by_split:
+    train: 201051
+    val: 222284
+    test: 280401
+  v2_scored_strict_by_split_same_as_v1: true
+  v1_temporal_flow_identical: true
+  v2_host_n: null
+  v2_service_n: null
+  v1_scored_key_sha256: from v1 sample_counts.json scored_strict.key_sha256
+  m3_candidate_reconciliation:
+    note: computed from M3-candidate 2-fold fold-epoch isolation (odd/even cb groups);
+      used only as canonical assertions; fold cache reports the same reconciliation.
+    oof_keys: 704192
+    v1_strict_keys: 703736
+    v1_strict_intersection: 703667
+    v1_lost_vs_oof: 69
+    v1_lost_by_fold:
+      fold_a: 39
+      fold_b: 30
+    old_frozen_extra_kept_vs_v1: 525
+    old_frozen_extra_kept_by_frozen_split:
+      train: 525
+    lost_vs_frozen_scored: 546
+    lost_vs_frozen_by_frozen_split:
+      train: 213
+      val: 333
+    frozen_scored_keys: 704738
+    explanation: 'OOF under fold epochs is 704,192 = v1 strict 703,736 - 69 (old frozen
+      keys that remain cross-fold) + 525 (old frozen train-split keys that were cross-split
+      under fixed 3-split but are intra-fold under m3_2fold). 546 old frozen-scored
+      keys are lost: 213 old train + 333 old val (of which 333 old val are lost in
+      both v1 and m3).'
+fold_specs:
+  grouped_2fold:
+    description: 'Synthetic grouped/time demo (no training): per session, scored windows
+      split at the time midpoint of that session''s scored windows; unscored windows
+      assigned to the next scored window''s fold (forward), trailing to the last fold.'
+  m1_cv_batch:
+    description: M1 leave-one-capture-batch-out development folds (12 folds) from
+      results/p2/m1_public_20261230_1035/cv_folds_batch.csv; held-out windows = scored
+      windows in [raw_start, raw_end] after clock correction, inclusive; no training.
+    note: Per-fold supports/intersection reported; per-fold missing classes are NA,
+      not 0/1. This is not M3 CV execution.
+tests:
+  command: .venv/bin/python -B -m unittest tests.p2.test_strict_isolation tests.p2.test_refit
+    tests.p2.test_strict_v2 -v
+  discover_command: .venv/bin/python -B -m unittest discover -s tests/p2 -p 'test_*.py'
+    -v
+  framework: unittest
+  files:
+  - tests/p2/test_strict_isolation.py
+  - tests/p2/test_refit.py
+  - tests/p2/test_strict_v2.py
+supersedes:
+  config: configs/p2/features_strict.yaml
+  feature_version: p2_history_fullgrid_strict_v1
+  module: scripts/p2/strict_isolation.py
+  canonical_run: results/p2/m2_strict_20261230_1127
+  note: v1 runs/code/configs/results preserved untouched; v2 is a new versioned layer
+    for scoring-graph coverage (docs/111)
+temporal_flow_identity:
+  policy: v2 keeps the v1 isolation, label-free stream, scored mask and temporal/flow76
+    fit rows unchanged; temporal 23 and flow76 fit statistics are expected to be bit-identical
+    to v1 (same 201,051 strict train scoring rows and same features).
+  expected_identical:
+  - fit_sample_keys
+  - temporal_raw
+  - temporal_std
+  - temporal_mean
+  - temporal_scale
+  - temporal_median_log1p
+  - flow_raw
+  - flow_imputed_std
+  - flow_median
+  - flow_mean
+  - flow_scale
+  - flow_fallback
+  - flow_missing
+  - flow_n
+  - scored_keys
+  - scored_supports
+  changed_in_v2:
+  - host/service node statistics (refit on strict training target-window graphs)
+  - training/aux target window lists and graph fingerprints
+  - supervised-node export and prediction-key manifest
+target_windows:
+  policy: Split the old start-window marker (grid.scored from split_manifest.csv)
+    from the supervised target marker (avail_window of scored flows). After isolation,
+    label-validity and conflict masks, derive unique (session, avail_window, split)
+    target windows from the FINAL scored keys. The same generator is used for fixed
+    3-split fit/aux graphs, per-fold fit/aux graphs and time-assumption sensitivity.
+  generator: scripts/p2/strict_v2.py:derive_target_windows(obs_scored, scored_mask,
+    grid_df)
+  start_window_marker: grid.scored = frozen old start-window scored windows (135/43/106;
+    v1 graph list, retained for audit/v1 comparison only)
+  target_window_marker: unique (session, avail_window, epoch) of scored rows where
+    scored = frozen_scored AND canonical AND label_valid AND NOT label_conflict AND
+    NOT context_only AND obs_valid AND strict_keep
+  graph_content: Each target-window graph includes ALL strictly kept observations
+    visible at that avail_window (scored rows + unscored canonical context + context-only
+    exact duplicates + out-of-scope-label rows). Supervised nodes are the subset in
+    the scoring mask; only they enter loss/metrics/denominators.
+  delayed_flows: Flows are never moved back to their start window and never deleted.
+    A scored flow is supervised in the target graph of its avail_window (which may
+    be an old-unscored window); its start window is recorded only as metadata.
+  extra_context_graphs: Additional pure-context graphs are allowed by docs/111 but
+    not built here; every required target window has exactly one graph.
+  loss_and_metrics: Only supervised nodes from the target-window graphs enter loss/metrics/denominators;
+    context nodes in the same graphs (duplicates, unlabeled, unscored normal) are
+    excluded from supervision.
+  time_sensitivity: minute_start/minute_mid/minute_end all call derive_target_windows
+    on the scored mask produced under that time assumption; target window counts are
+    computed, never hardcoded.
+supervision_export:
+  source: 'supervised nodes exported from the actual model-input target-window graphs
+    (fit + aux graphs): (file, record, session, avail_window, split, y) plus node_index,
+    target order and graph fingerprint'
+  alignment: 'bidirectional diff against strict scoring keys (v1 strict_scored_keys
+    and v2 scored mask): missing=0, extra=0, duplicate=0, cross-partition=0; per-class/split
+    supports identical; prediction key manifest for M3'
+  context_only: context-only/unlabeled/unscored/duplicate rows may appear as graph
+    nodes but are never supervised
+fold_scope_note: 'Per-fold v2: for a fold assignment, scored mask is computed after
+  cross-fold/pending isolation; target windows are re-derived from that scored mask
+  with fold epochs; fit target windows = epochs != heldout; aux target windows = heldout
+  epoch; same derive_target_windows generator.'

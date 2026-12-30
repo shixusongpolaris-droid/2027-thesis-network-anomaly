@@ -1,0 +1,41 @@
+2026-12-30 07:17:11 INFO P1-4 paired run 20261230_0717 starting at 2026-12-30T07:17:11+08:00; dir=/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/p1_4_paired_20261230_0717; torch_threads=4
+2026-12-30 07:17:11 INFO event truth: 3 events -> ['EVT01_scan_20261228T153300', 'EVT02_brute_20261228T153400', 'EVT03_dos_20261228T153500']
+2026-12-30 07:17:11 INFO matching rules sha256=d11a3e65adab196c829642c8f737298ed047b0aacba30d610b5cbc7a5cf02ec9
+2026-12-30 07:17:11 INFO verifying cache same-source and running boundary tests
+2026-12-30 07:17:12 INFO history boundary tests: computing victim8 normal_ext features for h15/h60/full
+2026-12-30 07:17:12 INFO   width=60 h=15: 30 windows in 0.6s
+2026-12-30 07:17:13 INFO   width=60 h=60: 30 windows in 0.6s
+2026-12-30 07:17:13 INFO   width=60 h=100000: 30 windows in 0.6s
+2026-12-30 07:17:16 INFO   width=15 h=15: 120 windows in 2.5s
+2026-12-30 07:17:19 INFO   width=15 h=60: 120 windows in 2.9s
+2026-12-30 07:17:22 INFO   width=15 h=100000: 120 windows in 3.1s
+2026-12-30 07:17:35 ERROR RUN FAILED: Object of type Timestamp is not JSON serializable
+Traceback (most recent call last):
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_4_paired.py", line 2840, in run_training_mode
+    write_json(run_dir / "boundary_tests.json", bnd)
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_4_paired.py", line 167, in write_json
+    json.dump(obj, f, ensure_ascii=False, indent=2, sort_keys=False)
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+                 ^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type Timestamp is not JSON serializable
+

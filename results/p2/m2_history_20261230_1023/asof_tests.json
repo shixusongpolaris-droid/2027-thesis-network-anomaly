@@ -1,0 +1,171 @@
+{
+  "run_id": "20261230_1023",
+  "unittest": {
+    "command": ".venv/bin/python -B -m unittest tests.p2.test_asof tests.p2.test_split tests.p2.test_graph tests.p2.test_replay -v",
+    "argv": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "-m",
+      "unittest",
+      "tests.p2.test_asof",
+      "tests.p2.test_split",
+      "tests.p2.test_graph",
+      "tests.p2.test_replay",
+      "-v"
+    ],
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "exit_code": 0,
+    "tests_run": 21,
+    "passed": true,
+    "output_file": "test_output.txt",
+    "elapsed_s": 3.07,
+    "test_files": [
+      "tests/p2/test_asof.py",
+      "tests/p2/test_split.py",
+      "tests/p2/test_graph.py",
+      "tests/p2/test_replay.py"
+    ]
+  },
+  "real_data_asof_tuesday": {
+    "session": "Tue",
+    "cutoff_window": "2017-07-04 10:10:00",
+    "windows_full": 488,
+    "windows_truncated": 78,
+    "flows_session": 445905,
+    "offline_compare_truncated_vs_full_earlier_flows": {
+      "n_flows_compared": 107211,
+      "nan_mismatch": 0,
+      "int_mismatch": 0,
+      "float_max_abs_diff": 0.0,
+      "float_atol": 1e-06,
+      "passed": true
+    },
+    "offline_truncated_vs_stored_full_variant": {
+      "n_flows_compared": 107211,
+      "nan_mismatch": 0,
+      "int_mismatch": 0,
+      "float_max_abs_diff": 0.0,
+      "float_atol": 1e-06,
+      "passed": true
+    },
+    "online_compare_truncated_vs_full_earlier_flows": {
+      "n_flows_compared": 106854,
+      "nan_mismatch": 0,
+      "int_mismatch": 0,
+      "float_max_abs_diff": 0.0,
+      "float_atol": 1e-06,
+      "passed": true
+    },
+    "online_truncated_vs_stored_full_variant": {
+      "n_flows_compared": 106854,
+      "nan_mismatch": 0,
+      "int_mismatch": 0,
+      "float_max_abs_diff": 0.0,
+      "float_atol": 1e-06,
+      "passed": true
+    },
+    "cross_boundary_flows_start_le_cutoff_lt_avail": 357,
+    "cross_boundary_visible_in_truncated_online": 0,
+    "cross_boundary_visible_in_full_online": 357,
+    "passed": true,
+    "note": "Tuesday session only (488 windows, 445,905 flows); unit tests cover synthetic all-mode cases"
+  },
+  "replay_alignment_tuesday": {
+    "session": "Tue",
+    "n_flows": 445905,
+    "n_windows": 488,
+    "atol": 1e-06,
+    "offline": {
+      "batch_vs_replay": {
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "batch_vs_stored_variant": {
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "meta_equal": true
+    },
+    "online": {
+      "batch_vs_replay": {
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "batch_vs_stored_variant": {
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "meta_equal": true
+    },
+    "passed": true
+  },
+  "label_invariance": {
+    "perturbation": "y -> (y+1)%5 for y>=0; split manifest, windows, topology, timings unchanged",
+    "feature_hashes": {
+      "full_nolabel_orig": "8abae5c23c37823de2fdca289bf42e766cc5cab060ac1134ff96dbae0c784ef4",
+      "full_nolabel_permuted_y": "8abae5c23c37823de2fdca289bf42e766cc5cab060ac1134ff96dbae0c784ef4",
+      "online_full_nolabel_orig": "fb9d1305523c004e6ed5ecf86ce36e167d0373fbc3ace5e7fd2df48db42752df",
+      "online_full_nolabel_permuted_y": "fb9d1305523c004e6ed5ecf86ce36e167d0373fbc3ace5e7fd2df48db42752df",
+      "y_orig": "226493f89de9d0be4d411dbe3d17d26be18e94eb1887d9af321835c3d37170f9",
+      "y_permuted": "ce9f806652f4b7ddf6d5c0db69d52aceea47876d0d1d433c15eadd8add874524"
+    },
+    "label_free_features_unchanged": true,
+    "graph_fingerprints_scored_windows": {
+      "n_windows": 284,
+      "orig_sha256": "efad5701dbf30a98def676707a7a3187086c557054be27516b6967479f556d20",
+      "permuted_y_sha256": "efad5701dbf30a98def676707a7a3187086c557054be27516b6967479f556d20",
+      "label_free_graphs_unchanged": true
+    },
+    "legacy_label_reset_diagnostic": {
+      "session": "Tue",
+      "n_flows": 445905,
+      "hash_legacy_label_reset_orig": "7e5bb2ec76c36a839a2c6e33deb3b4697237c9b91c645ea1ee07f227b5bc42dc",
+      "hash_legacy_label_reset_collapsed_dominant": "44992cbd576ff674efc2494eccd7c2eaa1c3c6de6a4b7a564a16793b27e56f3a",
+      "changed_under_label_edit": true,
+      "note": "diagnostic only; full_label_reset is not a candidate"
+    },
+    "passed": true
+  },
+  "old_reproduction": {
+    "n_flows": 704738,
+    "n_train_fit": 201720,
+    "temporal_n_frozen": 201720,
+    "max_abs_diff": 2.384185791015625e-07,
+    "mean_abs_diff": 1.9653450422651986e-08,
+    "n_gt_1e-5": 0,
+    "n_gt_1e-4": 0,
+    "hash_old_recon_std": "61d76bc73f8fcb191a5dc67c0d0a9616a4a1288f647961e90a0756eb49cdc66f",
+    "hash_frozen_old_std": "cc7c6d7d173ea641df4cc65f3a761e9821ce63f4da37143740ff4efb7c3f4599",
+    "passed_atol_1e-5": true
+  },
+  "graph_alignment": {
+    "n_windows_checked": 284,
+    "mismatches": {
+      "hosts": 0,
+      "services": 0,
+      "flows": 0,
+      "legacy_host_edges": 0,
+      "legacy_service_edges": 0,
+      "role_counts": 0
+    },
+    "max_abs_host_std_diff": 9.5367431640625e-07,
+    "max_abs_service_std_diff": 9.5367431640625e-07,
+    "max_abs_temporal_std_diff": 7.394264221191406,
+    "max_abs_temporal_oldfit_diff_informational": 7.394264221191406,
+    "passed": true,
+    "note": "graph.py rebuilds legacy G0 shared edges from original endpoint roles; host/service standardized with old train fit for topology/node-feature validation only. Temporal difference is expected (history changed) and is not part of the graph pass."
+  },
+  "overall_pass": true
+}

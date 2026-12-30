@@ -1,0 +1,396 @@
+{
+  "run_id": "20261230_1058",
+  "stage": "P2 raw-data-layer label invariance (docs/109 issue 3)",
+  "created_at": "2026-12-30T10:58:11+08:00",
+  "scope": "Separate raw label association from observation processing; fixed raw record keys; retain unlabeled valid observations in context with supervision masked; explicit duplicate retention policy. New files only; old M2 runs/scripts/outputs preserved; no M3/M4 training; no edits to build_stream.py/build_strict.py/strict_isolation.py/configs/features*.yaml/other tests; no git commit.",
+  "inputs_sha256": {
+    "docs/109-P2首轮独立复核与M3准入条件.md": "9d7f67770a248a76c4484829cb1effe7b6f8da45e700d444987733fa107c47c1",
+    "docs/108-P2首轮M0-M2与G0-G2交付.md": "6a6eebda2da9f14076d14dc64660f96666b11d9bd28ad9396082bced8f7117f2",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "features_yaml": {
+    "version": "p2-features-v1",
+    "feature_version": "p2_history_fullgrid_v1",
+    "created_at": "2026-12-30T09:56:00+08:00",
+    "status": "frozen_for_M2",
+    "guide": {
+      "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+      "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+      "lines": 187
+    },
+    "inputs": {
+      "split_manifest": "results/activity_clock/activity/split_manifest.csv",
+      "old_graphs": "results/activity_clock/activity/graphs.pt",
+      "old_rows": "results/activity_clock/activity/rows.csv.gz",
+      "old_fit_scope": "results/activity_clock/activity/fit_scope.json",
+      "old_preprocess_stats": "results/activity_clock/activity/preprocess_stats.npz",
+      "old_time_map": "results/activity_clock/time_map.csv",
+      "clean_summary": "datasets/CICIDS2017_clean/clean_summary.json",
+      "label_mapping": "datasets/CICIDS2017_clean/label_mapping.csv",
+      "raw_dir": "datasets/raw/CICIDS2017/extracted/TrafficLabelling",
+      "sessions": [
+        "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "Wednesday-workingHours.pcap_ISCX.csv",
+        "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+      ]
+    },
+    "classes": {
+      "order": [
+        "Normal",
+        "Scan",
+        "DoS/DDoS",
+        "BruteForce",
+        "WebAttack"
+      ],
+      "raw_to_class": {
+        "Normal": "Normal",
+        "Scan": "Scan",
+        "DoS": "DoS/DDoS",
+        "DDoS": "DoS/DDoS",
+        "BruteForce": "BruteForce",
+        "WebAttack": "WebAttack"
+      },
+      "out_of_scope": [
+        "Botnet",
+        "Other"
+      ],
+      "dominant_6_order": [
+        "Normal",
+        "Scan",
+        "DoS/DDoS",
+        "BruteForce",
+        "WebAttack",
+        "Botnet"
+      ]
+    },
+    "clock": {
+      "basis": "results/activity_clock/time_map.csv + clean_summary per-file spans; schedule-supported, not packet-verified",
+      "rule": "raw clock hour < shift_cutoff_hour -> add shift_hours; otherwise unchanged",
+      "shift_cutoff_hour": 6,
+      "shift_hours": 12,
+      "note": "Both observed raw capture chunks per file become one contiguous workday 08:42-17:10. Scored windows reproduce split_manifest.csv window_1min and offset_hours exactly (asserted).",
+      "physical_timezone": "unresolved; corrected time is the P0-2 activity clock, not packet-verified"
+    },
+    "grid": {
+      "window": "1min",
+      "session_unit": "capture_file",
+      "build": "all 1-minute windows from first to last flow_start window of the capture session (inclusive)",
+      "include_empty": true,
+      "states": [
+        "nonempty",
+        "empty",
+        "pending_only",
+        "error"
+      ],
+      "empty_semantics": "empty = zero visible flows in an observed session minute. CICIDS2017 has no per-minute capture health log, so empty cannot be proven to be true no-flow vs a brief capture gap; no empty windows occur in the five sessions.",
+      "error_semantics": "error = at least one invalid/unparseable row (timestamp/duration/topology) in the window; invalid rows are excluded from features and counted.",
+      "capture_missing_semantics": "minutes outside the session span (overnight/lunch gaps between capture files) are not materialized as windows; they are reported as capture_missing in coverage."
+    },
+    "reset": {
+      "policy": "reset on real session change, fixed timeout, or frozen experiment split change; label-free online stream receives no y/dominant",
+      "on_session_change": true,
+      "on_gap_gt_min": 5,
+      "on_split_change": true,
+      "on_label_change": false,
+      "on_dominant_change": false,
+      "diagnostic_label_reset": {
+        "on_dominant_change": true,
+        "note": "diagnostic only (legacy-style label-driven reset); not a candidate and expected to change under label perturbation"
+      },
+      "primary_online_reset": [
+        "session",
+        "timeout",
+        "split"
+      ],
+      "timeout_definition": "gap between consecutive processed grid windows > 5 minutes; empty windows still advance the grid clock"
+    },
+    "history": {
+      "read_predict_update": true,
+      "lookback_min": {
+        "short": 15,
+        "long": 60
+      },
+      "prefix_keys": {
+        "ss": {
+          "keys": [
+            "src",
+            "service"
+          ],
+          "extra": null,
+          "with_cv": true
+        },
+        "ds": {
+          "keys": [
+            "dst",
+            "service"
+          ],
+          "extra": "src_unique",
+          "with_cv": true
+        },
+        "sd": {
+          "keys": [
+            "src",
+            "dst"
+          ],
+          "extra": null,
+          "with_cv": false
+        },
+        "sh": {
+          "keys": [
+            "src"
+          ],
+          "extra": null,
+          "with_cv": false,
+          "output": [
+            "sh_prev15_windows",
+            "sh_prev60_windows"
+          ]
+        }
+      },
+      "log1p_columns": [
+        "ss_prev15_count",
+        "ss_prev15_windows",
+        "ss_prev60_count",
+        "ss_prev60_windows",
+        "ss_streak",
+        "ds_prev15_count",
+        "ds_prev15_windows",
+        "ds_prev60_count",
+        "ds_prev60_windows",
+        "ds_streak",
+        "ds_prev15_extra_sum",
+        "sd_prev15_count",
+        "sd_prev15_windows",
+        "sd_prev60_count",
+        "sd_prev60_windows",
+        "sd_streak"
+      ],
+      "no_history_defaults": {
+        "counts_and_windows": 0,
+        "extra_sum": 0,
+        "last_gap": 61,
+        "streak": 0,
+        "gap_cv": 0
+      },
+      "note": "Features depend only on previous non-empty windows of the same key in the same segment; current window is never in its own history. Empty windows add no key rows; they only affect last_gap/streak/timeout."
+    },
+    "availability": {
+      "offline_full_flow": {
+        "visibility_window": "flow_start_window",
+        "flow_end_formula": "flow_start + Flow Duration (microseconds)",
+        "available_at": "flow_end",
+        "uses_end_of_flow_stats": true,
+        "causal": false,
+        "used_for": "same-scored-sample old-vs-new history diff (keeps identical 704,738 flow-to-window assignment as old)",
+        "flag": "available_by_cutoff = flow_end <= window_cutoff; backfilled if false"
+      },
+      "online_complete_only": {
+        "visibility_window": "first window whose cutoff >= flow_end, clamped to at least flow_start_window; cutoff inclusive (flow_end <= cutoff)",
+        "flow_end_formula": "flow_start + Flow Duration (microseconds)",
+        "available_at": "flow_end",
+        "uses_end_of_flow_stats": true,
+        "causal": true,
+        "partial_flow_snapshots": "not available in CICIDS2017 published records; in-flight flows are not represented with prefix statistics",
+        "used_for": "recommended primary protocol for M3/online; sample composition and visibility differ from old and must be retrained/reported separately",
+        "pending": "flows whose availability window is after the last grid window are pending_at_session_end and excluded (counted)"
+      },
+      "cutoff": "window_cutoff = window_start + 1min",
+      "cross_split": "flag flows whose start split epoch differs from end/visibility split epoch; recommended strict scoring excludes cross-split flows (reported, not silently dropped)"
+    },
+    "split_epochs": {
+      "source": "results/activity_clock/activity/split_manifest.csv",
+      "rule": "scored window -> its frozen split; unscored window in a session -> split of the next scored window (pre-roll), or of the last scored window if none follows",
+      "warmup": "full-grid pre-roll normal windows are allowed as history inside the same split epoch; epoch starts immediately after the last scored window of the preceding split",
+      "label_free_after_freeze": "split assignment is frozen metadata; changing y after freezing does not change it"
+    },
+    "fit_scope": {
+      "primary": "train_scored_windows (135 windows, 201,720 flows) for temporal log1p+z-score; mirrors old fit rows and excludes val/test",
+      "full_train_epoch_alt": "all full-grid windows assigned to the train split epoch (includes normal pre-roll); recorded for M3 if training uses full-grid windows, never val/test",
+      "flow76": "unchanged from old build: train median imputation and z-score fit on the same 201,720 train scored flows; missing counts re-audited from raw",
+      "note": "No val/test rows enter any imputation, scaler, vocabulary or threshold. M3 must refit on its exact training fold if training sample set changes."
+    },
+    "alignment": {
+      "int_columns": [
+        "ss_prev15_count",
+        "ss_prev15_windows",
+        "ss_prev60_count",
+        "ss_prev60_windows",
+        "ss_last_gap",
+        "ss_streak",
+        "ds_prev15_count",
+        "ds_prev15_windows",
+        "ds_prev60_count",
+        "ds_prev60_windows",
+        "ds_last_gap",
+        "ds_streak",
+        "ds_prev15_extra_sum",
+        "sd_prev15_count",
+        "sd_prev15_windows",
+        "sd_prev60_count",
+        "sd_prev60_windows",
+        "sd_last_gap",
+        "sd_streak",
+        "sh_prev15_windows",
+        "sh_prev60_windows"
+      ],
+      "float_columns": [
+        "ss_gap_cv",
+        "ds_gap_cv"
+      ],
+      "int_exact": true,
+      "float_atol": 1e-06,
+      "float_rtol": 0.0,
+      "standardized_atol": 1e-06,
+      "key": "(session, record)",
+      "note": "Pre-registered before running alignment; integers compared after int64 conversion exactly, floats with atol=1e-6."
+    },
+    "graphs": {
+      "source": "scripts/p2/graph.py",
+      "roles": [
+        "src_host",
+        "dst_host",
+        "service"
+      ],
+      "flow_to_host_edges": "built from raw endpoints with explicit role arrays; legacy shared relation concatenates [src edges, dst edges]; G2 uses separate src/dst relations",
+      "node_features": {
+        "host": [
+          "log1p(degree)",
+          "degree"
+        ],
+        "service": [
+          "log1p(port)",
+          "protocol",
+          "log1p(degree)"
+        ]
+      },
+      "degree": "host degree = number of flow endpoint incidences (src occurrences + dst occurrences); service degree = number of flows using the service",
+      "label_free": true,
+      "note": "No cached edge order is trusted; roles are preserved for G2."
+    },
+    "variants": {
+      "old": {
+        "windows": "frozen 284 scored windows (selected-only)",
+        "reset": [
+          "session",
+          "split",
+          "dominant",
+          "gap>5"
+        ],
+        "visibility": "offline_full_flow",
+        "features": "recomputed with shared stream from old topology; validated against frozen old graphs"
+      },
+      "selected_nolabel_reset": {
+        "windows": "frozen 284 scored windows (selected-only)",
+        "reset": [
+          "session",
+          "split",
+          "gap>5"
+        ],
+        "visibility": "offline_full_flow",
+        "purpose": "isolate removing dominant/label reset on the same scored samples"
+      },
+      "full_label_reset": {
+        "windows": "full 1-minute grid of the 5 capture sessions (all minutes; computed at run time)",
+        "reset": [
+          "session",
+          "split",
+          "dominant",
+          "gap>5"
+        ],
+        "visibility": "offline_full_flow",
+        "purpose": "diagnostic: legacy-style label reset on full timeline; expected to depend on labels"
+      },
+      "full_nolabel": {
+        "windows": "full 1-minute grid of the 5 capture sessions (all minutes; computed at run time)",
+        "reset": [
+          "session",
+          "split",
+          "gap>5"
+        ],
+        "visibility": "offline_full_flow",
+        "purpose": "primary label-free continuous history on same scored flows; offline full-flow for same-sample comparison"
+      },
+      "online_full_nolabel": {
+        "windows": "full 1-minute grid of the 5 capture sessions (all minutes; computed at run time)",
+        "reset": [
+          "session",
+          "split",
+          "gap>5"
+        ],
+        "visibility": "online_complete_only",
+        "purpose": "recommended causal online protocol; sample visibility differs, report separately"
+      }
+    },
+    "tests": {
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_asof tests.p2.test_split tests.p2.test_graph tests.p2.test_replay -v",
+      "framework": "unittest",
+      "files": [
+        "tests/p2/test_asof.py",
+        "tests/p2/test_split.py",
+        "tests/p2/test_graph.py",
+        "tests/p2/test_replay.py"
+      ]
+    }
+  },
+  "flags": {
+    "training": "not_run",
+    "datasets_modified": false,
+    "old_m2_preserved": true,
+    "git_commit": false
+  },
+  "policy_planned": {
+    "observation_validity": "must not depend on Label; blank rows lacking Flow ID/Timestamp are invalid observation records; valid observations with missing labels stay in context",
+    "duplicate_grouping": "all observation columns (raw CSV columns excluding Label, including flow id, timestamp, duration, endpoints and all features); global across five files",
+    "duplicate_retention": "retain every raw record in observations/context; canonical first by cfg session order then record ascending; noncanonical context_only=True, scorable=False",
+    "label_association": "separate pass reading Label only; normalize/map via inputs.label_mapping; invalid/unknown/out-of-scope labels masked",
+    "scorable": "canonical & label_valid & not label_conflict & not context_only & obs_valid; frozen old-scored mask applied later by strict builder, not hardcoded",
+    "label_conflict": "duplicate group with >1 distinct valid normalized raw label -> label_conflict=True for all group rows; canonical scorable=False"
+  },
+  "planned_artifacts": [
+    "protocol.json",
+    "raw_summary.json",
+    "duplicate_policy.json",
+    "label_audit.json",
+    "time_precision_audit.json",
+    "duplicate_groups.csv",
+    "old_scored_overlap.json",
+    "invariance_checks.json",
+    "test_output.txt",
+    "report.md",
+    "manifest.json",
+    "checksums.txt",
+    "reproduce.sh"
+  ],
+  "commands_planned": [
+    ".venv/bin/python -B scripts/p2/raw_observations.py --run-id 20261230_1058",
+    ".venv/bin/python -B -m unittest tests.p2.test_raw_labels -v",
+    ".venv/bin/python -B -m unittest discover -s tests/p2 -p \"test_*.py\" -v"
+  ],
+  "code": {
+    "new_files": [
+      "scripts/p2/raw_observations.py",
+      "tests/p2/test_raw_labels.py"
+    ],
+    "existing_scripts_modified": [],
+    "old_m2_run": "results/p2/m2_history_20261230_1023 (read-only, preserved)"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "hostname": "PolarisdeMacBook-Pro.local"
+  },
+  "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5"
+}

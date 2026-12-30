@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-12-30T09:56:24+08:00",
+  "purpose": "record full reread of the rewritten P2 guide and aligned first-round configs",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "mtime": "2026-12-30T09:52:00+08:00",
+    "lines": 187,
+    "bytes": 24322,
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9"
+  },
+  "key_additions": [
+    "Section 6 first-round instruction now requires G0/G1/G2 model code, configs and small-graph tests; G3 only if complementary-error evidence; G4 kept as formal-experiment structure control.",
+    "Section 7.1-7.3 defines tensors/two paths, exact G0/G1a/G1/G2a/G2b/G3/G4 layer/parameterization, micro-graph A->B/B->A/A->A edge counts, eval invariance, empty window, gradients, and old-weight G0 compatibility tolerances.",
+    "Section 4B/M2 requires full-grid label-free causal history with availability times, same-scored-sample old-vs-new comparison and automated as-of/future/label-invariance/cross-boundary/empty/restart/streaming tests.",
+    "Section 5 milestones and Section 7 require model summaries, per-layer shapes, unique parameter counts, peak memory, inference time and paired results for architecture work."
+  ],
+  "configs": {
+    "configs/p2/protocol.yaml": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+    "configs/p2/experiments.yaml": "3a253ca90afb16266b2783b98e1e69299790ecbced9648b74974895e0f71c539"
+  },
+  "status_updates": {
+    "protocol": "p2-protocol-v2; first_round_M0_M2_G0_G2",
+    "experiments": "p2-experiments-v2; G0/G1/G2 in_progress; G3 gated; G4 deferred formal"
+  },
+  "subagents_notified": [
+    "p2-m1-public",
+    "p2-m1-vm",
+    "p2-m2-history"
+  ],
+  "new_subagent": "p2-arch (exclusive scope: scripts/p2/models.py, configs/p2/architecture.yaml, tests/p2/test_models.py, results/p2/arch_*)",
+  "short_test_status": "p1_v2_20m_20261230_0950 still running; block 09:50-10:10; no 8h run"
+}

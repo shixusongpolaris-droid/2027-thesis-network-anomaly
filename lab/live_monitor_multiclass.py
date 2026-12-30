@@ -87,6 +87,12 @@ CICFLOW = str(REPO / ".venv-lab" / "bin" / "cicflowmeter")
 
 CLASSES = list(vm.CLASSES)
 TCOLS = list(vm.TCOLS)
+# Versioned bounded-history protocol (P0-3): offline replay, training caches and
+# online inference all retain at most the previous 60 time steps.
+# For 15s mode one synthetic minute represents one 15s step (60 steps = 900s);
+# for 60s mode it is 60 real minutes.
+HISTORY_STEPS = 60
+HISTORY_PROTOCOL = "causal_history_steps60_v2"
 TITLE = "VM 实验床 · 攻击类型识别（实时）"
 SUBTITLE = "时序异构图 GAT · Normal / Scan / DoS-DDoS / BruteForce"
 MODEL_DESC = "时序异构图 GAT（3-seed 集成，full-label）"
@@ -172,6 +178,8 @@ def make_state(
         "model": MODEL_DESC,
         "training": TRAINING_DESC,
         "window_seconds": 60,
+        "feature_protocol": HISTORY_PROTOCOL,
+        "history_steps": HISTORY_STEPS,
         "started_at": started,
         "updated_at": started,
         "status": "running",
@@ -437,6 +445,57 @@ def add_temporal_features(
     return hist_new, cur_out
 
 
+def trim_history(hist: pd.DataFrame, current: pd.Timestamp, max_steps: int = HISTORY_STEPS) -> pd.DataFrame:
+    """Keep only previous windows within the bounded history window.
+
+    ``window_1min`` is a synthetic minute per time step in 15s mode and a real
+    minute in 60s mode; therefore ``max_steps=60`` means 60 previous steps in
+    both modes (900s for 15s, 3600s for 60s).  Rows in the current window are
+    never part of history.
+    """
+    if hist is None or hist.empty:
+        return pd.DataFrame() if hist is None else hist.copy()
+    cur = pd.Timestamp(current)
+    cutoff = cur - pd.Timedelta(minutes=int(max_steps))
+    keep = (hist["window_1min"] >= cutoff) & (hist["window_1min"] < cur)
+    return hist.loc[keep].copy()
+
+
+def add_temporal_features_bounded(
+    hist: pd.DataFrame,
+    cur: pd.DataFrame,
+    cicids: dict,
+    max_steps: int = HISTORY_STEPS,
+) -> Tuple[pd.DataFrame, pd.DataFrame]:
+    """Advance one slot at a time, returning chronological state and input-order rows."""
+    if cur.empty:
+        return hist, cur.copy()
+    times = cur["window_1min"]
+    if times.isna().any():
+        raise ValueError("missing window_1min in temporal batch")
+    if times.nunique() == 1:
+        hist = trim_history(hist, times.iloc[0], max_steps)
+        return add_temporal_features(hist, cur, cicids)
+
+    # Use positional indices: batches can have duplicate or unsorted row labels.
+    parts = []
+    for stamp, positions in cur.groupby("window_1min", sort=True).indices.items():
+        hist = trim_history(hist, stamp, max_steps)
+        hist, feat = add_temporal_features(hist, cur.iloc[positions], cicids)
+        feat.index = positions
+        parts.append(feat)
+    return hist, pd.concat(parts).sort_index().reset_index(drop=True)
+
+
+def sequential_temporal_features(
+    d: pd.DataFrame,
+    cicids: dict,
+    max_steps: int = HISTORY_STEPS,
+) -> pd.DataFrame:
+    """Offline replay follows the same per-slot state transitions as online batches."""
+    return add_temporal_features_bounded(pd.DataFrame(), d, cicids, max_steps)[1]
+
+
 # ---------------------------------------------------------------------------
 # Graph + model inference
 # ---------------------------------------------------------------------------
@@ -593,7 +652,7 @@ class MonitorRunner:
             pred = np.zeros(0, dtype=np.int64)
             row = summarize_window(probs, pred, i, win_ts, plan)
         else:
-            self.hist, cur_feat = add_temporal_features(self.hist, cur, self.bundle["cicids"])
+            self.hist, cur_feat = add_temporal_features_bounded(self.hist, cur, self.bundle["cicids"])
             probs, pred = predict_window(cur_feat, window_str, self.bundle)
             row = summarize_window(probs, pred, i, win_ts, plan)
             write_audit(self.args.audit_dir, i, cur_feat, probs, pred)
@@ -625,7 +684,7 @@ class MonitorRunner:
         for i, w in enumerate(windows):
             cur = cur_all[cur_all["window_1min"] == w].reset_index(drop=True)
             # add temporal features sequentially using accumulated history
-            self.hist, cur_feat = add_temporal_features(self.hist, cur, self.bundle["cicids"])
+            self.hist, cur_feat = add_temporal_features_bounded(self.hist, cur, self.bundle["cicids"])
             probs, pred = predict_window(cur_feat, pd.Timestamp(w).strftime("%Y-%m-%d %H:%M"), self.bundle)
             row = summarize_window(probs, pred, i, pd.Timestamp(w), plan_label_for(pd.Timestamp(w), self.schedule, int(self.args.window_seconds)))
             write_audit(self.args.audit_dir, i, cur_feat, probs, pred)

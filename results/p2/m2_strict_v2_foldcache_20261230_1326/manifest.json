@@ -1,0 +1,328 @@
+{
+  "run_id": "20261230_1326",
+  "stage": "M2-strict-v2-foldcache",
+  "status": "completed",
+  "started_at": "2026-12-30T13:25:11+08:00",
+  "elapsed_s": 134.5,
+  "feature_version": "p2_history_fullgrid_strict_v2",
+  "config": "configs/p2/features_strict_v2.yaml",
+  "config_sha256": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+  "code_sha256": {
+    "scripts/p2/strict_v2.py": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+    "scripts/p2/strict_v2_fold_cache.py": "bc46ae48ffdfbcfa00980f42dc484243453cc51cf898f7d50b70fc74495be836",
+    "configs/p2/features_strict_v2.yaml": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+    "scripts/p2/strict_isolation.py": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000"
+  },
+  "fold_scheme": "m3_2fold",
+  "fold_meta": {
+    "name": "m3_2fold",
+    "description": "M3-candidate 2-fold batch-grouped assignment: fold_a = cb01,03,05,07,09,11; fold_b = cb02,04,06,08,10,12. Per-fold val = held-out fold target windows; train = other fold target windows. Not a frozen M3 protocol; statistics only.",
+    "group_of_cb": {
+      "fold_cb01": "fold_a",
+      "fold_cb03": "fold_a",
+      "fold_cb05": "fold_a",
+      "fold_cb07": "fold_a",
+      "fold_cb09": "fold_a",
+      "fold_cb11": "fold_a",
+      "fold_cb02": "fold_b",
+      "fold_cb04": "fold_b",
+      "fold_cb06": "fold_b",
+      "fold_cb08": "fold_b",
+      "fold_cb10": "fold_b",
+      "fold_cb12": "fold_b"
+    },
+    "folds": [
+      "fold_a",
+      "fold_b"
+    ],
+    "m1_fold_table_summary": {
+      "n_folds": 12,
+      "scored_windows_assigned": 284,
+      "val_flows_total_expected": 704738,
+      "fold_order": [
+        "fold_cb01",
+        "fold_cb02",
+        "fold_cb03",
+        "fold_cb04",
+        "fold_cb05",
+        "fold_cb06",
+        "fold_cb07",
+        "fold_cb08",
+        "fold_cb09",
+        "fold_cb10",
+        "fold_cb11",
+        "fold_cb12"
+      ]
+    },
+    "windows_by_fold": {
+      "fold_a": 386,
+      "fold_b": 1095
+    }
+  },
+  "no_training": true,
+  "training_runs": 0,
+  "oof": {
+    "n_scored_keys_kept": 704192,
+    "n_oof_supervised_rows": 704192,
+    "n_oof_unique_keys": 704192,
+    "missing_vs_scored_keys": 0,
+    "extra_vs_scored_keys": 0,
+    "duplicate_oof_keys": 0,
+    "by_fold": {
+      "fold_a": 227699,
+      "fold_b": 476493
+    },
+    "class_supports": {
+      "Normal": 347698,
+      "Scan": 36269,
+      "DoS/DDoS": 304275,
+      "BruteForce": 13833,
+      "WebAttack": 2117
+    },
+    "n_frozen_scored_lost": 546,
+    "lost_by_reason": {
+      "invalid_observation": 0,
+      "pending_online": 0,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 546
+    },
+    "lost_by_frozen_split": {
+      "train": 213,
+      "val": 333
+    },
+    "lost_by_fold": {
+      "fold_a": 251,
+      "fold_b": 295
+    },
+    "lost_examples": [
+      "FriPortScan|43039",
+      "FriPortScan|43040",
+      "FriPortScan|43041",
+      "FriPortScan|43055",
+      "FriPortScan|43056",
+      "FriPortScan|43057",
+      "FriPortScan|43063",
+      "FriPortScan|43146",
+      "FriPortScan|43147",
+      "FriPortScan|43178"
+    ],
+    "note": "OOF supervised keys = scored & strict_keep under the fold assignment; per-fold val supervised manifests concatenated. Old frozen-scored keys lost to cross-fold/pending exclusions are reported by reason/fold; under fold epochs some old cross-split misses may be kept when both windows share a fold.",
+    "reconciliation": {
+      "n_v1_strict_keys": 703736,
+      "n_v1_strict_intersection": 703667,
+      "v1_lost_vs_oof": 69,
+      "v1_lost_by_frozen_split": {
+        "train": 69
+      },
+      "v1_lost_by_fold": {
+        "fold_a": 39,
+        "fold_b": 30
+      },
+      "old_frozen_extra_kept_vs_v1": 525,
+      "old_frozen_extra_kept_by_frozen_split": {
+        "train": 525
+      },
+      "old_frozen_extra_kept_by_fold": {
+        "fold_a": 525
+      },
+      "lost_vs_frozen_scored": 546,
+      "lost_vs_frozen_by_frozen_split": {
+        "val": 333,
+        "train": 213
+      },
+      "n_frozen_scored_keys": 704738,
+      "n_oof_keys": 704192,
+      "identity_v1_lost_plus_intersection": 703736,
+      "identity_extra_plus_intersection": 704192,
+      "identity_frozen_minus_oof": 546
+    }
+  },
+  "oof_reconciliation": {
+    "n_v1_strict_keys": 703736,
+    "n_v1_strict_intersection": 703667,
+    "v1_lost_vs_oof": 69,
+    "v1_lost_by_frozen_split": {
+      "train": 69
+    },
+    "v1_lost_by_fold": {
+      "fold_a": 39,
+      "fold_b": 30
+    },
+    "old_frozen_extra_kept_vs_v1": 525,
+    "old_frozen_extra_kept_by_frozen_split": {
+      "train": 525
+    },
+    "old_frozen_extra_kept_by_fold": {
+      "fold_a": 525
+    },
+    "lost_vs_frozen_scored": 546,
+    "lost_vs_frozen_by_frozen_split": {
+      "val": 333,
+      "train": 213
+    },
+    "n_frozen_scored_keys": 704738,
+    "n_oof_keys": 704192,
+    "identity_v1_lost_plus_intersection": 703736,
+    "identity_extra_plus_intersection": 704192,
+    "identity_frozen_minus_oof": 546
+  },
+  "target_windows": {
+    "all": 301,
+    "by_epoch": {
+      "fold_a": 159,
+      "fold_b": 142
+    }
+  },
+  "folds": {
+    "fold_a": {
+      "fit_rows": 476493,
+      "train_folds": [
+        "fold_b"
+      ],
+      "target_windows": {
+        "all": 301,
+        "fit": 142,
+        "aux": 159,
+        "by_epoch": {
+          "fold_a": 159,
+          "fold_b": 142
+        }
+      },
+      "n_supervised_train": 476493,
+      "n_supervised_val": 227699,
+      "host_n": 22049,
+      "service_n": 61642,
+      "graph_fit_count": 142,
+      "graph_aux_count": 159
+    },
+    "fold_b": {
+      "fit_rows": 227699,
+      "train_folds": [
+        "fold_a"
+      ],
+      "target_windows": {
+        "all": 301,
+        "fit": 159,
+        "aux": 142,
+        "by_epoch": {
+          "fold_a": 159,
+          "fold_b": 142
+        }
+      },
+      "n_supervised_train": 227699,
+      "n_supervised_val": 476493,
+      "host_n": 31511,
+      "service_n": 40259,
+      "graph_fit_count": 159,
+      "graph_aux_count": 142
+    }
+  },
+  "checks": {
+    "n_checks": 14,
+    "n_passed": 14,
+    "all_passed": true,
+    "failed": []
+  },
+  "artifacts": {
+    "fold_fold_a_fit_stats.npz": {
+      "sha256": "6cecb75989b523d988a547346c78ce69a3d9efce2e562704a843e06bebd4d2fa",
+      "bytes": 7816
+    },
+    "fold_fold_a_graph_index_fit.csv": {
+      "sha256": "1139919106ad01ba004dae7b8e4793b67cf6dcb97628a62106863da410202794",
+      "bytes": 23447
+    },
+    "fold_fold_a_graph_index_val.csv": {
+      "sha256": "b68f8f8d24e3b1b9f5cf1386e608accd9a5c51f7712cd86be783f319c52dcba1",
+      "bytes": 25879
+    },
+    "fold_fold_a_graphs_fit.pkl": {
+      "sha256": "6a2e08eed8911d6f729cf96104e13edff4e9a2e7a8372354e1148fa6a1722cae",
+      "bytes": 783994071
+    },
+    "fold_fold_a_graphs_val.pkl": {
+      "sha256": "c4b200d35b18cca64b4c832f2229196164cce1ddac84c55045917b3d80281b24",
+      "bytes": 471743998
+    },
+    "fold_fold_a_summary.json": {
+      "sha256": "26c63ff5a370e4bf0652451b5532f78f7fad1568039765b5cecea0b446060d6b",
+      "bytes": 6291
+    },
+    "fold_fold_a_supervised_train.csv.gz": {
+      "sha256": "5c6211135c6d689e45f59f851c9f0e295053d7427318e1c48ee75cfa53fe97b8",
+      "bytes": 4834013
+    },
+    "fold_fold_a_supervised_val.csv.gz": {
+      "sha256": "7d6b9dfc90b2106b0e90259e318cf633b8c74382ff6511cc2a29b2d3b95eda86",
+      "bytes": 2404371
+    },
+    "fold_fold_b_fit_stats.npz": {
+      "sha256": "7abaccc62212bfef56bc309c24b0aae4a51704a424795b0a3557f079f6b048e0",
+      "bytes": 7816
+    },
+    "fold_fold_b_graph_index_fit.csv": {
+      "sha256": "ad0253923b21a9e93798552746f0284e655753ba142338cbc7173d8e16db7b51",
+      "bytes": 26197
+    },
+    "fold_fold_b_graph_index_val.csv": {
+      "sha256": "ad7193cd28a4398ea3b1de0c2464375827767bec0f88608de8219065c898f35b",
+      "bytes": 23163
+    },
+    "fold_fold_b_graphs_fit.pkl": {
+      "sha256": "24d344fee69db1714a8282922d4127b72f3b8f2b0278608b9b712998b1d012b9",
+      "bytes": 471744000
+    },
+    "fold_fold_b_graphs_val.pkl": {
+      "sha256": "bceee6cfef9eebaa6cefdf8cd5aa1010767621df1c8e50639d9e625f164ea6dc",
+      "bytes": 783994069
+    },
+    "fold_fold_b_summary.json": {
+      "sha256": "7241e136cec6de86ec43f3cecb98b74fe33f221bb0f217e48c67e91a86f7c6d1",
+      "bytes": 6263
+    },
+    "fold_fold_b_supervised_train.csv.gz": {
+      "sha256": "fc8643f96c37a04c67f0906f9193d2c28f6e02a88e24b5c657eec4f8109d74ee",
+      "bytes": 2396374
+    },
+    "fold_fold_b_supervised_val.csv.gz": {
+      "sha256": "8de005683cd94de3b70e05197087722366847b31cd117fed4b2e1767d86dc9d8",
+      "bytes": 4827736
+    },
+    "fold_meta.json": {
+      "sha256": "7785250b41a8bedae40709d6ba948cbfad7e9668c90b086910891179bcea1bca",
+      "bytes": 1114
+    },
+    "fold_table.csv": {
+      "sha256": "1cd8fc178f6bec256837ce82502d005ec3de7f728987cb2175143d87a9903390",
+      "bytes": 47991
+    },
+    "oof_summary.json": {
+      "sha256": "b3bce31c3c61a86f9e18ec39d9e28fb1d952b9349d0067378e100344afb76791",
+      "bytes": 2039
+    },
+    "oof_supervised_manifest.csv.gz": {
+      "sha256": "4c2dfa6d8023d1070727e34caaf83fa021c465d9ad386b6a8a48d88904d49d20",
+      "bytes": 7231844
+    },
+    "protocol.json": {
+      "sha256": "52b8410968917af3e4946be0de04db3ada2630132ecaca05f66ddf8e4e14e7b4",
+      "bytes": 2141
+    },
+    "report.md": {
+      "sha256": "bf59ba832a9f9e009b7241624a65209ed9810db4d9e4cafe26c563d242706bf6",
+      "bytes": 5720
+    },
+    "reproduce.sh": {
+      "sha256": "62354e67363460c45719386e36c62b2fff2d6878ccf84ab95de70fa676a86786",
+      "bytes": 421
+    },
+    "target_windows.csv": {
+      "sha256": "20461b5590ac20b8d39863c8667929012d43a6528518a5f3dbb745564f5cf36d",
+      "bytes": 28988
+    }
+  },
+  "note": "Fold-ready cache only; M3 protocol is not frozen by this run and no model was trained."
+}

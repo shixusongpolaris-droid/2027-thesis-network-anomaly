@@ -1,0 +1,75 @@
+{
+  "run_id": "20261230_1023",
+  "n_valid_flows": 1821165,
+  "n_invalid_flows": 0,
+  "n_negative_duration_sentinels": 87,
+  "duration_us": {
+    "min": -13.0,
+    "p50": 41415.0,
+    "p95": 100875677.8,
+    "p99": 117719038.44,
+    "max": 119999998.0,
+    "mean": 17315472.13649779,
+    "n_zero": 2100,
+    "n_negative_or_nan": 87
+  },
+  "offline_full_flow": {
+    "assignment": "flow_start_window",
+    "n_assigned": 1821165,
+    "n_backfilled_unavailable_at_start_cutoff": 305218,
+    "fraction_backfilled": 0.16759491863724593,
+    "n_cross_split_offline": 1002,
+    "n_end_beyond_session": 153,
+    "interpretation": "offline full-flow uses end-of-flow totals at the start window; flagged, non-causal"
+  },
+  "online_complete_only": {
+    "assignment": "availability_window (first cutoff >= flow_end, clamped >= flow_start_window)",
+    "n_visible_by_session_end": 1821012,
+    "n_pending_at_session_end": 153,
+    "fraction_pending": 8.401215705331478e-05,
+    "n_cross_split_online": 1002,
+    "partial_flow_snapshots": "unavailable in CICIDS2017; pending flows are counted, not backfilled",
+    "n_visible_scored_flows": 704738,
+    "n_pending_scored_flows": 0
+  },
+  "by_session": {
+    "Tue": {
+      "n_flows": 445905,
+      "n_backfilled": 41881,
+      "n_pending": 0,
+      "n_cross_split_offline": 386,
+      "n_cross_split_online": 386
+    },
+    "Wed": {
+      "n_flows": 692686,
+      "n_backfilled": 195637,
+      "n_pending": 0,
+      "n_cross_split_offline": 113,
+      "n_cross_split_online": 113
+    },
+    "ThuAM": {
+      "n_flows": 170365,
+      "n_backfilled": 18946,
+      "n_pending": 9,
+      "n_cross_split_offline": 207,
+      "n_cross_split_online": 207
+    },
+    "FriPortScan": {
+      "n_flows": 286466,
+      "n_backfilled": 13274,
+      "n_pending": 144,
+      "n_cross_split_offline": 296,
+      "n_cross_split_online": 296
+    },
+    "FriDDoS": {
+      "n_flows": 225743,
+      "n_backfilled": 35480,
+      "n_pending": 0,
+      "n_cross_split_offline": 0,
+      "n_cross_split_online": 0
+    }
+  },
+  "cutoff_inclusive": true,
+  "used_in_primary_same_sample_diff": "offline_full_flow (keeps identical 704,738 scored flows/windows as old)",
+  "recommended_for_M3": "online_complete_only (causal); retrain and report separately; strict scoring should exclude cross-split flows (flag provided)"
+}

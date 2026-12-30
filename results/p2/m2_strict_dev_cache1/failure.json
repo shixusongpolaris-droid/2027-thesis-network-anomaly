@@ -1,0 +1,22 @@
+{
+  "error": "KeyError('y_old_raw')",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/core/indexes/base.py\", line 3641, in get_loc\n    return self._engine.get_loc(casted_key)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"pandas/_libs/index.pyx\", line 168, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/index.pyx\", line 197, in pandas._libs.index.IndexEngine.get_loc\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7668, in pandas._libs.hashtable.PyObjectHashTable.get_item\n  File \"pandas/_libs/hashtable_class_helper.pxi\", line 7676, in pandas._libs.hashtable.PyObjectHashTable.get_item\nKeyError: 'y_old_raw'\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/build_strict.py\", line 1469, in main\n    rc = _run(args, cfg, cfg_path, out, run_id, t_start_wall, t0, checks, check)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/build_strict.py\", line 434, in _run\n    \"y_mismatch\": int((m[ycol] != m[ycol + \"_raw\"]).sum()) if ycol else None,\n                                  ~^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/core/frame.py\", line 4378, in __getitem__\n    indexer = self.columns.get_loc(key)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/core/indexes/base.py\", line 3648, in get_loc\n    raise KeyError(key) from err\nKeyError: 'y_old_raw'\n",
+  "time": "2026-12-30T11:09:13+08:00",
+  "checks_so_far": [
+    {
+      "id": "raw_availability",
+      "category": "raw",
+      "name": "raw flow_end/avail_window equals recomputed minute_start compute_availability",
+      "expected": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "actual": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    }
+  ]
+}

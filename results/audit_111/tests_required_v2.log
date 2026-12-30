@@ -1,0 +1,93 @@
+$ /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B -m unittest tests.p2.test_strict_isolation tests.p2.test_refit tests.p2.test_strict_v2 tests.p2.test_time_precision tests.p2.test_time_precision_v2 -v
+--- STDOUT ---
+[raw-passA] Tuesday-WorkingHours.pcap_ISCX.csv: raw=445909 obs=445909 excluded=0 (7.5s)
+[raw-passA] Wednesday-workingHours.pcap_ISCX.csv: raw=692703 obs=692703 excluded=0 (12.0s)
+[raw-passA] Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: raw=458968 obs=170366 excluded=288602 (4.4s)
+[raw-passA] Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: raw=286467 obs=286467 excluded=0 (4.1s)
+[raw-passA] Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: raw=225745 obs=225745 excluded=0 (4.2s)
+[raw-passB] Tuesday-WorkingHours.pcap_ISCX.csv: built=445909 (6.0s)
+[raw-passB] Wednesday-workingHours.pcap_ISCX.csv: built=692703 (9.0s)
+[raw-passB] Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: built=170366 (3.5s)
+[raw-passB] Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: built=286467 (3.3s)
+[raw-passB] Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: built=225745 (3.3s)
+[raw] observations=1821190 canonical=1821165 context_only=25 scorable=1821154 elapsed=68.24s
+
+--- STDERR ---
+test_cross_boundary_flow_excluded_before_history_update (tests.p2.test_strict_isolation.TestCrossBoundaryHistory.test_cross_boundary_flow_excluded_before_history_update) ... ok
+test_pending_session_end_flow_excluded (tests.p2.test_strict_isolation.TestCrossBoundaryHistory.test_pending_session_end_flow_excluded) ... ok
+test_unavailable_obs_without_availability_split (tests.p2.test_strict_isolation.TestCrossBoundaryHistory.test_unavailable_obs_without_availability_split) ... ok
+test_history_change_summary_helper (tests.p2.test_strict_isolation.TestPerturbationAndLabelInvariance.test_history_change_summary_helper) ... ok
+test_label_permutation_at_raw_layer (tests.p2.test_strict_isolation.TestPerturbationAndLabelInvariance.test_label_permutation_at_raw_layer) ... ok
+test_perturb_val_test_excluded_does_not_change_training (tests.p2.test_strict_isolation.TestPerturbationAndLabelInvariance.test_perturb_val_test_excluded_does_not_change_training) ... ok
+test_strict_sample_counts_synthetic (tests.p2.test_strict_isolation.TestPerturbationAndLabelInvariance.test_strict_sample_counts_synthetic) ... ok
+test_offsets_shift_availability_not_start_window (tests.p2.test_strict_isolation.TestTimeAssumption.test_offsets_shift_availability_not_start_window) ... ok
+test_time_assumption_changes_exclusion_but_not_recorded_minute (tests.p2.test_strict_isolation.TestTimeAssumption.test_time_assumption_changes_exclusion_but_not_recorded_minute) ... ok
+test_fit_rows_are_strict_train_only (tests.p2.test_refit.TestStrictRefit.test_fit_rows_are_strict_train_only) ... ok
+test_flow76_median_missing_fallback_and_train_only (tests.p2.test_refit.TestStrictRefit.test_flow76_median_missing_fallback_and_train_only) ... ok
+test_flow76_strict_fit_uses_strict_train_rows (tests.p2.test_refit.TestStrictRefit.test_flow76_strict_fit_uses_strict_train_rows) ... ok
+test_grouped_2fold_table_covers_all_windows (tests.p2.test_refit.TestStrictRefit.test_grouped_2fold_table_covers_all_windows) ... ok
+test_host_service_refit_from_strict_train_window_graphs (tests.p2.test_refit.TestStrictRefit.test_host_service_refit_from_strict_train_window_graphs) ... ok
+test_per_fold_refit_isolates_cross_fold_flows_and_refits (tests.p2.test_refit.TestStrictRefit.test_per_fold_refit_isolates_cross_fold_flows_and_refits) ... ok
+test_temporal_scale_zero_to_one_and_clip (tests.p2.test_refit.TestStrictRefit.test_temporal_scale_zero_to_one_and_clip) ... ok
+test_temporal_stats_refit_on_strict_train_rows_only (tests.p2.test_refit.TestStrictRefit.test_temporal_stats_refit_on_strict_train_rows_only) ... ok
+test_fixture_flow_completes_in_same_split_unselected_window (tests.p2.test_strict_v2.TestDelayedFlowTargetWindow.test_fixture_flow_completes_in_same_split_unselected_window) ... ok
+test_target_windows_use_only_scored_avail_windows (tests.p2.test_strict_v2.TestDelayedFlowTargetWindow.test_target_windows_use_only_scored_avail_windows) ... ok
+test_v2_creates_target_graph_at_avail_window_and_flow_supervised_there (tests.p2.test_strict_v2.TestDelayedFlowTargetWindow.test_v2_creates_target_graph_at_avail_window_and_flow_supervised_there) ... ok
+test_v2_temporal_flow_identical_to_v1_host_service_refit_on_target_graphs (tests.p2.test_strict_v2.TestDelayedFlowTargetWindow.test_v2_temporal_flow_identical_to_v1_host_service_refit_on_target_graphs) ... ok
+test_bidirectional_diff_supports_and_prediction_manifest (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_bidirectional_diff_supports_and_prediction_manifest) ... ok
+test_build_target_graph_payload_model_input (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_build_target_graph_payload_model_input) ... ok
+test_label_permutation_v2_invariants (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_label_permutation_v2_invariants) ... ok
+test_perturbation_v2_training_invariants (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_perturbation_v2_training_invariants) ... ok
+test_strict_fit_v2_target_windows_and_context_completeness (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_strict_fit_v2_target_windows_and_context_completeness) ... ok
+test_temporal_flow_identical_to_v1 (tests.p2.test_strict_v2.TestV2AlignmentAndInvariance.test_temporal_flow_identical_to_v1) ... ok
+test_custom_fold_assignment_csv (tests.p2.test_strict_v2.TestV2FoldAndTime.test_custom_fold_assignment_csv) ... ok
+test_fold_refit_v2_uses_target_windows_and_same_temporal_flow_as_v1 (tests.p2.test_strict_v2.TestV2FoldAndTime.test_fold_refit_v2_uses_target_windows_and_same_temporal_flow_as_v1) ... ok
+test_target_windows_generator_matches_fold_epochs (tests.p2.test_strict_v2.TestV2FoldAndTime.test_target_windows_generator_matches_fold_epochs) ... ok
+test_time_assumption_uses_same_generator (tests.p2.test_strict_v2.TestV2FoldAndTime.test_time_assumption_uses_same_generator) ... ok
+test_cutoff_inclusive_rules (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_cutoff_inclusive_rules) ... ok
+test_exact_boundary_table (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_exact_boundary_table) ... ok
+test_flow_end_formula_and_start_window (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_flow_end_formula_and_start_window) ... ok
+test_invalid_offsets_raise (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_invalid_offsets_raise) ... ok
+test_start_window_never_moves (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_start_window_never_moves) ... ok
+test_assumption_statement_has_required_caveats (tests.p2.test_time_precision.TestProtocolConfig.test_assumption_statement_has_required_caveats) ... ok
+test_deterministic_helpers (tests.p2.test_time_precision.TestProtocolConfig.test_deterministic_helpers) ... ok
+test_pre_registered_offsets_and_variants (tests.p2.test_time_precision.TestProtocolConfig.test_pre_registered_offsets_and_variants) ... ok
+test_tampered_pre_registration_is_rejected (tests.p2.test_time_precision.TestProtocolConfig.test_tampered_pre_registration_is_rejected) ... ok
+test_all_valid_timestamps_seconds_zero (tests.p2.test_time_precision.TestRawTimestampPrecision.test_all_valid_timestamps_seconds_zero) ... ok
+test_blank_rows_have_nat_timestamp (tests.p2.test_time_precision.TestRawTimestampPrecision.test_blank_rows_have_nat_timestamp) ... ok
+test_no_exact_seconds_recoverable_and_no_naive_claim (tests.p2.test_time_precision.TestRawTimestampPrecision.test_no_exact_seconds_recoverable_and_no_naive_claim) ... ok
+test_per_file_counts_and_unique_minutes (tests.p2.test_time_precision.TestRawTimestampPrecision.test_per_file_counts_and_unique_minutes) ... ok
+test_minute_start_reproduces_audit_baseline (tests.p2.test_time_precision.TestRealDataSensitivity.test_minute_start_reproduces_audit_baseline) ... ok
+test_observation_and_scored_denominators (tests.p2.test_time_precision.TestRealDataSensitivity.test_observation_and_scored_denominators) ... ok
+test_real_label_free_invariance (tests.p2.test_time_precision.TestRealDataSensitivity.test_real_label_free_invariance) ... ok
+test_sensitivity_shifts_flows_and_counts_consistent (tests.p2.test_time_precision.TestRealDataSensitivity.test_sensitivity_shifts_flows_and_counts_consistent) ... ok
+test_deterministic_sensitivity (tests.p2.test_time_precision.TestSensitivitySynthetic.test_deterministic_sensitivity) ... ok
+test_label_free_invariance (tests.p2.test_time_precision.TestSensitivitySynthetic.test_label_free_invariance) ... ok
+test_minute_start_is_earliest_and_end_never_earlier (tests.p2.test_time_precision.TestSensitivitySynthetic.test_minute_start_is_earliest_and_end_never_earlier) ... ok
+test_offsets_shift_some_flows_and_counts_consistent (tests.p2.test_time_precision.TestSensitivitySynthetic.test_offsets_shift_some_flows_and_counts_consistent) ... ok
+test_v1_1134_checksums_intact (tests.p2.test_time_precision_v2.TestV1Preserved.test_v1_1134_checksums_intact) ... ok
+test_v1_code_config_tests_unchanged (tests.p2.test_time_precision_v2.TestV1Preserved.test_v1_code_config_tests_unchanged) ... ok
+test_availability_counts_unchanged_vs_v1 (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_availability_counts_unchanged_vs_v1) ... ok
+test_host_service_refit_reported_and_changed (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_host_service_refit_reported_and_changed) ... ok
+test_status_and_frozen_hashes (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_status_and_frozen_hashes) ... ok
+test_target_artifacts_and_checksums (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_target_artifacts_and_checksums) ... ok
+test_temporal_flow_history_equal_to_v1 (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_temporal_flow_history_equal_to_v1) ... ok
+test_v2_missing_flows_resolved_and_supervision_aligned (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_v2_missing_flows_resolved_and_supervision_aligned) ... ok
+test_v2_sample_counts_match_v1_and_expected (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_v2_sample_counts_match_v1_and_expected) ... ok
+test_v2_target_window_coverage_expected (tests.p2.test_time_precision_v2.TestV2CanonicalOutputs.test_v2_target_window_coverage_expected) ... ok
+test_compare_fit_arrays_equal_and_diff (tests.p2.test_time_precision_v2.TestV2CoverageHelpers.test_compare_fit_arrays_equal_and_diff) ... ok
+test_compare_payloads_identical_and_changed (tests.p2.test_time_precision_v2.TestV2CoverageHelpers.test_compare_payloads_identical_and_changed) ... ok
+test_counts_by_split_and_gzip (tests.p2.test_time_precision_v2.TestV2CoverageHelpers.test_counts_by_split_and_gzip) ... ok
+test_coverage_summary_resolves_v1_gap (tests.p2.test_time_precision_v2.TestV2CoverageHelpers.test_coverage_summary_resolves_v1_gap) ... ok
+test_supervision_diff_extraction (tests.p2.test_time_precision_v2.TestV2CoverageHelpers.test_supervision_diff_extraction) ... ok
+test_expected_target_windows_and_missing_flows_preregistered (tests.p2.test_time_precision_v2.TestV2ProtocolConfig.test_expected_target_windows_and_missing_flows_preregistered) ... ok
+test_tampered_preregistration_rejected (tests.p2.test_time_precision_v2.TestV2ProtocolConfig.test_tampered_preregistration_rejected) ... ok
+test_v1_preserved_by_protocol (tests.p2.test_time_precision_v2.TestV2ProtocolConfig.test_v1_preserved_by_protocol) ... ok
+test_v2_offsets_same_as_v1 (tests.p2.test_time_precision_v2.TestV2ProtocolConfig.test_v2_offsets_same_as_v1) ... ok
+
+----------------------------------------------------------------------
+Ran 71 tests in 89.641s
+
+OK
+
+[exit code: 0]

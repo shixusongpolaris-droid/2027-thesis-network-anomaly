@@ -1,0 +1,56 @@
+{
+  "schema": "p1_4_event_truth_manifest_v1",
+  "created_at": "2026-12-30T07:18:33+08:00",
+  "source_reference": "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv",
+  "reference_sha256": "d0fad6e10bd4e4aac1d55b98c930b3129029db7d019e5b94ca0b105deeecd7c9",
+  "event_truth_csv_sha256": "f5bc6196ffb41e1488dd597ea45934ccdc4c06b76ff6194d59962a7b53bd8459",
+  "matching_rules_sha256": "d11a3e65adab196c829642c8f737298ed047b0aacba30d610b5cbc7a5cf02ec9",
+  "timezone": "Asia/Shanghai local naive timestamps as stored in CSV",
+  "merge_rule": "Labeled minutes are sorted; consecutive minutes (difference exactly 1 minute) with the same y merge into one event. A different class or a gap of >=1 unlabelled minute starts a new event. Adjacent different-class minutes remain separate events. No grace-based merging.",
+  "grace_seconds": 0,
+  "events": [
+    {
+      "event_id": "EVT01_scan_20261228T153300",
+      "event_index": 1,
+      "class_id": 1,
+      "class_name": "Scan",
+      "start": "2026-12-28T15:33:00",
+      "end": "2026-12-28T15:34:00",
+      "duration_s": 60,
+      "n_reference_flows": 1024,
+      "labeled_minutes": [
+        "2026-12-28T15:33:00"
+      ],
+      "first_reference_flow_ts": "2026-12-28T15:33:02"
+    },
+    {
+      "event_id": "EVT02_brute_20261228T153400",
+      "event_index": 2,
+      "class_id": 3,
+      "class_name": "BruteForce",
+      "start": "2026-12-28T15:34:00",
+      "end": "2026-12-28T15:35:00",
+      "duration_s": 60,
+      "n_reference_flows": 17,
+      "labeled_minutes": [
+        "2026-12-28T15:34:00"
+      ],
+      "first_reference_flow_ts": "2026-12-28T15:34:02"
+    },
+    {
+      "event_id": "EVT03_dos_20261228T153500",
+      "event_index": 3,
+      "class_id": 2,
+      "class_name": "DoS/DDoS",
+      "start": "2026-12-28T15:35:00",
+      "end": "2026-12-28T15:36:00",
+      "duration_s": 60,
+      "n_reference_flows": 2999,
+      "labeled_minutes": [
+        "2026-12-28T15:35:00"
+      ],
+      "first_reference_flow_ts": "2026-12-28T15:35:02"
+    }
+  ],
+  "capture_mapping": "eval_vm_short_windows.capture(): ref=attack predictions; events=floor(timestamp,1min); labels=ref.groupby(events).y; involved source/victim flows mapped by flow timestamp minute, others Normal; d.y = map(labels.first()).where(involved,0)"
+}

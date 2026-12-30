@@ -1,0 +1,103 @@
+# P2 预注册协议（首轮 M0–M2 + G0–G2 架构接口）
+# 在 M3/M4 候选训练与 M5 独立终评之前冻结；任何后续调整须在看候选成绩前写入本文件并记录原因。
+version: p2-protocol-v2
+created_at: "2026-12-30T09:50:00+08:00"
+revised_at: "2026-12-30T09:56:00+08:00"
+revision_reason: "重读 09:52 更新的 187 行 P2 指南；第 6 节首轮指令新增 G0/G1/G2 模型代码、配置和小图单测，G3 仅按互补性证据启用，G4 在正式实验保留结构对照。"
+status: first_round_M0_M2_G0_G2
+scope: "时序异构 GAT 重建与独立泛化验证；首轮完成 M0/M1/M2，并交付 G0/G1/G2 架构接口、配置与小图测试；M3/M4/M5/M6 待后续授权"
+frozen_previous:
+  p0_baseline_manifest: results/activity_clock/baseline_sha256.json
+  p0_baseline_manifest_sha256: "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e"
+  p1_delivery: docs/104-P1实施与验收记录.md
+  p1_independent_audit: docs/105-P1交付独立复核与短期收尾.md
+  p1_fixes: docs/106-P1短期修复与隔离回归验收.md
+  p1_next_plan: docs/107-下一阶段上线验收与论文收尾方案.md
+  p1_model_level: docs/107A-异构图模型水平与成果对照.md
+  p2_work_order: docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md
+  p2_work_order_version: "2026-12-30T09:52:00+08:00 (187 lines)"
+  p2_work_order_sha256: "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9"
+long_run_archive:
+  run_id: p1_v2_20m8h_20261230_0936
+  stopped_at: "2026-12-30T09:47:58+08:00"
+  stop_reason: "user requested stop of shared 8h run; stopped before 20m block completed"
+  status: stopped_early_not_evaluable
+short_test:
+  run_id: p1_v2_20m_20261230_0950
+  block_start_iso: "2026-12-30T09:50:00+08:00"
+  block_seconds: 1200
+  expected_windows: {15: 80, 60: 20}
+  status: running_at_protocol_write
+  rule: "Primary 20m block is pre-recorded at 09:50:00; do not choose a different block after seeing results; report page receipt missingness separately."
+architecture_first_round:
+  deliverable_status: in_progress
+  required: [G0, G1a, G1, G2a, G2b]
+  meaning: "第 6/7 节首轮要求交付 G0、G1、G2 的模型代码、配置和小图测试；G1a/G2a/G2b 是 §7.2 定义的投影对照与方向参数共享/独立变体。"
+  deferred:
+    G3: "仅在开发集显示流路径与图路径存在互补错误时比较拼接与门控；首轮不启用。"
+    G4: "正式实验保留关系均值聚合/注意力、度数保持重连对照；首轮不执行完整训练比较。"
+  interface:
+    factory: "build_model(config, metadata)"
+    forward: "forward(x_dict, edge_index_dict) -> [N,C] raw logits; debug mode also returns branch tensors"
+    edges: "int64 [2,E]; verify reverse edges and never double-add; build host edges by source/destination role from original endpoints"
+    micro_graph: "3 flows A->B, B->A, A->A; first two same service, third another; expect 3 flows/2 hosts/2 services; G0 forward host edges 6/service edges 3, reverse symmetric; G2 forward source/dest/service each 3, reverse equal; A->A keeps both roles"
+  pre_registered_tolerances:
+    g0_vs_old: {dtype: float32, atol: 1.0e-6, rtol: 1.0e-5, report: [max_abs_error, class_flips]}
+    node_permutation_and_batch_split: {dtype: float32, atol: 1.0e-5, rtol: 1.0e-5, note: "仅在运行前预登记；若因 GAT 实现数值路径需调整，须先记录再比较。"}
+  training_not_run: "首轮不训练完整模型；M3 冻结训练配方后再做 M4 正式比较。训练沿用 Adam lr=0.005, wd=1e-4, 最多 61 轮, 早停耐心 6（仅记录，不执行）。"
+data_sources:
+  public_cicids2017:
+    clean_dir: datasets/CICIDS2017_clean
+    raw_dir: datasets/raw/CICIDS2017
+    frozen_activity_split: results/activity_clock/activity/split_manifest.csv
+    expected_windows: {train: 135, val: 43, test: 106}
+    expected_test_flows: 280401
+    existing_normal_only_windows: 1934
+    independent_final_eval: missing
+  vm_four_class:
+    lab_dir: datasets/experiments/vm_lab
+    short_window_cache_15s: datasets/experiments/vm_lab/short_window_v1
+    existing_splits: "victim4-6 train / victim7 val / victim8 test (docs/89)"
+    independent_final_eval: "requires audit; victim8 repeatedly observed"
+split_and_grouping_policy:
+  - "Group keys must be stable original record/session/capture-batch IDs or explicit event IDs."
+  - "Shared raw observations (same pcap/minute/endpoint window, replay copies, 15/30/60s derivatives) cannot cross train/val/test."
+  - "Freeze group/split tables before any model training; output intersection assertions and violation lists."
+  - "Do not delete benign duplicate flows without evidence; report sensitivity analysis."
+  - "Time holdout must isolate cross-boundary flows and overlapping history; warmup source must be stated."
+  - "Host holdout must state whether only target hosts or all endpoints are held out."
+  - "Random flow splits are diagnostic only, never primary evidence."
+  - "Label changes must not change graph/features or history reset; label-free online history is M2 requirement."
+evaluation:
+  primary_metric: "fixed-label-set flow-level Macro-F1"
+  secondary: ["accuracy", "per-class precision/recall/F1", "confusion matrix", "worst-seed Macro-F1", "std", "class-missing counts", "support"]
+  group_equal: "report event/activity/group-equal metrics alongside flow-level; do not substitute"
+  missing_class: "NA; never replace missing recall with 0 or 1 for selection"
+  per_seed: "Report each seed, mean, sample std, worst seed; keep all seeds including failures."
+  binary: "report separately; never merge with multiclass accuracy"
+  separate_streams: "public five-class, VM four-class, online event detection are separate tables; never aggregate accuracy across them"
+seeds:
+  screening: [42, 2027, 3407]
+  extension_if_selected: [7, 17, 73, 101, 509, 1021, 4099]
+  all_ten: [42, 2027, 3407, 7, 17, 73, 101, 509, 1021, 4099]
+  rule: "All candidates share split, seed list, preprocessing; record tuning count and max training budget."
+selection:
+  rule: "Validation only. Require DoS/DDoS and BruteForce not both/individually zero recall and mean recall of both no lower than new-protocol original GAT; among eligible rank by mean Macro-F1, tie-break better worst seed, then lower inference cost."
+  zero_recall_guard: "explicitly report very low nonzero recall; no usability promise before independent business recall floor"
+  independent_test: "Freeze candidate, new-protocol original GAT, strongest graph-free model, thresholds, checkpoints, prediction aggregation and primary comparison before opening sealed eval."
+  resampling: "Upstream plan: paired resampling at same independent batch/activity, 2000 iterations, shared groups across models, Macro-F1 differences per seed; if too few independent groups report per-group differences only, not inference."
+  final_eval_once: true
+  claim_rule: "Only if primary difference 95% CI lower bound >0 and key classes meet prespecified condition may stable advantage be claimed; otherwise state advantage undetermined; do not claim cross-service success from activity holdout."
+constraints:
+  - "Do not modify P0/P1 files, results, weights, frozen splits, or live services."
+  - "No Git commit/push."
+  - "All outputs under results/p2/<run_id>/; refuse overwrite; write protocol before work and manifest at end."
+  - "Raw flows and sensitive identifiers stay local; public reports use roles/anonymized keys."
+  - "No test-set parameter selection; keep failed seeds and failed runs."
+artifacts:
+  p2_scripts: scripts/p2/
+  p2_configs: configs/p2/
+  p2_tests: tests/p2/
+  p2_results: results/p2/
+  first_round_milestones: [M0, M1, M2, G0, G1, G2]
+  later_milestones: [M3, M4, M5, M6]

@@ -1,0 +1,22 @@
+{
+  "protocol_id": "p1_1_continuous_p1_1_continuous_20261230_0719",
+  "created_at": "2026-12-30T07:18:21.946+08:00",
+  "source_live_run": "results/p1/live15_30m_20261230_0647",
+  "source_live_protocol_sha256": "a2e9fa8a15f871e9c429eb1492c4f47b8b42cc38ad4dc76df5e8a05497089bba",
+  "block_seconds": 1800,
+  "oversized_threshold_flows": 15000,
+  "denominator_rules": {
+    "normal": "observed, status=ok, flow_count>0, not oversized, truth normal",
+    "wallclock_with_empty": "normal + confirmed_empty; faults/unknown/oversized excluded",
+    "zero_denominator": "NA"
+  },
+  "false_alarm_rule": "normal-truth window with predicted attack class or alert; per-class dedup gap <= one window",
+  "public_five_class": "blocked; see public_five_class/blocked.json; existing 284 mixed/1934 pure normal minutes not eligible as independent",
+  "baseline_integrity": {
+    "manifest": "results/activity_clock/baseline_sha256.json",
+    "manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "files": 53,
+    "bad": [],
+    "ok": true
+  }
+}

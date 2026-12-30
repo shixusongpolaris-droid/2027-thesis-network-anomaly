@@ -1,0 +1,66 @@
+{
+  "commands": [
+    {
+      "step": "main",
+      "command": ".venv/bin/python -B scripts/p2/time_precision_v2.py --run-id 20261230_1308 --config configs/p2/time_precision_v2.yaml",
+      "argv": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "scripts/p2/time_precision_v2.py",
+        "--run-id",
+        "20261230_1308",
+        "--config",
+        "configs/p2/time_precision_v2.yaml"
+      ],
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+      "started_at": "2026-12-30T13:07:52+08:00",
+      "exit_code": 0,
+      "ended_at": "2026-12-30T13:12:57+08:00"
+    },
+    {
+      "step": "strict_v2_minute_start",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_start --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_start --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.5
+    },
+    {
+      "step": "strict_v2_minute_mid",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_mid --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_mid --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.7
+    },
+    {
+      "step": "strict_v2_minute_end",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_end --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_end --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.7
+    },
+    {
+      "step": "tests",
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_time_precision tests.p2.test_time_precision_v2 -v",
+      "started_at": "2026-12-30T13:12:57+08:00",
+      "exit_code": 0
+    }
+  ],
+  "tests_exit_code": 0,
+  "strict_engine": "p2-strict v2 scripts/p2/strict_v2.py CLI (analyze_strict_v2, --write-features); configs/p2/features_strict_v2.yaml",
+  "v1_preserved": {
+    "at_start": {
+      "ok": true,
+      "n_ok": 24,
+      "n_fail": 0,
+      "failed": []
+    },
+    "at_end": {
+      "ok": true,
+      "n_ok": 24,
+      "n_fail": 0,
+      "failed": []
+    }
+  }
+}

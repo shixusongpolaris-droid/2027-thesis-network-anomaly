@@ -1,0 +1,169 @@
+{
+  "protocol_id": "activity_repair_20261229_2325",
+  "created_at": "2026-12-29T23:24:01+08:00",
+  "scope": "CICIDS2017 five-class activity-holdout only; no VM/online/web changes",
+  "baseline_manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+  "data": {
+    "graphs": "results/activity_clock/activity/graphs.pt",
+    "graphs_sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "split_manifest": "results/activity_clock/activity/split_manifest.csv",
+    "split_sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "fit_scope": "results/activity_clock/activity/fit_scope.json",
+    "fit_scope_sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "classes": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce",
+      "WebAttack"
+    ],
+    "history": "frozen baseline 76 flow + 23 temporal = 99 dims; no preprocessing change",
+    "test_status": "test set was already observed in docs/97; all test evaluations here are regression/exploratory, not independent validation"
+  },
+  "model": {
+    "architecture": "HeteroGAT (2-layer HeteroConv/GATConv, hidden=32, heads=4, dropout=0.3)",
+    "optimizer": "Adam(lr=0.005, weight_decay=0.0001)",
+    "loss": "CrossEntropyLoss (unweighted)",
+    "epochs": 61,
+    "early_stopping_patience": 6,
+    "schedule": "one window graph per optimizer step",
+    "early_stopping_metric": "val macro_f1_fixed5",
+    "best_state": "max val macro_f1_fixed5"
+  },
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "metrics": {
+    "canonical": [
+      "accuracy",
+      "macro_f1_fixed5",
+      "macro_f1_present",
+      "macro_present_classes",
+      "missing_true_classes",
+      "macro_recall_present",
+      "worst_class_recall",
+      "per_class precision/recall/f1/support",
+      "confusion 5x5",
+      "support",
+      "pred_counts"
+    ],
+    "missing_true_class_recall": "NA (per_class[*].recall=null)",
+    "legacy": "legacy_macro_union kept for compatibility only (f1_score labels=None); not used for selection",
+    "selection": "validation only; test reported once after checkpoint fixed"
+  },
+  "experiments": [
+    {
+      "id": "A0",
+      "name": "baseline_integrity",
+      "kind": "read_only",
+      "description": "verify baseline SHA and replay existing weights; canonical metrics + window errors"
+    },
+    {
+      "id": "A1",
+      "name": "data_and_input_audit",
+      "kind": "read_only",
+      "description": "row/label/topology/feature audits; no model change"
+    },
+    {
+      "id": "E2-baseline",
+      "name": "temporal_baseline_reproduction",
+      "kind": "train",
+      "variant": "temporal",
+      "training_order": "fixed",
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "selection": "evaluate val only for checkpoint; test once after best state fixed; compare to existing baseline metrics"
+    },
+    {
+      "id": "E2-shuffle",
+      "name": "temporal_epoch_order_shuffle",
+      "kind": "train",
+      "variant": "temporal",
+      "training_order": "shuffle",
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "description": "single factor: shuffle training graph order per epoch with deterministic seed+epoch RNG; graphs, initialization, optimizer, early stopping unchanged",
+      "selection": "compare val macro_f1_fixed5 mean/worst and class recalls; test once after checkpoint fixed; do not select per test"
+    },
+    {
+      "id": "E3-service-zero",
+      "name": "temporal_service_features_zero",
+      "kind": "train",
+      "variant": "temporal",
+      "service_mode": "service_zero",
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "description": "zero service node features; keep flow/host/service edges; no port as label"
+    },
+    {
+      "id": "E3-no-service-edge",
+      "name": "temporal_no_service_edges",
+      "kind": "train",
+      "variant": "temporal",
+      "service_mode": "no_service_edge",
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "description": "remove flow-service edges from model input; host/flow structure retained"
+    },
+    {
+      "id": "E3-flow-mlp",
+      "name": "flow_only_MLP_99",
+      "kind": "train",
+      "variant": "temporal",
+      "flow_mlp": true,
+      "mlp_in_dim": 99,
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "description": "MLP on 99 flow+temporal features, no graph/service"
+    }
+  ],
+  "bruteforce_diagnosis": {
+    "train_protocol": "FTP (Tuesday morning), 52 train + 10 val windows; all BF flows service 21|6",
+    "test_protocol": "SSH (Tuesday afternoon), 63 test windows; all BF flows service 22|6",
+    "independent_ssh_validation": false,
+    "rule": "No SSH test flows moved to training; no port used as label; test results of E3 candidates are cross-protocol exploratory/regression only, not model selection or independent generalization evidence."
+  },
+  "seed_stability_rule": {
+    "targets": [
+      "three seeds 42/2027/3407 retained",
+      "report per-seed and mean/sample-std/worst-seed metrics",
+      "check validation DoS/DDoS recall vs test DDoS; no seed deletion"
+    ],
+    "candidate_adoption": "Only if validation evidence (not test) supports improvement in stability/worst-seed or DoS recall; otherwise keep baseline and record negative result."
+  },
+  "not_run_tonight": [
+    "class-balanced loss",
+    "focal loss",
+    "other model architectures",
+    "global/cross-day protocol retraining",
+    "XGBoost retraining"
+  ],
+  "output_policy": "Write only under this run directory; refuse to overwrite; no writes to results/activity_clock/activity or old metrics/weights"
+}

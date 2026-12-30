@@ -1,0 +1,92 @@
+{
+  "protocol_id": "p0_3_history_align_history",
+  "created_at": "2026-12-30T06:35:12+08:00",
+  "purpose": "P0-3: unify offline replay/training and online inference history feature computation",
+  "history_protocol": "causal_history_steps60_v2",
+  "history_steps": 60,
+  "definition": {
+    "rule": "keep previous windows with current-60min <= window_1min < current",
+    "15s_mode": "window_1min is one synthetic minute per 15s slot; 60 steps = 900s",
+    "60s_mode": "window_1min is a real minute; 60 steps = 3600s",
+    "history_state": "online services retain previous rows (bounded per call); offline sequential_temporal_features processes windows in order with the same bound",
+    "current_window": "never part of history"
+  },
+  "code_files": {
+    "lab/live_monitor_multiclass.py": "5459bc81c15f046fef340b057d0645ce07e0faeabee7394895f2f175e016cb36",
+    "lab/live15_service.py": "f6967d8320e90544161e81e77c60a9788611dee4d44572ac4d33846b41f6ac34",
+    "lab/shadow15.py": "735ff0a4a00fdd9743cd9168fcee8203422782dc4754ce0e6d98fcefe3da67ed",
+    "lab/victim8_realtime_service.py": "6334ed37ca20f827ec3246a13a5234664d10148ede94f385b74f4a6a34a71b01",
+    "lab/eval_vm_short_windows.py": "2c3859c8ba852d43462519d4a821a27abd756d1bcd4efe168aa220d766ae50ec",
+    "scripts/_p0_3_history_align.py": "f01d22cd5cee6bc782fcec64c21c68c827ac14b127dc314baa125862f4c4da56"
+  },
+  "frozen_artifacts": {
+    "shadow15_v1.pt": {
+      "path": "datasets/experiments/vm_lab/shadow15_v1.pt",
+      "sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+      "bytes": 1807363
+    },
+    "live_multiclass_state.pt": {
+      "path": "lab/live_multiclass_state.pt",
+      "sha256": "b432ade48d2ac79fee52235a5cf7f6c7b6b73b9ea549de8a486b2e4c849c2952",
+      "bytes": 1815117
+    },
+    "activity_graphs.pt": {
+      "path": "results/activity_clock/activity/graphs.pt",
+      "sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+      "bytes": 357561819
+    }
+  },
+  "training_caches_15s": {
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_attack_15.csv": "61c7bc38a28080ee96d6d9036c8359f61709eff0737abaf24b3b2db9eb7a280c",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_normal_15.csv": "afeb65ccc16d90bad20ad816bc9cf3696859308779fd22d60a9f2833bf35ef62",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_attack_15.csv": "d185a290d60a25f2f328efc575a291af8d5f78955f961bc399d80c3e50e39c14",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_normal_15.csv": "e5c395b3568926d07a63d992f9d4fdf0bf8735662a3989fc4a637bd649d46f26",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_attack_15.csv": "5bc17c6c5244e33122df74d5427638b075c987e7971525a55e5af6e763d2dc1a",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_normal_15.csv": "166e10b30373a9a4a4c992d83136321d19323775604c756e2e401554902f24ff",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_attack_15.csv": "6da2648235f5d090b94d46d17b69e32c9506445ab0ed9860096097825bf83a58",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_normal_15.csv": "e18db033d0e822fdee7ccc03cc7d4ae110de01cf5529d357689321977904a68d",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15.csv": "37193259b5ed9334e21e2472461837ecd529c16e7ce381df71ffaa0f6bbbcf4d",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15_phase7.csv": "e8eb4d41cab0e08ef70ad19020793eadd517ce8754857987866951f4591715ed",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15.csv": "6463241c2e381c3692ce327631ab3f4ce64d6dab9991935a963fe3d8b46977f6",
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15_phase7.csv": "ac7ed7e9de9d492e5eee6c08abb8b43577a7c8873eef3c46791243464dcd73e0"
+  },
+  "training_captures_60s": {
+    "lab_campaign6_predictions.csv": "4202b89717358e6a946fc266339dcc2687c4c4839bc2b0594685af9ce1d03409",
+    "lab_campaign7_predictions.csv": "f6c2c2db49ecddc2c68a0d539669b3a4cce4c0c1a78ed5ea8665f99c19015246",
+    "lab_campaign8_predictions.csv": "1c83fb8ccd7d5821902ce5623ab544014da43a43210be745a7423d2f9a123023",
+    "new_machine_normal_predictions.csv": "d0ff5a02d43cb9dc4bbb59d4f6034430032ef0d16496314f7c6f6b299990abf2",
+    "new_machine_attack_predictions.csv": "117339408b24c3cb11fd12389e0e5ac530a36c1d544ac46566a4f463751f0f8f",
+    "new_machine3_normal_predictions.csv": "ca1863f034267619e6e0530b46d5d7c95b273efa2c0455eadab00274ba0fe4cf",
+    "new_machine3_attack_predictions.csv": "a154919b177fba735b3c0ecc0c5819f683c91c1ddbf369332ef1dc67c06c8039",
+    "new_machine4_normal_predictions.csv": "406baa5f26bbbebc70ff407f88546fb6c70e622dc370708541d63a21d9543be2",
+    "new_machine4_normal_ext_predictions.csv": "c261b82e916da34ea908dad72a0c6bbac56886dd95621850357a3bff0be34510",
+    "new_machine4_attack_predictions.csv": "ed8f54efc0c72f293ce06a011e042b0819e11b88bfd9ed6296d85f50306b471a",
+    "new_machine4_attack_ab_predictions.csv": "40e0b01b811b23a7c2865fde4dba49be894c627d12b75b29bb1daa2c747b221e",
+    "new_machine5_normal_predictions.csv": "f74efbb53ed782c38e2ce85708485c6924447fd7e2a871227ad4d5789f3fd2af",
+    "new_machine5_attack_predictions.csv": "a5fdc1c32fe4e35a8b5063bace11f235feb0aba217bc0bb2801472a61790d161",
+    "new_machine6_normal_predictions.csv": "947471c454d5128dc69aa216e4a9bd57f98f60c50b55dd9731ce84b993c04493",
+    "new_machine6_attack_predictions.csv": "3dd17b60aaeaac68d8242e6b8615a66302e295d7cf26b10dadf1fa09248ea144",
+    "new_machine6_attack_ext_predictions.csv": "363d2fb5503d5ed68cc64a6d2110d968b17c1e0e60e8a9a1094bf1ff7a3d103c",
+    "new_machine7_normal_predictions.csv": "1406fa5abde70e8242248e8457de9e1d4e95f037cc4e8bd4188a5090ab496940",
+    "new_machine7_normal_ext_predictions.csv": "f095b507dc675a9ee44da200b068067599bb72c10d889b896061c13d13e76246",
+    "new_machine7_attack_predictions.csv": "bab851d7adc83e6320758009e2843f17757afb7cfdde15ebdadfcd59bdb1c07b",
+    "new_machine7_attack_ab_predictions.csv": "643beff11f65b0e66362971c716705bca94207559ea0063c1c2ca057be458968"
+  },
+  "test_captures_60s": {
+    "new_machine8_normal_ext_predictions.csv": "a643379b36df005b78dbdb9c129efcd996f564aca54693db6c0b57abdd4af757",
+    "new_machine8_attack_predictions.csv": "d0fad6e10bd4e4aac1d55b98c930b3129029db7d019e5b94ca0b105deeecd7c9"
+  },
+  "baseline_manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+  "pre_registered_thresholds": {
+    "training_invariance_max_abs_feature_diff": 0.0,
+    "offline_online_feature_max_abs_diff": 1e-06,
+    "offline_online_prob_max_abs_diff": 1e-06,
+    "offline_online_flow_class_flips": 0
+  },
+  "not_in_scope": [
+    "VM/guest changes; 60s always-on service restart (not running); web UI",
+    "retraining weights (training/validation captures are <=41 15s steps and <=31 60s steps, so bounded history is identical)",
+    "CICIDS eval_cicids_restart.py (historical offline cold-start experiment, no deployed online counterpart)",
+    "packet-level re-extraction (validation replays cached flow tables through the real evaluate path)"
+  ]
+}

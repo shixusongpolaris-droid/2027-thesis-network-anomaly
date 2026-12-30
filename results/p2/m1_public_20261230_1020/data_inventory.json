@@ -1,0 +1,3521 @@
+{
+  "source": {
+    "dataset": "CICIDS2017 TrafficLabelling (GeneratedLabelledFlows), 8 raw CSVs, 2017-07-03..2017-07-07",
+    "clean_dir": "datasets/CICIDS2017_clean",
+    "raw_dir": "datasets/raw/CICIDS2017/extracted/TrafficLabelling",
+    "frozen_split": "results/activity_clock/activity/split_manifest.csv",
+    "feature_count": 76,
+    "feature_names": [
+      "Flow Duration",
+      "Total Fwd Packets",
+      "Total Backward Packets",
+      "Total Length of Fwd Packets",
+      "Total Length of Bwd Packets",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Mean",
+      "Fwd Packet Length Std",
+      "Bwd Packet Length Max",
+      "Bwd Packet Length Min",
+      "Bwd Packet Length Mean",
+      "Bwd Packet Length Std",
+      "Flow Bytes/s",
+      "Flow Packets/s",
+      "Flow IAT Mean",
+      "Flow IAT Std",
+      "Flow IAT Max",
+      "Flow IAT Min",
+      "Fwd IAT Total",
+      "Fwd IAT Mean",
+      "Fwd IAT Std",
+      "Fwd IAT Max",
+      "Fwd IAT Min",
+      "Bwd IAT Total",
+      "Bwd IAT Mean",
+      "Bwd IAT Std",
+      "Bwd IAT Max",
+      "Bwd IAT Min",
+      "Fwd PSH Flags",
+      "Bwd PSH Flags",
+      "Fwd URG Flags",
+      "Bwd URG Flags",
+      "Fwd Header Length",
+      "Bwd Header Length",
+      "Fwd Packets/s",
+      "Bwd Packets/s",
+      "Min Packet Length",
+      "Max Packet Length",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance",
+      "FIN Flag Count",
+      "SYN Flag Count",
+      "RST Flag Count",
+      "PSH Flag Count",
+      "ACK Flag Count",
+      "URG Flag Count",
+      "CWE Flag Count",
+      "ECE Flag Count",
+      "Down/Up Ratio",
+      "Average Packet Size",
+      "Avg Fwd Segment Size",
+      "Avg Bwd Segment Size",
+      "Fwd Avg Bytes/Bulk",
+      "Fwd Avg Packets/Bulk",
+      "Fwd Avg Bulk Rate",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate",
+      "Subflow Fwd Packets",
+      "Subflow Fwd Bytes",
+      "Subflow Bwd Packets",
+      "Subflow Bwd Bytes",
+      "Init_Win_bytes_forward",
+      "Init_Win_bytes_backward",
+      "act_data_pkt_fwd",
+      "min_seg_size_forward",
+      "Active Mean",
+      "Active Std",
+      "Active Max",
+      "Active Min",
+      "Idle Mean",
+      "Idle Std",
+      "Idle Max",
+      "Idle Min"
+    ],
+    "label_source": "TrafficLabelling flow-level Label column, mapped via datasets/CICIDS2017_clean/label_mapping.csv; no packet-level label verification; timestamps schedule-supported not packet-verified"
+  },
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187,
+    "mtime": "2026-12-30T09:52:58+08:00"
+  },
+  "cleaning": {
+    "total_raw_rows": 3119345,
+    "valid_rows": 2830743,
+    "exact_duplicate_rows_removed_by_clean": 203,
+    "clean_rows": 2830540,
+    "empty_label_or_flowid_rows": 288602,
+    "label_normalization": "\\x96 / en-dash normalized to '-' ; mapping via label_mapping.csv; DoS and DDoS merged into DoS/DDoS; 7-class clean labels otherwise",
+    "clean_files": [
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "Monday-WorkingHours.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "Wednesday-workingHours.pcap_ISCX.csv"
+    ],
+    "clean_per_file": {
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+        "raw_rows": 225745,
+        "valid_rows": 225745,
+        "dropped_dup": 2,
+        "clean_rows": 225743,
+        "labels": {
+          "DDoS": 128027,
+          "Normal": 97716
+        },
+        "start": "2017-07-07 03:30:00",
+        "end": "2017-07-07 05:02:00"
+      },
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": {
+        "raw_rows": 286467,
+        "valid_rows": 286467,
+        "dropped_dup": 1,
+        "clean_rows": 286466,
+        "labels": {
+          "Scan": 158930,
+          "Normal": 127536
+        },
+        "start": "2017-07-07 01:00:00",
+        "end": "2017-07-07 03:29:00"
+      },
+      "Friday-WorkingHours-Morning.pcap_ISCX.csv": {
+        "raw_rows": 191033,
+        "valid_rows": 191033,
+        "dropped_dup": 2,
+        "clean_rows": 191031,
+        "labels": {
+          "Normal": 189065,
+          "Botnet": 1966
+        },
+        "start": "2017-07-07 08:59:00",
+        "end": "2017-07-07 12:59:00"
+      },
+      "Monday-WorkingHours.pcap_ISCX.csv": {
+        "raw_rows": 529918,
+        "valid_rows": 529918,
+        "dropped_dup": 34,
+        "clean_rows": 529884,
+        "labels": {
+          "Normal": 529884
+        },
+        "start": "2017-07-03 01:00:01",
+        "end": "2017-07-03 12:59:58"
+      },
+      "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv": {
+        "raw_rows": 288602,
+        "valid_rows": 288602,
+        "dropped_dup": 142,
+        "clean_rows": 288460,
+        "labels": {
+          "Normal": 288424,
+          "Other": 36
+        },
+        "start": "2017-07-06 01:00:00",
+        "end": "2017-07-06 05:04:00"
+      },
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": {
+        "raw_rows": 458968,
+        "valid_rows": 170366,
+        "dropped_dup": 1,
+        "clean_rows": 170365,
+        "labels": {
+          "Normal": 168185,
+          "WebAttack": 2180
+        },
+        "start": "2017-07-06 08:59:00",
+        "end": "2017-07-06 12:59:00"
+      },
+      "Tuesday-WorkingHours.pcap_ISCX.csv": {
+        "raw_rows": 445909,
+        "valid_rows": 445909,
+        "dropped_dup": 4,
+        "clean_rows": 445905,
+        "labels": {
+          "Normal": 432070,
+          "BruteForce": 13835
+        },
+        "start": "2017-07-04 01:00:00",
+        "end": "2017-07-04 12:59:00"
+      },
+      "Wednesday-workingHours.pcap_ISCX.csv": {
+        "raw_rows": 692703,
+        "valid_rows": 692703,
+        "dropped_dup": 17,
+        "clean_rows": 692686,
+        "labels": {
+          "Normal": 440015,
+          "DoS": 252660,
+          "Other": 11
+        },
+        "start": "2017-07-05 01:00:00",
+        "end": "2017-07-05 12:59:00"
+      }
+    }
+  },
+  "window_selection": {
+    "selection_rule_from_prior_audit": "union over 7 attack classes: Normal>=20 & class>=20 & total flows<=15000; dominant = max attack class; chronological 70/15/15 per dominant class",
+    "all_recorded_minutes": 2454,
+    "all_recorded_flows": 2830540,
+    "pure_normal_minutes": 1934,
+    "pure_normal_flows": 1694593,
+    "attack_recorded_minutes": 520,
+    "attack_recorded_flows": 1135947,
+    "selected_7class_windows": 307,
+    "selected_7class_flows": 731174,
+    "selected_5class_windows": 284,
+    "selected_5class_flows": 704738,
+    "excluded_5class_windows": 2170,
+    "excluded_5class_flows": 2125802,
+    "coverage_flows_fraction": 0.24897652038127,
+    "coverage_minutes_fraction": 0.11572942135289324,
+    "botnet_dominant_windows_excluded_by_5class_mapping": 23,
+    "botnet_flows_excluded_by_5class_mapping": 26436,
+    "unselected_attack_recorded_minutes": 213,
+    "unselected_pure_normal_minutes": 1934,
+    "selected_min_normal_flows": 150,
+    "selected_min_attack_flows": 20,
+    "selected_max_flows": 14895,
+    "selected_min_flows": 234,
+    "selected_windows_with_attack": 284,
+    "selected_windows_pure_normal": 0,
+    "test_windows": 106,
+    "test_windows_with_attack": 106,
+    "test_windows_pure_normal": 0,
+    "test_windows_before_global_last_train_window": 83,
+    "test_windows_before_global_last_train_flows": 87966,
+    "global_last_train_window": "2017-07-07 14:56:00",
+    "global_last_train_window_end": "2017-07-07 14:57:00",
+    "note": "No pure-normal windows are selected; Normal flows only appear inside attack-containing mixed windows."
+  },
+  "split": {
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "test_flows": 280401,
+    "class_support": {
+      "train": {
+        "Normal": 166283,
+        "Scan": 16209,
+        "DoS/DDoS": 11286,
+        "BruteForce": 6703,
+        "WebAttack": 1239
+      },
+      "val": {
+        "Normal": 45151,
+        "Scan": 11036,
+        "DoS/DDoS": 164962,
+        "BruteForce": 1233,
+        "WebAttack": 235
+      },
+      "test": {
+        "Normal": 136810,
+        "Scan": 9024,
+        "DoS/DDoS": 128027,
+        "BruteForce": 5897,
+        "WebAttack": 643
+      }
+    },
+    "seeds": [
+      42,
+      2027,
+      3407
+    ],
+    "class_order": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce",
+      "WebAttack"
+    ],
+    "dominant_6_values": [
+      "BruteForce",
+      "DoS/DDoS",
+      "Scan",
+      "WebAttack"
+    ],
+    "note": "134/43/106 windows are grouped by attack-dominant label (dominant_6); Normal has no windows of its own and appears as background in selected mixed windows."
+  },
+  "per_class": {
+    "Normal": {
+      "train": {
+        "class": "Normal",
+        "split": "train",
+        "windows_dominant_class": 135,
+        "windows_containing_class": 135,
+        "flows_total_in_dominant_or_all_windows": 201720,
+        "class_flows": 166283,
+        "class_flows_in_dominant_windows": 166283,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 166283,
+        "attack_flows_in_dominant_windows": 35437,
+        "n_dates": 4,
+        "dates": [
+          "2017-07-04",
+          "2017-07-05",
+          "2017-07-06",
+          "2017-07-07"
+        ],
+        "n_files": 4,
+        "files": [
+          "Friday-Afternoon-PortScan",
+          "Thursday-Morning-WebAttacks",
+          "Tuesday",
+          "Wednesday"
+        ],
+        "n_scenario_batches": 6,
+        "scenario_batches": [
+          "cb01",
+          "cb03",
+          "cb05",
+          "cb07",
+          "cb08",
+          "cb09"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "BENIGN": 166283
+        },
+        "n_src_hosts": 4265,
+        "n_dst_hosts": 5367,
+        "n_hosts_all": 5480,
+        "n_services": 14637,
+        "top_services": {
+          "53|17": 76150,
+          "443|6": 33030,
+          "80|6": 22782,
+          "123|17": 2828,
+          "22|6": 516,
+          "137|17": 417,
+          "465|6": 264,
+          "21|6": 226,
+          "389|6": 212,
+          "3268|6": 147
+        },
+        "n_protocols": 3,
+        "protocols": {
+          "6": 86296,
+          "17": 79905,
+          "0": 82
+        },
+        "n_sessions": 101548,
+        "src_internal_share": 0.8534185695470974,
+        "dst_internal_share": 0.6252232639536213
+      },
+      "val": {
+        "class": "Normal",
+        "split": "val",
+        "windows_dominant_class": 43,
+        "windows_containing_class": 43,
+        "flows_total_in_dominant_or_all_windows": 222617,
+        "class_flows": 45151,
+        "class_flows_in_dominant_windows": 45151,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 45151,
+        "attack_flows_in_dominant_windows": 177466,
+        "n_dates": 4,
+        "dates": [
+          "2017-07-04",
+          "2017-07-05",
+          "2017-07-06",
+          "2017-07-07"
+        ],
+        "n_files": 4,
+        "files": [
+          "Friday-Afternoon-PortScan",
+          "Thursday-Morning-WebAttacks",
+          "Tuesday",
+          "Wednesday"
+        ],
+        "n_scenario_batches": 4,
+        "scenario_batches": [
+          "cb01",
+          "cb04",
+          "cb05",
+          "cb10"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "BENIGN": 45151
+        },
+        "n_src_hosts": 1881,
+        "n_dst_hosts": 2299,
+        "n_hosts_all": 2493,
+        "n_services": 8487,
+        "top_services": {
+          "53|17": 18090,
+          "443|6": 10053,
+          "80|6": 3876,
+          "123|17": 638,
+          "22|6": 193,
+          "137|17": 125,
+          "465|6": 67,
+          "389|6": 64,
+          "21|6": 54,
+          "139|6": 47
+        },
+        "n_protocols": 3,
+        "protocols": {
+          "6": 26152,
+          "17": 18974,
+          "0": 25
+        },
+        "n_sessions": 31941,
+        "src_internal_share": 0.8509889039002458,
+        "dst_internal_share": 0.5719696130761224
+      },
+      "test": {
+        "class": "Normal",
+        "split": "test",
+        "windows_dominant_class": 106,
+        "windows_containing_class": 106,
+        "flows_total_in_dominant_or_all_windows": 280401,
+        "class_flows": 136810,
+        "class_flows_in_dominant_windows": 136810,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 136810,
+        "attack_flows_in_dominant_windows": 143591,
+        "n_dates": 3,
+        "dates": [
+          "2017-07-04",
+          "2017-07-06",
+          "2017-07-07"
+        ],
+        "n_files": 4,
+        "files": [
+          "Friday-Afternoon-DDos",
+          "Friday-Afternoon-PortScan",
+          "Thursday-Morning-WebAttacks",
+          "Tuesday"
+        ],
+        "n_scenario_batches": 4,
+        "scenario_batches": [
+          "cb02",
+          "cb06",
+          "cb11",
+          "cb12"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "BENIGN": 136810
+        },
+        "n_src_hosts": 3050,
+        "n_dst_hosts": 3833,
+        "n_hosts_all": 3859,
+        "n_services": 26053,
+        "top_services": {
+          "53|17": 46682,
+          "443|6": 23164,
+          "80|6": 12105,
+          "123|17": 1156,
+          "22|6": 515,
+          "137|17": 489,
+          "21|6": 288,
+          "465|6": 220,
+          "389|6": 193,
+          "139|6": 124
+        },
+        "n_protocols": 3,
+        "protocols": {
+          "6": 88151,
+          "17": 48599,
+          "0": 60
+        },
+        "n_sessions": 84398,
+        "src_internal_share": 0.8690519698852424,
+        "dst_internal_share": 0.4951100065784665
+      }
+    },
+    "Scan": {
+      "train": {
+        "class": "Scan",
+        "split": "train",
+        "windows_dominant_class": 10,
+        "windows_containing_class": 10,
+        "flows_total_in_dominant_or_all_windows": 24280,
+        "class_flows": 16209,
+        "class_flows_in_dominant_windows": 16209,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 8071,
+        "attack_flows_in_dominant_windows": 16209,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-07"
+        ],
+        "n_files": 1,
+        "files": [
+          "Friday-Afternoon-PortScan"
+        ],
+        "n_scenario_batches": 3,
+        "scenario_batches": [
+          "cb07",
+          "cb08",
+          "cb09"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "PortScan": 16209
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 998,
+        "top_services": {
+          "80|6": 124,
+          "443|6": 93,
+          "21|6": 77,
+          "22|6": 76,
+          "444|6": 64,
+          "1107|6": 16,
+          "1022|6": 16,
+          "10628|6": 16,
+          "5862|6": 16,
+          "7920|6": 16
+        },
+        "n_protocols": 2,
+        "protocols": {
+          "6": 16208,
+          "0": 1
+        },
+        "n_sessions": 16188,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "val": {
+        "class": "Scan",
+        "split": "val",
+        "windows_dominant_class": 3,
+        "windows_containing_class": 3,
+        "flows_total_in_dominant_or_all_windows": 15412,
+        "class_flows": 11036,
+        "class_flows_in_dominant_windows": 11036,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 4376,
+        "attack_flows_in_dominant_windows": 11036,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-07"
+        ],
+        "n_files": 1,
+        "files": [
+          "Friday-Afternoon-PortScan"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb10"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "PortScan": 11036
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 999,
+        "top_services": {
+          "80|6": 62,
+          "139|6": 32,
+          "21|6": 22,
+          "22|6": 22,
+          "445|6": 22,
+          "2000|6": 21,
+          "5357|6": 11,
+          "1001|6": 11,
+          "3784|6": 11,
+          "1147|6": 11
+        },
+        "n_protocols": 2,
+        "protocols": {
+          "6": 11034,
+          "0": 2
+        },
+        "n_sessions": 11015,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "test": {
+        "class": "Scan",
+        "split": "test",
+        "windows_dominant_class": 2,
+        "windows_containing_class": 2,
+        "flows_total_in_dominant_or_all_windows": 12320,
+        "class_flows": 9024,
+        "class_flows_in_dominant_windows": 9024,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 3296,
+        "attack_flows_in_dominant_windows": 9024,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-07"
+        ],
+        "n_files": 1,
+        "files": [
+          "Friday-Afternoon-PortScan"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb11"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "PortScan": 9024
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 999,
+        "top_services": {
+          "80|6": 50,
+          "139|6": 25,
+          "21|6": 18,
+          "22|6": 18,
+          "445|6": 18,
+          "2000|6": 17,
+          "27000|6": 9,
+          "1583|6": 9,
+          "880|6": 9,
+          "3011|6": 9
+        },
+        "n_protocols": 2,
+        "protocols": {
+          "6": 9023,
+          "0": 1
+        },
+        "n_sessions": 9008,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      }
+    },
+    "DoS/DDoS": {
+      "train": {
+        "class": "DoS/DDoS",
+        "split": "train",
+        "windows_dominant_class": 41,
+        "windows_containing_class": 41,
+        "flows_total_in_dominant_or_all_windows": 58951,
+        "class_flows": 11286,
+        "class_flows_in_dominant_windows": 11286,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 47665,
+        "attack_flows_in_dominant_windows": 11286,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-05"
+        ],
+        "n_files": 1,
+        "files": [
+          "Wednesday"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb03"
+        ],
+        "n_activities": 2,
+        "activities": {
+          "DoS slowloris": 5788,
+          "DoS Slowhttptest": 5498
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "80|6": 11286
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 11286
+        },
+        "n_sessions": 8085,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "val": {
+        "class": "DoS/DDoS",
+        "split": "val",
+        "windows_dominant_class": 24,
+        "windows_containing_class": 24,
+        "flows_total_in_dominant_or_all_windows": 191318,
+        "class_flows": 164962,
+        "class_flows_in_dominant_windows": 164962,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 26356,
+        "attack_flows_in_dominant_windows": 164962,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-05"
+        ],
+        "n_files": 1,
+        "files": [
+          "Wednesday"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb04"
+        ],
+        "n_activities": 2,
+        "activities": {
+          "DoS Hulk": 154669,
+          "DoS GoldenEye": 10293
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "80|6": 164962
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 164962
+        },
+        "n_sessions": 14108,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "test": {
+        "class": "DoS/DDoS",
+        "split": "test",
+        "windows_dominant_class": 21,
+        "windows_containing_class": 21,
+        "flows_total_in_dominant_or_all_windows": 180115,
+        "class_flows": 128027,
+        "class_flows_in_dominant_windows": 128027,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 52088,
+        "attack_flows_in_dominant_windows": 128027,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-07"
+        ],
+        "n_files": 1,
+        "files": [
+          "Friday-Afternoon-DDos"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb12"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "DDoS": 128027
+        },
+        "n_src_hosts": 2,
+        "n_dst_hosts": 2,
+        "n_hosts_all": 2,
+        "n_services": 4,
+        "top_services": {
+          "80|6": 128024,
+          "64869|6": 1,
+          "64873|6": 1,
+          "27636|6": 1
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 128027
+        },
+        "n_sessions": 45392,
+        "src_internal_share": 2.3432557194966685e-05,
+        "dst_internal_share": 0.999976567442805
+      }
+    },
+    "BruteForce": {
+      "train": {
+        "class": "BruteForce",
+        "split": "train",
+        "windows_dominant_class": 52,
+        "windows_containing_class": 52,
+        "flows_total_in_dominant_or_all_windows": 81937,
+        "class_flows": 6703,
+        "class_flows_in_dominant_windows": 6703,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 75234,
+        "attack_flows_in_dominant_windows": 6703,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-04"
+        ],
+        "n_files": 1,
+        "files": [
+          "Tuesday"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb01"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "FTP-Patator": 6703
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "21|6": 6703
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 6703
+        },
+        "n_sessions": 3376,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "val": {
+        "class": "BruteForce",
+        "split": "val",
+        "windows_dominant_class": 10,
+        "windows_containing_class": 10,
+        "flows_total_in_dominant_or_all_windows": 9069,
+        "class_flows": 1233,
+        "class_flows_in_dominant_windows": 1233,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 7836,
+        "attack_flows_in_dominant_windows": 1233,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-04"
+        ],
+        "n_files": 1,
+        "files": [
+          "Tuesday"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb01"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "FTP-Patator": 1233
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "21|6": 1233
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 1233
+        },
+        "n_sessions": 624,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "test": {
+        "class": "BruteForce",
+        "split": "test",
+        "windows_dominant_class": 63,
+        "windows_containing_class": 63,
+        "flows_total_in_dominant_or_all_windows": 73215,
+        "class_flows": 5897,
+        "class_flows_in_dominant_windows": 5897,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 67318,
+        "attack_flows_in_dominant_windows": 5897,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-04"
+        ],
+        "n_files": 1,
+        "files": [
+          "Tuesday"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb02"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "SSH-Patator": 5897
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "22|6": 5897
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 5897
+        },
+        "n_sessions": 2979,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      }
+    },
+    "WebAttack": {
+      "train": {
+        "class": "WebAttack",
+        "split": "train",
+        "windows_dominant_class": 32,
+        "windows_containing_class": 32,
+        "flows_total_in_dominant_or_all_windows": 36552,
+        "class_flows": 1239,
+        "class_flows_in_dominant_windows": 1239,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 35313,
+        "attack_flows_in_dominant_windows": 1239,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-06"
+        ],
+        "n_files": 1,
+        "files": [
+          "Thursday-Morning-WebAttacks"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb05"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "Web Attack - Brute Force": 1239
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "80|6": 1239
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 1239
+        },
+        "n_sessions": 1122,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "val": {
+        "class": "WebAttack",
+        "split": "val",
+        "windows_dominant_class": 6,
+        "windows_containing_class": 6,
+        "flows_total_in_dominant_or_all_windows": 6818,
+        "class_flows": 235,
+        "class_flows_in_dominant_windows": 235,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 6583,
+        "attack_flows_in_dominant_windows": 235,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-06"
+        ],
+        "n_files": 1,
+        "files": [
+          "Thursday-Morning-WebAttacks"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb05"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "Web Attack - Brute Force": 235
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "80|6": 235
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 235
+        },
+        "n_sessions": 214,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      },
+      "test": {
+        "class": "WebAttack",
+        "split": "test",
+        "windows_dominant_class": 20,
+        "windows_containing_class": 20,
+        "flows_total_in_dominant_or_all_windows": 14751,
+        "class_flows": 643,
+        "class_flows_in_dominant_windows": 643,
+        "class_flows_outside_dominant_windows": 0,
+        "normal_flows_in_dominant_windows": 14108,
+        "attack_flows_in_dominant_windows": 643,
+        "n_dates": 1,
+        "dates": [
+          "2017-07-06"
+        ],
+        "n_files": 1,
+        "files": [
+          "Thursday-Morning-WebAttacks"
+        ],
+        "n_scenario_batches": 1,
+        "scenario_batches": [
+          "cb06"
+        ],
+        "n_activities": 1,
+        "activities": {
+          "Web Attack - XSS": 643
+        },
+        "n_src_hosts": 1,
+        "n_dst_hosts": 1,
+        "n_hosts_all": 2,
+        "n_services": 1,
+        "top_services": {
+          "80|6": 643
+        },
+        "n_protocols": 1,
+        "protocols": {
+          "6": 643
+        },
+        "n_sessions": 623,
+        "src_internal_share": 0.0,
+        "dst_internal_share": 1.0
+      }
+    }
+  },
+  "raw_activity_full_vs_selected": [
+    {
+      "activity_raw": "BENIGN",
+      "label7": "Normal",
+      "class5": "Normal",
+      "raw_rows_all_files": 2273097,
+      "selected_5class_flows": 348244,
+      "selected_train": 166283,
+      "selected_val": 45151,
+      "selected_test": 136810,
+      "selection_coverage": 0.15320243702754435,
+      "raw_min": null,
+      "raw_max": null,
+      "raw_minutes": null,
+      "raw_minute_clusters_gap_gt_5min": null,
+      "selected_min_corrected": "2017-07-04 09:19:00",
+      "selected_max_corrected": "2017-07-07 16:16:00",
+      "selected_windows": 284
+    },
+    {
+      "activity_raw": "Bot",
+      "label7": "Botnet",
+      "class5": "Botnet",
+      "raw_rows_all_files": 1966,
+      "selected_5class_flows": 0,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.0,
+      "raw_min": null,
+      "raw_max": null,
+      "raw_minutes": null,
+      "raw_minute_clusters_gap_gt_5min": null
+    },
+    {
+      "activity_raw": "DDoS",
+      "label7": "DDoS",
+      "class5": "DoS/DDoS",
+      "raw_rows_all_files": 128027,
+      "selected_5class_flows": 128027,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 128027,
+      "selection_coverage": 1.0,
+      "raw_min": "2017-07-07 03:56:00",
+      "raw_max": "2017-07-07 04:16:00",
+      "raw_minutes": 21,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-07 15:56:00",
+      "selected_max_corrected": "2017-07-07 16:16:00",
+      "selected_windows": 21
+    },
+    {
+      "activity_raw": "DoS GoldenEye",
+      "label7": "DoS",
+      "class5": "DoS/DDoS",
+      "raw_rows_all_files": 10293,
+      "selected_5class_flows": 10293,
+      "selected_train": 0,
+      "selected_val": 10293,
+      "selected_test": 0,
+      "selection_coverage": 1.0,
+      "raw_min": "2017-07-05 11:10:00",
+      "raw_max": "2017-07-05 11:19:00",
+      "raw_minutes": 8,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-05 11:10:00",
+      "selected_max_corrected": "2017-07-05 11:19:00",
+      "selected_windows": 8
+    },
+    {
+      "activity_raw": "DoS Hulk",
+      "label7": "DoS",
+      "class5": "DoS/DDoS",
+      "raw_rows_all_files": 231073,
+      "selected_5class_flows": 154669,
+      "selected_train": 0,
+      "selected_val": 154669,
+      "selected_test": 0,
+      "selection_coverage": 0.6693512439791754,
+      "raw_min": "2017-07-05 10:43:00",
+      "raw_max": "2017-07-05 11:07:00",
+      "raw_minutes": 21,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-05 10:46:00",
+      "selected_max_corrected": "2017-07-05 11:07:00",
+      "selected_windows": 16
+    },
+    {
+      "activity_raw": "DoS Slowhttptest",
+      "label7": "DoS",
+      "class5": "DoS/DDoS",
+      "raw_rows_all_files": 5499,
+      "selected_5class_flows": 5498,
+      "selected_train": 5498,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.999818148754319,
+      "raw_min": "2017-07-05 10:15:00",
+      "raw_max": "2017-07-05 10:37:00",
+      "raw_minutes": 19,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-05 10:15:00",
+      "selected_max_corrected": "2017-07-05 10:37:00",
+      "selected_windows": 18
+    },
+    {
+      "activity_raw": "DoS slowloris",
+      "label7": "DoS",
+      "class5": "DoS/DDoS",
+      "raw_rows_all_files": 5796,
+      "selected_5class_flows": 5788,
+      "selected_train": 5788,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.9986197377501725,
+      "raw_min": "2017-07-05 02:24:00",
+      "raw_max": "2017-07-05 10:11:00",
+      "raw_minutes": 27,
+      "raw_minute_clusters_gap_gt_5min": 3,
+      "selected_min_corrected": "2017-07-05 09:48:00",
+      "selected_max_corrected": "2017-07-05 10:10:00",
+      "selected_windows": 23
+    },
+    {
+      "activity_raw": "FTP-Patator",
+      "label7": "BruteForce",
+      "class5": "BruteForce",
+      "raw_rows_all_files": 7938,
+      "selected_5class_flows": 7936,
+      "selected_train": 6703,
+      "selected_val": 1233,
+      "selected_test": 0,
+      "selection_coverage": 0.999748047367095,
+      "raw_min": "2017-07-04 09:17:00",
+      "raw_max": "2017-07-04 10:30:00",
+      "raw_minutes": 64,
+      "raw_minute_clusters_gap_gt_5min": 2,
+      "selected_min_corrected": "2017-07-04 09:19:00",
+      "selected_max_corrected": "2017-07-04 10:20:00",
+      "selected_windows": 62
+    },
+    {
+      "activity_raw": "Heartbleed",
+      "label7": "Other",
+      "class5": "Other",
+      "raw_rows_all_files": 11,
+      "selected_5class_flows": 0,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.0,
+      "raw_min": "2017-07-05 03:12:00",
+      "raw_max": "2017-07-05 03:32:00",
+      "raw_minutes": 11,
+      "raw_minute_clusters_gap_gt_5min": 1
+    },
+    {
+      "activity_raw": "Infiltration",
+      "label7": "Other",
+      "class5": "Other",
+      "raw_rows_all_files": 36,
+      "selected_5class_flows": 0,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.0,
+      "raw_min": null,
+      "raw_max": null,
+      "raw_minutes": null,
+      "raw_minute_clusters_gap_gt_5min": null
+    },
+    {
+      "activity_raw": "PortScan",
+      "label7": "Scan",
+      "class5": "Scan",
+      "raw_rows_all_files": 158930,
+      "selected_5class_flows": 36269,
+      "selected_train": 16209,
+      "selected_val": 11036,
+      "selected_test": 9024,
+      "selection_coverage": 0.22820738689989303,
+      "raw_min": "2017-07-07 01:05:00",
+      "raw_max": "2017-07-07 03:23:00",
+      "raw_minutes": 27,
+      "raw_minute_clusters_gap_gt_5min": 6,
+      "selected_min_corrected": "2017-07-07 13:55:00",
+      "selected_max_corrected": "2017-07-07 15:23:00",
+      "selected_windows": 15
+    },
+    {
+      "activity_raw": "SSH-Patator",
+      "label7": "BruteForce",
+      "class5": "BruteForce",
+      "raw_rows_all_files": 5897,
+      "selected_5class_flows": 5897,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 5897,
+      "selection_coverage": 1.0,
+      "raw_min": "2017-07-04 02:09:00",
+      "raw_max": "2017-07-04 03:11:00",
+      "raw_minutes": 63,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-04 14:09:00",
+      "selected_max_corrected": "2017-07-04 15:11:00",
+      "selected_windows": 63
+    },
+    {
+      "activity_raw": "Web Attack - Brute Force",
+      "label7": "WebAttack",
+      "class5": "WebAttack",
+      "raw_rows_all_files": 1507,
+      "selected_5class_flows": 1474,
+      "selected_train": 1239,
+      "selected_val": 235,
+      "selected_test": 0,
+      "selection_coverage": 0.9781021897810219,
+      "raw_min": "2017-07-06 09:15:00",
+      "raw_max": "2017-07-06 10:00:00",
+      "raw_minutes": 44,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-06 09:22:00",
+      "selected_max_corrected": "2017-07-06 09:59:00",
+      "selected_windows": 38
+    },
+    {
+      "activity_raw": "Web Attack - Sql Injection",
+      "label7": "WebAttack",
+      "class5": "WebAttack",
+      "raw_rows_all_files": 21,
+      "selected_5class_flows": 0,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 0,
+      "selection_coverage": 0.0,
+      "raw_min": "2017-07-06 10:40:00",
+      "raw_max": "2017-07-06 10:42:00",
+      "raw_minutes": 3,
+      "raw_minute_clusters_gap_gt_5min": 1
+    },
+    {
+      "activity_raw": "Web Attack - XSS",
+      "label7": "WebAttack",
+      "class5": "WebAttack",
+      "raw_rows_all_files": 652,
+      "selected_5class_flows": 643,
+      "selected_train": 0,
+      "selected_val": 0,
+      "selected_test": 643,
+      "selection_coverage": 0.9861963190184049,
+      "raw_min": "2017-07-06 10:15:00",
+      "raw_max": "2017-07-06 10:35:00",
+      "raw_minutes": 21,
+      "raw_minute_clusters_gap_gt_5min": 1,
+      "selected_min_corrected": "2017-07-06 10:16:00",
+      "selected_max_corrected": "2017-07-06 10:35:00",
+      "selected_windows": 20
+    }
+  ],
+  "raw_read_stats": {
+    "read": {
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+        "raw_rows": 225745,
+        "selected_rows": 180115,
+        "usecols": 84
+      },
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": {
+        "raw_rows": 286467,
+        "selected_rows": 52012,
+        "usecols": 84
+      },
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": {
+        "raw_rows": 458968,
+        "selected_rows": 58121,
+        "usecols": 84
+      },
+      "Tuesday-WorkingHours.pcap_ISCX.csv": {
+        "raw_rows": 445909,
+        "selected_rows": 164221,
+        "usecols": 84
+      },
+      "Wednesday-workingHours.pcap_ISCX.csv": {
+        "raw_rows": 692703,
+        "selected_rows": 250269,
+        "usecols": 84
+      }
+    },
+    "timestamp_matches_rows_csv": true,
+    "label_mapping_unknown": [],
+    "label_to_y_mismatch_rows": 0,
+    "missing_label_selected": 0,
+    "features_read": 76
+  },
+  "full_raw_label_counts": {
+    "DDoS": 128027,
+    "BENIGN": 2273097,
+    "PortScan": 158930,
+    "Bot": 1966,
+    "Infiltration": 36,
+    "__EMPTY__": 288602,
+    "Web Attack - Brute Force": 1507,
+    "Web Attack - XSS": 652,
+    "Web Attack - Sql Injection": 21,
+    "FTP-Patator": 7938,
+    "SSH-Patator": 5897,
+    "DoS Hulk": 231073,
+    "DoS slowloris": 5796,
+    "DoS Slowhttptest": 5499,
+    "DoS GoldenEye": 10293,
+    "Heartbleed": 11
+  },
+  "data_quality": {
+    "flow_duration_finite_rows": 704738,
+    "flow_duration_nonfinite_rows": 0,
+    "flow_duration_negative_rows": 21,
+    "note": "Negative Flow Duration values exist in the raw CICIDS2017 data and are retained by the frozen build (not dropped or clipped); they are counted here. flow_end = corrected flow_start + raw Flow Duration (us), so negative durations yield flow_end < flow_start and never count as crossing a later boundary."
+  },
+  "capture_batches": [
+    {
+      "dominant_6": "BruteForce",
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "file_short": "Tuesday",
+      "raw_first": "2017-07-04 09:19:00",
+      "raw_last": "2017-07-04 10:20:00",
+      "first_window": "2017-07-04 09:19:00",
+      "last_window": "2017-07-04 10:20:00",
+      "offset_hours": 0,
+      "batch_id": "cb01",
+      "windows": 62,
+      "flows": 91006,
+      "class_flows": {
+        "Normal": 83070,
+        "Scan": 0,
+        "DoS/DDoS": 0,
+        "BruteForce": 7936,
+        "WebAttack": 0
+      },
+      "normal_flows": 83070,
+      "attack_flows": 7936,
+      "splits": {
+        "train": 52,
+        "val": 10
+      },
+      "split_flow_counts": {
+        "train": 81937,
+        "val": 9069
+      },
+      "activities": {
+        "BENIGN": 83070,
+        "FTP-Patator": 7936
+      },
+      "n_src_hosts": 2528,
+      "n_dst_hosts": 3114,
+      "n_services": 8805,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "BruteForce",
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "file_short": "Tuesday",
+      "raw_first": "2017-07-04 02:09:00",
+      "raw_last": "2017-07-04 03:11:00",
+      "first_window": "2017-07-04 14:09:00",
+      "last_window": "2017-07-04 15:11:00",
+      "offset_hours": 12,
+      "batch_id": "cb02",
+      "windows": 63,
+      "flows": 73215,
+      "class_flows": {
+        "Normal": 67318,
+        "Scan": 0,
+        "DoS/DDoS": 0,
+        "BruteForce": 5897,
+        "WebAttack": 0
+      },
+      "normal_flows": 67318,
+      "attack_flows": 5897,
+      "splits": {
+        "test": 63
+      },
+      "split_flow_counts": {
+        "test": 73215
+      },
+      "activities": {
+        "BENIGN": 67318,
+        "SSH-Patator": 5897
+      },
+      "n_src_hosts": 2171,
+      "n_dst_hosts": 2720,
+      "n_services": 9655,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "DoS/DDoS",
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "file_short": "Wednesday",
+      "raw_first": "2017-07-05 09:48:00",
+      "raw_last": "2017-07-05 10:37:00",
+      "first_window": "2017-07-05 09:48:00",
+      "last_window": "2017-07-05 10:37:00",
+      "offset_hours": 0,
+      "batch_id": "cb03",
+      "windows": 41,
+      "flows": 58951,
+      "class_flows": {
+        "Normal": 47665,
+        "Scan": 0,
+        "DoS/DDoS": 11286,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 47665,
+      "attack_flows": 11286,
+      "splits": {
+        "train": 41
+      },
+      "split_flow_counts": {
+        "train": 58951
+      },
+      "activities": {
+        "BENIGN": 47665,
+        "DoS slowloris": 5788,
+        "DoS Slowhttptest": 5498
+      },
+      "n_src_hosts": 1757,
+      "n_dst_hosts": 2202,
+      "n_services": 6465,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "DoS/DDoS",
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "file_short": "Wednesday",
+      "raw_first": "2017-07-05 10:46:00",
+      "raw_last": "2017-07-05 11:19:00",
+      "first_window": "2017-07-05 10:46:00",
+      "last_window": "2017-07-05 11:19:00",
+      "offset_hours": 0,
+      "batch_id": "cb04",
+      "windows": 24,
+      "flows": 191318,
+      "class_flows": {
+        "Normal": 26356,
+        "Scan": 0,
+        "DoS/DDoS": 164962,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 26356,
+      "attack_flows": 164962,
+      "splits": {
+        "val": 24
+      },
+      "split_flow_counts": {
+        "val": 191318
+      },
+      "activities": {
+        "DoS Hulk": 154669,
+        "BENIGN": 26356,
+        "DoS GoldenEye": 10293
+      },
+      "n_src_hosts": 1080,
+      "n_dst_hosts": 1373,
+      "n_services": 6257,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "WebAttack",
+      "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "file_short": "Thursday-Morning-WebAttacks",
+      "raw_first": "2017-07-06 09:22:00",
+      "raw_last": "2017-07-06 09:59:00",
+      "first_window": "2017-07-06 09:22:00",
+      "last_window": "2017-07-06 09:59:00",
+      "offset_hours": 0,
+      "batch_id": "cb05",
+      "windows": 38,
+      "flows": 43370,
+      "class_flows": {
+        "Normal": 41896,
+        "Scan": 0,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 1474
+      },
+      "normal_flows": 41896,
+      "attack_flows": 1474,
+      "splits": {
+        "train": 32,
+        "val": 6
+      },
+      "split_flow_counts": {
+        "train": 36552,
+        "val": 6818
+      },
+      "activities": {
+        "BENIGN": 41896,
+        "Web Attack - Brute Force": 1474
+      },
+      "n_src_hosts": 1572,
+      "n_dst_hosts": 2071,
+      "n_services": 6130,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "WebAttack",
+      "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "file_short": "Thursday-Morning-WebAttacks",
+      "raw_first": "2017-07-06 10:16:00",
+      "raw_last": "2017-07-06 10:35:00",
+      "first_window": "2017-07-06 10:16:00",
+      "last_window": "2017-07-06 10:35:00",
+      "offset_hours": 0,
+      "batch_id": "cb06",
+      "windows": 20,
+      "flows": 14751,
+      "class_flows": {
+        "Normal": 14108,
+        "Scan": 0,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 643
+      },
+      "normal_flows": 14108,
+      "attack_flows": 643,
+      "splits": {
+        "test": 20
+      },
+      "split_flow_counts": {
+        "test": 14751
+      },
+      "activities": {
+        "BENIGN": 14108,
+        "Web Attack - XSS": 643
+      },
+      "n_src_hosts": 644,
+      "n_dst_hosts": 897,
+      "n_services": 2630,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "Scan",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "raw_first": "2017-07-07 01:55:00",
+      "raw_last": "2017-07-07 02:00:00",
+      "first_window": "2017-07-07 13:55:00",
+      "last_window": "2017-07-07 14:00:00",
+      "offset_hours": 12,
+      "batch_id": "cb07",
+      "windows": 5,
+      "flows": 4896,
+      "class_flows": {
+        "Normal": 4681,
+        "Scan": 215,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 4681,
+      "attack_flows": 215,
+      "splits": {
+        "train": 5
+      },
+      "split_flow_counts": {
+        "train": 4896
+      },
+      "activities": {
+        "BENIGN": 4681,
+        "PortScan": 215
+      },
+      "n_src_hosts": 267,
+      "n_dst_hosts": 364,
+      "n_services": 632,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "Scan",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "raw_first": "2017-07-07 02:14:00",
+      "raw_last": "2017-07-07 02:15:00",
+      "first_window": "2017-07-07 14:14:00",
+      "last_window": "2017-07-07 14:15:00",
+      "offset_hours": 12,
+      "batch_id": "cb08",
+      "windows": 2,
+      "flows": 1977,
+      "class_flows": {
+        "Normal": 1843,
+        "Scan": 134,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 1843,
+      "attack_flows": 134,
+      "splits": {
+        "train": 2
+      },
+      "split_flow_counts": {
+        "train": 1977
+      },
+      "activities": {
+        "BENIGN": 1843,
+        "PortScan": 134
+      },
+      "n_src_hosts": 177,
+      "n_dst_hosts": 249,
+      "n_services": 367,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "Scan",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "raw_first": "2017-07-07 02:51:00",
+      "raw_last": "2017-07-07 02:56:00",
+      "first_window": "2017-07-07 14:51:00",
+      "last_window": "2017-07-07 14:56:00",
+      "offset_hours": 12,
+      "batch_id": "cb09",
+      "windows": 3,
+      "flows": 17407,
+      "class_flows": {
+        "Normal": 1547,
+        "Scan": 15860,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 1547,
+      "attack_flows": 15860,
+      "splits": {
+        "train": 3
+      },
+      "split_flow_counts": {
+        "train": 17407
+      },
+      "activities": {
+        "PortScan": 15860,
+        "BENIGN": 1547
+      },
+      "n_src_hosts": 157,
+      "n_dst_hosts": 227,
+      "n_services": 1321,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "Scan",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "raw_first": "2017-07-07 03:08:00",
+      "raw_last": "2017-07-07 03:10:00",
+      "first_window": "2017-07-07 15:08:00",
+      "last_window": "2017-07-07 15:10:00",
+      "offset_hours": 12,
+      "batch_id": "cb10",
+      "windows": 3,
+      "flows": 15412,
+      "class_flows": {
+        "Normal": 4376,
+        "Scan": 11036,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 4376,
+      "attack_flows": 11036,
+      "splits": {
+        "val": 3
+      },
+      "split_flow_counts": {
+        "val": 15412
+      },
+      "activities": {
+        "PortScan": 11036,
+        "BENIGN": 4376
+      },
+      "n_src_hosts": 275,
+      "n_dst_hosts": 406,
+      "n_services": 1692,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "Scan",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "raw_first": "2017-07-07 03:22:00",
+      "raw_last": "2017-07-07 03:23:00",
+      "first_window": "2017-07-07 15:22:00",
+      "last_window": "2017-07-07 15:23:00",
+      "offset_hours": 12,
+      "batch_id": "cb11",
+      "windows": 2,
+      "flows": 12320,
+      "class_flows": {
+        "Normal": 3296,
+        "Scan": 9024,
+        "DoS/DDoS": 0,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 3296,
+      "attack_flows": 9024,
+      "splits": {
+        "test": 2
+      },
+      "split_flow_counts": {
+        "test": 12320
+      },
+      "activities": {
+        "PortScan": 9024,
+        "BENIGN": 3296
+      },
+      "n_src_hosts": 227,
+      "n_dst_hosts": 307,
+      "n_services": 1570,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    },
+    {
+      "dominant_6": "DoS/DDoS",
+      "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-DDos",
+      "raw_first": "2017-07-07 03:56:00",
+      "raw_last": "2017-07-07 04:16:00",
+      "first_window": "2017-07-07 15:56:00",
+      "last_window": "2017-07-07 16:16:00",
+      "offset_hours": 12,
+      "batch_id": "cb12",
+      "windows": 21,
+      "flows": 180115,
+      "class_flows": {
+        "Normal": 52088,
+        "Scan": 0,
+        "DoS/DDoS": 128027,
+        "BruteForce": 0,
+        "WebAttack": 0
+      },
+      "normal_flows": 52088,
+      "attack_flows": 128027,
+      "splits": {
+        "test": 21
+      },
+      "split_flow_counts": {
+        "test": 180115
+      },
+      "activities": {
+        "DDoS": 128027,
+        "BENIGN": 52088
+      },
+      "n_src_hosts": 687,
+      "n_dst_hosts": 900,
+      "n_services": 21222,
+      "src_ips": [
+        "external",
+        "internal_192.168.10"
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "segment": 1,
+      "dominant_6": "BruteForce",
+      "split": "train",
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "file_short": "Tuesday",
+      "batch_id": "cb01",
+      "first_window": "2017-07-04 09:19:00",
+      "last_window": "2017-07-04 10:10:00",
+      "raw_first": "2017-07-04 09:19:00",
+      "raw_last": "2017-07-04 10:10:00",
+      "offset_hours": 0,
+      "windows": 52,
+      "flows": 81937,
+      "span_min": 52,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "first_segment"
+    },
+    {
+      "segment": 2,
+      "dominant_6": "BruteForce",
+      "split": "val",
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "file_short": "Tuesday",
+      "batch_id": "cb01",
+      "first_window": "2017-07-04 10:11:00",
+      "last_window": "2017-07-04 10:20:00",
+      "raw_first": "2017-07-04 10:11:00",
+      "raw_last": "2017-07-04 10:20:00",
+      "offset_hours": 0,
+      "windows": 10,
+      "flows": 9069,
+      "span_min": 10,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change"
+    },
+    {
+      "segment": 3,
+      "dominant_6": "BruteForce",
+      "split": "test",
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "file_short": "Tuesday",
+      "batch_id": "cb02",
+      "first_window": "2017-07-04 14:09:00",
+      "last_window": "2017-07-04 15:11:00",
+      "raw_first": "2017-07-04 02:09:00",
+      "raw_last": "2017-07-04 03:11:00",
+      "offset_hours": 12,
+      "windows": 63,
+      "flows": 73215,
+      "span_min": 63,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change+gap_gt_5min"
+    },
+    {
+      "segment": 4,
+      "dominant_6": "DoS/DDoS",
+      "split": "train",
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "file_short": "Wednesday",
+      "batch_id": "cb03",
+      "first_window": "2017-07-05 09:48:00",
+      "last_window": "2017-07-05 10:37:00",
+      "raw_first": "2017-07-05 09:48:00",
+      "raw_last": "2017-07-05 10:37:00",
+      "offset_hours": 0,
+      "windows": 41,
+      "flows": 58951,
+      "span_min": 50,
+      "missing_min": 9,
+      "missing_recorded_min": 9,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 9305.0,
+      "missing_attack_flows": 3.0,
+      "reset_reason": "file_change+dominant_change+split_change+gap_gt_5min"
+    },
+    {
+      "segment": 5,
+      "dominant_6": "DoS/DDoS",
+      "split": "val",
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "file_short": "Wednesday",
+      "batch_id": "cb04",
+      "first_window": "2017-07-05 10:46:00",
+      "last_window": "2017-07-05 11:19:00",
+      "raw_first": "2017-07-05 10:46:00",
+      "raw_last": "2017-07-05 11:19:00",
+      "offset_hours": 0,
+      "windows": 24,
+      "flows": 191318,
+      "span_min": 34,
+      "missing_min": 10,
+      "missing_recorded_min": 10,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 37903.0,
+      "missing_attack_flows": 27785.0,
+      "reset_reason": "split_change+gap_gt_5min"
+    },
+    {
+      "segment": 6,
+      "dominant_6": "WebAttack",
+      "split": "train",
+      "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "file_short": "Thursday-Morning-WebAttacks",
+      "batch_id": "cb05",
+      "first_window": "2017-07-06 09:22:00",
+      "last_window": "2017-07-06 09:53:00",
+      "raw_first": "2017-07-06 09:22:00",
+      "raw_last": "2017-07-06 09:53:00",
+      "offset_hours": 0,
+      "windows": 32,
+      "flows": 36552,
+      "span_min": 32,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "file_change+dominant_change+split_change+gap_gt_5min"
+    },
+    {
+      "segment": 7,
+      "dominant_6": "WebAttack",
+      "split": "val",
+      "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "file_short": "Thursday-Morning-WebAttacks",
+      "batch_id": "cb05",
+      "first_window": "2017-07-06 09:54:00",
+      "last_window": "2017-07-06 09:59:00",
+      "raw_first": "2017-07-06 09:54:00",
+      "raw_last": "2017-07-06 09:59:00",
+      "offset_hours": 0,
+      "windows": 6,
+      "flows": 6818,
+      "span_min": 6,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change"
+    },
+    {
+      "segment": 8,
+      "dominant_6": "WebAttack",
+      "split": "test",
+      "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "file_short": "Thursday-Morning-WebAttacks",
+      "batch_id": "cb06",
+      "first_window": "2017-07-06 10:16:00",
+      "last_window": "2017-07-06 10:35:00",
+      "raw_first": "2017-07-06 10:16:00",
+      "raw_last": "2017-07-06 10:35:00",
+      "offset_hours": 0,
+      "windows": 20,
+      "flows": 14751,
+      "span_min": 20,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change+gap_gt_5min"
+    },
+    {
+      "segment": 9,
+      "dominant_6": "Scan",
+      "split": "train",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "batch_id": "cb07",
+      "first_window": "2017-07-07 13:55:00",
+      "last_window": "2017-07-07 14:00:00",
+      "raw_first": "2017-07-07 01:55:00",
+      "raw_last": "2017-07-07 02:00:00",
+      "offset_hours": 12,
+      "windows": 5,
+      "flows": 4896,
+      "span_min": 6,
+      "missing_min": 1,
+      "missing_recorded_min": 1,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 853.0,
+      "missing_attack_flows": 11.0,
+      "reset_reason": "file_change+dominant_change+split_change+gap_gt_5min"
+    },
+    {
+      "segment": 10,
+      "dominant_6": "Scan",
+      "split": "train",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "batch_id": "cb08",
+      "first_window": "2017-07-07 14:14:00",
+      "last_window": "2017-07-07 14:15:00",
+      "raw_first": "2017-07-07 02:14:00",
+      "raw_last": "2017-07-07 02:15:00",
+      "offset_hours": 12,
+      "windows": 2,
+      "flows": 1977,
+      "span_min": 2,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "gap_gt_5min"
+    },
+    {
+      "segment": 11,
+      "dominant_6": "Scan",
+      "split": "train",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "batch_id": "cb09",
+      "first_window": "2017-07-07 14:51:00",
+      "last_window": "2017-07-07 14:56:00",
+      "raw_first": "2017-07-07 02:51:00",
+      "raw_last": "2017-07-07 02:56:00",
+      "offset_hours": 12,
+      "windows": 3,
+      "flows": 17407,
+      "span_min": 6,
+      "missing_min": 3,
+      "missing_recorded_min": 3,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 126363.0,
+      "missing_attack_flows": 122633.0,
+      "reset_reason": "gap_gt_5min"
+    },
+    {
+      "segment": 12,
+      "dominant_6": "Scan",
+      "split": "val",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "batch_id": "cb10",
+      "first_window": "2017-07-07 15:08:00",
+      "last_window": "2017-07-07 15:10:00",
+      "raw_first": "2017-07-07 03:08:00",
+      "raw_last": "2017-07-07 03:10:00",
+      "offset_hours": 12,
+      "windows": 3,
+      "flows": 15412,
+      "span_min": 3,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change+gap_gt_5min"
+    },
+    {
+      "segment": 13,
+      "dominant_6": "Scan",
+      "split": "test",
+      "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-PortScan",
+      "batch_id": "cb11",
+      "first_window": "2017-07-07 15:22:00",
+      "last_window": "2017-07-07 15:23:00",
+      "raw_first": "2017-07-07 03:22:00",
+      "raw_last": "2017-07-07 03:23:00",
+      "offset_hours": 12,
+      "windows": 2,
+      "flows": 12320,
+      "span_min": 2,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "split_change+gap_gt_5min"
+    },
+    {
+      "segment": 14,
+      "dominant_6": "DoS/DDoS",
+      "split": "test",
+      "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "file_short": "Friday-Afternoon-DDos",
+      "batch_id": "cb12",
+      "first_window": "2017-07-07 15:56:00",
+      "last_window": "2017-07-07 16:16:00",
+      "raw_first": "2017-07-07 03:56:00",
+      "raw_last": "2017-07-07 04:16:00",
+      "offset_hours": 12,
+      "windows": 21,
+      "flows": 180115,
+      "span_min": 21,
+      "missing_min": 0,
+      "missing_recorded_min": 0,
+      "missing_unrecorded_min": 0,
+      "missing_flows": 0.0,
+      "missing_attack_flows": 0.0,
+      "reset_reason": "file_change+dominant_change+gap_gt_5min"
+    }
+  ],
+  "label_missing_conflicts": {
+    "selected_missing_label": 0,
+    "selected_label_to_y_mismatch": 0,
+    "unknown_labels": [],
+    "raw_empty_label_rows": 288602,
+    "duplicate_feature_groups_label_conflict_raw76": 7,
+    "duplicate_feature_groups_cross_split_label_conflict_raw76": 4,
+    "windows_where_dominant_6_not_argmax_attack": 0,
+    "windows_where_dominant_6_not_majority_all_flows": 238
+  },
+  "external_assets": [
+    {
+      "asset": "CICIDS2017_clean (source dataset for this audit)",
+      "path": "datasets/CICIDS2017_clean",
+      "kind": "flow CSVs + 1-min/5-min windows + label mapping",
+      "dates": "2017-07-03..2017-07-07 (5 days)",
+      "size_flows_or_rows": 2830540,
+      "windows": 2454,
+      "labels_or_classes": "7-class flow labels (Normal/Scan/DoS/DDoS/BruteForce/WebAttack/Botnet/Other); 5-class protocol merges DoS+DDoS",
+      "features_schema": "76 CICFlowMeter flow features + Flow ID, Src/Dst IP, Src/Dst Port, Protocol, Timestamp, Label",
+      "prior_use": "all P0/P1 public-set experiments (docs/96-101, 107A)",
+      "independent_final_eval_eligible": false,
+      "reason": "Development source already used for all model selection and repeated test observation."
+    },
+    {
+      "asset": "cicids2017_normal_only_graphs",
+      "path": "datasets/experiments/cicids2017_normal_only_graphs",
+      "kind": "pure-normal 1-min window hetero graphs (VGAE pretraining source)",
+      "dates": "2017-07-03..2017-07-07 (same 5 days, all 1934 pure-normal minutes)",
+      "size_flows_or_rows": 1694593,
+      "windows": 1934,
+      "labels_or_classes": "Normal only (zero attack flows per window); no attack labels",
+      "features_schema": "same 76+23 flow/history + host/service graph schema; scaler fit on chronological first 70% pure-normal windows; temporal features computed over full clean timeline (attack minutes included as history)",
+      "prior_use": "docs/72 normal-only graph/VGAE line; created 2026-12-28",
+      "independent_final_eval_eligible": false,
+      "reason": "Same source (CICIDS2017), same dates and captures; window overlap with selected 284 windows = 0 (raw-window overlap 0); normal-only has no attack labels, different temporal convention (full timeline), and was already used. Overlap=0 does not make it independent: it is a derived normal-only view of the same data.",
+      "extra": {
+        "window_overlap_with_selected_284": 0,
+        "raw_window_overlap_with_selected_284": 0,
+        "split_counts": {
+          "train": 1353,
+          "val": 290,
+          "test": 291
+        },
+        "split_flow_counts": {
+          "train": 1215769,
+          "val": 260485,
+          "test": 218339
+        },
+        "created_utc": "2026-12-28T06:58:06+00:00"
+      }
+    },
+    {
+      "asset": "CIC-DDoS2019 (03-11 and 01-12 days)",
+      "path": "datasets/raw/CIC-DDoS2019 + datasets/experiments/cicddos2019{,_crossday}",
+      "kind": "flow CSVs; binary Normal/Attack (all non-BENIGN merged into DDoS)",
+      "dates": "2019-01-12 and 2019-03-11",
+      "size_flows_or_rows": 19881726,
+      "windows": 415,
+      "labels_or_classes": "binary DDoS vs BENIGN only (no Scan/BruteForce/WebAttack five-class labels; only 03-11 has train/val/test, 01-12 target)",
+      "features_schema": "same 76 CICFlowMeter features + IP/port/protocol/timestamp; existing project build maps to 76-dim",
+      "prior_use": "docs/11 (CIC-DDoS2019 external validation), results/cicddos2019_transfer_metrics.csv, datasets/experiments/cicddos2019*",
+      "independent_final_eval_eligible": false,
+      "reason": "Not a five-class source (binary DDoS only) and already used/touched for cross-dataset diagnostics. It could support a separate DDoS-only external diagnostic after a new frozen protocol, but not the five-class independent final evaluation; it also cannot be called untouched.",
+      "extra": {
+        "selected_03_11": {
+          "windows": 131,
+          "flows": 41916,
+          "attack": 26142,
+          "benign": 15774,
+          "subset_duplicate_rows_removed": 5948,
+          "splits": {
+            "test": 21,
+            "train": 91,
+            "val": 19
+          }
+        },
+        "crossday": {
+          "graphs": 415,
+          "flows": 156860,
+          "windows_by_day": {
+            "0112": 284,
+            "0311": 131
+          },
+          "windows_by_day_split": {
+            "0112_target": 284,
+            "0311_test": 21,
+            "0311_train": 91,
+            "0311_val": 19
+          },
+          "flows_by_day_split": {
+            "0112_target": 114944,
+            "0311_test": 2803,
+            "0311_train": 36461,
+            "0311_val": 2652
+          },
+          "note": "scaler fitted on 03-11 train only; target 01-12 all target; z-scores clipped [-20,20]"
+        }
+      }
+    },
+    {
+      "asset": "CICIDS2018 improved (CSE-CIC-IDS2018 improved by Liu et al.)",
+      "path": "datasets/raw/CICIDS2018_improved/extracted + datasets/experiments/cicids2018_improved*",
+      "kind": "10 day CSV files, ~40GB extracted; 91 columns",
+      "dates": "2018-02-14..2018-03-02 (10 capture days; see day_label_summary.csv)",
+      "size_flows_or_rows": 63195145,
+      "windows": null,
+      "labels_or_classes": "25 raw labels incl BENIGN, Botnet Ares, DDoS-HOIC/LOIC, DoS, FTP/SSH BruteForce, Web Attack, Infiltration; contains '- Attempted' variants: ['BENIGN', 'Botnet Ares', 'Botnet Ares - Attempted', 'DDoS-HOIC', 'DDoS-LOIC-HTTP', 'DDoS-LOIC-UDP', 'DDoS-LOIC-UDP - Attempted', 'DoS GoldenEye']...",
+      "features_schema": "91 columns: id, Flow ID, Src/Dst IP/Port, Protocol, Timestamp, 81 numeric flow features (names differ from CICIDS2017, extra columns); requires explicit renaming/mapping and refitting scaler",
+      "prior_use": "docs/25 (candidate), docs/26-27 (Botnet training/port-shortcut audit), datasets/experiments/cicids2018_improved_botnet, cicids2018_improved scan",
+      "independent_final_eval_eligible": false,
+      "reason": "Already touched/downloaded and used for Botnet and port-shortcut diagnostics; not a fresh untouched source. Feature schema (81 numeric, different names, Attempted labels) is not drop-in compatible with frozen CICIDS2017 5-class weights; using it would require a new mapping/label policy, scaler fit, and a pre-registered protocol. It is a possible future cross-dataset extension only, not current independent final evaluation.",
+      "extra": {
+        "files": [
+          "Friday-02-03-2018.csv",
+          "Friday-16-02-2018.csv",
+          "Friday-23-02-2018.csv",
+          "Thursday-01-03-2018.csv",
+          "Thursday-15-02-2018.csv",
+          "Thursday-22-02-2018.csv",
+          "Tuesday-20-02-2018.csv",
+          "Wednesday-14-02-2018.csv",
+          "Wednesday-21-02-2018.csv",
+          "Wednesday-28-02-2018.csv"
+        ],
+        "n_files": 10,
+        "n_raw_rows_from_day_summary": 63195145,
+        "time_range": [
+          "2018-02-14 12:28:07.743746",
+          "2018-03-03 00:39:53.894472"
+        ],
+        "labels_count": 25,
+        "raw_schema_columns": 91
+      }
+    },
+    {
+      "asset": "CICIDS2018 raw single day + iraklislf Botnet.parquet",
+      "path": "datasets/raw/CICIDS2018/Friday-02-03-2018_TrafficForML_CICFlowMeter.csv; datasets/raw/CICIDS2018_iraklislf/Botnet.parquet",
+      "kind": "single-day raw flow CSV (Botnet day) and Botnet-only parquet",
+      "dates": "2018-03-02",
+      "size_flows_or_rows": null,
+      "windows": null,
+      "labels_or_classes": "Botnet + BENIGN only (single day); not five-class",
+      "features_schema": "CICFlowMeter 2018 schema; different feature names/dims",
+      "prior_use": "docs/26-27 Botnet line; datasets/experiments/cicids2018_*",
+      "independent_final_eval_eligible": false,
+      "reason": "Not five-class and already used; only Botnet day."
+    },
+    {
+      "asset": "CICIDS2017 global future-time diagnostic (activity_clock/global)",
+      "path": "results/activity_clock/global",
+      "kind": "existing global time split (Tue+Wed train / Thu val / Fri test), static+temporal GAT",
+      "dates": "2017-07-04..2017-07-07",
+      "size_flows_or_rows": 704738,
+      "windows": {
+        "train": 190,
+        "val": 58,
+        "test": 36
+      },
+      "labels_or_classes": "train dominant classes ['BruteForce', 'DoS/DDoS'], val ['WebAttack'], test ['DoS/DDoS', 'Scan']; test support={'Normal': 67831, 'Scan': 36269, 'DoS/DDoS': 128027, 'BruteForce': 0, 'WebAttack': 0}",
+      "features_schema": "same 76+23 dims, scaler fit on global train",
+      "prior_use": "docs/97/98/101; results/activity_clock/global metrics and weights",
+      "independent_final_eval_eligible": false,
+      "reason": "Already trained/observed; test has only Normal, Scan and DoS/DDoS (BruteForce and WebAttack test support = 0), so fixed five-class Macro-F1 is not comparable; train lacks Scan/WebAttack. It is a diagnostic future-time split only.",
+      "extra": {
+        "test_support_seed42": {
+          "Normal": 67831,
+          "Scan": 36269,
+          "DoS/DDoS": 128027,
+          "BruteForce": 0,
+          "WebAttack": 0
+        },
+        "global_windows": {
+          "train": 190,
+          "val": 58,
+          "test": 36
+        }
+      }
+    },
+    {
+      "asset": "VM four-class lab captures and other project datasets (CTU13, BH_KSU23, CESNET_CC25, ...)",
+      "path": "datasets/experiments/vm_*; datasets/raw/{CTU13,BH_KSU23,CESNET_CC25}",
+      "kind": "different tasks/label spaces (VM four-class, CTU13 botnet families, etc.)",
+      "dates": "various",
+      "size_flows_or_rows": null,
+      "windows": null,
+      "labels_or_classes": "different label spaces; VM four-class is handled in a separate VM audit, not this public five-class task",
+      "features_schema": "different capture/feature protocols",
+      "prior_use": "multiple prior docs/results",
+      "independent_final_eval_eligible": false,
+      "reason": "Not the same five-class task and already used; excluded from this public five-class independent final-eval pool."
+    }
+  ],
+  "duplicates_summary": {
+    "raw76": {
+      "definition": "Exact equality on the 76 raw flow-feature values after canonicalizing all non-finite values to one missing sentinel; this is a behavioural/numeric duplicate definition, not proof of a shared raw record or session.",
+      "n_rows": 704738,
+      "n_groups_size_ge2": 12368,
+      "n_rows_in_dup_groups": 125476,
+      "n_pairs": 81294793,
+      "n_cross_split_groups": 5965,
+      "n_cross_split_rows": 64843,
+      "n_cross_split_pairs": 10374808,
+      "cross_split_pair_group_counts": {
+        "test|train": 4012,
+        "test|val": 1678,
+        "train|val": 2565
+      },
+      "cross_split_rows_by_split": {
+        "test": 18062,
+        "train": 30665,
+        "val": 16116
+      },
+      "n_label_conflict_groups": 7,
+      "n_rows_in_label_conflict_groups": 59,
+      "n_cross_split_label_conflict_groups": 4,
+      "n_rows_in_cross_split_label_conflict_groups": 37,
+      "n_duplicate_groups_within_train": 3037,
+      "examples_cross_split_top": [
+        {
+          "n_rows": 2962,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:57:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 2507,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1657,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1149,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1134,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1102,
+          "n_windows": 115,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 935,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 14:15:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 834,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:55:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 788,
+          "n_windows": 121,
+          "windows": [
+            "2017-07-05 09:49:00",
+            "2017-07-05 09:50:00",
+            "2017-07-05 09:51:00",
+            "2017-07-05 09:52:00",
+            "2017-07-05 09:53:00",
+            "2017-07-05 09:54:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 681,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 671,
+          "n_windows": 62,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "train",
+            "val"
+          ],
+          "classes": [
+            "BruteForce"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 615,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 545,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 14:15:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 537,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 497,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 491,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:56:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 482,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 482,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 461,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 443,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 442,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 433,
+          "n_windows": 105,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 414,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 396,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 395,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        }
+      ]
+    },
+    "median_filled76": {
+      "definition": "Exact equality on the 76 raw flow-feature values after canonicalizing all non-finite values to one missing sentinel; this is a behavioural/numeric duplicate definition, not proof of a shared raw record or session.",
+      "n_rows": 704738,
+      "n_groups_size_ge2": 12368,
+      "n_rows_in_dup_groups": 125476,
+      "n_pairs": 81294793,
+      "n_cross_split_groups": 5965,
+      "n_cross_split_rows": 64843,
+      "n_cross_split_pairs": 10374808,
+      "cross_split_pair_group_counts": {
+        "test|train": 4012,
+        "test|val": 1678,
+        "train|val": 2565
+      },
+      "cross_split_rows_by_split": {
+        "test": 18062,
+        "train": 30665,
+        "val": 16116
+      },
+      "n_label_conflict_groups": 7,
+      "n_rows_in_label_conflict_groups": 59,
+      "n_cross_split_label_conflict_groups": 4,
+      "n_rows_in_cross_split_label_conflict_groups": 37,
+      "n_duplicate_groups_within_train": 3037,
+      "examples_cross_split_top": [
+        {
+          "n_rows": 2962,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:57:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 2507,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1657,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1149,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1134,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 1102,
+          "n_windows": 115,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 935,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 14:15:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 834,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:55:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 788,
+          "n_windows": 121,
+          "windows": [
+            "2017-07-05 09:49:00",
+            "2017-07-05 09:50:00",
+            "2017-07-05 09:51:00",
+            "2017-07-05 09:52:00",
+            "2017-07-05 09:53:00",
+            "2017-07-05 09:54:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 681,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 671,
+          "n_windows": 62,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "train",
+            "val"
+          ],
+          "classes": [
+            "BruteForce"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 615,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 545,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 14:15:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 537,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 497,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 491,
+          "n_windows": 8,
+          "windows": [
+            "2017-07-07 13:56:00",
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 482,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 482,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 461,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 443,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 442,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 433,
+          "n_windows": 105,
+          "windows": [
+            "2017-07-04 09:19:00",
+            "2017-07-04 09:20:00",
+            "2017-07-04 09:21:00",
+            "2017-07-04 09:22:00",
+            "2017-07-04 09:23:00",
+            "2017-07-04 09:24:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Normal"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 414,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 396,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        },
+        {
+          "n_rows": 395,
+          "n_windows": 7,
+          "windows": [
+            "2017-07-07 14:51:00",
+            "2017-07-07 14:53:00",
+            "2017-07-07 15:08:00",
+            "2017-07-07 15:09:00",
+            "2017-07-07 15:10:00",
+            "2017-07-07 15:22:00"
+          ],
+          "splits": [
+            "test",
+            "train",
+            "val"
+          ],
+          "classes": [
+            "Scan"
+          ],
+          "label_conflict": false
+        }
+      ]
+    }
+  },
+  "leakage_violations": [
+    {
+      "id": "V-DUP-RAW",
+      "severity": "warning",
+      "finding": "5965 exact 76-dim raw-feature duplicate groups (64843 rows) span splits",
+      "implication": "Not proof of shared raw records; behavioural duplicates / repeated benign patterns across splits. Report sensitivity analysis; do not delete benign flows without evidence."
+    },
+    {
+      "id": "V-DUP-FILLED",
+      "severity": "warning",
+      "finding": "5965 exact duplicate groups after train-median imputation span splits; imputation can create extra collisions in Flow Bytes/s and Flow Packets/s",
+      "implication": "Same caveat as V-DUP-RAW; imputation-induced duplicates should be reported separately and not treated as shared observations."
+    },
+    {
+      "id": "V-SESSION",
+      "severity": "warning",
+      "finding": "18462 Flow-ID session groups span splits (158251 rows; test rows 15179, val rows 103741)",
+      "implication": "Same bidirectional 5-tuple appears in more than one split; could be repeated flows on the same tuple over time. Must be grouped or isolated for group-held-out/streaming protocols; for random splits it is direct session overlap."
+    },
+    {
+      "id": "V-ENDPOINT-SERVICE",
+      "severity": "warning",
+      "finding": "3614 (file,src,dst,dst_port,protocol) endpoint-service groups span splits (387164 rows)",
+      "implication": "Repeated communication on the same endpoint/service across splits; treat as near-duplicate grouping / sensitivity analysis."
+    },
+    {
+      "id": "V-BOUNDARY",
+      "severity": "info",
+      "finding": "Some flows starting in an earlier split overlap later-split window time spans in the same capture file (see cross_boundary_flows)",
+      "implication": "Temporal continuity across split boundaries; the start-time assignment keeps rows disjoint, but streaming protocols should isolate/reset cross-boundary flows and history."
+    },
+    {
+      "id": "V-BATCH-TRAINVAL",
+      "severity": "warning",
+      "finding": "train and val share a capture batch for classes: ['BruteForce', 'WebAttack']",
+      "implication": "Validation is temporally forward within the same contiguous capture batch; it is not batch-independent. Grouped CV must merge these windows into one fold; current val is not an independent-activity estimate for these classes."
+    },
+    {
+      "id": "V-NOT-GLOBAL-FORWARD",
+      "severity": "warning",
+      "finding": "83 test windows (87966 flows) start before the global last train window (2017-07-07 14:56:00)",
+      "implication": "Split is per-dominant-class chronological holdout, not a global future-time holdout. Cross-class time leakage is not claimed; global future-time table is not directly supported by this split."
+    },
+    {
+      "id": "V-NO-PURE-NORMAL",
+      "severity": "warning",
+      "finding": "0/106 test windows are pure-normal; every selected window requires attack>=20 and Normal>=20",
+      "implication": "Normal-class flows only appear as mixed-window background. Cannot estimate normal-only false positive rate / daily false alarms from this split; test normal composition is conditional on attacks."
+    },
+    {
+      "id": "V-HISTORY-LABEL-DRIVEN",
+      "severity": "warning",
+      "finding": "history is selected-only and resets on file/dominant_6/split/gap: reset reasons={'first_segment': 1, 'split_change': 2, 'split_change+gap_gt_5min': 5, 'file_change+dominant_change+split_change+gap_gt_5min': 3, 'gap_gt_5min': 2, 'file_change+dominant_change+gap_gt_5min': 1}; within-segment omitted minutes=23 (174424.0 flows, 150432.0 attack flows)",
+      "implication": "Label-derived dominant_6 and split boundaries affect model-visible history; M2 must rebuild label-free continuous history. Current temporal gains cannot be attributed solely to architecture."
+    },
+    {
+      "id": "V-NO-INDEPENDENT-SSH",
+      "severity": "warning",
+      "finding": "only one SSH-Patator activity cluster exists in raw data (1 cluster; SSH total=5897, selected=5897); test is the only SSH activity",
+      "implication": "No independent SSH activity for validation, adaptation or threshold tuning; zero-shot FTP->SSH can only be reported as a single held-out activity with confounding by service/daypart, not as independently validated transfer."
+    },
+    {
+      "id": "V-SSH-SERVICE-IN-TRAIN",
+      "severity": "warning",
+      "finding": "target service 22|6 appears in train/val window traffic (background flows), so port 22 participates in service-node features/scaler/history keys even though SSH-Patator labels are absent",
+      "implication": "Strict zero-shot target-service exclusion is not satisfied at the service-feature/scaler level; target service participates in normalization and graph construction through background SSH traffic."
+    },
+    {
+      "id": "V-NEGATIVE-DURATION",
+      "severity": "info",
+      "finding": "21 selected flows have negative raw Flow Duration (retained by the frozen build)",
+      "implication": "Data-quality caveat for flow_end / boundary analysis; these rows cannot cross a later boundary after start+negative duration. They remain in the frozen inputs and must not be silently dropped when comparing to cached metrics."
+    },
+    {
+      "id": "V-TEST-OBSERVED",
+      "severity": "info",
+      "finding": "The 106-window test set has been observed repeatedly (docs/98, 99, 100, 101, 107A); model selection and feature hypotheses were informed by it",
+      "implication": "Treat test as a development regression set. It is not independent final-evaluation data; no independent success may be claimed."
+    }
+  ]
+}

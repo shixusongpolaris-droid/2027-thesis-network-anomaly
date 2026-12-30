@@ -13,7 +13,7 @@ CACHE = vm.LAB / "short_window_v1"
 CFG = dict(hidden=32, heads=4, dropout=.3, lr=.003, wd=.0001, epochs=15)
 
 
-def capture(i, kind, width, offset=0):
+def capture(i, kind, width, offset=0, history_steps=lm.HISTORY_STEPS):
     name = f"new_machine{i}_{kind}" + ("_ext" if i == 8 and kind == "normal" else "")
     ref = pd.read_csv(vm.LAB / f"{name}_predictions.csv")
     suffix = f"_phase{offset}" if offset else ""
@@ -37,7 +37,10 @@ def capture(i, kind, width, offset=0):
     d["window_1min"] = pd.Timestamp("2000-01-01") + pd.to_timedelta(d.age, unit="min")
     params = dict(mu=0., sd=1., log_cols=[j for j,c in enumerate(vm.TCOLS)
                   if any(k in c for k in ("count","windows","extra_sum","streak"))])
-    _, feat = lm.add_temporal_features(pd.DataFrame(), d, params)
+    # P0-3: offline captures use the same bounded-history rule as online inference.
+    # Pass a huge history_steps only in validation code to reproduce the old
+    # full-history features for comparison.
+    feat = lm.sequential_temporal_features(d, params, max_steps=history_steps)
     assert (feat.loc[feat.age == 0, "ss_prev60_count"] == 0).all()
     for start, sub in feat.groupby("start"):
         yield vm.build_raw_graph(sub, str(start), name), sub[["start","timestamp","age","y"]].assign(name=name,host=i,phase=offset)

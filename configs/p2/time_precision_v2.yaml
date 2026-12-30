@@ -1,0 +1,241 @@
+# P2 time-precision sensitivity v2: same three within-minute start assumptions,
+# re-run through the strict v2 target-window generator (docs/111).
+# v1 run 1134 and v1 code/config are preserved unchanged; this is a new v2
+# deliverable under results/p2/time_precision_v2_<run_id>/.
+version: p2-time-precision-v2
+created_at: "2026-12-30T12:39:21+08:00"
+status: pre_registered
+guide:
+  path: docs/111-P2严格隔离复核与评分图覆盖审计.md
+  sha256: null   # filled at run time
+  issue: "docs/111 §3: strict v2 target-window coverage (score target availability window), same generator for all variants"
+prior_delivery:
+  v1_run: results/p2/time_precision_20261230_1134
+  v1_code: scripts/p2/time_precision.py
+  v1_config: configs/p2/time_precision.yaml
+  v1_strict_run: results/p2/m2_strict_20261230_1127
+  v1_audit: results/audit_110/verified.txt
+  v1_preserved: "v1 run 1134, v1 code/config/tests and v1 strict run 1127 are read-only and must remain intact"
+v1_gap_reference:
+  source: "docs/111 §2 table + results/audit_110/verified.txt"
+  missing_flow_count: 19348
+  missing_flows_by_split: {train: 517, val: 18399, test: 432}
+  existing_graphs_by_split: {train: 135, val: 43, test: 106}
+  required_target_windows_by_split: {train: 144, val: 49, test: 110}
+  missing_windows_by_split: {train: 9, val: 6, test: 4}
+  missing_flow_classes: "Normal 513+1,284+432; Scan 4; DoS/DDoS 17,115"
+  missing_flows_by_variant_reference:
+    minute_start: {train: 517, val: 18399, test: 432, total: 19348}
+    minute_mid: {train: 990, val: 19203, test: 780, total: 20973}
+    minute_end: {train: 23515, val: 32433, test: 10054, total: 66002}
+  note_variants: "minute_start 19,348 is docs/111's reported gap; mid/end totals are audit_110 verified.txt 'outside legacy window list' reference values if v1's 135/43/106 graph list were used (v1 only built minute_start)."
+  note: "v1 had 284 old-start-window graphs but 303 target availability windows; 19,348 supervised flows had no graph. v2 must resolve this."
+
+inputs:
+  features_config: configs/p2/features.yaml
+  strict_config: configs/p2/features_strict_v2.yaml
+  raw_observations_module: scripts/p2/raw_observations.py
+  strict_module: scripts/p2/strict_v2.py
+  strict_builder: scripts/p2/build_strict_v2.py
+  raw_dir: datasets/raw/CICIDS2017/extracted/TrafficLabelling
+  sessions:
+    - Tuesday-WorkingHours.pcap_ISCX.csv
+    - Wednesday-workingHours.pcap_ISCX.csv
+    - Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+  split_manifest: results/activity_clock/activity/split_manifest.csv
+  m2_split_epochs: results/p2/m2_history_20261230_1023/split_epochs.csv
+  clean_summary: datasets/CICIDS2017_clean/clean_summary.json
+  v1_reference_run: results/p2/time_precision_20261230_1134
+  audit_110_dir: results/audit_110
+  old_p0_split_files: "read-only; never modified"
+
+clock:
+  basis: "results/activity_clock/time_map.csv + clean_summary per-file spans; schedule-supported, not packet-verified"
+  rule: "raw clock hour < shift_cutoff_hour -> add shift_hours; otherwise unchanged"
+  shift_cutoff_hour: 6
+  shift_hours: 12
+  note: "Identical to configs/p2/features.yaml; schedule-supported, not packet-verified."
+
+raw_timestamp:
+  scope: "five configured raw CSVs; all non-blank physical data rows"
+  observed_format: "M/D/YYYY H:MM (minute precision; no seconds/sub-second field)"
+  expected_nonblank_rows: 1821190
+  expected_blank_rows: 288602
+  expected_blank_rows_with_timestamp: 0
+  expected_nonblank_rows_empty_timestamp: 0
+  expected_seconds_nonzero: 0
+  expected_microseconds_nonzero: 0
+  can_recover_exact_seconds: false
+  rounding_rule: "unknown; public CSVs cannot confirm floored, rounded, or dropped seconds; no exact seconds recoverable"
+  note: "unchanged from v1; v2 strict fix does not alter raw timestamps"
+
+time_assumptions:
+  minute_start:
+    offset_seconds: 0
+    offset_us: 0
+    role: "simulation / earliest-start assumption; current v1-compatible baseline; v2 generator baseline"
+    is_observation: false
+    simulation: true
+    conditional: false
+    rationale: "Treats recorded minute as :00; current compute_availability; earliest start under floor."
+    claim_limit: "Not real second-level availability. Only a simulation convention."
+  minute_mid:
+    offset_seconds: 30
+    offset_us: 30000000
+    role: "central sensitivity"
+    is_observation: false
+    simulation: true
+    conditional: false
+    rationale: "Mid-minute start as central sensitivity point; not a point estimate."
+    claim_limit: "Not real second-level availability. Central sensitivity only."
+  minute_end:
+    offset_seconds: 59.999999
+    offset_us: 59999999
+    role: "latest start under a floor/left-truncation assumption; conditional upper bound"
+    is_observation: false
+    simulation: true
+    conditional: true
+    requires_assumption: "conditional upper bound only if raw timestamps are left-truncated/floored; not a bound under rounding or arbitrary second-dropping"
+    rationale: "60s - 1us, latest start compatible with a floored minute timestamp."
+    claim_limit: "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+  reference: minute_start
+  required_sensitivity: [minute_mid, minute_end]
+  pre_registered_order: [minute_start, minute_mid, minute_end]
+  note: "Exactly the same three offsets as v1; only the strict generator changes (v2 target-window coverage)."
+
+availability_rule:
+  flow_start: "corrected recorded start (12h schedule clock); flow_start_window = floor(corrected recorded start)"
+  flow_end: "corrected recorded start + offset + max(Flow Duration microseconds, 0)"
+  duration_negative_sentinel: "CICFlowMeter -1 us sentinel clipped to 0"
+  start_window: "flow_start_window stays the recorded minute for every offset; offsets never change flow_start_window or start-split assignment"
+  cutoff: "window_cutoff = window_start + 1min; visible iff flow_end <= window_cutoff (inclusive)"
+  availability_window: "first grid window whose cutoff >= flow_end, clamped to >= flow_start_window; calls build_stream.compute_availability on (corrected start + offset, max(duration,0))"
+  pending: "availability window after session grid max -> pending_at_session_end; not backfilled"
+  cross_split: "start-split epoch != availability-window split epoch -> cross_split_online; strict excludes"
+  grid: "frozen M2 split_epochs.csv (1,481 one-minute windows) defines split epochs and session grid max"
+  partial_flows: "no partial-flow snapshots; only completed-flow records"
+  expected_unchanged_vs_v1: true
+
+universes:
+  raw_nonblank_records: "all 1,821,190 non-blank raw observation rows (incl. 25 context-only exact duplicates)"
+  canonical_observations: "1,821,165 canonical observations (exact duplicates flagged context_only/scorable=False)"
+  scored_old: "canonical observations starting in the 284 frozen scored windows (704,738 flows)"
+  strict_eligible: "not pending_at_session_end and not cross_split_online; scored_old subset reported separately"
+  note: "Availability universes/sensitivity are unchanged from v1; v2 changes the strict graph target-window generator."
+
+sensitivity_reporting:
+  shift_unit: "minutes (availability_window_variant - availability_window_minute_start)"
+  shift_histogram: [0, 1, "2+"]
+  expected_direction: "non-negative"
+  label_columns_used: []
+  expected_counts_unchanged_vs_v1: true
+
+strict_comparison:
+  reference: minute_start
+  compare: [minute_mid, minute_end]
+  engine: "scripts/p2/strict_v2.py analyze_strict_v2 / CLI (p2-strict v2); no duplicated strict logic"
+  feature_version: p2_history_fullgrid_strict_v2
+  expected:
+    target_windows_by_split:
+      minute_start: {train: 144, val: 49, test: 110}
+      minute_mid: {train: 150, val: 53, test: 114}
+      minute_end: {train: 150, val: 52, test: 113}
+    scored_strict_by_split:
+      minute_start: {train: 201051, val: 222284, test: 280401}
+      minute_mid: {train: 200815, val: 222088, test: 280401}
+      minute_end: {train: 193808, val: 216627, test: 280401}
+    missing_flow_count:
+      minute_start: 0
+      minute_mid: 0
+      minute_end: 0
+    v1_missing_flow_count_minute_start: 19348
+    supervision_alignment:
+      missing: 0
+      extra: 0
+      duplicate: 0
+      cross_partition: 0
+    temporal_23_equal_to_v1: true
+    flow76_equal_to_v1: true
+    history_payload_equal_to_v1: true
+    host_service_refit_vs_v1: "expected to change because training target-window graphs add 9 train target windows (144 vs 135) and all target windows use strictly visible flows"
+  history_comparison_universe: "canonical strict-eligible flows present in both variants keyed by (session, record); raw pre-standardization 23 history features"
+  history_equality_vs_v1: "v2 payload should be identical to v1 for the same variant (same stream/isolation/scored mask)"
+  thresholds:
+    numerical_atol: 1.0e-06
+    sample_count_relative_large_effect: 0.01
+    fit_stat_abs_large_effect: 0.01
+    history_change_fraction_large_effect: 0.05
+  large_effect_definition: "same pre-registered thresholds as v1: sample count change >1%, any fit mean/scale abs diff >0.01, or >5% common strict-eligible flows change any history column"
+  no_training: "no M3/M4 training, no new model weights, no model metrics"
+
+v2_target_coverage_report:
+  required_fields:
+    - "target_windows_by_split per variant vs expected 144/49/110, 150/53/114, 150/52/113"
+    - "target_window_graphs row counts by split and epoch; sum n_supervised equals strict scored total"
+    - "missing_flow_count = 0 for all variants; v1 gap 19,348 (517 train / 18,399 val / 432 test) resolved"
+    - "supervision alignment missing/extra/duplicate/cross_partition = 0; supervised node count = strict scored total; prediction key manifest consistent"
+    - "v1 vs v2 host/service node counts, mean/scale changes; temporal 23 and flow76 bit-identical to v1"
+    - "v2 history payload/features identical to v1; v2 cross-variant history changes reported"
+  artifacts_expected:
+    - "target_windows.csv"
+    - "target_window_graphs.csv"
+    - "supervised_nodes.csv.gz"
+    - "prediction_key_manifest.csv.gz"
+    - "scoring_graph_alignment.json"
+    - "strict_analysis.json"
+    - "strict_fit_stats.npz"
+    - "strict_features.npz"
+
+tests:
+  framework: unittest
+  command: ".venv/bin/python -B -m unittest tests.p2.test_time_precision tests.p2.test_time_precision_v2 -v"
+  files: [tests/p2/test_time_precision.py, tests/p2/test_time_precision_v2.py]
+  required_coverage:
+    - "v2 config pre-registers same offsets and expected target windows/missing flows"
+    - "v2 target coverage helper: missing target windows/flows resolved; supervision alignment"
+    - "v2 canonical outputs: coverage 144/49/110, 150/53/114, 150/52/113; missing=0; supervision diffs 0"
+    - "temporal 23 and flow76 v2==v1 bit-identical; history payload v2==v1; host/service refit reported"
+    - "v1 run 1134 preserved; v2 availability counts unchanged vs v1"
+    - "no real second-level availability claim"
+
+outputs:
+  dir_pattern: "results/p2/time_precision_v2_<run_id>"
+  refuse_overwrite: true
+  protocol_before_work: true
+  artifacts:
+    - protocol.json
+    - raw_timestamp_precision.json
+    - availability_sensitivity.json
+    - availability_sensitivity.csv
+    - strict_variant_comparison.json
+    - strict_variant_comparison.csv
+    - v2_target_coverage.csv
+    - v1_v2_fit_comparison.csv
+    - test_output.txt
+    - report.md
+    - reproduce.sh
+    - command_log.json
+    - process_notes.md
+    - manifest.json
+    - checksums.txt
+  optional_artifacts:
+    - "strict_<variant>/ (strict v2 CLI outputs incl. target_windows.csv, target_window_graphs.csv, supervised_nodes.csv.gz, prediction_key_manifest.csv.gz, scoring_graph_alignment.json)"
+  preserve_failed_attempts: true
+
+process_notes:
+  - "v1 canonical run results/p2/time_precision_20261230_1134 and v1 strict run results/p2/m2_strict_20261230_1127 are preserved read-only; v1 code/config/tests are not edited."
+  - "This v2 run uses p2-strict v2 generator scripts/p2/strict_v2.py + configs/p2/features_strict_v2.yaml for all three time assumptions, with a strict-code/config hash guard before/after each variant."
+  - "Hash guard covers strict_v2.py, raw_observations.py, features_strict_v2.yaml and imported dependencies (build_stream.py, graph.py, features.yaml, v1 strict_isolation.py). build_strict_v2.py and strict_v2_fold_cache.py are not imported by this CLI path; their start hashes are recorded in protocol.json/manifest.json but they are not abort-guarded."
+  - "Availability sensitivity counts are expected unchanged from v1 (same raw layer, same offsets, same availability rule); v2 only fixes strict target-window graph coverage."
+  - "No M3/M4 training; no model weights or metrics; no git commit; no datasets/P0/P1/M2 overwrite."
+
+limitations:
+  - "Public CICIDS2017 CSVs record minute-only timestamps; exact seconds cannot be recovered. We cannot confirm whether seconds were floored, rounded, or dropped."
+  - "minute_start (offset 0) is the current simulation/earliest-start assumption, not a measured start."
+  - "minute_end is a conditional upper bound only under a floor/left-truncation model; it is not a fact."
+  - "Public data cannot establish real second-level availability and must not be used to claim it."
+  - "The 12h clock correction is schedule-supported, not packet-verified."
+  - "Real 15-second online latency evidence must come from the VM/P1 exact-timestamp chain (docs/104, docs/108, M0/P1 results), not from public CICIDS2017."
+  - "Strict v2 comparisons are conditional on p2-strict v2 target-window definition and label-free raw observation layer; they are not M3 training results."

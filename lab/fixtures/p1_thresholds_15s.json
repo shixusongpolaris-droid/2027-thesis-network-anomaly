@@ -1,0 +1,204 @@
+{
+  "run_id": "20261230_0652",
+  "protocol_sha256": "3a0c88e37c84c2b19eb5a805b6af581b58732632ad1ad30f15a8de905cbe9ef6",
+  "model_sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+  "model": {
+    "path": "datasets/experiments/vm_lab/shadow15_v1.pt",
+    "seeds": [
+      42,
+      2027,
+      3407
+    ],
+    "ensemble": "mean softmax"
+  },
+  "history_protocol": "causal_history_steps60_v2",
+  "history_steps": 60,
+  "width_s": 15,
+  "frozen_at": "2026-12-30T07:17:29+08:00",
+  "frozen_before_test_inference": true,
+  "test_touched_before_freeze": false,
+  "flow_support_floor": 0.5,
+  "score_definition": "S_c(window)=sum_i p_{i,c}; support U_c=#{i: p_{i,c}>=0.5}",
+  "trigger_rule": "S_c>=theta_c AND U_c>=m_c (independent per class)",
+  "event_rules": {
+    "same_class_dedup": true,
+    "cross_window_merge_gap_s": 30,
+    "recovery_consecutive_nontrigger_windows": 2,
+    "max_bridged_missed_windows": 1,
+    "multi_class_per_window": true,
+    "event_span": "[first_trigger_window_start, last_trigger_window_end)"
+  },
+  "matching_rules": {
+    "same_entity_and_class": true,
+    "overlap_gt_zero_or_gap_le_s": 15,
+    "one_to_one": true,
+    "algorithm": "per class/entity max-cardinality, max overlap, min gap (DP); lexicographic tie-break"
+  },
+  "selection_procedure": {
+    "data": "victim7 attack + victim7 normal_ext (phase0) ONLY; never test",
+    "grid_theta": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "grid_min_support": [
+      2,
+      3,
+      4,
+      5,
+      8,
+      10
+    ],
+    "required_positive_windows": "validation windows with >=1 weakly labelled class-c flow",
+    "negative_windows": "validation windows not overlapping any class-c truth event",
+    "neutral_windows": "windows inside a class-c truth event without weak class-c flows (neither required nor penalised)",
+    "feasible": "all required positives trigger AND zero negative windows trigger",
+    "margin": "theta <= 0.5*min validation positive score AND m <= 0.5*min validation positive support",
+    "selection": "among margin-feasible feasible candidates, maximise (m, theta); else among feasible maximise (min_pos_score-theta, min_pos_support-m)",
+    "fallback": "if no validation positive window: class BLOCKED (no threshold tuning, no alerts); if no feasible (theta,m): class BLOCKED. No test labels or test outputs are ever used to tune or unblock a class.",
+    "freeze": "thresholds.json written immediately after validation inference/selection and BEFORE test data is loaded or inferred; frozen_at timestamp + input/model/protocol hashes recorded in thresholds.json"
+  },
+  "classes": {
+    "Scan": {
+      "class_id": 1,
+      "class_key": "scan",
+      "theta": 256.0,
+      "min_support": 10,
+      "blocked": false,
+      "selection_mode": "validation_margin",
+      "selection_reason": "feasible; theta<=0.5*min pos score and m<=0.5*min pos support; maximise (m,theta)",
+      "val_required_positive_windows": 1,
+      "val_negative_windows": 136,
+      "val_min_positive_score": 1023.9827011704252,
+      "val_min_positive_support": 1024,
+      "val_positive_window_ids": [
+        "2026-12-28T13:36:00+08:00"
+      ],
+      "val_positive_scores": [
+        1023.9827011704252
+      ],
+      "val_positive_supports": [
+        1024
+      ],
+      "val_negative_max_score": 0.027043388301251525,
+      "val_negative_max_support": 0,
+      "val_positive_triggered": 1,
+      "val_negative_triggered": 0,
+      "flow_support_floor": 0.5
+    },
+    "DoS/DDoS": {
+      "class_id": 2,
+      "class_key": "dos",
+      "theta": 256.0,
+      "min_support": 10,
+      "blocked": false,
+      "selection_mode": "validation_margin",
+      "selection_reason": "feasible; theta<=0.5*min pos score and m<=0.5*min pos support; maximise (m,theta)",
+      "val_required_positive_windows": 2,
+      "val_negative_windows": 136,
+      "val_min_positive_score": 623.9970333302139,
+      "val_min_positive_support": 624,
+      "val_positive_window_ids": [
+        "2026-12-28T13:38:00+08:00",
+        "2026-12-28T13:38:15+08:00"
+      ],
+      "val_positive_scores": [
+        2377.7749409140692,
+        623.9970333302139
+      ],
+      "val_positive_supports": [
+        2376,
+        624
+      ],
+      "val_negative_max_score": 0.015916739056688334,
+      "val_negative_max_support": 0,
+      "val_positive_triggered": 2,
+      "val_negative_triggered": 0,
+      "flow_support_floor": 0.5
+    },
+    "BruteForce": {
+      "class_id": 3,
+      "class_key": "brute",
+      "theta": 2.0,
+      "min_support": 4,
+      "blocked": false,
+      "selection_mode": "validation_margin",
+      "selection_reason": "feasible; theta<=0.5*min pos score and m<=0.5*min pos support; maximise (m,theta)",
+      "val_required_positive_windows": 3,
+      "val_negative_windows": 136,
+      "val_min_positive_score": 7.966602250555966,
+      "val_min_positive_support": 8,
+      "val_positive_window_ids": [
+        "2026-12-28T13:37:00+08:00",
+        "2026-12-28T13:37:15+08:00",
+        "2026-12-28T13:37:45+08:00"
+      ],
+      "val_positive_scores": [
+        8.996059491583143,
+        7.999406175574611,
+        7.966602250555966
+      ],
+      "val_positive_supports": [
+        9,
+        8,
+        8
+      ],
+      "val_negative_max_score": 0.006316856528883363,
+      "val_negative_max_support": 0,
+      "val_positive_triggered": 3,
+      "val_negative_triggered": 0,
+      "flow_support_floor": 0.5
+    }
+  },
+  "validation_inputs": [
+    {
+      "split": "val",
+      "role": "validation_attack",
+      "capture": "new_machine7_attack",
+      "host": 7,
+      "phase": 0,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine7_attack_15.csv",
+      "cache_sha256": "6da2648235f5d090b94d46d17b69e32c9506445ab0ed9860096097825bf83a58",
+      "cache_bytes": 2015300,
+      "ref": "datasets/experiments/vm_lab/new_machine7_attack_predictions.csv",
+      "ref_sha256": "bab851d7adc83e6320758009e2843f17757afb7cfdde15ebdadfcd59bdb1c07b",
+      "ref_bytes": 3356324
+    },
+    {
+      "split": "val",
+      "role": "validation_normal_background",
+      "capture": "new_machine7_normal_ext",
+      "host": 7,
+      "phase": 0,
+      "cache": "results/p1/p1_3_events_20261230_0652/cache/new_machine7_normal_ext_15.csv",
+      "cache_sha256": "246898d493d953aace603e2a63501c387686814f76da003e4d90bb99e0cfeb01",
+      "cache_bytes": 1596804,
+      "ref": "datasets/experiments/vm_lab/new_machine7_normal_ext_predictions.csv",
+      "ref_sha256": "f095b507dc675a9ee44da200b068067599bb72c10d889b896061c13d13e76246",
+      "ref_bytes": 1882505
+    }
+  ],
+  "validation_truth_event_ids": [
+    "V7_scan_20261228T133600",
+    "V7_brute_20261228T133700",
+    "V7_dos_20261228T133800"
+  ],
+  "hashes": {
+    "protocol_sha256": "3a0c88e37c84c2b19eb5a805b6af581b58732632ad1ad30f15a8de905cbe9ef6",
+    "model_sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+    "flows_val_sha256": "ce1a119ebfa07bf3f8d14247b3b1d48c953821d8dfe1597ac96a3a5a2c29b07d",
+    "validation_truth_ref_sha256": "bab851d7adc83e6320758009e2843f17757afb7cfdde15ebdadfcd59bdb1c07b",
+    "validation_normal_ext_ref_sha256": "f095b507dc675a9ee44da200b068067599bb72c10d889b896061c13d13e76246",
+    "derived_victim7_normal_ext_15s_sha256": "246898d493d953aace603e2a63501c387686814f76da003e4d90bb99e0cfeb01",
+    "victim7_attack_15s_sha256": "6da2648235f5d090b94d46d17b69e32c9506445ab0ed9860096097825bf83a58"
+  },
+  "note": "Thresholds/rules selected on victim7 validation only. Test (victim8) caches were not loaded before this file was written. If a class had no validation positives or no feasible grid point, it is blocked (theta=null) and no alerts are emitted for it; no test tuning."
+}

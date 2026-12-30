@@ -1,0 +1,91 @@
+{
+  "v1_start_window_marker": {
+    "graph_windows": 284,
+    "by_frozen_split": {
+      "test": 106,
+      "train": 135,
+      "val": 43
+    },
+    "note": "v1 fit+aux graphs were selected by the old start-window marker grid.scored (135/43/106); fit 135, aux 149."
+  },
+  "v2_target_window_marker": {
+    "target_windows": 303,
+    "by_epoch": {
+      "test": 110,
+      "train": 144,
+      "val": 49
+    },
+    "by_frozen_split": {
+      "test": 110,
+      "train": 144,
+      "val": 49
+    },
+    "added_vs_v1": 19,
+    "dropped_vs_v1": 0,
+    "added_by_epoch": {
+      "test": 4,
+      "train": 9,
+      "val": 6
+    },
+    "old_start_windows_not_target": []
+  },
+  "coverage_gap_v1": {
+    "scored_flows_without_start_window_graph": 19348,
+    "by_split": {
+      "test": 432,
+      "train": 517,
+      "val": 18399
+    },
+    "by_split_class": {
+      "train": {
+        "Normal": 513,
+        "Scan": 4
+      },
+      "val": {
+        "Normal": 1284,
+        "DoS/DDoS": 17115
+      },
+      "test": {
+        "Normal": 432
+      }
+    },
+    "missing_windows": 19,
+    "missing_windows_by_split": {
+      "test": 4,
+      "train": 9,
+      "val": 6
+    },
+    "missing_window_list": [
+      "FriDDoS|2017-07-07 16:17:00|test",
+      "FriPortScan|2017-07-07 13:58:00|train",
+      "FriPortScan|2017-07-07 14:01:00|train",
+      "FriPortScan|2017-07-07 14:16:00|train",
+      "FriPortScan|2017-07-07 14:52:00|train",
+      "FriPortScan|2017-07-07 14:54:00|train",
+      "FriPortScan|2017-07-07 15:24:00|test",
+      "ThuAM|2017-07-06 10:36:00|test",
+      "Tue|2017-07-04 15:12:00|test",
+      "Wed|2017-07-05 10:11:00|train",
+      "Wed|2017-07-05 10:20:00|train",
+      "Wed|2017-07-05 10:30:00|train",
+      "Wed|2017-07-05 10:36:00|train",
+      "Wed|2017-07-05 10:53:00|val",
+      "Wed|2017-07-05 10:57:00|val",
+      "Wed|2017-07-05 11:02:00|val",
+      "Wed|2017-07-05 11:08:00|val",
+      "Wed|2017-07-05 11:15:00|val",
+      "Wed|2017-07-05 11:20:00|val"
+    ],
+    "note": "flows scored by avail_window but absent from v1 graphs (old start-window marker)."
+  },
+  "coverage_gap_v2": {
+    "scored_flows_without_target_graph": 0,
+    "missing_windows": 0,
+    "note": "by construction every scored flow's avail_window is a target window; asserted in canonical checks."
+  },
+  "delayed_scored_flows": {
+    "avail_window_ne_start_window": 167724,
+    "gap_subset_moved_to_unscored_start_window": 19348,
+    "note": "delayed scored flows are supervised in the target graph of their avail_window; none is moved back to the start window."
+  }
+}

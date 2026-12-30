@@ -1,0 +1,114 @@
+{
+  "run_id": "dev_prepare1",
+  "stage": "m3_prepare_no_training",
+  "created_at": "2026-12-30T13:06:32+08:00",
+  "elapsed_s": 32.4,
+  "strict_v2": {
+    "config": "configs/p2/features_strict_v2.yaml",
+    "config_sha256": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+    "strict_v2_sha256": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+    "fold_cache_dir": "results/p2/m2_strict_v2_foldcache_dev1fc",
+    "fold_cache_manifest_sha256": "8544c5c64d0f4302b8e369f3e9972827f963196568cccf0be505e50a9b4a4bab",
+    "fold_cache_checksums_sha256": "2e1288927ee443eaf2d8b9033ad8f6d874d8afe283d9fc2dd947d1f27867782b"
+  },
+  "m3_code_sha256": {
+    "m3_prepare.py": "3c23608e9389f37b88eb1eaae937b30a93c1b93a91378b730d03a1fb66490685",
+    "m3_features.py": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+    "m3_common.py": "73a507ff899a6e26d3a0633609ef5c86191009fcd9b013d845d5b9cfd9234f6c",
+    "m3_metrics.py": "857a1c2338663cc6a2f63277241c1e009a83b92a3c860cb409d2ac5b2ee3783c",
+    "m3_folds.py": "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307",
+    "m3_folds_csv": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+  },
+  "protocol_sha256": "000a1bdea4085bdcf16e3cecd61517e863b5d1c9d7aec9dd100bc8fc5578a89c",
+  "oof": {
+    "n_oof": 704192,
+    "by_fold": {
+      "fold_a": 227699,
+      "fold_b": 476493
+    },
+    "class_supports": {
+      "Normal": 347698,
+      "Scan": 36269,
+      "DoS/DDoS": 304275,
+      "BruteForce": 13833,
+      "WebAttack": 2117
+    },
+    "lost_vs_frozen_scored": 546
+  },
+  "activity_vocab": [
+    "BENIGN",
+    "DDoS",
+    "DoS GoldenEye",
+    "DoS Hulk",
+    "DoS Slowhttptest",
+    "DoS slowloris",
+    "FTP-Patator",
+    "PortScan",
+    "SSH-Patator",
+    "Web Attack - Brute Force",
+    "Web Attack - XSS"
+  ],
+  "batch_vocab": [
+    "cb01",
+    "cb02",
+    "cb03",
+    "cb04",
+    "cb05",
+    "cb06",
+    "cb07",
+    "cb08",
+    "cb09",
+    "cb10",
+    "cb11",
+    "cb12"
+  ],
+  "host_behavior": {
+    "features": [
+      "h_src_flow_count_15",
+      "h_src_flow_count_60",
+      "h_src_active_windows_15",
+      "h_src_active_windows_60",
+      "h_src_dst_fanout_15",
+      "h_src_dst_fanout_60",
+      "h_src_service_fanout_15",
+      "h_src_service_fanout_60"
+    ],
+    "reset_policy": "session change or fold epoch change or gap > timeout_min between grid windows",
+    "read_before_update": true,
+    "labels_used": false,
+    "nonzero_rows": 1739498,
+    "n_resets": 12
+  },
+  "light_isolation": {
+    "scored_rows_after_fold_isolation": 704192,
+    "oof_n": 704192,
+    "lost_vs_frozen_scored": 546
+  },
+  "prepared_folds": {
+    "fold_a": {
+      "heldout_fold": "fold_a",
+      "train_folds": [
+        "fold_b"
+      ],
+      "n_fit_graphs": 142,
+      "n_val_graphs": 159,
+      "n_supervised_train": 476493,
+      "n_supervised_val": 227699,
+      "n_context_train": 46756,
+      "n_context_val": 86426
+    },
+    "fold_b": {
+      "heldout_fold": "fold_b",
+      "train_folds": [
+        "fold_a"
+      ],
+      "n_fit_graphs": 159,
+      "n_val_graphs": 142,
+      "n_supervised_train": 227699,
+      "n_supervised_val": 476493,
+      "n_context_train": 86426,
+      "n_context_val": 46756
+    }
+  },
+  "note": "No model training; OOF canonical manifest and per-fold prepared graphs; prepared checksums cover this directory."
+}

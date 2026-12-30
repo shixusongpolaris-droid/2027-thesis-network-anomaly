@@ -1,0 +1,24 @@
+{
+  "decision_at": "2026-12-30T07:47:56+08:00",
+  "protocol_id": "p0_3_history_align_history",
+  "P0_3_status": "completed_within_scope",
+  "conclusion": "Offline sequential features, training captures, live15_service, shadow15, 60s monitor/realtime paths, and state files now share one explicit 60-step bounded-history protocol. Training/validation features are unchanged, so existing 15s/60s weights remain valid without retraining. The victim8 15s normal_ext offline full-history vs bounded-history discrepancy is quantified and bounded, with zero flow-class flips in the checked captures.",
+  "weights_retrained": false,
+  "training_invariance_ok": true,
+  "offline_online_15s_ok": true,
+  "offline_online_60s_real_ok": true,
+  "residual_limits": [
+    "CICIDS eval_cicids_restart.py remains a historical offline cold-start experiment and was not changed.",
+    "60s victim8 captures are <=30 windows; real 60s data cannot exercise >60 steps, so a synthetic 65-window sequence was added.",
+    "Validation uses cached flow tables and in-process live15_service.evaluate replay; no packet-level re-extraction was performed.",
+    "15s shadow15.process was verified by shared-function identity and source checks, not by launching the pcap extraction subprocess.",
+    "Live 15s service must be restarted to load the new protocol; until then web/data/live15.json lacks feature_protocol."
+  ],
+  "baseline_integrity": {
+    "manifest": "results/activity_clock/baseline_sha256.json",
+    "manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "files": 53,
+    "bad": [],
+    "ok": true
+  }
+}

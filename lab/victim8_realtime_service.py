@@ -223,7 +223,7 @@ def process_window(raw_pcap: Path, win_ts: pd.Timestamp, idx: int, hist: pd.Data
         row = LM.summarize_window(probs, pred, idx, win_ts, None)
         row["topology"] = {"center": VICTIM, "peers": []}
     else:
-        hist, cur_feat = LM.add_temporal_features(hist, cur, bundle["cicids"])
+        hist, cur_feat = LM.add_temporal_features_bounded(hist, cur, bundle["cicids"])
         probs, pred = LM.predict_window(cur_feat, win_ts.strftime("%Y-%m-%d %H:%M"), bundle)
         row = LM.summarize_window(probs, pred, idx, win_ts, None)
         row["topology"] = build_topology(cur, pred, probs)
@@ -379,6 +379,8 @@ def main() -> int:
         "campaign": "realtime_continuous",
         "model": "temporal heterogeneous GAT (flow/host/service, 76+23 dims, 3-seed ensemble)",
         "window_seconds": 60,
+        "feature_protocol": LM.HISTORY_PROTOCOL,
+        "history_steps": LM.HISTORY_STEPS,
         "started_at": started_at,
         "updated_at": started_at,
         "status": "running",

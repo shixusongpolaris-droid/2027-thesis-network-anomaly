@@ -69,8 +69,8 @@
   }
 
   function showAlert(row, mode) {
-    const pred = row && (row.pred_type || row.pred_window_type);
-    const isAttack = pred && pred !== "Normal";
+    const pred = row?.trigger_classes?.join(" / ") || row?.pred_type || row?.pred_window_type;
+    const isAttack = row?.trigger_classes?.length || (!!pred && ["Scan", "DoS/DDoS", "BruteForce"].includes(pred));
     const banner = $("alertBanner");
     if (!isAttack) {
       hideAlert();
@@ -146,7 +146,7 @@
     const isRecent = mode === "recent";
     const predictedType = row.pred_type || row.pred_window_type || pred;
     const statusText = (isLive || isRecent)
-      ? (row.warmup ? "warm-up" : (row.alert ? "预测攻击" : "预测正常"))
+      ? (!n ? "无有效流" : row.alert ? "触发告警" : (row.types?.length ? "未达阈值" : "预测正常"))
       : (isReplay ? (row.true_window_type === predictedType ? "✓ 回放命中" : "✗ 回放错误") : (row.true_window_type === predictedType ? "✓ 预测正确" : "✗ 预测错误"));
     const statusCls = pred === "Normal" ? "ok" : (row.true_window_type && predictedType === row.true_window_type ? "ok" : "bad");
     const attackFlows = CLASSES.filter((c) => c !== "Normal").reduce((a, c) => a + Number(predCounts[c] || 0), 0);
@@ -236,11 +236,12 @@
           return { data: null, error: err && err.message ? err.message : String(err) };
         }
       };
-      const [rtRes, demoRes] = await Promise.all([
+      const [shortRes, rtRes, demoRes] = await Promise.all([
+        readJson(`./data/live15.json?t=${Date.now()}`),
         readJson(`./data/realtime_state.json?t=${Date.now()}`),
         readJson(`./data/multiclass_live_state.json?t=${Date.now()}`),
       ]);
-      const rt = rtRes.data;
+      const rt = window.chooseLiveSource(shortRes.data,rtRes.data);
       const demo = demoRes.data;
       if (!rt && !demo) {
         state.live = null;
@@ -288,7 +289,7 @@
       if (activeNoWindows) {
         $("liveEmptyTitle").textContent = "常驻监听已启动，等待第一个窗口";
         $("liveToolbarState").textContent = "实时更新中 · 等待第一窗";
-        $("liveEmptyNote").innerHTML = `常驻监听服务正在运行，正在等待第一个 1 分钟窗口完成并推理。通常约 1 分钟后出现第一条数据。`;
+        $("liveEmptyNote").innerHTML = `正在等待第一个 ${Number(data.window_seconds || 60)} 秒窗口结束并完成推理。`;
         $("liveEmptyHint").textContent = "本页每 2 秒自动查询状态，不需要手动刷新。";
       } else if (isStopped) {
         $("liveEmptyTitle").textContent = "常驻监听已停止";
@@ -331,7 +332,11 @@
     $("liveTimeSub").textContent = state.liveFollow ? "最新窗口" : "历史窗口 · 查看中";
     $("liveTypeStat").textContent = row.pred_type || "—";
     $("liveTypeStat").className = `stat-value is-text ${TYPE_COLOR[row.pred_type] || ""}`;
-    $("liveTypeSub").textContent = row.warmup ? "warm-up · 不计入" : "按预测 flow 的多数类";
+    $("liveTypeSub").textContent = [
+      row.history_available_steps != null ? (row.warmup ? "冷启动 " : "") + "历史 " + row.history_available_steps + "/60" : "",
+      row.history_gap ? "历史有缺口" : "",
+      row.trigger_classes?.join(" / ") || (row.types?.length ? "未达告警阈值" : "按流分类汇总")
+    ].filter(Boolean).join(" · ");
     $("liveFlowsStat").textContent = num(row.n_flows || 0);
     $("liveShareStat").textContent = pct(attackShare);
     $("liveShareStat").className = `stat-value ${attackShare > 0 ? "pink" : "green"}`;
@@ -339,8 +344,9 @@
     $("liveDetailTitle").textContent = row.window || data.campaign || "实时窗口";
     $("liveDetailType").textContent = row.pred_type || "—";
     $("liveDetailType").className = `tag tag-${typeClass(row.pred_type)}`;
-    $("liveDetailState").textContent = row.warmup
-      ? "warm-up 窗"
+    $("liveDetailState").textContent = row.status === "error" ? "处理失败"
+      : row.status === "empty" || !row.n_flows ? "无有效流" : !row.alert && row.types?.length
+      ? "未达告警阈值"
       : (historical ? (row.alert ? "历史攻击窗口" : "历史正常窗口") : (row.alert ? "预测攻击" : "预测正常"));
     $("liveDetailState").className = row.alert ? "bad" : "ok";
     $("liveDetailTime").textContent = row.time || "--:--";
@@ -357,8 +363,11 @@
     renderLiveAlerts(rows, idx);
     renderLiveWindows(rows, idx);
     renderLiveMeta(data);
+    if (window.P1DisplayReceipt && !historical && state.liveFollow && idx === rows.length - 1 && data.status === "running") {
+      window.P1DisplayReceipt.reportAfterPaint(data, row, "main_live");
+    }
 
-    if (row.alert || row.pred_type !== "Normal") showAlert(row, "live");
+    if (row.alert) showAlert(row, "live");
     else hideAlert();
   }
 
@@ -382,7 +391,7 @@
     const share = r.attack_flow_share != null
       ? pct(r.attack_flow_share, 0)
       : (r.pred_counts ? `${pct(Math.max(0, 1 - Number(r.pred_counts["Normal"] || 0) / Math.max(1, Number(r.n_flows || 0))), 0)}` : "");
-    const attack = type !== "Normal";
+    const attack = r.alert ?? (type !== "Normal");
     const active = i === selected;
     const right = opts.right || `${num(r.n_flows || 0)}f`;
     const sub = r.plan_label ? `计划 ${r.plan_label}` : (r.true_window_type ? `真实 ${r.true_window_type}` : "");
@@ -397,11 +406,14 @@
   }
 
   function renderLiveAlerts(rows, selected) {
-    const attacks = rows.map((r, i) => ({ r, i })).filter(({ r }) => (r.pred_type || "Normal") !== "Normal");
+    const attacks = rows.flatMap((r,i) => {
+      if (r.new_events) return r.new_events.map(name => ({r:{...r,pred_type:name},i}));
+      return (r.alert ?? (r.pred_type || "Normal") !== "Normal") ? [{r,i}] : [];
+    });
     $("liveAlertCount").textContent = String(attacks.length);
     $("liveAlerts").innerHTML = attacks.length
       ? attacks.reverse().map(({ r, i }) => windowButtonHtml(r, i, selected)).join("")
-      : `<div class="empty-mini">暂无预测攻击窗口</div>`;
+      : `<div class="empty-mini">暂无新增告警事件</div>`;
   }
 
   function renderLiveWindows(rows, selected) {
@@ -411,7 +423,7 @@
   function renderLiveMeta(data) {
     $("liveMeta").innerHTML = metaHtml([
       { key: "模型", value: data.model || "—" },
-      { key: "采集方式", value: data.service === "victim8_realtime" ? "victim8 常驻抓包 · 每 60 秒一个窗口" : (data.training || "—") },
+      { key: "采集方式", value: data.service === "live15" ? "每 15 秒检测 · 同源 60 秒对照" : data.service === "victim8_realtime" ? "victim8 常驻抓包 · 每 60 秒一个窗口" : (data.training || "—") },
       { key: "会话", value: data.campaign || "—" },
       { key: "窗口", value: `${data.window_seconds || 60} 秒 / 1 分钟窗口` },
       { key: "开始时间", value: fmtTime(data.started_at) },
@@ -660,7 +672,7 @@
     if (!rows.length) {
       $("replayStep").textContent = `0 / 0`;
       $("replayProgress").style.width = "0%";
-      $("replayDetail").innerHTML = `<div class="detail-empty">最近没有可回放的窗口。请确认常驻监听正在运行并已产出至少一个 60 秒窗口。</div>`;
+      $("replayDetail").innerHTML = `<div class="detail-empty">最近没有可回放的窗口。请确认常驻监听正在运行并已产出首个完整窗口。</div>`;
       $("replayTimeline").innerHTML = "";
       $("replayList").innerHTML = `<div class="empty-mini">暂无窗口</div>`;
       updateReplayButtons();
@@ -695,14 +707,14 @@
   }
 
   function renderReplayList(rows, selected) {
-    const attacks = rows.map((r, i) => ({ r, i })).filter(({ r }) => (r.pred_type || "Normal") !== "Normal");
+    const attacks = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.alert ?? (r.pred_type || "Normal") !== "Normal");
     if (!attacks.length) {
       $("replayList").innerHTML = `<div class="empty-mini">最近窗口中暂无预测攻击</div>`;
       return;
     }
     $("replayList").innerHTML = attacks.reverse().map(({ r, i }) => {
       const type = r.pred_type || "Normal";
-      return `<button type="button" class="window-item ${type !== "Normal" ? "is-attack" : ""} ${i === selected ? "selected" : ""}" data-replay-index="${i}">
+      return `<button type="button" class="window-item ${r.alert ? "is-attack" : ""} ${i === selected ? "selected" : ""}" data-replay-index="${i}">
         <span class="win-time">${esc(r.time || "")}</span>
         <span class="win-main"><span class="win-title"><i class="dot dot-${typeClass(type)}"></i>${esc(type)}</span><span class="win-sub">${num(r.n_flows || 0)} flows · ${pct(r.attack_flow_share || 0, 0)} attack</span></span>
         <span class="win-right">${esc(TYPE_SHORT[type] || type)}</span>

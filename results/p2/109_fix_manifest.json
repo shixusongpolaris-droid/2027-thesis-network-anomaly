@@ -1,0 +1,241 @@
+{
+  "recorded_at": "2026-12-30T12:02:27+08:00",
+  "purpose": "docs/109 three remaining-issue fixes: strict isolation/refit, raw label layer, time precision sensitivity; independent review materials",
+  "guide_109": {
+    "path": "docs/109-P2首轮独立复核与M3准入条件.md",
+    "sha256": "9d7f67770a248a76c4484829cb1effe7b6f8da45e700d444987733fa107c47c1"
+  },
+  "summary_doc": {
+    "path": "docs/110-P2遗留问题修复与独立复核材料.md",
+    "sha256": "723aaf0e0cbbb3dc6a8c53e76dbcfb826045f133103b74514fc4d19bba3926b9"
+  },
+  "configs": {
+    "configs/p2/features_strict.yaml": "33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91",
+    "configs/p2/time_precision.yaml": "34cca69bc8e9028ff9f199dd86989f103ac6ceec10316bfb651dfd19b5767242",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "configs/p2/protocol.yaml": "8790ae7be2ea3c2331c7d19b7d80083b50672e54f9ff0b633b3f59da7af740a3",
+    "configs/p2/experiments.yaml": "7aa7c6ee2ec08a0bdec99297e9e95b2c3669c34cb75a3bbd6cb769bcf3968c4f"
+  },
+  "code": {
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+    "scripts/p2/strict_isolation.py": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078",
+    "scripts/p2/build_strict.py": "095890483f515fcea7a8ab8447571825b709615eee032cd24d76642fcabf9018",
+    "scripts/p2/time_precision.py": "8cf22d023a2c61db7195760fd7afa4157aed4637c4e8a522f4ed094ae4ae753a",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0"
+  },
+  "tests": {
+    "tests/p2/test_raw_labels.py": "6177069e6a48cf307892a732f1bf9cadbb99815d93425351c081c0b3c03be0e0",
+    "tests/p2/test_strict_isolation.py": "f7300b5e8d4ebfdbe7441d87a66322bab3db7f8b69a5bc5043a40a978c6ff109",
+    "tests/p2/test_refit.py": "cb3f30ce99d05722a1bf56ab01f1f4ff757cee7dff9bd62f94a63d3c606366dd",
+    "tests/p2/test_time_precision.py": "ad31bb9f52663da1762e9f243db4097bf2aa55720ea9aba96bedf7ff7f588bed"
+  },
+  "canonical_runs": {
+    "raw_labels": {
+      "dir": "results/p2/raw_labels_20261230_1058",
+      "status": "completed",
+      "checksums": "19/19",
+      "tests": "8/8",
+      "notes": "label-free observation layer; 1,821,190 obs, 1,821,165 canonical, 25 context-only extras, 14 exact groups, 11 out-of-scope masked",
+      "artifacts": {
+        "report.md": {
+          "bytes": 8648,
+          "sha256": "b9597af6a4c8623b03ede4b114131b11542edd0bd800bd26ed1280c3470f69ce"
+        },
+        "manifest.json": {
+          "bytes": 10331,
+          "sha256": "ffe5a4db65e5f865a0285d35f700d60a9afedbe58ae7f197b9b7892822d4f946"
+        },
+        "protocol.json": {
+          "bytes": 17249,
+          "sha256": "086b824f3105ca9f14423a3f8e4c3f4cd624ade48dc158788b1cc47e61ac63aa"
+        },
+        "checksums.txt": {
+          "bytes": 1616,
+          "sha256": "ec77dc5d109390097b1438068355ea533ef3301396e6cdc6036799e2283e4446"
+        }
+      }
+    },
+    "strict_isolation": {
+      "dir": "results/p2/m2_strict_20261230_1127",
+      "status": "completed",
+      "checks": "88/88",
+      "checksums": "23/23",
+      "tests": "17/17",
+      "notes": "strict scored 201,051/222,284/280,401; fit rows 201,051; host 27,418; service 31,733; reproduction 1135 exit 0",
+      "artifacts": {
+        "report.md": {
+          "bytes": 31506,
+          "sha256": "7c6bb35cdae5ccc884db9d79cd934150197077393465eb8bdb5bd072a3565f2a"
+        },
+        "manifest.json": {
+          "bytes": 20401,
+          "sha256": "e112b71bd2ed353a382f689d6be6d0953096ce19f2d01a326a3b787fde1d5d0d"
+        },
+        "protocol.json": {
+          "bytes": 11796,
+          "sha256": "37cf7824a7bc8d0b795d53b364e3979a2257ad1cff9ce092c84abc3f8b2e26bb"
+        },
+        "checksums.txt": {
+          "bytes": 1989,
+          "sha256": "03c4a63143de830ae1616ed029fa915acf68933f91acedfd9c998a235b33eda7"
+        }
+      }
+    },
+    "time_precision": {
+      "dir": "results/p2/time_precision_20261230_1134",
+      "status": "ok",
+      "checksums": "24/24",
+      "tests": "21/21",
+      "notes": "0/+30s/+59.999999s sensitivity; minute_start simulation, minute_end conditional; no real second-level claim",
+      "artifacts": {
+        "report.md": {
+          "bytes": 21341,
+          "sha256": "12cce00162920fdf2046074e2c0f1d7653d4b6fe31b3ff6a205e747928d76bd7"
+        },
+        "manifest.json": {
+          "bytes": 83245,
+          "sha256": "5ffc5dfec376ea27026f6876bc9e08947720eb804e055d56eb49cef5094af381"
+        },
+        "protocol.json": {
+          "bytes": 14567,
+          "sha256": "c45eafa3a237a9d6bb915f4b5802b59a6263a55cdcd491062a7b5e3777c276cf"
+        },
+        "checksums.txt": {
+          "bytes": 2289,
+          "sha256": "26fce8ebe088c6d3067fd88222057e870e1251c164ac75ebfece9a908ede9f9c"
+        }
+      }
+    },
+    "independent_audit": {
+      "dir": "results/audit_109",
+      "status": "PASS",
+      "checks": "153 PASS / 0 FAIL / 2 WARN / 1 INFO",
+      "tests": "46 required + 96 discover",
+      "notes": "warnings only report relative links; verify.py independent of p2 core modules",
+      "artifacts": {
+        "report.md": {
+          "bytes": 22767,
+          "sha256": "7acdd18c05adbf5e91b02119c9d5410604056d03229e0038b126a9f3c90fb27e"
+        },
+        "manifest.json": {
+          "bytes": 10793,
+          "sha256": "7e1814fefc3bf90ddc1d808daec260d621af21f0cfa3a4945d9c5065908c8792"
+        },
+        "checksums.txt": {
+          "bytes": 571,
+          "sha256": "fbdbf5b840ff405acd2ad62cfa763417d74aff1eecacebdec1c1c9ceed0d032f"
+        },
+        "check.txt": {
+          "bytes": 49266,
+          "sha256": "71e488280ed95ab06656a31807b101d50d7c3b85912e3c119b484f548c2cccbd"
+        }
+      }
+    }
+  },
+  "old_m2": {
+    "run": "results/p2/m2_history_20261230_1023",
+    "checksums_sha256": "d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4",
+    "status": "34/34 checksums unchanged; old build_stream.py/graph.py/features.yaml unchanged"
+  },
+  "key_results": {
+    "raw": {
+      "raw_rows": 2109792,
+      "blank_rows": 288602,
+      "observations": 1821190,
+      "canonical": 1821165,
+      "context_only": 25,
+      "exact_dup_groups": 14,
+      "exact_dup_extra_rows": 25,
+      "scorable": 1821154,
+      "out_of_scope_labels": 11,
+      "label_conflicts": 0,
+      "seconds_nonzero": 0
+    },
+    "strict": {
+      "old_scored": 704738,
+      "strict_scored": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401,
+        "total": 703736
+      },
+      "excluded_scored": 1002,
+      "excluded_all": 1155,
+      "pending_all": 153,
+      "context_kept": 1820035,
+      "fit_rows": 201051,
+      "host_n": 27418,
+      "service_n": 31733,
+      "before_after_max_abs": {
+        "temporal_mean": 0.1580201914903867,
+        "temporal_scale": 0.11783842016208368,
+        "flow_median": 158.5,
+        "flow_mean": 284072.25973109156,
+        "flow_scale": 363627.3015252203,
+        "host_mean": 0.13069090799825567,
+        "host_scale": 1.9545143919525714,
+        "service_mean": 0.002154442153019076,
+        "service_scale": 0.008314862149910729
+      },
+      "perturbation_passed": "9/9",
+      "label_invariance_passed": "8/8",
+      "m1_folds": "12 folds refit only, no training"
+    },
+    "time": {
+      "variants": {
+        "minute_start": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401,
+          "cross": 1002,
+          "pending_all": 153
+        },
+        "minute_mid": {
+          "train": 200815,
+          "val": 222088,
+          "test": 280401,
+          "cross": 1434,
+          "pending_all": 287
+        },
+        "minute_end": {
+          "train": 193808,
+          "val": 216627,
+          "test": 280401,
+          "cross": 13902,
+          "pending_all": 2201
+        }
+      },
+      "assumption": "minute_start simulation; minute_mid central; minute_end conditional on floor only; public data cannot establish real second-level availability"
+    }
+  },
+  "tests_executed": {
+    "full_discover": "96 tests OK",
+    "required_fixes": "46 tests OK"
+  },
+  "training_runs": 0,
+  "M3_M4_M5_M6_started": false,
+  "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+  "git_commit_made": false,
+  "limitations": [
+    "No M3/M4/M5/M6 training or performance claim; this is a fix package awaiting independent sign-off.",
+    "Public raw timestamps are minute-only; real second-level availability/latency must use VM/P1 exact-timestamp chain.",
+    "Strict isolation addresses start/availability crossing, pending/unavailable/invalid observations; M1 other group overlap remains.",
+    "Report relative-link warnings in strict/time reports are cosmetic and preserved to keep checksums stable."
+  ],
+  "process_records": [
+    "m2_strict_20261230_1135 (reproduce replay; canonical remains 1127)",
+    "time_precision_20261230_1124 (superseded report-formatter-only bug; canonical 1134)",
+    "time_precision_20261230_1118 (aborted code-hash guard)",
+    "m2_strict_dev_cache1..7 and dev_cli_start (development process records)"
+  ],
+  "independent_audit_artifacts": {
+    "results/audit_109/verify.py": "e52ec7de592e62e31377bf80e19270a42002c7915a44a7ba07e4426264912125",
+    "results/audit_109/check.txt": "71e488280ed95ab06656a31807b101d50d7c3b85912e3c119b484f548c2cccbd",
+    "results/audit_109/report.md": "7acdd18c05adbf5e91b02119c9d5410604056d03229e0038b126a9f3c90fb27e",
+    "results/audit_109/manifest.json": "7e1814fefc3bf90ddc1d808daec260d621af21f0cfa3a4945d9c5065908c8792",
+    "results/audit_109/checksums.txt": "fbdbf5b840ff405acd2ad62cfa763417d74aff1eecacebdec1c1c9ceed0d032f",
+    "results/audit_109/tests_required.log": "d8478838523e6cfff39cd063c46c8e29be8073b83c1ab007a9a7397ad99b7fc2",
+    "results/audit_109/tests_discover.log": "c8ffe1ab326c96110c5ed83d2b56ac4b699313aa62058bcac8d7bd17155122a5"
+  }
+}

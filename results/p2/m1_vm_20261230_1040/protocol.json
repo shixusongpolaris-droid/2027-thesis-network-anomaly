@@ -1,0 +1,146 @@
+{
+  "protocol_id": "p2_m1_vm_20261230_1040",
+  "created_at": "2026-12-30T10:16:12.989172+08:00",
+  "run_id": "20261230_1040",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187,
+    "note": "Re-read after lead message: 187-line revision (2026-12-30 09:52)."
+  },
+  "scope": "P2 M1 VM four-class data audit only: inventory, label/duplicate/group/leakage checks, split semantics, independent-evaluation feasibility. No training, no inference, no modification of datasets/results/P1/service/weights.",
+  "constraints": {
+    "read_only_inputs": [
+      "datasets/experiments/vm_lab",
+      "results/p1",
+      "results/audit_20261229",
+      "docs"
+    ],
+    "write_only": [
+      "results/p2/m1_vm_20261230_1040"
+    ],
+    "refuse_overwrite": true,
+    "no_git_commit_push": true,
+    "no_vm_or_service_changes": true,
+    "other_agents_own": [
+      "configs/p2/*",
+      "scripts/p2/{graph,models,train,evaluate,compare,replay,...}.py",
+      "tests/p2/*"
+    ]
+  },
+  "class_order": [
+    "Normal",
+    "Scan",
+    "DoS/DDoS",
+    "BruteForce"
+  ],
+  "input_roots": [
+    "datasets/experiments/vm_lab",
+    "datasets/experiments/vm_lab/short_window_v1",
+    "results/p1"
+  ],
+  "planned_outputs": [
+    "protocol.json",
+    "manifest.json",
+    "report.md",
+    "reproduce.sh",
+    "hashes.sha256",
+    "data_inventory.csv",
+    "data_inventory.json",
+    "class_inventory.csv",
+    "class_capture_inventory.csv",
+    "cache_inventory.csv",
+    "p1_log_inventory.csv",
+    "events_reference.csv",
+    "events_schedule.csv",
+    "event_view_matrix.csv",
+    "windows_short_window.csv",
+    "split.csv",
+    "split_summary.json",
+    "groups_minute.csv",
+    "groups_short_window.csv",
+    "group_members_minute.csv",
+    "group_members_short_window.csv",
+    "groups_shadow15_victim8.csv",
+    "docs94_reproduction.json",
+    "duplicates_summary.json",
+    "duplicates_exact.csv",
+    "cache_overlap.csv",
+    "near_duplicates.csv",
+    "label_conflicts.csv",
+    "label_conflicts.json",
+    "overlap_checks.csv",
+    "leakage_checks.json",
+    "reuse_matrix.csv",
+    "feasibility.json",
+    "feasibility.csv",
+    "docs_crosscheck.csv",
+    "source_hashes.csv",
+    "commands.json"
+  ],
+  "definitions_pre_registered": {
+    "flow_natural_key": [
+      "src_ip",
+      "dst_ip",
+      "src_port",
+      "dst_port",
+      "protocol",
+      "timestamp"
+    ],
+    "minute_comm_group_key": [
+      "capture",
+      "window_1min",
+      "src_ip",
+      "dst_ip",
+      "service"
+    ],
+    "short_window_comm_group_key": [
+      "capture",
+      "width_s",
+      "phase_offset_s",
+      "window_start",
+      "src_ip",
+      "dst_ip",
+      "service"
+    ],
+    "service": "dst_port|protocol (as in vm_multiclass_gnn.build_raw_graph)",
+    "event_id_reference": "contiguous same-class labelled minutes from reference prediction CSV, merged only when next minute is exactly +60s and same class; id EVT:<capture>:<class_slug>:<start>; end exclusive",
+    "event_id_schedule": "attack segments in *_schedule.json, id SCHED:<capture>:<segment_index>:<label>",
+    "weak_short_window_label": "reference prediction rows with y>0 -> floor(timestamp,1min) label map; any fragment involving attacker IP .3 in an attack minute gets that event class, all other fragments Normal (eval_vm_short_windows.capture rule). This is NOT independent per-flow truth and differs from the original schedule rule.",
+    "exact_duplicate": "same natural key within a capture; or same natural key + same 76-feature behavior signature across derived views",
+    "near_duplicate": "shared 5-tuple observation group with overlapping time intervals across window widths/offsets; or same (window, endpoints, service) communication group; or identical 76-feature behavior signature across captures",
+    "split_original_gnn": "train = 20 captures in TRAIN_CAPTURES (c6-c8 + victim2..victim7 incl. ext/ab); test = victim8 normal_ext + attack; no validation split",
+    "split_short_window": "train = victim4-6 attack+normal; val = victim7 attack+normal; test = victim8 attack+normal_ext; phase7 only victim8 test; widths 15/30/60",
+    "split_p1_3": "val = victim7 attack+normal_ext (15s); test = victim8 attack+normal_ext natural/phase7 (15s)",
+    "split_p1_4": "train victim4-6 attack+normal; val victim7 attack+normal; test victim8 attack+normal_ext natural/phase7; widths 15/60",
+    "group_equal_metric": "mean over communication groups of per-group metric, or flow weights 1/group_size; secondary to pre-registered flow-level macro-F1, never a substitute for independent event truth"
+  },
+  "blocked_questions_pre_registered": [
+    "Are any labelled attack events/captures untouched by prior model selection or analysis?",
+    "Can any existing service be treated as unseen for target classes?",
+    "Is there independent per-flow truth or a same-group mixed-label group anywhere in VM data?",
+    "Can P1 current/old logs provide attack recall or event truth?"
+  ],
+  "source_selection": "all files enumerated under datasets/experiments/vm_lab, short_window_v1, live_campaign*, results/p1 and referenced docs; hashes in source_hashes.csv",
+  "git": {
+    "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "status_porcelain_lines": 80,
+    "status_sha256": "0e5d55574a6ec5a8f3b8f6186b7baf23da16ec55f9a4911bba48e4e068ff8216"
+  },
+  "script": {
+    "path": "scripts/p2/audit_vm.py",
+    "sha256": "0f8fd00d8871608c9785af235c927a8aaa1f41cdee71d3c826572725979501bb"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "pandas": "3.0.1",
+    "numpy": "2.3.5"
+  },
+  "argv": [
+    "scripts/p2/audit_vm.py",
+    "--run-id",
+    "20261230_1040"
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "definition": {
+    "n_rows_perturbed": 1305996,
+    "n_rows_untouched": 515194,
+    "train_context_rows_untouched": 515194,
+    "feature_columns_perturbed": 75,
+    "duration_column_fixed": "Flow Duration",
+    "n_finite_feature_values_changed": 97946556,
+    "n_endpoints_changed": 1305996,
+    "n_labels_changed": 1305985,
+    "labels": {
+      "rows_changed": 1305985,
+      "y_before_sha256": "fdfbe55feda338a1cd3cf276161fba1f83de198b2ab4556ff80e9d2e020a9e34",
+      "y_after_sha256": "71494e16d7986e10f6c5ef40e18679ffab10d7fea7b546034a50ca2bc56741a6",
+      "label_valid_changed": 0,
+      "label_conflict_changed": 0,
+      "label_status_changed": 0,
+      "scored_mask_unchanged": true,
+      "y_distribution_after": {
+        "Normal": 357985,
+        "Scan": 1047341,
+        "DoS/DDoS": 31355,
+        "BruteForce": 376102,
+        "WebAttack": 8396
+      },
+      "y_distribution_before": {
+        "Normal": 1265546,
+        "Scan": 158930,
+        "DoS/DDoS": 380688,
+        "BruteForce": 13835,
+        "WebAttack": 2180
+      }
+    },
+    "transform": "x -> 1.5*x + 7.25 for finite non-timing flow76 values; src/dst roles swapped with p_/q_ prefix; port+1000 if >=0; proto 17<->6; labels rotate +1 class (valid rows only)",
+    "timing_unchanged": true,
+    "mask_scope": "all rows not in (strict_keep AND start epoch == train): val/test kept rows, all excluded rows, val/test context rows"
+  },
+  "training_invariants": {
+    "fingerprints": {
+      "fit_sample_keys_sha256": {
+        "base": "a28515656e3599f3ec5caec796a9bc7611cdfad5e044cd6577fb536fb545d5e8",
+        "perturbed": "a28515656e3599f3ec5caec796a9bc7611cdfad5e044cd6577fb536fb545d5e8",
+        "equal": true
+      },
+      "fit_rows_n": {
+        "base": 201051,
+        "perturbed": 201051,
+        "equal": true
+      },
+      "temporal_raw_sha256": {
+        "base": "0e21b0aabad2bdee811d9e8fdf5b1411da880dfea4488409fcd09b63d944edc2",
+        "perturbed": "0e21b0aabad2bdee811d9e8fdf5b1411da880dfea4488409fcd09b63d944edc2",
+        "equal": true
+      },
+      "temporal_std_sha256": {
+        "base": "d96636f09aa0f6c604796110edc9b2723356616782857f19d0c472a2a6e1f585",
+        "perturbed": "d96636f09aa0f6c604796110edc9b2723356616782857f19d0c472a2a6e1f585",
+        "equal": true
+      },
+      "flow_raw_sha256": {
+        "base": "3f18aa154613d17b0f06e2af1e8ea6b031b9d733d655f2e3b9bf9d9081b8a6d1",
+        "perturbed": "3f18aa154613d17b0f06e2af1e8ea6b031b9d733d655f2e3b9bf9d9081b8a6d1",
+        "equal": true
+      },
+      "flow_std_sha256": {
+        "base": "c8e18e8ab5e87dcc428f4ccc87f8d51e29bb4acc3708a0a81c277a5b729e1223",
+        "perturbed": "c8e18e8ab5e87dcc428f4ccc87f8d51e29bb4acc3708a0a81c277a5b729e1223",
+        "equal": true
+      },
+      "host_raw_sha256": {
+        "base": "51ab14c76c31946331934340d78bf03552f10fe65e9ac299fa4fd37cf4498f58",
+        "perturbed": "51ab14c76c31946331934340d78bf03552f10fe65e9ac299fa4fd37cf4498f58",
+        "equal": true
+      },
+      "service_raw_sha256": {
+        "base": "8c4081b75389fd933e88031c39a8cc9948bd07efef8c1e94f6a312c3c6d0a48a",
+        "perturbed": "8c4081b75389fd933e88031c39a8cc9948bd07efef8c1e94f6a312c3c6d0a48a",
+        "equal": true
+      },
+      "y_fit_sha256": {
+        "base": "24e84ddb7049c6b5324ae2d849850f52a6862d1df77a788386af30d3446ac9b1",
+        "perturbed": "24e84ddb7049c6b5324ae2d849850f52a6862d1df77a788386af30d3446ac9b1",
+        "equal": true
+      },
+      "train_graph_fingerprints_sha256": {
+        "base": "8991714015918d06847bb621c6d2f09cd9620e9cae675f2c93eb4f8941e628e4",
+        "perturbed": "8991714015918d06847bb621c6d2f09cd9620e9cae675f2c93eb4f8941e628e4",
+        "equal": true
+      },
+      "train_context_keys_sha256": {
+        "base": "eb2ce2b1cdd6022b40d86d8e9aa1bcaa8739c01b4f266619e1d20654c9d88591",
+        "perturbed": "eb2ce2b1cdd6022b40d86d8e9aa1bcaa8739c01b4f266619e1d20654c9d88591",
+        "equal": true
+      },
+      "train_edges_sha256": {
+        "base": "c788196a74981a382d343397e3dac4cf23a5a121dd76a13107a1d64f7acff301",
+        "perturbed": "c788196a74981a382d343397e3dac4cf23a5a121dd76a13107a1d64f7acff301",
+        "equal": true
+      },
+      "train_degree_sha256": {
+        "base": "0da0c330551b600b3a5143cffe4a4dc709f58af6bd04faeb30b0f4f084206906",
+        "perturbed": "0da0c330551b600b3a5143cffe4a4dc709f58af6bd04faeb30b0f4f084206906",
+        "equal": true
+      },
+      "train_node_keys_sha256": {
+        "base": "3b67a31c704cecb91d3487a18028e7e670bfefbd7e4dbe34a397d25ac725324c",
+        "perturbed": "3b67a31c704cecb91d3487a18028e7e670bfefbd7e4dbe34a397d25ac725324c",
+        "equal": true
+      },
+      "train_windows_sha256": {
+        "base": "f408eb3e23b04731dce5c989d7fd654309e849df7c6e86bc7b09bc7697a99ae9",
+        "perturbed": "f408eb3e23b04731dce5c989d7fd654309e849df7c6e86bc7b09bc7697a99ae9",
+        "equal": true
+      }
+    },
+    "fitted_param_diffs": {
+      "temporal.mean": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "temporal.scale": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "temporal.median_log1p": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "flow76.median": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "flow76.mean": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "flow76.scale": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "host.mean": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "host.scale": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "host.median": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "service.mean": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "service.scale": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      },
+      "service.median": {
+        "max_abs_diff": 0.0,
+        "equal": true
+      }
+    },
+    "feature_matrix_diffs": {
+      "temporal_raw_max_abs_diff": 0.0,
+      "temporal_std_max_abs_diff": 0.0,
+      "flow_raw_max_abs_diff": NaN,
+      "flow_std_max_abs_diff": 0.0,
+      "temporal_std_equal": true,
+      "flow_std_equal": true
+    },
+    "training_graph_rows": {
+      "n_base": 135,
+      "n_other": 135,
+      "n_common": 135,
+      "only_base": 0,
+      "only_other": 0,
+      "field_mismatches": {
+        "n_flows": 0,
+        "n_hosts": 0,
+        "n_services": 0,
+        "graph_fingerprint": 0,
+        "flow_keys_sha256": 0,
+        "edges_sha256": 0,
+        "degree_sha256": 0,
+        "host_x_sha256": 0,
+        "service_x_sha256": 0
+      },
+      "n_windows_fingerprint_changed": 0
+    },
+    "training_fit_rows": 201051,
+    "training_sample_keys_sha256": "a28515656e3599f3ec5caec796a9bc7611cdfad5e044cd6577fb536fb545d5e8",
+    "isolation_decisions_identical": true,
+    "scored_mask_identical": true
+  },
+  "non_training_effect": {
+    "val_test_kept_rows": 1304841,
+    "val_test_x76_rows_changed": 1304841,
+    "val_test_scoring_label_rows_changed": 1304830,
+    "val_test_history_rows_changed": 939118,
+    "val_test_history_max_abs_diff": 241314.0,
+    "aux_graph_rows": {
+      "n_base": 149,
+      "n_other": 149,
+      "n_common": 149,
+      "only_base": 0,
+      "only_other": 0,
+      "field_mismatches": {
+        "n_flows": 0,
+        "n_hosts": 149,
+        "n_services": 0,
+        "graph_fingerprint": 149,
+        "flow_keys_sha256": 0,
+        "edges_sha256": 149,
+        "degree_sha256": 149,
+        "host_x_sha256": 149,
+        "service_x_sha256": 149
+      },
+      "n_windows_fingerprint_changed": 149
+    },
+    "excluded_rows_perturbed": 1155,
+    "excluded_rows_x76_changed": 1155,
+    "excluded_rows_stream_features_all_nan": true
+  },
+  "assertions": [
+    {
+      "name": "training_fingerprints_equal",
+      "passed": true
+    },
+    {
+      "name": "training_fitted_params_equal",
+      "passed": true
+    },
+    {
+      "name": "training_feature_matrix_equal",
+      "passed": false
+    },
+    {
+      "name": "training_edges_degree_context_keys_equal",
+      "passed": true
+    },
+    {
+      "name": "training_sample_keys_equal",
+      "passed": true
+    },
+    {
+      "name": "isolation_decisions_identical",
+      "passed": true
+    },
+    {
+      "name": "perturbation_applied_to_val_test_excluded",
+      "passed": true
+    },
+    {
+      "name": "val_test_graphs_changed",
+      "passed": true
+    },
+    {
+      "name": "excluded_rows_never_enter_stream",
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "max_training_differences": {
+    "fingerprint_mismatch": 0,
+    "fitted_param_max_abs_diff": 0.0,
+    "feature_matrix_max_abs_diff": 0.0,
+    "edge_degree_context_mismatch": 0
+  }
+}

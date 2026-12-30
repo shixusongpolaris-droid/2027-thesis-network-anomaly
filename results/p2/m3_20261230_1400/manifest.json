@@ -1,0 +1,234 @@
+{
+  "run_id": "m3_20261230_1400",
+  "stage": "m3_formal_C0_C5",
+  "created_at": "2026-12-30T14:40:17+08:00",
+  "mode": "formal",
+  "status": "complete",
+  "protocol_path": "configs/p2/m3_protocol.yaml",
+  "protocol_sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+  "strict_v2_freeze": {
+    "status": "frozen",
+    "recorded_at": "2026-12-30T13:26:00+08:00",
+    "script": "scripts/p2/strict_v2.py",
+    "script_sha256": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+    "fold_cache_script": "scripts/p2/strict_v2_fold_cache.py",
+    "fold_cache_script_sha256": "bc46ae48ffdfbcfa00980f42dc484243453cc51cf898f7d50b70fc74495be836",
+    "config": "configs/p2/features_strict_v2.yaml",
+    "config_sha256": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+    "canonical_run": "results/p2/m2_strict_v2_20261230_1337",
+    "canonical_manifest_sha256": "b3c022516925891bd2d0f10f8462a38d8adfbef2219f0a8ada6a95e53a614bd2",
+    "canonical_checksums_sha256": "b5174c53ffdc91074bf55c73ac4a0d096b840376d35659507694e8a03f179900",
+    "canonical_protocol_sha256": "165ecfafe6c1b05a267abf8dc1061be13cba463faff0fed629216094cbd8501c",
+    "fold_cache_run": "results/p2/m2_strict_v2_foldcache_20261230_1326",
+    "fold_cache_manifest_sha256": "93ce9fd1f4aeb9ceea9fe93f0f092d3a7957a23b102fa7d4f9b1f5cf5c029946",
+    "fold_cache_checksums_sha256": "fee72b975b93792a5ce72376140a545e988a6c56ad94600a9087696c1838c783",
+    "fold_cache_oof_manifest_sha256": "4c2dfa6d8023d1070727e34caaf83fa021c465d9ad386b6a8a48d88904d49d20",
+    "fold_cache_fold_table_sha256": "1cd8fc178f6bec256837ce82502d005ec3de7f728987cb2175143d87a9903390",
+    "fold_cache_checks": "14/14 passed; checksums.txt verified; manifest code hashes match protocol",
+    "canonical_status_at_record": "completed; 156/156 checks, 33/33 checksums, 646.0s",
+    "time_v2_run": "results/p2/time_precision_v2_20261230_1308",
+    "audit_dir": "results/audit_111",
+    "independent_review": "PASS on all substantive checks - independent verifier p2-verifier, results/audit_111/report.md; 156/156 checks, 33/33 checksums, fold cache 14/14, tests 71+163; check.txt/manifest/checksums finalizing; audit does not itself start M3 or constitute GO",
+    "lead_go": null
+  },
+  "prepared_manifest": {
+    "run_id": "20261230_1400",
+    "stage": "m3_prepare_no_training",
+    "created_at": "2026-12-30T14:00:31+08:00",
+    "elapsed_s": 32.6,
+    "strict_v2": {
+      "config": "configs/p2/features_strict_v2.yaml",
+      "config_sha256": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+      "strict_v2_sha256": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+      "fold_cache_dir": "results/p2/m2_strict_v2_foldcache_20261230_1326",
+      "fold_cache_manifest_sha256": "93ce9fd1f4aeb9ceea9fe93f0f092d3a7957a23b102fa7d4f9b1f5cf5c029946",
+      "fold_cache_checksums_sha256": "fee72b975b93792a5ce72376140a545e988a6c56ad94600a9087696c1838c783"
+    },
+    "m3_code_sha256": {
+      "m3_prepare.py": "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6",
+      "m3_features.py": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+      "m3_common.py": "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1",
+      "m3_metrics.py": "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4",
+      "m3_folds.py": "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307",
+      "m3_folds_csv": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+    },
+    "protocol_sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+    "oof": {
+      "n_oof": 704192,
+      "by_fold": {
+        "fold_a": 227699,
+        "fold_b": 476493
+      },
+      "class_supports": {
+        "Normal": 347698,
+        "Scan": 36269,
+        "DoS/DDoS": 304275,
+        "BruteForce": 13833,
+        "WebAttack": 2117
+      },
+      "lost_vs_frozen_scored": 546
+    },
+    "activity_vocab": [
+      "BENIGN",
+      "DDoS",
+      "DoS GoldenEye",
+      "DoS Hulk",
+      "DoS Slowhttptest",
+      "DoS slowloris",
+      "FTP-Patator",
+      "PortScan",
+      "SSH-Patator",
+      "Web Attack - Brute Force",
+      "Web Attack - XSS"
+    ],
+    "batch_vocab": [
+      "cb01",
+      "cb02",
+      "cb03",
+      "cb04",
+      "cb05",
+      "cb06",
+      "cb07",
+      "cb08",
+      "cb09",
+      "cb10",
+      "cb11",
+      "cb12"
+    ],
+    "host_behavior": {
+      "features": [
+        "h_src_flow_count_15",
+        "h_src_flow_count_60",
+        "h_src_active_windows_15",
+        "h_src_active_windows_60",
+        "h_src_dst_fanout_15",
+        "h_src_dst_fanout_60",
+        "h_src_service_fanout_15",
+        "h_src_service_fanout_60"
+      ],
+      "reset_policy": "session change or fold epoch change or gap > timeout_min between grid windows",
+      "read_before_update": true,
+      "labels_used": false,
+      "nonzero_rows": 1739498,
+      "n_resets": 12
+    },
+    "light_isolation": {
+      "scored_rows_after_fold_isolation": 704192,
+      "oof_n": 704192,
+      "lost_vs_frozen_scored": 546
+    },
+    "prepared_folds": {
+      "fold_a": {
+        "heldout_fold": "fold_a",
+        "train_folds": [
+          "fold_b"
+        ],
+        "n_fit_graphs": 142,
+        "n_val_graphs": 159,
+        "n_supervised_train": 476493,
+        "n_supervised_val": 227699,
+        "n_context_train": 46756,
+        "n_context_val": 86426,
+        "n_context_labeled_raw_train": 46756,
+        "n_context_labeled_raw_val": 86426
+      },
+      "fold_b": {
+        "heldout_fold": "fold_b",
+        "train_folds": [
+          "fold_a"
+        ],
+        "n_fit_graphs": 159,
+        "n_val_graphs": 142,
+        "n_supervised_train": 227699,
+        "n_supervised_val": 476493,
+        "n_context_train": 86426,
+        "n_context_val": 46756,
+        "n_context_labeled_raw_train": 86426,
+        "n_context_labeled_raw_val": 46756
+      }
+    },
+    "note": "No model training; OOF canonical manifest and per-fold prepared graphs; prepared checksums cover this directory."
+  },
+  "prepared_checksums_sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "candidates": [
+    "C0-GAT",
+    "C0-XGB99",
+    "C0-MLP99",
+    "C0-GAT76",
+    "C0-MLP76",
+    "C1-shuffle",
+    "C2-activity-equal",
+    "C2-class-weight",
+    "C3-grouped-val-selector",
+    "C4-hide-port",
+    "C4-zero-service-attrs",
+    "C4-service-bucket",
+    "C5-no-service-history",
+    "C5-host-only",
+    "C5-host-addback"
+  ],
+  "folds": [
+    "fold_a",
+    "fold_b"
+  ],
+  "budget": {
+    "max_epochs": 61,
+    "patience": 6,
+    "max_rounds": 500,
+    "early_stopping_rounds": 20,
+    "torch_threads": 4,
+    "nthread": 8
+  },
+  "jobs": 3,
+  "oof_manifest": {
+    "n": 704192,
+    "by_fold": {
+      "fold_a": 227699,
+      "fold_b": 476493
+    },
+    "supports": {
+      "Normal": 347698,
+      "Scan": 36269,
+      "DoS/DDoS": 304275,
+      "BruteForce": 13833,
+      "WebAttack": 2117
+    }
+  },
+  "code_sha256": {
+    "m3_train.py": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+    "m3_models.py": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+    "m3_features.py": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+    "m3_metrics.py": "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4",
+    "m3_common.py": "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1",
+    "m3_prepare.py": "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6",
+    "m3_folds.py": "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cpu_count": 15,
+    "torch": "2.15.0",
+    "xgboost": "3.1.1",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "cuda_available": false,
+    "mps_available": true,
+    "libomp_dir": "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/libomp/23.1.8/lib",
+    "device": "cpu"
+  },
+  "elapsed_s": 1697.02,
+  "failures": [],
+  "commands": {
+    "prepare": ".venv/bin/python -B scripts/p2/m3_prepare.py --run-id 20261230_1400 --fold-cache-dir results/p2/m2_strict_v2_foldcache_20261230_1326 --go",
+    "train": ".venv/bin/python -B scripts/p2/m3_train.py --run-id 20261230_1400 --go --jobs 3",
+    "recompute": ".venv/bin/python -B scripts/p2/m3_train.py --run-id 20261230_1400 --recompute --jobs 1",
+    "tests": ".venv/bin/python -B -m unittest discover -s tests/p2 -p 'test_m3_*.py' -v"
+  },
+  "evidence_boundary": "development 2-fold batch-grouped OOF only; no independent final eval; no sealed test claim"
+}

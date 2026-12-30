@@ -1,0 +1,190 @@
+{
+  "label_column": "Label",
+  "normalization": "strip whitespace; replace \\x96 and en-dash with '-' ; missing -> ''",
+  "label_mapping_path": "datasets/CICIDS2017_clean/label_mapping.csv",
+  "label_mapping_sha256": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+  "label_map": {
+    "BENIGN": "Normal",
+    "PortScan": "Scan",
+    "DDoS": "DDoS",
+    "DoS Hulk": "DoS",
+    "DoS GoldenEye": "DoS",
+    "DoS slowloris": "DoS",
+    "DoS Slowhttptest": "DoS",
+    "FTP-Patator": "BruteForce",
+    "SSH-Patator": "BruteForce",
+    "Bot": "Botnet",
+    "Web Attack - Brute Force": "WebAttack",
+    "Web Attack - XSS": "WebAttack",
+    "Web Attack - Sql Injection": "WebAttack",
+    "Infiltration": "Other",
+    "Heartbleed": "Other"
+  },
+  "classes": [
+    "Normal",
+    "Scan",
+    "DoS/DDoS",
+    "BruteForce",
+    "WebAttack"
+  ],
+  "raw_label_counts": {
+    "BENIGN": 1265546,
+    "DoS Hulk": 231073,
+    "PortScan": 158930,
+    "DDoS": 128027,
+    "DoS GoldenEye": 10293,
+    "FTP-Patator": 7938,
+    "SSH-Patator": 5897,
+    "DoS slowloris": 5796,
+    "DoS Slowhttptest": 5499,
+    "Web Attack - Brute Force": 1507,
+    "Web Attack - XSS": 652,
+    "Web Attack - Sql Injection": 21,
+    "Heartbleed": 11
+  },
+  "label7_counts": {
+    "Normal": 1265546,
+    "DoS": 252661,
+    "Scan": 158930,
+    "DDoS": 128027,
+    "BruteForce": 13835,
+    "WebAttack": 2180,
+    "Other": 11
+  },
+  "y_counts": {
+    "-1": 11,
+    "0": 1265546,
+    "1": 158930,
+    "2": 380688,
+    "3": 13835,
+    "4": 2180
+  },
+  "status_counts": {
+    "ok": 1821179,
+    "out_of_scope": 11
+  },
+  "label_valid_rows": 1821179,
+  "label_invalid_rows": 11,
+  "missing_rows": 0,
+  "unknown_rows": 0,
+  "out_of_scope_rows": 11,
+  "missing_examples": [],
+  "unknown_examples": [],
+  "out_of_scope_examples": [
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597132,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597177,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597211,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597267,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597279,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597512,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597538,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597724,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597809,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597815,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    },
+    {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "session": "Wed",
+      "record": 597827,
+      "raw_label": "Heartbleed",
+      "label7": "Other",
+      "y": -1
+    }
+  ],
+  "label_conflict_groups": 0,
+  "label_conflict_rows": 0,
+  "label_conflict_group_ids": [],
+  "raw_label_conflict_groups": 0,
+  "class_label_conflict_groups": 0,
+  "out_of_scope_rule": "known label_mapping value whose 5-class y is -1 (Botnet/Other); label7 kept, y=-1, not scorable",
+  "note": "Labels are associated in a separate pass after observation identity/order/x76/graph/history inputs are fixed. Label edits can only change label fields, label_conflict and scorable.",
+  "old_scored_label_audit": {
+    "matched_rows": 704738,
+    "y_old_counts": {
+      "0": 348244,
+      "1": 36269,
+      "2": 304275,
+      "3": 13833,
+      "4": 2117
+    },
+    "y_new_counts": {
+      "0": 348244,
+      "1": 36269,
+      "2": 304275,
+      "3": 13833,
+      "4": 2117
+    },
+    "label_valid_rows": 704738,
+    "label_conflict_rows": 0,
+    "old_y_mismatch": 0
+  }
+}

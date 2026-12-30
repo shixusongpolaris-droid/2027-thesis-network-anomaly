@@ -1,0 +1,401 @@
+{
+  "version": "p2-raw-duplicate-policy-v1",
+  "grouping": {
+    "columns": [
+      "Flow ID",
+      "Source IP",
+      "Source Port",
+      "Destination IP",
+      "Destination Port",
+      "Protocol",
+      "Timestamp",
+      "Flow Duration",
+      "Total Fwd Packets",
+      "Total Backward Packets",
+      "Total Length of Fwd Packets",
+      "Total Length of Bwd Packets",
+      "Fwd Packet Length Max",
+      "Fwd Packet Length Min",
+      "Fwd Packet Length Mean",
+      "Fwd Packet Length Std",
+      "Bwd Packet Length Max",
+      "Bwd Packet Length Min",
+      "Bwd Packet Length Mean",
+      "Bwd Packet Length Std",
+      "Flow Bytes/s",
+      "Flow Packets/s",
+      "Flow IAT Mean",
+      "Flow IAT Std",
+      "Flow IAT Max",
+      "Flow IAT Min",
+      "Fwd IAT Total",
+      "Fwd IAT Mean",
+      "Fwd IAT Std",
+      "Fwd IAT Max",
+      "Fwd IAT Min",
+      "Bwd IAT Total",
+      "Bwd IAT Mean",
+      "Bwd IAT Std",
+      "Bwd IAT Max",
+      "Bwd IAT Min",
+      "Fwd PSH Flags",
+      "Bwd PSH Flags",
+      "Fwd URG Flags",
+      "Bwd URG Flags",
+      "Fwd Header Length",
+      "Bwd Header Length",
+      "Fwd Packets/s",
+      "Bwd Packets/s",
+      "Min Packet Length",
+      "Max Packet Length",
+      "Packet Length Mean",
+      "Packet Length Std",
+      "Packet Length Variance",
+      "FIN Flag Count",
+      "SYN Flag Count",
+      "RST Flag Count",
+      "PSH Flag Count",
+      "ACK Flag Count",
+      "URG Flag Count",
+      "CWE Flag Count",
+      "ECE Flag Count",
+      "Down/Up Ratio",
+      "Average Packet Size",
+      "Avg Fwd Segment Size",
+      "Avg Bwd Segment Size",
+      "Fwd Header Length.1",
+      "Fwd Avg Bytes/Bulk",
+      "Fwd Avg Packets/Bulk",
+      "Fwd Avg Bulk Rate",
+      "Bwd Avg Bytes/Bulk",
+      "Bwd Avg Packets/Bulk",
+      "Bwd Avg Bulk Rate",
+      "Subflow Fwd Packets",
+      "Subflow Fwd Bytes",
+      "Subflow Bwd Packets",
+      "Subflow Bwd Bytes",
+      "Init_Win_bytes_forward",
+      "Init_Win_bytes_backward",
+      "act_data_pkt_fwd",
+      "min_seg_size_forward",
+      "Active Mean",
+      "Active Std",
+      "Active Max",
+      "Active Min",
+      "Idle Mean",
+      "Idle Std",
+      "Idle Max",
+      "Idle Min"
+    ],
+    "n_columns": 84,
+    "columns_sha256": "eb63275d4db06ddc4b411c696a6dd15fd6e74db09c9ee052fe9393abf9975100",
+    "excludes_label": true,
+    "includes": "Flow ID, timestamp, duration, endpoints/ports/protocol, all raw feature columns, and the duplicate header column Fwd Header Length.1 (raw text)",
+    "scope": "global across all configured sessions",
+    "value_representation": "raw CSV text (dtype=str), so numeric formatting/dtype differences cannot affect grouping",
+    "candidate_key": "two independent pandas hash_pandas_object values over all non-label raw-text columns",
+    "verification": "SHA-256 over raw-text values of each candidate row; candidate rows with differing content are split by exact hash",
+    "hash_candidate_groups": 14,
+    "hash_candidate_rows": 39,
+    "candidate_rows_not_exact_group": 0
+  },
+  "retention": {
+    "all_raw_records_retained_in_observations": true,
+    "rows_dropped": 0,
+    "canonical_rule": "first record by (cfg inputs.sessions order, record ascending)",
+    "canonical": "is_exact_dup=True (if group size>1), exact_dup_rank=1, context_only=False, scorable may be True",
+    "noncanonical": "is_exact_dup=True, exact_dup_rank>1, context_only=True, scorable=False",
+    "unique_rows": "is_exact_dup=False, exact_dup_rank=1, canonical=True, context_only=False",
+    "why": "preserve real duplicate communications in context; discard no raw record; score only the canonical copy to avoid double counting",
+    "not_label_dependent": true
+  },
+  "label_conflict": {
+    "definition": "duplicate group with >1 distinct valid normalized raw label; all rows of the group get label_conflict=True",
+    "effect": "canonical is not scorable; all rows remain in observations/context",
+    "conservative": "raw-label difference counts as conflict even when both labels map to the same 5-class y",
+    "current_data_conflict_groups": 0
+  },
+  "old_behavior_replaced": {
+    "old_code": "scripts/p2/build_stream.py::read_raw_sessions (~lines 515-526): dropna(subset=['Flow ID','Label']) then hash all remaining raw columns including Label, then drop_duplicates(subset=['_rowhash'], keep='first')",
+    "old_label_included_in_hash": true,
+    "old_validity_depended_on_label": true,
+    "current_data_old_kept_if_labels_identical": 1821165,
+    "current_data_old_extra_duplicate_rows_dropped_if_labels_identical": 25,
+    "current_data_note": "all duplicate groups have identical labels in the current data, so old label-including dedup and new label-free dedup drop the same extra rows; label edits can break that equivalence, which is why grouping excludes Label",
+    "old_m2_preserved": true,
+    "new_uses_drop_duplicates_on_full_rows_including_label": false
+  },
+  "counts": {
+    "groups": 14,
+    "rows_in_groups": 39,
+    "extra_rows": 25,
+    "canonical_rows": 1821165,
+    "context_only_rows": 25,
+    "label_conflict_groups": 0,
+    "label_conflict_rows": 0
+  },
+  "examples": [
+    {
+      "exact_dup_group": "27ec2ca9ebf953cf9175b8d3309a06fe82996750a5f70c2878ac91d87e3d1056",
+      "size": 2,
+      "canonical_record": 461637,
+      "canonical_session": "Wed",
+      "records": [
+        461637,
+        461638
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "3896b19993a40feb0aa575fd041866553aefb384520c61d5a0ed8e2c745a4de4",
+      "size": 2,
+      "canonical_record": 100671,
+      "canonical_session": "Tue",
+      "records": [
+        100671,
+        100672
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "485f026f495546c40f54d4f6254fce8f40e08fcd226fac22da32ca6515fe04a4",
+      "size": 2,
+      "canonical_record": 164290,
+      "canonical_session": "ThuAM",
+      "records": [
+        164290,
+        164291
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "4a966c6188c655ea868fafce73b8db12cafba991fe8ca1a3e8d6ba8966478cc7",
+      "size": 2,
+      "canonical_record": 59710,
+      "canonical_session": "FriDDoS",
+      "records": [
+        59710,
+        59711
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "74096692a496095a8946e78b65eff5faa2e2c198ef659be0905b578f7b604112",
+      "size": 2,
+      "canonical_record": 230335,
+      "canonical_session": "Tue",
+      "records": [
+        230335,
+        230336
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "776d0dfde25ff196f6121bda1c62392206f4af8fc8ee41af9f9f2a4f758f84f3",
+      "size": 2,
+      "canonical_record": 126687,
+      "canonical_session": "Wed",
+      "records": [
+        126687,
+        135648
+      ],
+      "labels": [
+        "DoS Hulk",
+        "DoS Hulk"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "80bf230b1ae84f724a36c6e5a2d368c3fd7a3e8c1d16671a6b1061143ac96bca",
+      "size": 2,
+      "canonical_record": 176850,
+      "canonical_session": "Tue",
+      "records": [
+        176850,
+        176855
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "aa20ae6a5ab6d9c5ce1e48ef421de41c2f66bfad4d9e54bb2329db7300a7b9da",
+      "size": 2,
+      "canonical_record": 470429,
+      "canonical_session": "Wed",
+      "records": [
+        470429,
+        470430
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "b81ee82f67210fc3b4c1e2b72a0c877b9e24b5c10c11f565e1b3407ad01ab997",
+      "size": 2,
+      "canonical_record": 165501,
+      "canonical_session": "Tue",
+      "records": [
+        165501,
+        165502
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "c47d3d48e106b3c754c402fe5c37c66a64211ae9f7050c140ff0b59e9fb368f0",
+      "size": 2,
+      "canonical_record": 489943,
+      "canonical_session": "Wed",
+      "records": [
+        489943,
+        489944
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "c6cb94f926d8fccd62e14e7582eeba01dee7f020e10c51fc6af02371a1f07fb7",
+      "size": 13,
+      "canonical_record": 515225,
+      "canonical_session": "Wed",
+      "records": [
+        515225,
+        515226,
+        515227,
+        515228,
+        515231,
+        515232,
+        515233,
+        515234,
+        515235,
+        515237,
+        515238,
+        515239,
+        515242
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    },
+    {
+      "exact_dup_group": "da3d2ad8ced08165455b4c088b3e18299d6aac5dee384c2d99b79df0ca28689a",
+      "size": 2,
+      "canonical_record": 324762,
+      "canonical_session": "Wed",
+      "records": [
+        324762,
+        324763
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "de946fd1911dc963b1d2986341a94ef6c2bb916768dab222cfa1e943053ee856",
+      "size": 2,
+      "canonical_record": 268518,
+      "canonical_session": "FriPortScan",
+      "records": [
+        268518,
+        268522
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 1
+    },
+    {
+      "exact_dup_group": "f53970133e0c97fe819f6f0558d6c4e103269d5348bc7c64d5d655906af44070",
+      "size": 2,
+      "canonical_record": 17645,
+      "canonical_session": "FriDDoS",
+      "records": [
+        17645,
+        17646
+      ],
+      "labels": [
+        "BENIGN",
+        "BENIGN"
+      ],
+      "label_conflict": false,
+      "canonical_scorable": true,
+      "in_old_scored_rows": 0
+    }
+  ],
+  "duplicate_groups_artifact": "duplicate_groups.csv",
+  "frozen_scoring_available": true
+}

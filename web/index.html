@@ -111,16 +111,16 @@
   <main>
     <!-- ================= LIVE ================= -->
     <section id="liveView" class="view" aria-label="实时检测">
-      <section class="shadow15" aria-label="最新批次对照">
-        <div class="shadow-head"><strong>最新批次对照</strong><span id="shadowStatus">连接影子模型…</span>
-          <small>15 秒分窗 · 随主服务约每分钟更新 · 不触发正式告警</small></div>
+      <section class="shadow15" aria-label="实时双窗对照">
+        <div class="shadow-head"><strong>实时双窗对照</strong><span id="shadowStatus">连接影子模型…</span>
+          <small>15 秒独立检测 · 60 秒同源对照 · 各窗按起点标记</small></div>
         <div id="shadowCards"></div>
         <div id="shadowInfo"></div>
       </section>
       <div id="liveEmpty" class="card empty-state">
         <div class="empty-icon" aria-hidden="true">◌</div>
         <h2 id="liveEmptyTitle">常驻监听未启动</h2>
-        <p id="liveEmptyNote">当前没有可用的实时状态文件（常驻 <code>web/data/realtime_state.json</code> 或演示 <code>web/data/multiclass_live_state.json</code>）。启动 <code>lab/victim8_realtime_service.py</code> 后，本页会自动刷新，无需手动刷新浏览器。</p>
+        <p id="liveEmptyNote">当前没有可用的实时状态文件（常驻 <code>web/data/live15.json</code> 或演示 <code>web/data/multiclass_live_state.json</code>）。启动 <code>lab/victim8_realtime_service.py</code> 后，本页会自动刷新，无需手动刷新浏览器。</p>
         <p id="liveEmptyHint" class="hint">实时检测每 2 秒轮询一次；最近历史请到「最近回放」，离线评估请在「离线评估」查看。当前页不会把静态测试结果伪装成实时。</p>
       </div>
 
@@ -414,9 +414,10 @@
   </main>
 
   <footer>
-    VM 攻击类型识别看板 · 实时：<code>web/data/realtime_state.json</code> · 离线评估：<code>web/data/multiclass_dashboard.json</code> · 连续图表：<a href="./topology.html">实时拓扑</a>
+    VM 攻击类型识别看板 · 实时：<code>web/data/live15.json</code> · 离线评估：<code>web/data/multiclass_dashboard.json</code> · 连续图表：<a href="./topology.html">实时拓扑</a>
   </footer>
 
+  <script src="./live-source.js"></script>
   <script src="./multiclass.js?v=20261229a"></script>
   <script src="./shadow15.js"></script>
 </body>

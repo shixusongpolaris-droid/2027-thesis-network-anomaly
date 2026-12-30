@@ -1,0 +1,241 @@
+{
+  "recorded_at": "2026-12-30T10:37:20+08:00",
+  "purpose": "P2 first-round M0-M2 + G0-G2 consolidated manifest (not a second training run)",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "version": "2026-12-30 09:52 rewritten",
+    "lines": 187,
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9"
+  },
+  "configs": {
+    "configs/p2/protocol.yaml": "8790ae7be2ea3c2331c7d19b7d80083b50672e54f9ff0b633b3f59da7af740a3",
+    "configs/p2/experiments.yaml": "7aa7c6ee2ec08a0bdec99297e9e95b2c3669c34cb75a3bbd6cb769bcf3968c4f",
+    "configs/p2/architecture.yaml": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137"
+  },
+  "scripts": {
+    "scripts/p2/__init__.py": "4aeeeb5ad18a32cf7ef7815933eb35f9a20afdbadc458c3d38ab8e9e37cae51f",
+    "scripts/p2/audit_data.py": "e60b4c6d1a148a03fb4136e5ef455dc5d518b9ad518638de6b6de05369198657",
+    "scripts/p2/audit_vm.py": "0f8fd00d8871608c9785af235c927a8aaa1f41cdee71d3c826572725979501bb",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "scripts/p2/m0_short_test.py": "7feebf5334d3aa5fe1cb4f8067c5226f6dbadb32446148344db652a6a138e44c",
+    "scripts/p2/models.py": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+    "scripts/p2/synthetic_graph.py": "f87fd1633e4eb14915a2f9cdf9a78b8c152b9d4b5c3e64d3d363c64f8d35f010"
+  },
+  "tests": {
+    "tests/p2/test_asof.py": "3b031f0be3f2ad6a5fa7b04bfd0fb8ae2a86af48325441c12b0cf384e1cc7626",
+    "tests/p2/test_graph.py": "d1fafc83d20ddafd9ddd5d170c12b267659e6161cb033fd776a6f59188fbd727",
+    "tests/p2/test_models.py": "535fd1f27c89d31b1ea1fbbe5da32e3a3abedeb7352c1a25919cc594ff2b0a38",
+    "tests/p2/test_replay.py": "61e8bfe8d498ed2be9f5ba2023d5ac81dab3bb8dc8077598ebad155e0b4107cf",
+    "tests/p2/test_split.py": "6fc910592dfa1d480387413d22bc36496ded03a06ebbc61ea1bbc5dc4fd72728"
+  },
+  "canonical_runs": {
+    "M0": {
+      "dir": "results/p2/m0_p1_v2_20m_20261230_0950",
+      "status": "server_side_pass_display_unverified",
+      "required_checks": 31,
+      "required_failed": 0,
+      "display_receipts": {
+        "15": "0/80",
+        "60": "0/20"
+      },
+      "note": "20m block 09:50-10:10; 80/80 and 20/20 ok; 0 alerts; packet balance 20/20; 8h run stopped early not completed.",
+      "artifacts": {
+        "report.md": {
+          "bytes": 9887,
+          "sha256": "0d1763f21cf021e88b7a36739720c409c198c8b90b5b1b6b4e8333d32c4c683f"
+        },
+        "summary.json": {
+          "bytes": 25580,
+          "sha256": "fd8514a81839a63c896ffbbac3dec8e3ce8d2ecb6e2ce7ebe7b389134feb320f"
+        },
+        "manifest.json": {
+          "bytes": 905,
+          "sha256": "2b679b12496b49561cb9b4a463d7e0e09689a7d19b7e2e6b8699499373681d92"
+        },
+        "checks.json": {
+          "bytes": 10091,
+          "sha256": "2442e92d4d91af5fb8127e8c91a34cd0b09b5918c549638d3f7c30c5c594fb76"
+        }
+      }
+    },
+    "M1_public": {
+      "dir": "results/p2/m1_public_20261230_1035",
+      "status": "completed",
+      "checks": "217/217 passed",
+      "training_runs": 0,
+      "weight_replay": "39/39 matched",
+      "independent_final_eval": "missing_independent_final_evaluation_data",
+      "artifacts": {
+        "report.md": {
+          "bytes": 67853,
+          "sha256": "360b331657c40b1a9dba28febde6b90da5663fbc184005d31494afebcf680d7d"
+        },
+        "manifest.json": {
+          "bytes": 121024,
+          "sha256": "6a82d1dc65129887aacd48fd3fec02bec3cb24696be244c9ace8b896cdec7327"
+        },
+        "protocol.json": {
+          "bytes": 23805,
+          "sha256": "ba1ef1ccf7c482ada0ae2368f2ede52e2a3383afbf36ef6d3e3fce559acaf1a2"
+        },
+        "checksums.txt": {
+          "bytes": 2239,
+          "sha256": "81d949f60a1106b0d1e762e59c9aefb77c0876988f16f7f0522cff71fb50a5ed"
+        }
+      }
+    },
+    "M1_vm": {
+      "dir": "results/p2/m1_vm_20261230_1040",
+      "status": "completed",
+      "flows": 115809,
+      "minute_windows": 344,
+      "reference_events": 60,
+      "independent_final_eval": "blocked",
+      "split_assertions": "8/8 passed",
+      "docs_claims": "9/9 matched",
+      "artifacts": {
+        "report.md": {
+          "bytes": 40534,
+          "sha256": "01ce98365a5752e8a5c496c773c50047045aaf7c84842edb2d7f0474c88b4931"
+        },
+        "manifest.json": {
+          "bytes": 8500,
+          "sha256": "63e2ed1f1fbe70b20e4f11513d8d44f7b689ff342bb7bffbd60f39a233ce7e3f"
+        },
+        "protocol.json": {
+          "bytes": 5901,
+          "sha256": "157ac2248ad323dbb5e496f38c38d9a3ad88cc28aeae2bd2f224f305a9a33fe8"
+        },
+        "checksums.txt": {
+          "bytes": 3270,
+          "sha256": "9265010978a877cd0051789a0cf555e4dc50a4e5863863a980ad1ba5ab1e5919"
+        }
+      }
+    },
+    "M2": {
+      "dir": "results/p2/m2_history_20261230_1023",
+      "status": "completed",
+      "tests": 21,
+      "full_grid": {
+        "windows": 1481,
+        "flows": 1821165
+      },
+      "old_selected": {
+        "windows": 284,
+        "flows": 704738
+      },
+      "artifacts": {
+        "report.md": {
+          "bytes": 15600,
+          "sha256": "e9d971a633d970eee0029f503803fa4d6a3ca60e21c8b3fcdbe090c6e8fabb03"
+        },
+        "manifest.json": {
+          "bytes": 31345,
+          "sha256": "7de87e2619f2d75ac6ed7fac4d6d8d4474d602d59b7a8ee17da0b0a7141cb4a1"
+        },
+        "protocol.json": {
+          "bytes": 4195,
+          "sha256": "a66762e26a2580fde0f33937967de102a0ee47f7077683625531a53a9263e5c3"
+        },
+        "checksums.txt": {
+          "bytes": 3060,
+          "sha256": "d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4"
+        }
+      }
+    },
+    "architecture": {
+      "dir": "results/p2/arch_20261230_1001",
+      "status": "completed_not_trained",
+      "tests": 29,
+      "implemented": [
+        "G0",
+        "G1a",
+        "G1",
+        "G1_no_graph",
+        "G2a",
+        "G2b"
+      ],
+      "gated": [
+        "G3"
+      ],
+      "deferred": [
+        "G4"
+      ],
+      "artifacts": {
+        "report.md": {
+          "bytes": 34736,
+          "sha256": "28b1c06013231bc720e3c128f056028529791b72e9a01e3b7a97c04c83a9af03"
+        },
+        "summary.json": {
+          "bytes": 88040,
+          "sha256": "51802cd35ec0d9e192c19a750b264f1bfac15a8c91603dc6555481391225acd1"
+        },
+        "manifest.json": {
+          "bytes": 41977,
+          "sha256": "7e35d1981b85c60ecc17a3e9a3bcd2a69757f8b302d5f05c91a6a02348dd2dc8"
+        }
+      }
+    }
+  },
+  "tests_executed_lead": {
+    "command": ".venv/bin/python -B -m unittest discover -s tests/p2 -v",
+    "result": "Ran 50 tests, OK (29 architecture + 21 M2)",
+    "exit_code": 0
+  },
+  "integrity": {
+    "baseline_manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "baseline_files": 53,
+    "baseline_bad": [],
+    "p1_106_verify": {
+      "code_files": 14,
+      "baseline_files": 53,
+      "offline_checks": "pass",
+      "browser": {
+        "browser_restarts": 9,
+        "ok": true,
+        "wall_seconds": 306.569034958,
+        "speed": 1,
+        "received": 42,
+        "synthetic": true,
+        "foreground_windows_15": 20,
+        "foreground_windows_60": 5,
+        "clients_with_receipts": 10
+      }
+    }
+  },
+  "short_test_run": {
+    "run_id": "p1_v2_20m_20261230_0950",
+    "log_hashes": {
+      "protocol.json": "29bda9c06b2cfb5a37475b5074c67eaa8a8a50cfea82fed3b48c5719fc3ff5e0",
+      "launch_manifest.json": "93c0f8de5f13f80363e34b409ecdbe57580e6185bc6730cfa619d12545772a45",
+      "stop_manifest.json": "83813f5d439bd14846e860d2250755e8b443d55a3b693e89669fdbe8a6b0d129",
+      "window_log.jsonl": "9125227a0cb4e4d1e0c90945885d6fc38218870756cddf40a4e81e17f3395051",
+      "health_log.jsonl": "a36801827efc2cd70ad2df8085c2b8e45b554259ff545182598da920b4b9c219",
+      "event_log.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "display_log.jsonl": "f6968962615e758df1ca40ad9ea8ace66e238e9f22a3d76d3632fce1376bc39b"
+    },
+    "M0_summary_sha256": "fd8514a81839a63c896ffbbac3dec8e3ce8d2ecb6e2ce7ebe7b389134feb320f"
+  },
+  "stopped_long_run": {
+    "run_id": "p1_v2_20m8h_20261230_0936",
+    "status": "stopped_early_not_evaluable_as_20m_or_8h",
+    "stop_manifest_sha256": "c2b163468a6547a9ae74f05abf5692e73e023d840b9cebf4995f4b6f02b228f3"
+  },
+  "training_runs_executed": 0,
+  "M3_M4_M5_M6_started": false,
+  "workspace": {
+    "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "git_status_short_count": 80,
+    "git_commit_made": false
+  },
+  "limitations": [
+    "No independent final evaluation data: public and VM independent validation blocked; all existing splits are development-only.",
+    "20-minute short test server-side passed but browser display receipts are 0/80 and 0/20; page visibility/display latency unknown.",
+    "8h run was stopped early at user request; not a completed 20m or 8h run.",
+    "G0-G2 code/tests only; no M3/M4 training or real-data accuracy comparison. G2 single-incoming-edge attention degeneracy needs M4 validation.",
+    "M2 online mode uses completed flows only (no partial-flow snapshots); as-of clock correction is schedule-supported, not packet-verified.",
+    "P1 106 code/baseline files verified unchanged; no git commit/push."
+  ]
+}

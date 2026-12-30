@@ -1,0 +1,496 @@
+{
+  "protocol_id": "p2-m1-public-audit-v1",
+  "run_id": "20261230_1030",
+  "created_at": "2026-12-30T10:27:11+08:00",
+  "status": "frozen_before_analysis",
+  "milestone": "M1_public (CICIDS2017 five-class data audit + old baseline cache recomputation)",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187,
+    "mtime": "2026-12-30T09:52:58+08:00",
+    "version_note": "2026-12-30 09:52 rewritten 187-line version"
+  },
+  "objective": "Audit public CICIDS2017 five-class activity split, freeze grouping/split, recompute old baseline from cached outputs and frozen weights only, assess four experiment tables and independent final-evaluation feasibility.",
+  "scope_in": [
+    "results/activity_clock/activity split/rows/graphs/scaler",
+    "results/audit_101 static/replay cached outputs",
+    "results/activity_repair and results/p0_4_xgb frozen weights (inference replay only)",
+    "CICIDS2017 clean/raw label/activity/duplicate/group audit",
+    "normal-only graphs and CIC-DDoS2019/CICIDS2018 asset feasibility inventory"
+  ],
+  "scope_out": [
+    "VM four-class M1 audit (separate task)",
+    "G0-G4 architecture code/config/tests (p2-arch task)",
+    "any model retraining, feature rebuild (M2) or official M3/M4/M5 runs",
+    "modification of P0/P1 files, configs, datasets, weights, results, tests, live services",
+    "Git commit/push; VM changes"
+  ],
+  "constraints": {
+    "retraining": false,
+    "write_scope": "only results/p2/m1_public_<run_id>/ and scripts/p2/audit_data.py",
+    "refuse_overwrite": true,
+    "protocol_before_work": true,
+    "manifest_at_end": true
+  },
+  "class_order": [
+    "Normal",
+    "Scan",
+    "DoS/DDoS",
+    "BruteForce",
+    "WebAttack"
+  ],
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "expected": {
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "test_flows": 280401,
+    "test_support": {
+      "Normal": 136810,
+      "Scan": 9024,
+      "DoS/DDoS": 128027,
+      "BruteForce": 5897,
+      "WebAttack": 643
+    }
+  },
+  "prior_selection_rule": "union over 7 attack classes: Normal>=20 & class>=20 & total flows<=15000; dominant = max attack class; chronological 70/15/15 per dominant class; 5-class merges DoS+DDoS and excludes 23 Botnet windows",
+  "definitions": {
+    "original_record_id": "file_short:record where record is the original raw CSV 1-based line number (header=1; pandas 0-based index+2) of the generated labelled flow; traceable to raw file line",
+    "session_id": "anonymized (s+10 hex) hash of file + raw Flow ID (bidirectional 5-tuple); Flow ID is not a unique key; repeated rows on same tuple are treated as a session/continuity group",
+    "endpoint_service_group": "anonymized (e+10 hex) hash of file + src IP + dst IP + dst port + protocol",
+    "capture_batch_id": "cbNN: contiguous selected windows of the same dominant_6 attack class and same raw file, gap<=5min, IGNORING split; approximated independent capture batch",
+    "history_segment": "frozen plan.segment: reset on file/dominant_6/split change or gap>5min; history is selected-only",
+    "exact_duplicate_raw76": "exact equality across the 76 raw flow-feature values after canonicalizing all non-finite values to one missing sentinel; not proof of shared raw record",
+    "exact_duplicate_filled76": "same after train-median imputation of non-finite values (Flow Bytes/s, Flow Packets/s)",
+    "cross_boundary_flow": "flow starting in an earlier split whose [flow_start, flow_end] overlaps the time span of a later split's selected windows in the same file"
+  },
+  "metric_definitions": {
+    "accuracy": "trace(confusion)/n",
+    "precision_i": "cm[i,i]/sum_rows(cm[:,i])",
+    "recall_i": "cm[i,i]/sum_cols(cm[i,:]); NA (null) when support_i==0",
+    "f1_i": "2PR/(P+R); 0 when P+R=0",
+    "macro_f1_fixed5": "mean of F1 over fixed five classes (missing class F1=0)",
+    "macro_f1_present": "mean of F1 over classes with support>0",
+    "legacy_macro_union": "mean F1 over union of true/predicted classes; compatibility only"
+  },
+  "planned_method": {
+    "baseline": "cache recomputation from 5x5 confusion matrices + frozen-weight inference replay on CPU if --skip-weight-replay is not set; no retraining; no optimizer",
+    "data": "raw selected-record reread; label mapping; host/service/session/batch grouping; duplicate/near-duplicate/leakage checks; window-selection audit",
+    "feasibility": "four experiment tables; FTP->SSH zero-shot target exclusion; independent final-eval asset review; leave-one-capture-batch-out development CV proposal"
+  },
+  "pre_registered_tolerances": {
+    "cache_metric_abs_diff": 1e-09,
+    "cache_confusion": "exact integer equality",
+    "weight_replay_confusion": "exact integer equality; weight SHA-256 exact",
+    "frozen_vs_retrained_tensor_max_abs_diff": 0.0,
+    "documented_reference_rounding_tolerance": 5.5e-05,
+    "history_first_window_raw_log_dev": 0.01,
+    "scaler_recompute_tolerance": 1e-06
+  },
+  "planned_outputs": [
+    "manifest.json",
+    "protocol.json",
+    "split.csv",
+    "groups.csv",
+    "split_diagram.md",
+    "capture_batches.csv",
+    "data_inventory.json",
+    "data_inventory.csv",
+    "activity_selection.csv",
+    "window_selection.csv",
+    "window_selection.json",
+    "segments.json",
+    "leakage_checks.json",
+    "leakage_duplicate_examples.csv",
+    "leakage_cross_split_sessions_top100.csv",
+    "baseline_recompute.json",
+    "baseline_recompute.csv",
+    "baseline_recompute_models.csv",
+    "baseline_static_vs_temporal.csv",
+    "weight_replay.json",
+    "weight_replay.csv",
+    "feasibility.json",
+    "experiment_tables.csv",
+    "cv_folds_batch.csv",
+    "report.md",
+    "reproduce.sh",
+    "checksums.txt"
+  ],
+  "script": {
+    "path": "scripts/p2/audit_data.py",
+    "sha256": "7e2dc8612b5adc5f6d057f409bcde121ed77a7f5edd4fc4fa463ee567a91eb24"
+  },
+  "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B scripts/p2/audit_data.py --run-id 20261230_1030",
+  "environment": {
+    "python": "3.12.16",
+    "python_executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "3.0.1",
+      "sklearn": "1.7.2",
+      "torch": "2.15.0",
+      "torch_geometric": "2.8.1",
+      "xgboost": "3.1.1"
+    }
+  },
+  "workspace_start": {
+    "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "dirty_count": 80,
+    "status_sha256": "0e5d55574a6ec5a8f3b8f6186b7baf23da16ec55f9a4911bba48e4e068ff8216",
+    "dirty_paths": [
+      " M .gitignore",
+      " M \"docs/91-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\344\\274\\230\\345\\214\\226\\346\\200\\273\\350\\241\\250\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\241\\345\\210\\222.md\"",
+      " M lab/eval_vm_short_windows.py",
+      " M lab/live_monitor_multiclass.py",
+      " M lab/serve_dashboard.py",
+      " M lab/shadow15.py",
+      " M lab/victim8_realtime_service.py",
+      " M scripts/_eval_activity_holdout.py",
+      " M web/index.html",
+      " M web/multiclass.js",
+      " M web/shadow15.js",
+      " M web/topology.html",
+      "?? configs/",
+      "?? \"docs/100-P0-3\\345\\216\\206\\345\\217\\262\\347\\211\\271\\345\\276\\201\\347\\273\\237\\344\\270\\200\\344\\270\\216P0-4\\346\\240\\270\\345\\277\\203\\345\\257\\271\\347\\205\\247\\350\\241\\250.md\"",
+      "?? \"docs/101-DeepSeek\\344\\272\\244\\344\\273\\230\\345\\256\\241\\350\\256\\241\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\345\\256\\236\\351\\252\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/102-P0\\346\\224\\266\\345\\260\\276\\344\\270\\216\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/103-DeepSeek\\346\\211\\247\\350\\241\\214\\344\\273\\273\\345\\212\\241\\344\\271\\246-P1\\350\\277\\236\\347\\273\\255\\350\\257\\204\\344\\274\\260\\344\\270\\216\\345\\234\\250\\347\\272\\277\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/104-P1\\345\\256\\236\\346\\226\\275\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/105-P1\\344\\272\\244\\344\\273\\230\\347\\213\\254\\347\\253\\213\\345\\244\\215\\346\\240\\270\\344\\270\\216\\347\\237\\255\\346\\234\\237\\346\\224\\266\\345\\260\\276.md\"",
+      "?? \"docs/106-P1\\347\\237\\255\\346\\234\\237\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\232\\224\\347\\246\\273\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/107-\\344\\270\\213\\344\\270\\200\\351\\230\\266\\346\\256\\265\\344\\270\\212\\347\\272\\277\\351\\252\\214\\346\\224\\266\\344\\270\\216\\350\\256\\272\\346\\226\\207\\346\\224\\266\\345\\260\\276\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/107A-\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\250\\241\\345\\236\\213\\346\\260\\264\\345\\271\\263\\344\\270\\216\\346\\210\\220\\346\\236\\234\\345\\257\\271\\347\\205\\247.md\"",
+      "?? \"docs/92-15\\347\\247\\222\\345\\256\\236\\346\\227\\266\\344\\270\\212\\347\\272\\277\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/93-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\345\\205\\250\\350\\267\\257\\347\\272\\277\\345\\244\\215\\350\\257\\204\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/95-\\345\\256\\241\\350\\256\\241\\345\\244\\215\\346\\240\\270\\344\\270\\216\\346\\225\\264\\346\\224\\271\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/96-P0-1\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\351\\242\\204\\345\\244\\204\\347\\220\\206\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/97-P0-2\\346\\227\\266\\345\\272\\217\\344\\277\\256\\346\\255\\243\\345\\256\\236\\351\\252\\214\\344\\270\\216DeepSeek\\344\\277\\256\\345\\244\\215\\344\\272\\244\\346\\216\\245.md\"",
+      "?? \"docs/98-\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\344\\277\\256\\345\\244\\215\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/99-\\344\\277\\256\\346\\255\\243\\345\\220\\216\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\266\\210\\350\\236\\215.md\"",
+      "?? \"docs/P2-DeepSeek\\346\\236\\266\\346\\236\\204\\351\\207\\215\\345\\273\\272\\344\\270\\216\\347\\213\\254\\347\\253\\213\\346\\263\\233\\345\\214\\226\\351\\252\\214\\350\\257\\201\\345\\267\\245\\344\\275\\234\\346\\214\\207\\345\\215\\227.md\"",
+      "?? lab/check_cicflowmeter_patch.py",
+      "?? lab/check_live15.py",
+      "?? lab/fixtures/",
+      "?? lab/live15_service.py",
+      "?? lab/live15_source.py",
+      "?? lab/make_cicflowmeter_patch_fixture.py",
+      "?? lab/p1_1_continuous.py",
+      "?? lab/p1_background.py",
+      "?? lab/p1_check_run.py",
+      "?? lab/p1_display_test.py",
+      "?? lab/p1_fake_source.py",
+      "?? lab/p1_fault_tests.py",
+      "?? lab/p1_online.py",
+      "?? lab/p1_prepare_run.py",
+      "?? lab/p1_runtime.py",
+      "?? outputs/",
+      "?? patches/",
+      "?? requirements-lab.txt",
+      "?? results/activity_clock/",
+      "?? results/activity_repair/",
+      "?? results/activity_v2/",
+      "?? results/audit_101/",
+      "?? results/audit_102/",
+      "?? results/audit_105/",
+      "?? results/audit_106/",
+      "?? results/live15_dec29_2159.csv",
+      "?? results/p0_3_extraction_env/",
+      "?? results/p0_3_history_align/",
+      "?? results/p0_4_xgb/",
+      "?? results/p1/",
+      "?? results/p2/",
+      "?? scripts/_activity_clock.py",
+      "?? scripts/_activity_hetero_ablation.py",
+      "?? scripts/_activity_repair_audit.py",
+      "?? scripts/_activity_repair_lib.py",
+      "?? scripts/_activity_repair_train.py",
+      "?? scripts/_audit_activity_clock.py",
+      "?? scripts/_build_activity_v2.py",
+      "?? scripts/_p0_3_history_align.py",
+      "?? scripts/_p0_4_xgb.py",
+      "?? scripts/_p1_3_events.py",
+      "?? scripts/_p1_4_paired.py",
+      "?? scripts/_p1_audit.py",
+      "?? scripts/_p1_online_regression.py",
+      "?? scripts/_p1_receipt_test.cjs",
+      "?? scripts/_p1_service_parity.py",
+      "?? scripts/_p1_verify_106.py",
+      "?? scripts/p2/",
+      "?? tests/",
+      "?? web/live-source.js"
+    ],
+    "error": null
+  },
+  "inputs": {
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": {
+      "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+      "bytes": 24322
+    },
+    "docs/98-活动留出修复记录.md": {
+      "sha256": "30e2d89cda7b7af0e91df8a7f4202c1357c03e923eedf8440ce060a5fc1bbab5",
+      "bytes": 21284
+    },
+    "docs/99-修正后活动留出异构图消融.md": {
+      "sha256": "b03894c1fa820ab246315a48d6a8e554280ec49cfe58786b9e9fea0b1571af6d",
+      "bytes": 10509
+    },
+    "docs/101-DeepSeek交付审计与下一步实验方案.md": {
+      "sha256": "5a3487b12376a0355a933b31e3cf3ade60e35811bc79297da2f6f327e0973acb",
+      "bytes": 8421
+    },
+    "docs/106-P1短期修复与隔离回归验收.md": {
+      "sha256": "7d226646fa9cc3c67a954cd5570f85f9d7abecbf9d703eda3dbf04dc34fadc98",
+      "bytes": 7076
+    },
+    "docs/107A-异构图模型水平与成果对照.md": {
+      "sha256": "e7e9a3b0e09c4cd918758b184cd6a61123578a62f08788047bbb7c24dea298f7",
+      "bytes": 3972
+    },
+    "docs/94-审计核查结果-20261229.md": {
+      "sha256": "7641aafa217cd5f4a49c5d8f452600ab7c69ab439727c0323aec965a21fcdcfe",
+      "bytes": 18337
+    },
+    "docs/96-P0-1活动留出预处理修复与验收.md": {
+      "sha256": "78345aee7e9673b4b48406d66a2e928ccdabbab342582dfe21a4ad949b389936",
+      "bytes": 4321
+    },
+    "docs/97-P0-2时序修正实验与DeepSeek修复交接.md": {
+      "sha256": "7bfef5db83405d2ab5b8b6fca78a88bebe31fcb2dfd76be55f6ca13a4e3b8f7a",
+      "bytes": 11933
+    },
+    "configs/p2/protocol.yaml": {
+      "sha256": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+      "bytes": 7741
+    },
+    "configs/p2/experiments.yaml": {
+      "sha256": "3a253ca90afb16266b2783b98e1e69299790ecbced9648b74974895e0f71c539",
+      "bytes": 4872
+    },
+    "results/p2/start_status_20261230_0950.json": {
+      "sha256": "0b2b27f989da99ec32932c36806059750e22d978be28277149a72c04b1ce47bd",
+      "bytes": 1017
+    },
+    "results/activity_clock/baseline_sha256.json": {
+      "sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+      "bytes": 6124
+    },
+    "results/activity_holdout_split.csv": {
+      "sha256": "3b5586b68e92768d2ba3d96a590d39e2faacf61aed8191dc0ab86afa23e958eb",
+      "bytes": 10026
+    },
+    "results/activity_clock/time_map.csv": {
+      "sha256": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+      "bytes": 49680
+    },
+    "results/activity_clock/activity/split_manifest.csv": {
+      "sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+      "bytes": 49679
+    },
+    "results/activity_clock/activity/rows.csv.gz": {
+      "sha256": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+      "bytes": 4705435
+    },
+    "results/activity_clock/activity/fit_scope.json": {
+      "sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+      "bytes": 11924
+    },
+    "results/activity_clock/activity/isolation_test.json": {
+      "sha256": "3884de484b9a2ef56e94234f8b40d504fee92015323a5e03bd624da998650c55",
+      "bytes": 1890
+    },
+    "results/activity_clock/activity/preprocess_stats.npz": {
+      "sha256": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+      "bytes": 5920
+    },
+    "results/activity_clock/activity/activity_holdout_metrics.json": {
+      "sha256": "c6e175c53bc23894aa1b502a2a03ccbd709b14299bc13fd0924c1548a042863a",
+      "bytes": 7162
+    },
+    "results/activity_clock/activity/activity_holdout_runs.csv": {
+      "sha256": "02a6487d5076d0fdcc15b2c686593b983326ab28766b53f2a91e73a45eb1ee36",
+      "bytes": 841
+    },
+    "results/activity_clock/activity/graphs.pt": {
+      "sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+      "bytes": 357561819
+    },
+    "results/activity_clock/activity/static_42.pt": {
+      "sha256": "12a140fdf6a00a1ac3cc013aa89ed2311baa0a8ac5a6bf7e484ec2c93d243816",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_2027.pt": {
+      "sha256": "f7260051a65b95916d2d9be4b15bf68fbc6153cc3475753331e30fa47fd0bb0b",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_3407.pt": {
+      "sha256": "e820bf19b1deb5f3a3a5c8dad783395e14d43efa1cb71b6e100a09cf644a4b91",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/temporal_42.pt": {
+      "sha256": "ec2074d2fa6d03f80a2084d3aeb1c52478b99238a72e10cc5d25f26049f00a7d",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_2027.pt": {
+      "sha256": "3bd0eec3dcc00712056057008e7fcb4d0342f02b4d0c5f0c2a3ff22de19ea554",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_3407.pt": {
+      "sha256": "c8dc56f38e3d195227d8b456a77a68a3c624a4ad2797acd4a3e20ef5723b4d71",
+      "bytes": 362853
+    },
+    "results/activity_clock/global/split_manifest.csv": {
+      "sha256": "3a2dac4a0e086e0565bf578be3ddd004b43f724255a4e04f438f0c0f1a57d5e7",
+      "bytes": 49714
+    },
+    "results/activity_clock/global/activity_holdout_metrics.json": {
+      "sha256": "8ad8f538fb05eb12befa176d5c80033595163bc595087b9b969b441d6c5f7175",
+      "bytes": 6782
+    },
+    "results/audit_101/static.json": {
+      "sha256": "eccb8b32a8645b0d16c50f3f3710492755d3d2bb4fdd433af0951e78654a2deb",
+      "bytes": 422
+    },
+    "results/audit_101/replay.json": {
+      "sha256": "3452dc65d875704e8ca83dce2d5342888bdefe2e29bd89ad604b0ddb0cd87a3e",
+      "bytes": 14983
+    },
+    "results/audit_101/replay.py": {
+      "sha256": "cb6acb24ea4df11db793913e1e74dea50d7aff56df7348b3d8f0c74872bb9d3f",
+      "bytes": 2872
+    },
+    "results/audit_101/static_check.py": {
+      "sha256": "eb8e422ceecdc52d67795cf543d7153678fab76529292d52ad5a3bebd0a517e2",
+      "bytes": 624
+    },
+    "results/audit_20261229/window_selection_audit.json": {
+      "sha256": "da6755f14af26075c68ff75989504ee0e1b676d18c4d4ba84ea17d0d7baca896",
+      "bytes": 1079
+    },
+    "results/audit_20261229/selected_windows.csv": {
+      "sha256": "3eef04f0964a8631e3aa2afb1139a5efbb0bc4cf8cdc432f237c09a77345f5f1",
+      "bytes": 11693
+    },
+    "results/audit_106/code_sha256.json": {
+      "sha256": "c7139df120717780da6d15f46b8433cb3df5b1cec5a8a23f365d2047d84e949d",
+      "bytes": 1356
+    },
+    "results/activity_repair/20261229_2325/candidate_weights.csv": {
+      "sha256": "7c398d4bbfd0304099ac3e5136f1d8c9e703fb02c5b5ce4ea98a93afc61bdef5",
+      "bytes": 2481
+    },
+    "results/activity_repair/20261229_2325/per_seed_comparison.csv": {
+      "sha256": "d04aee62666642b95494bf3ffff87b4255efa22e5af7187a422c9c47c458cf65",
+      "bytes": 5833
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/metrics.json": {
+      "sha256": "d390f7e2a4b1e0964805122dd73e11eff51ab9deb707f85ad824568f2a000e47",
+      "bytes": 19914
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/aggregate_comparison.csv": {
+      "exists": false
+    },
+    "results/activity_repair/20261229_2325/protocol.json": {
+      "sha256": "034e5a3e5ae53820a5d87727fab6d51cb47b0cc2f429c9650af29602d88df87b",
+      "bytes": 5858
+    },
+    "results/activity_repair/20261229_2325/audit_integrity.json": {
+      "sha256": "684c9433d423f980e381d777502be910401826213d76e85f381d9c7f875f7f13",
+      "bytes": 878
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/candidate_weights.csv": {
+      "sha256": "49ad805ad12a2beb88256d1bcca023d36c98c5bf23f3f7f268bd82b6cd5c3018",
+      "bytes": 3224
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/per_seed_comparison.csv": {
+      "sha256": "36ae456d1009bb1500b6b435711b09c22602a241689bc5fe74d94f5d06766b8e",
+      "bytes": 4425
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/full_hetero/metrics.json": {
+      "sha256": "7d56007cb7890ce2ffa96c364bb2eb8a182fcab28d42e74c1607011d870d0ac4",
+      "bytes": 17905
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/hetero_ablation_metrics.json": {
+      "sha256": "c7200e12a42aaba38bbc0fc575fe13a2af60e2114899bcbd69139699ee424a56",
+      "bytes": 125973
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/protocol.json": {
+      "sha256": "a7f5a6ec265e6996e1ef4f776ba0e8215b26bfd5287ceb893934623b0527622e",
+      "bytes": 3197
+    },
+    "results/p0_4_xgb/20261229_2345/per_seed_comparison.csv": {
+      "sha256": "fcb884f15ecb62ff69f4c6c326e06bd409c2f24aa316449bb3de662e7e130780",
+      "bytes": 6048
+    },
+    "results/p0_4_xgb/20261229_2345/metrics.json": {
+      "sha256": "f3b6076a3c24453bc09c1b1cd79b7cca0da6a398039541602ea26e4652f0ef28",
+      "bytes": 33522
+    },
+    "datasets/CICIDS2017_clean/clean_summary.json": {
+      "sha256": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+      "bytes": 6679
+    },
+    "datasets/CICIDS2017_clean/label_mapping.csv": {
+      "sha256": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+      "bytes": 317
+    },
+    "datasets/CICIDS2017_clean/windows_1min.csv": {
+      "sha256": "b5a04d81a8029822a6f252126e80b2ad2beee2f39dd4c5b40706217d71c7371d",
+      "bytes": 132352
+    },
+    "datasets/CICIDS2017_clean/windows_5min.csv": {
+      "sha256": "f5471fa7b97996c0bc7c88401988a0e949b876380b4dd1c0df7e82e0253c8061",
+      "bytes": 28955
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/summary.json": {
+      "sha256": "81945577d90d206b8c1b6b29255f5457cbe5d5c379bab2d839be124dbff91161",
+      "bytes": 19316
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/window_split_normal.csv": {
+      "sha256": "20a8b6120ceba78933b1070d4dd96e16ea57fb57d7ab19a227e9d6e26525eb8d",
+      "bytes": 93272
+    },
+    "datasets/experiments/cicddos2019/summary.json": {
+      "sha256": "be29634bc405f1dc27d92513a797d9152ef3659cd86dfb4d30aa3fda9f9c7b3e",
+      "bytes": 3335
+    },
+    "datasets/experiments/cicddos2019_crossday/summary.json": {
+      "sha256": "06493c8b52eb3a75131f5b049b04c4a73b5c3b1aaa0170b75bc21e9f2139895d",
+      "bytes": 414
+    },
+    "datasets/experiments/cicids2018_improved/scan_summary.json": {
+      "sha256": "e1240a50a7acbc6902652f0ee06c5276933928e9f49e23270c7a1dbf02ccc8dd",
+      "bytes": 4284
+    },
+    "datasets/experiments/cicids2018_improved/day_label_summary.csv": {
+      "sha256": "d03f128b7f212d5054af82925b49da4960f393b6d92f8f2619b6a21e7f6a81b5",
+      "bytes": 2394
+    },
+    "datasets/experiments/cicids2018_improved_botnet/prepare_summary.json": {
+      "sha256": "7a0066a3f69d16aaed527ce7c6c4bef110419ba464ac0e628383e7e3d10f972d",
+      "bytes": 218
+    },
+    "datasets/experiments/cicids2018_improved_botnet/graph_summary.json": {
+      "sha256": "82cce2703ad2a86155ace8c4563c34300d493424c08706f9c1ae3a8b8951ecd1",
+      "bytes": 1926
+    }
+  },
+  "large_artifact_expected_hashes": {
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "baseline_manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e"
+  }
+}

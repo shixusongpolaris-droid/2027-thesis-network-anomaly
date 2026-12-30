@@ -1,0 +1,384 @@
+{
+  "error": "KeyError('temporal')",
+  "traceback": "Traceback (most recent call last):\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/build_strict.py\", line 1471, in main\n    rc = _run(args, cfg, cfg_path, out, run_id, t_start_wall, t0, checks, check)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/build_strict.py\", line 627, in _run\n    ba_json, ba_csv = build_before_after(ref, fit, feature_names, base, cfg)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/build_strict.py\", line 205, in build_before_after\n    old = np.asarray(ref[group][old_key], dtype=np.float64)\n                     ~~~^^^^^^^\nKeyError: 'temporal'\n",
+  "time": "2026-12-30T11:10:04+08:00",
+  "checks_so_far": [
+    {
+      "id": "raw_availability",
+      "category": "raw",
+      "name": "raw flow_end/avail_window equals recomputed minute_start compute_availability",
+      "expected": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "actual": {
+        "avail_mismatch": 0,
+        "flow_end_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "frozen_scoring_crosscheck",
+      "category": "raw",
+      "name": "old rows.csv.gz scoring keys agree with raw['frozen_scoring']",
+      "expected": {
+        "only_old": 0,
+        "only_raw": 0,
+        "split_mismatch": 0,
+        "window_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "actual": {
+        "only_old": 0,
+        "only_raw": 0,
+        "split_mismatch": 0,
+        "window_mismatch": 0,
+        "y_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_full",
+      "category": "grid",
+      "name": "full-grid window count",
+      "expected": 1481,
+      "actual": 1481,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_split_windows",
+      "category": "grid",
+      "name": "frozen scored windows train/val/test",
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "actual": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "grid_matches_m2_epochs",
+      "category": "grid",
+      "name": "grid session clocks and split epochs equal M2 split_epochs.csv",
+      "expected": {
+        "rows": 1481,
+        "only_grid": 0,
+        "only_m2": 0,
+        "split_mismatch": 0,
+        "scored_mismatch": 0
+      },
+      "actual": {
+        "rows": 1481,
+        "only_grid": 0,
+        "only_m2": 0,
+        "split_mismatch": 0,
+        "scored_mismatch": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "observations_total",
+      "category": "raw",
+      "name": "observation count (incl. exact duplicates)",
+      "expected": 1821190,
+      "actual": 1821190,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_total",
+      "category": "raw",
+      "name": "canonical observations",
+      "expected": 1821165,
+      "actual": 1821165,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "exact_duplicate_extras",
+      "category": "raw",
+      "name": "exact-duplicate context-only extras",
+      "expected": 25,
+      "actual": 25,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_scored_total",
+      "category": "raw",
+      "name": "frozen old scored keys matched",
+      "expected": 704738,
+      "actual": 704738,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_scored_by_split",
+      "category": "raw",
+      "name": "old scored rows by frozen split",
+      "expected": {
+        "train": 201720,
+        "val": 222617,
+        "test": 280401
+      },
+      "actual": {
+        "train": 201720,
+        "val": 222617,
+        "test": 280401
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "frozen_key_audit",
+      "category": "raw",
+      "name": "frozen keys fully matched, canonical, label-valid, no-conflict, obs-valid",
+      "expected": {
+        "unmatched_frozen": 0,
+        "window_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0,
+        "frozen_not_scorable_mask": 0,
+        "extra_matched": 0
+      },
+      "actual": {
+        "unmatched_frozen": 0,
+        "window_mismatch": 0,
+        "split_mismatch": 0,
+        "y_mismatch": 0,
+        "frozen_not_scorable_mask": 0,
+        "extra_matched": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_masks_matched",
+      "category": "raw",
+      "name": "all 704,738 frozen scored rows pass canonical/label_valid/no-conflict/context_only/obs_valid",
+      "expected": 704738,
+      "actual": 704738,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_cross_split_all",
+      "category": "isolation",
+      "name": "canonical observations with start split != availability split (all rows)",
+      "expected": 1002,
+      "actual": 1002,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_pending_all",
+      "category": "isolation",
+      "name": "canonical observations pending beyond session grid",
+      "expected": 153,
+      "actual": 0,
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "scored_cross_split",
+      "category": "isolation",
+      "name": "frozen scored rows excluded as cross-split-online",
+      "expected": 1002,
+      "actual": 1002,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_pending",
+      "category": "isolation",
+      "name": "frozen scored rows excluded as pending/unavailable",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_cross_crosstab",
+      "category": "isolation",
+      "name": "scored cross-split crosstab train->val / val->test (and only these)",
+      "expected": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "actual": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "canonical_cross_crosstab",
+      "category": "isolation",
+      "name": "canonical cross-split crosstab train->val / val->test (and only these)",
+      "expected": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "actual": {
+        "train->val": 669,
+        "val->test": 333,
+        "cross_total": 1002,
+        "other": 0
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_by_split",
+      "category": "sample",
+      "name": "scored sample after strict isolation, by split",
+      "expected": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401
+      },
+      "actual": {
+        "train": 201051,
+        "val": 222284,
+        "test": 280401
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_total",
+      "category": "sample",
+      "name": "scored sample total after strict isolation",
+      "expected": 703736,
+      "actual": 703736,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "scored_strict_windows",
+      "category": "sample",
+      "name": "scored windows per split after strict isolation",
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "actual": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "old_minus_strict",
+      "category": "sample",
+      "name": "old scored minus strict scored equals excluded scored rows",
+      "expected": {
+        "old_total": 704738,
+        "strict_total": 703736,
+        "excluded": 1002
+      },
+      "actual": {
+        "old_total": 704738,
+        "strict_total": 703736,
+        "excluded": 1002
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "excluded_scored_total",
+      "category": "sample",
+      "name": "scored rows excluded by strict isolation",
+      "expected": 1002,
+      "actual": 1002,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_kept_total",
+      "category": "isolation",
+      "name": "all strict-kept context rows (scored + unscored canonical + context-only dups + out-of-scope)",
+      "expected": 1820035,
+      "actual": 1820035,
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_kept_by_split",
+      "category": "context",
+      "name": "strict-kept context rows by start split (all obs incl. dups)",
+      "expected": null,
+      "actual": {
+        "train": 515194,
+        "val": 611651,
+        "test": 693190
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_feature_finiteness",
+      "category": "isolation",
+      "name": "strict-kept rows have finite history features; excluded rows carry NaN (never enter stream)",
+      "expected": {
+        "kept_all_finite": true,
+        "excluded_all_nan": true
+      },
+      "actual": {
+        "kept_all_finite": true,
+        "excluded_all_nan": true
+      },
+      "passed": true,
+      "note": ""
+    },
+    {
+      "id": "context_vs_scored_delta",
+      "category": "context",
+      "name": "context_kept - scored explained by unscored canonical context + context-only dups",
+      "expected": {
+        "context_kept": 1820035,
+        "scored": 703736,
+        "delta": 1116299
+      },
+      "actual": {
+        "context_kept": 1820035,
+        "scored": 703736,
+        "delta": 1116299,
+        "recomputed": 1116324,
+        "context_only_duplicates": 25,
+        "unscored_canonical": 1116274
+      },
+      "passed": false,
+      "note": ""
+    },
+    {
+      "id": "context_dups_kept",
+      "category": "context",
+      "name": "context-only exact duplicates kept in stream (not scored)",
+      "expected": 25,
+      "actual": 25,
+      "passed": true,
+      "note": ""
+    }
+  ]
+}

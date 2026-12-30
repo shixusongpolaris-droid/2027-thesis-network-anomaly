@@ -1,0 +1,560 @@
+{
+  "schema": "p1_4_paired_protocol_v1",
+  "run_id": "20261230_0718",
+  "created_at": "2026-12-30T07:18:33+08:00",
+  "timezone": "Asia/Shanghai",
+  "objective": "Controlled fair comparison of 15s vs 60s windows using existing authorized VM caches, same host split, architecture, optimization budget and seeds, under fixed_seconds_900 and fixed_steps_60 history rules, natural and phase7 alignment.",
+  "scope": "Offline cache replay only. No live services, VM, weights, datasets or existing results are modified. No browser/end-to-end latency is measured or claimed.",
+  "data": {
+    "cache_dir": "datasets/experiments/vm_lab/short_window_v1",
+    "extraction_script": "lab/extract_vm_short_windows.py",
+    "captures_train": [
+      "new_machine4_attack",
+      "new_machine4_normal",
+      "new_machine5_attack",
+      "new_machine5_normal",
+      "new_machine6_attack",
+      "new_machine6_normal"
+    ],
+    "captures_val": [
+      "new_machine7_attack",
+      "new_machine7_normal"
+    ],
+    "captures_test": [
+      "new_machine8_attack",
+      "new_machine8_normal_ext"
+    ],
+    "phase7": "victim8 attack and normal_ext caches with offset 7 seconds (_phase7); training/validation remain natural alignment",
+    "excluded": "30s caches are not used in any core comparison",
+    "source_verification": {
+      "passed": true,
+      "captures_checked": 12,
+      "all_slot_bounds_valid": true,
+      "all_packet_conservation_passed": true,
+      "timestamp_range_unequal_pairs": [
+        {
+          "capture": "new_machine7_normal",
+          "offset": 0
+        }
+      ],
+      "comparability_note": "15s/60s caches are independently extracted from the same source PCAPs. Packet totals per 60s slot match exactly; flow counts differ because flows crossing a slot boundary are truncated into separate flows. A flow-start timestamp range can differ (e.g. victim7 normal) due to this boundary split. 30s caches exist but are excluded from P1-4 core comparisons.",
+      "evidence_file": "source_verification.json"
+    },
+    "same_source_policy": "If same-source verification failed, comparability limitations would be reported in decision.md; verification passed/blocked is recorded in source_verification.json."
+  },
+  "split": {
+    "train_hosts": [
+      4,
+      5,
+      6
+    ],
+    "val_hosts": [
+      7
+    ],
+    "test_hosts": [
+      8
+    ],
+    "event_truth_capture": "victim8_attack",
+    "false_alarm_capture": "victim8_normal_ext",
+    "scaler": "TargetNormalScaler fit independently per width/history/variant on training normal flows of victim4-6 only; victim7/victim8 excluded",
+    "test_use": "test evaluated once after training; never used for fitting, early stopping, thresholds or model selection"
+  },
+  "model": {
+    "architecture": "TemporalHeteroGAT: hidden=32, heads=4, dropout=0.3, 2 HeteroConv/GATConv layers; static reference uses first 76 flow dims with same architecture",
+    "cfg": {
+      "hidden": 32,
+      "heads": 4,
+      "dropout": 0.3,
+      "lr": 0.003,
+      "wd": 0.0001,
+      "epochs": 15
+    },
+    "batch_size": 6,
+    "epochs": 15,
+    "optimizer": "Adam(lr=0.003, weight_decay=0.0001)",
+    "class_weights": "sqrt-inverse frequency from labeled training flows (vm.train_gat)",
+    "early_stopping": "none; final epoch weights used for all seeds",
+    "validation_selection": "none; validation metrics reported only",
+    "seeds": [
+      42,
+      2027,
+      3407
+    ],
+    "configs": [
+      {
+        "config_id": "temporal_w15_h60",
+        "variant": "temporal",
+        "width": 15,
+        "history_steps": 60,
+        "note": ""
+      },
+      {
+        "config_id": "temporal_w60_h15",
+        "variant": "temporal",
+        "width": 60,
+        "history_steps": 15,
+        "note": ""
+      },
+      {
+        "config_id": "temporal_w60_h60",
+        "variant": "temporal",
+        "width": 60,
+        "history_steps": 60,
+        "note": ""
+      },
+      {
+        "config_id": "static_w15",
+        "variant": "static",
+        "width": 15,
+        "history_steps": 0,
+        "note": "static reference: 76-dim, history-independent; built from width-matched temporal features then temporal dims removed"
+      },
+      {
+        "config_id": "static_w60",
+        "variant": "static",
+        "width": 60,
+        "history_steps": 0,
+        "note": "static reference: 76-dim, history-independent; built from width-matched temporal features then temporal dims removed"
+      }
+    ],
+    "history_rule_mapping": {
+      "fixed_seconds_900": {
+        "15": 60,
+        "60": 15
+      },
+      "fixed_steps_60": {
+        "15": 60,
+        "60": 60
+      }
+    },
+    "note_15s_identical": "15s uses history_steps=60 under both rules; the same 15s model pair is reused for both rules and results are identical by construction.",
+    "note_60s": "60s trains separate models for history_steps=15 (fixed_seconds_900) and history_steps=60 (fixed_steps_60).",
+    "optimization_budget_note": "Optimization budget follows CFG (15 epochs, batch 6). Because 15s has more graphs, it receives more optimizer updates per epoch; this is recorded as a resource/cost confound and is inherent to the original CFG protocol."
+  },
+  "event_truth": {
+    "source": "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv",
+    "definition": "rows with y>0; minute=floor(timestamp,1min); consecutive same-class minutes merge; different class/gap starts new event; end exclusive; grace=0",
+    "events": [
+      {
+        "event_id": "EVT01_scan_20261228T153300",
+        "class_id": 1,
+        "class_name": "Scan",
+        "start": "2026-12-28T15:33:00",
+        "end": "2026-12-28T15:34:00",
+        "duration_s": 60
+      },
+      {
+        "event_id": "EVT02_brute_20261228T153400",
+        "class_id": 3,
+        "class_name": "BruteForce",
+        "start": "2026-12-28T15:34:00",
+        "end": "2026-12-28T15:35:00",
+        "duration_s": 60
+      },
+      {
+        "event_id": "EVT03_dos_20261228T153500",
+        "class_id": 2,
+        "class_name": "DoS/DDoS",
+        "start": "2026-12-28T15:35:00",
+        "end": "2026-12-28T15:36:00",
+        "duration_s": 60
+      }
+    ],
+    "event_truth_sha256": "f5bc6196ffb41e1488dd597ea45934ccdc4c06b76ff6194d59962a7b53bd8459"
+  },
+  "matching_rules": {
+    "file": "matching_rules.json",
+    "sha256": "d11a3e65adab196c829642c8f737298ed047b0aacba30d610b5cbc7a5cf02ec9",
+    "summary": "class-specific (window,class) alerts requiring >=1 true c flow and >=1 pred c flow in window; same class and overlap>0; exact one-to-one matching; latency=matched window_end-event_start; paired latency diff only for common hits; false alarms on normal_ext with contiguous-window episode merge."
+  },
+  "history_horizon": {
+    "verification": {
+      "passed": true,
+      "tests": [
+        {
+          "test": "trim_history_boundaries",
+          "passed": true
+        },
+        {
+          "test": "width60_h15_vs_h60_first16_equal_then_differ",
+          "passed": true
+        },
+        {
+          "test": "width60_h60_equals_unlimited_for_30_windows",
+          "passed": true
+        },
+        {
+          "test": "width15_h60_vs_unlimited_first61_equal_then_59_differ",
+          "passed": true
+        },
+        {
+          "test": "width15_h15_vs_h60_first16_equal_then_differ",
+          "passed": true
+        },
+        {
+          "test": "victim8_attack_60s_h15_vs_h60_identical",
+          "passed": true
+        },
+        {
+          "test": "training_60s_h15_h60_full_identical",
+          "passed": true
+        },
+        {
+          "test": "training_15s_h60_equals_full",
+          "passed": true
+        }
+      ],
+      "effective_internal_spans": {
+        "15s_h60": {
+          "outer_history_cap_steps": 60,
+          "outer_history_cap_seconds": 900,
+          "prev15_lookback_steps": 15,
+          "prev15_lookback_seconds": 225,
+          "prev60_lookback_steps": 60,
+          "prev60_lookback_seconds": 900,
+          "streak_unit_seconds": 15,
+          "last_gap_unit": "step (15s slots)"
+        },
+        "60s_h15": {
+          "outer_history_cap_steps": 15,
+          "outer_history_cap_seconds": 900,
+          "prev15_lookback_steps": 15,
+          "prev15_lookback_seconds": 900,
+          "prev60_lookback_effective_steps": 15,
+          "prev60_lookback_effective_seconds": 900,
+          "note": "prev60 code allows 60 steps but retained history caps it at 15",
+          "streak_unit_seconds": 60,
+          "last_gap_unit": "minute (60s slots)"
+        },
+        "60s_h60": {
+          "outer_history_cap_steps": 60,
+          "outer_history_cap_seconds": 3600,
+          "prev15_lookback_steps": 15,
+          "prev15_lookback_seconds": 900,
+          "prev60_lookback_steps": 60,
+          "prev60_lookback_seconds": 3600,
+          "streak_unit_seconds": 60,
+          "last_gap_unit": "minute (60s slots)"
+        }
+      },
+      "training_invariance": {
+        "width60_h15_vs_h60": {
+          "n_windows": 51,
+          "n_differing_windows": 0,
+          "max_abs_diff": 0.0
+        },
+        "width60_h60_vs_full": {
+          "n_windows": 51,
+          "n_differing_windows": 0,
+          "max_abs_diff": 0.0
+        },
+        "width60_h15_vs_full": {
+          "n_windows": 51,
+          "n_differing_windows": 0,
+          "max_abs_diff": 0.0
+        },
+        "width15_h60_vs_full": {
+          "n_windows": 190,
+          "n_differing_windows": 0,
+          "max_abs_diff": 0.0
+        },
+        "note": "victim4-6 training captures have at most 11 non-empty windows at 60s and 40 at 15s; all history rules produce identical training features."
+      },
+      "note": "Outer history truncation does not unify internal feature timescales. history_features uses synthetic-minute differences: prev15/prev60 look back 15/60 steps and streak/last_gap are in step units. For 15s, one step=15s; for 60s, one step=60s. See protocol.json caveats.",
+      "evidence_file": "boundary_tests.json"
+    },
+    "note": "Outer truncation does not unify internal prev15/prev60/streak/last_gap timescales; see history_horizon.effective_internal_spans."
+  },
+  "analysis": {
+    "primary_metrics": [
+      "event full recall (matched events/3)",
+      "paired latency difference on common hits (window_end - event_start; short - long)",
+      "false-alarm windows and episodes on victim8_normal_ext",
+      "flow-level macro-F1"
+    ],
+    "secondary_metrics": [
+      "flow accuracy",
+      "per-class flow recall",
+      "false-alarm episodes per exposure hour",
+      "attack-capture normal-window false alarms",
+      "validation flow macro-F1",
+      "resource cost"
+    ],
+    "statistics": "3 seeds all retained; mean, sample std (ddof=1), worst seed; ensemble reported separately; no seed dropped; no significance tests",
+    "history_steps_coverage": "victim8 attack capture has 6 natural / 6 phase7 non-empty 60s windows and 24/25 15s windows (<15 steps), so 60s h15 vs h60 test attack features are identical. Victim8 normal_ext has 30/31 60s windows and 120/121 15s windows; 60s h15 vs h60 features differ from age 16. Since training features are also identical across 60s h15/h60 (max 11 windows), paired 60s event/hit results are expected identical under both history rules; only normal_ext tail false alarms can differ.",
+    "training_capture_horizon": "P1-4 training captures (victim4-6) have at most 40 non-empty 15s windows and at most 11 non-empty 60s windows. Therefore h15/h60/full training features are identical (verified in boundary_tests.json); the two 60s history-rule models are trained on identical graphs/scaler with the same seeds and should have identical weights (weight hashes recorded in training_manifest.json). History-rule differences for 60s can only arise at test/inference time on longer victim8 normal_ext sequences (ages 16+).",
+    "raw_intermediates": "raw/val_flow_predictions.csv and raw/test_flow_predictions.csv contain per-flow y, timestamp, window metadata, per-seed probabilities/predictions and ensemble probabilities; all derived tables are recomputed from these files by --check/--recompute."
+  },
+  "decision_rule": "see matching_rules.json decision_rule; descriptive only, no significance claim",
+  "caveats": [
+    "victim8 test capture was already observed in docs/89; test metrics are exploratory/regression, not independent generalization.",
+    "Only 3 event truth events (one per class), 3 seeds; no statistical significance and event-level results are single-capture.",
+    "15s receives ceil(190/6)*15=480 optimizer updates vs 60s ceil(51/6)*15=135 under fixed-epoch CFG; updates are reported as resource cost.",
+    "Internal temporal feature spans remain width-dependent: 15s prev15/prev60 = 225s/900s; 60s h15 effective prev15/prev60 = 900s/900s; 60s h60 = 900s/3600s; streak/last_gap use step units.",
+    "P1-4 training captures are all shorter than 15 steps at 60s (max 11 windows) and shorter than 60 steps at 15s (max 40 windows), so h15, h60 and full-history training features are identical; the 60s h15 vs h60 model pair is expected to have identical weights. The 60s history-rule difference is exercised only at inference on victim8 normal_ext windows after age 15; victim8 attack (<15 windows) features are identical under both 60s rules, so event-level 60s results are expected identical across the two history rules.",
+    "Phase7 is a fixed +7s boundary shift on victim8 test only; windows may overlap two events and one window may emit class-specific alerts for multiple classes; matching is one-to-one per (window,class) alert.",
+    "Offline non-empty windows only; empty slots absent; no raw PCAP re-extraction; no browser/page-visible or end-to-end latency; no receipts.",
+    "Static reference is history-independent and reused under both history rules; not part of the core temporal pairing."
+  ],
+  "inputs_sha256": {
+    "scripts/_p1_4_paired.py": {
+      "sha256": "d6f640b2e5083742ccf6509b7fdba4e65a30f42b834f5ef1651ccd972a77e317",
+      "bytes": 156326
+    },
+    "lab/eval_vm_short_windows.py": {
+      "sha256": "2c3859c8ba852d43462519d4a821a27abd756d1bcd4efe168aa220d766ae50ec",
+      "bytes": 5468
+    },
+    "lab/extract_vm_short_windows.py": {
+      "sha256": "055e4d2fc2933580000a4978c44edf6a9004bb481319a4e5e122739b959fe66f",
+      "bytes": 2459
+    },
+    "lab/live_monitor_multiclass.py": {
+      "sha256": "5459bc81c15f046fef340b057d0645ce07e0faeabee7394895f2f175e016cb36",
+      "bytes": 41229
+    },
+    "lab/vm_multiclass_gnn.py": {
+      "sha256": "266c7975b42241424786353b214716ec412f413760234e7faa3121dfb44ffa35",
+      "bytes": 40992
+    },
+    "scripts/_lab_flow_columns.py": {
+      "sha256": "0148ac2c1e1e98383227a705b93072cd5cac8ce4ce36333fb663ba0d11991b11",
+      "bytes": 4336
+    },
+    "scripts/_paths.py": {
+      "sha256": "27dedeec396af41eaa6680d579de1b4855a34977e69fc8f8d2b463de515c633c",
+      "bytes": 1318
+    },
+    "docs/89-冷启动适配与短窗口实验.md": {
+      "sha256": "c81d329dafb30b93e9355697af6636222ca791a8393acd3e100388911369a306",
+      "bytes": 7944
+    },
+    "docs/100-P0-3历史特征统一与P0-4核心对照表.md": {
+      "sha256": "d39cf6c287875be96b0df5aa6cc11360946ec5d6d8a30ade1372dcfbbdc6534e",
+      "bytes": 24160
+    },
+    "docs/101-DeepSeek交付审计与下一步实验方案.md": {
+      "sha256": "5a3487b12376a0355a933b31e3cf3ade60e35811bc79297da2f6f327e0973acb",
+      "bytes": 8421
+    },
+    "docs/102-P0收尾与回归验收.md": {
+      "sha256": "5b6fc0126dd1913ea2cea3982a0541264fb45d66746d8947a53d7aa9d4d2c4fe",
+      "bytes": 3493
+    },
+    "docs/103-DeepSeek执行任务书-P1连续评估与在线验收.md": {
+      "sha256": "95b77f8c8846acce0e0ae2136027189bce7dde1bd76d19363b74b98c4bd66bd4",
+      "bytes": 8118
+    },
+    "datasets/experiments/vm_lab/new_machine4_attack_predictions.csv": {
+      "sha256": "ed8f54efc0c72f293ce06a011e042b0819e11b88bfd9ed6296d85f50306b471a",
+      "bytes": 3303286
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_attack_15.csv": {
+      "sha256": "61c7bc38a28080ee96d6d9036c8359f61709eff0737abaf24b3b2db9eb7a280c",
+      "bytes": 1954477
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_attack_60.csv": {
+      "sha256": "3858bd9903a8ba61135baa37634bff060ba40aa028bd8d6918b5e997d270e398",
+      "bytes": 1935527
+    },
+    "datasets/experiments/vm_lab/new_machine4_attack.pcap": {
+      "sha256": "4a06340bbd1a6a5caec5eba0df82cdaf4d897c334ac901da7944b36622e40c2b",
+      "bytes": 9155747
+    },
+    "datasets/experiments/vm_lab/new_machine4_normal_predictions.csv": {
+      "sha256": "406baa5f26bbbebc70ff407f88546fb6c70e622dc370708541d63a21d9543be2",
+      "bytes": 433357
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_normal_15.csv": {
+      "sha256": "afeb65ccc16d90bad20ad816bc9cf3696859308779fd22d60a9f2833bf35ef62",
+      "bytes": 343548
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine4_normal_60.csv": {
+      "sha256": "cc8ef994d15fe612663219edeb621c5bab424687364f69a48f84dea4d80138bb",
+      "bytes": 319712
+    },
+    "datasets/experiments/vm_lab/new_machine4_normal.pcap": {
+      "sha256": "3bd635f313dc537e43cc8b418421e93312bc8d2e4d8ed19c3a495265659bb614",
+      "bytes": 13687938
+    },
+    "datasets/experiments/vm_lab/new_machine5_attack_predictions.csv": {
+      "sha256": "a5fdc1c32fe4e35a8b5063bace11f235feb0aba217bc0bb2801472a61790d161",
+      "bytes": 4191907
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_attack_15.csv": {
+      "sha256": "d185a290d60a25f2f328efc575a291af8d5f78955f961bc399d80c3e50e39c14",
+      "bytes": 2983477
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_attack_60.csv": {
+      "sha256": "74e684704a644e0984d0e590154de11dddbf470a739914ecdbaeca2845da0a66",
+      "bytes": 2960379
+    },
+    "datasets/experiments/vm_lab/new_machine5_attack.pcap": {
+      "sha256": "770c291f2b327d3939a70e1d115e3b964e0b6648bbc62ea38f34bdd90f4ebbd5",
+      "bytes": 62609674
+    },
+    "datasets/experiments/vm_lab/new_machine5_normal_predictions.csv": {
+      "sha256": "f74efbb53ed782c38e2ce85708485c6924447fd7e2a871227ad4d5789f3fd2af",
+      "bytes": 308760
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_normal_15.csv": {
+      "sha256": "e5c395b3568926d07a63d992f9d4fdf0bf8735662a3989fc4a637bd649d46f26",
+      "bytes": 266249
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine5_normal_60.csv": {
+      "sha256": "eeec0f61a7715d78120577bc628493f90562af13963c5e7155b6abd3bcc23481",
+      "bytes": 236786
+    },
+    "datasets/experiments/vm_lab/new_machine5_normal.pcap": {
+      "sha256": "f3558adf4d58b749a527de1d018c2f33597bdef2e862b554c2823de77214aa56",
+      "bytes": 20477316
+    },
+    "datasets/experiments/vm_lab/new_machine6_attack_predictions.csv": {
+      "sha256": "3dd17b60aaeaac68d8242e6b8615a66302e295d7cf26b10dadf1fa09248ea144",
+      "bytes": 1146085
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_attack_15.csv": {
+      "sha256": "5bc17c6c5244e33122df74d5427638b075c987e7971525a55e5af6e763d2dc1a",
+      "bytes": 760246
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_attack_60.csv": {
+      "sha256": "0fe6de8b3006fcfbcc7796eda1a8a5d59842841ddfca3cb4111becea11c3d2c0",
+      "bytes": 691625
+    },
+    "datasets/experiments/vm_lab/new_machine6_attack.pcap": {
+      "sha256": "b68f0f20cb160b1ab025de059c15a96f0f60bd1609aeb1ff6e20b40e40d3038f",
+      "bytes": 12112043
+    },
+    "datasets/experiments/vm_lab/new_machine6_normal_predictions.csv": {
+      "sha256": "947471c454d5128dc69aa216e4a9bd57f98f60c50b55dd9731ce84b993c04493",
+      "bytes": 522215
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_normal_15.csv": {
+      "sha256": "166e10b30373a9a4a4c992d83136321d19323775604c756e2e401554902f24ff",
+      "bytes": 412660
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine6_normal_60.csv": {
+      "sha256": "1761fb8a6b1a54e6970f885528c1ba51271f48c604ca16f9ea5b974ebe17f098",
+      "bytes": 386948
+    },
+    "datasets/experiments/vm_lab/new_machine6_normal.pcap": {
+      "sha256": "6bb0063c21d2ec7a3dfc819b679811f76d9226e0d5b6010ceb6a3de64490ddd4",
+      "bytes": 20823557
+    },
+    "datasets/experiments/vm_lab/new_machine7_attack_predictions.csv": {
+      "sha256": "bab851d7adc83e6320758009e2843f17757afb7cfdde15ebdadfcd59bdb1c07b",
+      "bytes": 3356324
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_attack_15.csv": {
+      "sha256": "6da2648235f5d090b94d46d17b69e32c9506445ab0ed9860096097825bf83a58",
+      "bytes": 2015300
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_attack_60.csv": {
+      "sha256": "f5cab1ab9b0f4e48a1474206c1c5c34bbff960e3274f4f08b545a86ca55d7c2c",
+      "bytes": 1999165
+    },
+    "datasets/experiments/vm_lab/new_machine7_attack.pcap": {
+      "sha256": "201a8d147a779c079558b3a7843b5e46890143054804d844b9002142d44bce67",
+      "bytes": 9157295
+    },
+    "datasets/experiments/vm_lab/new_machine7_normal_predictions.csv": {
+      "sha256": "1406fa5abde70e8242248e8457de9e1d4e95f037cc4e8bd4188a5090ab496940",
+      "bytes": 635021
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_normal_15.csv": {
+      "sha256": "e18db033d0e822fdee7ccc03cc7d4ae110de01cf5529d357689321977904a68d",
+      "bytes": 498535
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine7_normal_60.csv": {
+      "sha256": "b1619b6da06d8ab73067d06d0d9c753e6df54d46eaecde68e432964c4052f22c",
+      "bytes": 468768
+    },
+    "datasets/experiments/vm_lab/new_machine7_normal.pcap": {
+      "sha256": "e56447390d26462ffd90b6257fd278c56bb50f0590dfc5d34889602bd1b4ae27",
+      "bytes": 16451098
+    },
+    "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv": {
+      "sha256": "d0fad6e10bd4e4aac1d55b98c930b3129029db7d019e5b94ca0b105deeecd7c9",
+      "bytes": 3299663
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15.csv": {
+      "sha256": "37193259b5ed9334e21e2472461837ecd529c16e7ce381df71ffaa0f6bbbcf4d",
+      "bytes": 1960954
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_60.csv": {
+      "sha256": "b988f058f1fdafaeae345482aa319d038bb8d32d73203ea91e5c6f46d662302a",
+      "bytes": 1942128
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15_phase7.csv": {
+      "sha256": "e8eb4d41cab0e08ef70ad19020793eadd517ce8754857987866951f4591715ed",
+      "bytes": 1965854
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_60_phase7.csv": {
+      "sha256": "fb27e698607a5de47a7b12c874c85aa492577bc45234c8d172cc0093dc5adc9d",
+      "bytes": 1946369
+    },
+    "datasets/experiments/vm_lab/new_machine8_attack.pcap": {
+      "sha256": "3facacb449be05a3e4442c106ddd9fda5cbb9c01a12c9201a78fb8a4ad9185e9",
+      "bytes": 9344552
+    },
+    "datasets/experiments/vm_lab/new_machine8_normal_ext_predictions.csv": {
+      "sha256": "a643379b36df005b78dbdb9c129efcd996f564aca54693db6c0b57abdd4af757",
+      "bytes": 1295827
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15.csv": {
+      "sha256": "6463241c2e381c3692ce327631ab3f4ce64d6dab9991935a963fe3d8b46977f6",
+      "bytes": 1041105
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_60.csv": {
+      "sha256": "313d9b68c4ce9512c425de219e92d98dc065e94a6e6440111d427ae10a71bd78",
+      "bytes": 965893
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15_phase7.csv": {
+      "sha256": "ac7ed7e9de9d492e5eee6c08abb8b43577a7c8873eef3c46791243464dcd73e0",
+      "bytes": 1042245
+    },
+    "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_60_phase7.csv": {
+      "sha256": "ce1b344e638342284e0e93cdd85ab6b31d9badb6f8fd566498756c25fc447b98",
+      "bytes": 967250
+    },
+    "datasets/experiments/vm_lab/new_machine8_normal_ext.pcap": {
+      "sha256": "2ce6bb9e184b06da499b43c192e6ee0e28825c46f0d38d55760f11807804051e",
+      "bytes": 43048425
+    }
+  },
+  "git": {
+    "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "dirty": true,
+    "status_lines": 62,
+    "status_sha256": "d6a276087b2aa1272edcecf555e800aab2448b707969e1537f49858b9f1390e8",
+    "diff_sha256": "a8fbbc36ced109cf51a09c395c0c22b18875fe49675c2f6f2ef1839a039c8fa8",
+    "note": "Pre-existing uncommitted work is preserved; this run adds only scripts/_p1_4_paired.py and its new results directory. No commit/push."
+  },
+  "environment": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "cpu_count": 15,
+    "python": "3.12.16",
+    "python_executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "torch": "2.15.0",
+    "torch_geometric": "2.8.1",
+    "sklearn": "1.7.2",
+    "torch_num_threads": 4,
+    "torch_threads_requested": 4,
+    "cuda_available": false,
+    "mps_available": true,
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "argv": [
+      "scripts/_p1_4_paired.py",
+      "--run-id",
+      "20261230_0718",
+      "--not-before",
+      "2026-12-30T07:17:00+08:00",
+      "--threads",
+      "4"
+    ]
+  }
+}

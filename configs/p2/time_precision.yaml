@@ -1,0 +1,204 @@
+# P2 时间精度与分钟内起点敏感性协议（docs/109 优先修复 2）
+# 预注册于 2026-12-30，先写协议再计算；结果目录 results/p2/time_precision_<run_id>/。
+# 本协议只做只读审计与敏感性对照，不训练 M3/M4，不改旧 M2 产物，不改 P0/P1 数据。
+version: p2-time-precision-v1
+created_at: "2026-12-30T10:59:27+08:00"
+status: pre_registered
+guide:
+  path: docs/109-P2首轮独立复核与M3准入条件.md
+  sha256: null   # filled at run time from file; 109 is not a frozen hash target
+  issue: "优先修复 2：原始时间精度限制在线结论"
+issue_context:
+  prior_delivery: docs/108-P2首轮M0-M2与G0-G2交付.md
+  audit_verification: results/audit_108/verify.py
+  m2_run: results/p2/m2_history_20261230_1023
+  old_scored_baseline: "audit 108 / verify.py: start split -> availability split under current minute:00 + Flow Duration"
+  old_scored_table:
+    start_train: {avail_train: 201051, avail_val: 669, avail_test: 0, avail_pending: 0}
+    start_val: {avail_train: 0, avail_val: 222284, avail_test: 333, avail_pending: 0}
+    start_test: {avail_train: 0, avail_val: 0, avail_test: 280401, avail_pending: 0}
+
+inputs:
+  features_config: configs/p2/features.yaml
+  strict_config: configs/p2/features_strict.yaml   # p2-strict read-only module/config; must exist at run time
+  raw_dir: datasets/raw/CICIDS2017/extracted/TrafficLabelling
+  sessions:
+    - Tuesday-WorkingHours.pcap_ISCX.csv
+    - Wednesday-workingHours.pcap_ISCX.csv
+    - Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv
+    - Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv
+  split_manifest: results/activity_clock/activity/split_manifest.csv
+  m2_split_epochs: results/p2/m2_history_20261230_1023/split_epochs.csv
+  m2_availability_summary: results/p2/m2_history_20261230_1023/availability_summary.json
+  clean_summary: datasets/CICIDS2017_clean/clean_summary.json
+  raw_observations_module: scripts/p2/raw_observations.py
+  strict_module: scripts/p2/strict_isolation.py
+  audit_108_dir: results/audit_108
+  old_p0_split_files: "read-only; never modified or overwritten by this run"
+
+clock:
+  basis: "results/activity_clock/time_map.csv + clean_summary per-file spans; schedule-supported, not packet-verified"
+  rule: "raw clock hour < shift_cutoff_hour -> add shift_hours; otherwise unchanged"
+  shift_cutoff_hour: 6
+  shift_hours: 12
+  note: "Same correction as configs/p2/features.yaml. It is supported by the capture schedule and reproduces frozen split_manifest.csv, but is not verified from packet timestamps."
+
+raw_timestamp:
+  scope: "the five raw CSVs listed in inputs.sessions; all non-blank physical data rows (observation records), before any dedup or panel/label filtering"
+  observed_format: "M/D/YYYY H:MM (minute precision; no seconds or sub-second field in the public CSVs)"
+  expected_nonblank_rows: 1821190
+  expected_blank_rows: 288602
+  expected_blank_rows_with_timestamp: 0
+  expected_nonblank_rows_with_empty_timestamp: 0
+  expected_seconds_nonzero: 0
+  expected_microseconds_nonzero: 0
+  unique_minute_timestamps: "one distinct minute string per grid window per session (Tue 488, Wed 509, ThuAM 241, FriPortScan 150, FriDDoS 93)"
+  can_recover_exact_seconds: false
+  rounding_rule: "unknown; the public CSVs cannot confirm whether the true start was floored, rounded, or had seconds dropped. No exact seconds can be recovered."
+  blank_rows: "empty Timestamp -> NaT (pandas); 288,602 all-blank rows occur only in Thursday Morning WebAttacks"
+  interpretation: "All valid observation timestamps have seconds=0 because the source field itself is minute-only. This is NOT evidence that real flows started at second 00; it is missing precision."
+
+time_assumptions:
+  # Offsets are pre-registered integer microseconds. Applied to corrected recorded start
+  # before adding Flow Duration; flow_start_window remains floor(corrected recorded start).
+  minute_start:
+    offset_seconds: 0
+    offset_us: 0
+    role: "simulation / earliest-start assumption; current compute_availability; primary for reproducing old M2 diagnostics"
+    is_observation: false
+    simulation: true
+    conditional: false
+    rationale: "Treats the recorded minute as the exact start (:00). Under a floor/left-truncation model it is the earliest possible start and gives the earliest availability."
+    claim_limit: "Not real second-level availability. Only a simulation convention."
+  minute_mid:
+    offset_seconds: 30
+    offset_us: 30000000
+    role: "central sensitivity"
+    is_observation: false
+    simulation: true
+    conditional: false
+    rationale: "Mid-minute start as a central sensitivity point (not a point estimate of the unknown start)."
+    claim_limit: "Not real second-level availability. Central sensitivity only."
+  minute_end:
+    offset_seconds: 59.999999
+    offset_us: 59999999
+    role: "latest start under a floor/left-truncation assumption; conditional upper bound"
+    is_observation: false
+    simulation: true
+    conditional: true
+    requires_assumption: "only a conditional upper bound if raw timestamps are left-truncated/floored to the minute; if timestamps were rounded or seconds dropped arbitrarily, this is not a bound"
+    rationale: "60s - 1us, the latest start compatible with a floored minute timestamp; gives the latest availability."
+    claim_limit: "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+  reference: minute_start
+  required_sensitivity: [minute_mid, minute_end]
+  optional_variants_enabled: false
+  pre_registered_order: [minute_start, minute_mid, minute_end]
+  note: "Exactly three variants are pre-registered; no additional rounding bound is added."
+
+availability_rule:
+  flow_start: "corrected recorded start (12h schedule clock correction); flow_start_window = floor(corrected recorded start)"
+  flow_end: "corrected recorded start + offset + max(Flow Duration microseconds, 0)"
+  duration_negative_sentinel: "CICFlowMeter -1 us sentinel clipped to 0 (counted; 87 rows in canonical observations)"
+  start_window: "flow_start_window stays the recorded minute for every offset; offsets never change flow_start_window or start-split assignment"
+  cutoff: "window_cutoff = window_start + 1min; a flow is visible at a window iff flow_end <= window_cutoff (inclusive)"
+  availability_window: "first grid window whose cutoff >= flow_end, clamped to >= flow_start_window; implemented by calling build_stream.compute_availability on (corrected start + offset, max(duration,0)) so the cutoff logic is identical"
+  pending: "availability window after the session grid max -> pending_at_session_end; not backfilled"
+  cross_split: "start-split epoch != availability-window split epoch -> cross_split_online; flagged and (for strict) excluded"
+  grid: "frozen M2 split_epochs.csv (1,481 one-minute windows across the five sessions) defines split epochs and session grid max"
+  partial_flows: "CICIDS2017 has no partial-flow snapshots; only completed-flow records are used; no prefix features are invented"
+
+universes:
+  raw_nonblank_records: "all 1,821,190 non-blank raw observation rows (including the 25 exact-duplicate extra rows); raw timestamp audit denominator"
+  canonical_observations: "1,821,165 label-free canonical observations from raw_observations (exact duplicates flagged context_only/scorable=False); matches old M2 valid flow count"
+  scored_old: "canonical observations whose flow_start_window is one of the 284 frozen scored windows (704,738 flows); used to compare with the audit 108 baseline table"
+  strict_eligible: "for a given variant: not pending_at_session_end and not cross_split_online (scored_old subset reported separately)"
+  note: "Availability shift counts are reported for all canonical observations and for scored_old. All-raw nonblank rows are reported only as a denominator/context check. The audit baseline table is scored_old under minute_start."
+
+sensitivity_reporting:
+  shift_unit: "minutes (availability_window_variant - availability_window_minute_start)"
+  shift_histogram: [0, 1, "2+"]
+  expected_direction: "non-negative; offsets only move availability later (or equal)"
+  cross_split_by_start_split: true
+  pending_by_start_split: true
+  strict_eligible_by_start_split: true
+  crosstab: "start split -> availability split (train/val/test/pending) for scored_old and canonical observations"
+  session_breakdown: [Tue, Wed, ThuAM, FriPortScan, FriDDoS]
+  duration_brackets_seconds: [[0, 0.000001], [0.000001, 30], [30, 60], [60, 90], [90, 120.000001], [120.000001, null]]
+  label_columns_used: []
+
+strict_comparison:
+  reference: minute_start
+  compare: [minute_mid, minute_end]
+  engine: "scripts/p2/strict_isolation.py analyze_strict / CLI via p2-strict; our script only passes time_assumption and reads returned statistics. No duplication of strict isolation/fit logic."
+  expect:
+    temporal_features: 23
+    flow_features: 76
+    host_features: 2
+    service_features: 3
+  required_report:
+    - "training sample counts and exclusions by split for each variant"
+    - "temporal 23 fit mean/scale (n, max abs mean diff, max abs scale diff vs minute_start)"
+    - "flow76 fit statistics (median/mean/scale, n, missing counts) and diffs vs minute_start"
+    - "host/service node feature fit mean/scale and diffs vs minute_start"
+    - "history changes vs minute_start (any of 23 history columns changed; per-column change rates; common strict-eligible flows by (session, record))"
+    - "counts and exclusions attributable to availability shift; cross-split and pending"
+    - "strict-eligible sample counts by split and comparison to audit baseline under minute_start"
+  history_comparison_universe: "canonical strict-eligible flows (per p2-strict definition) that are present in both minute_start and the compared variant, keyed by (session, record); raw (pre-standardization) 23 history features"
+  thresholds:
+    numerical_atol: 1.0e-06
+    sample_count_relative_large_effect: 0.01
+    fit_stat_abs_large_effect: 0.01
+    history_change_fraction_large_effect: 0.05
+  large_effect_definition: "flag a comparison component as large if any: strict-eligible sample count changes by >1% (train or val or test), any temporal/flow76/host/service fit mean or scale differs by >0.01 absolute, or >5% of common strict-eligible flows change any history column"
+  no_training: "No M3/M4 training, no new model weights, no model metrics."
+
+tests:
+  framework: unittest
+  command: ".venv/bin/python -B -m unittest tests.p2.test_time_precision -v"
+  files: [tests/p2/test_time_precision.py]
+  required_coverage:
+    - "exact boundaries: duration 0, 1us, 60s, 60s+1us under offsets 0, 30s, 59.999999s"
+    - "availability/cutoff inclusive rules; start window stays the recorded minute"
+    - "all raw valid timestamps seconds=0; blank rows NaT; no seconds recoverable"
+    - "sensitivity offsets shift availability for some flows and counts are consistent"
+    - "deterministic helper and pre-registered offsets in config"
+    - "label-free invariance of sensitivity (labels do not affect availability)"
+
+outputs:
+  dir_pattern: "results/p2/time_precision_<run_id>"
+  refuse_overwrite: true
+  protocol_before_work: "script creates the directory, refuses if it exists, and writes protocol.json before any computation"
+  artifacts:
+    - protocol.json
+    - raw_timestamp_precision.json
+    - availability_sensitivity.json
+    - availability_sensitivity.csv
+    - strict_variant_comparison.json
+    - strict_variant_comparison.csv
+    - test_output.txt
+    - report.md
+    - reproduce.sh
+    - command_log.json
+    - process_notes.md
+    - manifest.json
+    - checksums.txt
+  optional_artifacts:
+    - "strict_<variant>/ (p2-strict outputs if written; collected read-only into checksums)"
+    - "command_log.json (exact commands and exit codes)"
+  preserve_failed_attempts: true
+
+process_notes:
+  - "results/p2/time_precision_20261230_1118 is preserved as a process/failed attempt: it was aborted by the strict-code hash guard because scripts/p2/strict_isolation.py changed during that run (after minute_start). It has no manifest/checksums and is not the canonical denominator."
+  - "results/p2/time_precision_20261230_1124 is preserved as a superseded process run: all data, strict outputs and frozen code hashes were valid, but report.md formatted minute_end's offset as +60s instead of +59.999999s. It is not the canonical denominator; the report formatting was fixed and the canonical CLI rerun under a new run id."
+  - "The canonical run was launched only after p2-strict's CODE FROZEN notice (strict_isolation.py 64ce2b78..., raw_observations.py 71d3d71a..., features_strict.yaml 33c8d22f...); strict_variant_comparison.json records strict_code_hashes, and the hash guard verifies all three variants used identical scripts/p2/strict_isolation.py, scripts/p2/raw_observations.py and configs/p2/features_strict.yaml."
+  - "No old M2 diagnostics, datasets or P0/P1 artifacts were modified; no M3/M4 training was run; no git commit was made."
+
+limitations:
+  - "Public CICIDS2017 CSVs record minute-only timestamps; exact seconds cannot be recovered. We cannot confirm whether seconds were floored, rounded, or dropped."
+  - "minute_start (offset 0) is the current simulation/earliest-start assumption, not a measured start."
+  - "minute_end is a conditional upper bound only under a floor/left-truncation model; it is not a fact."
+  - "Public data cannot establish real second-level availability and must not be used to claim it. Availability sensitivity is a public-data simulation, not a measurement of true flow completion seconds."
+  - "minute_start/val/test baseline tables are conditional on the current clock correction, which is schedule-supported and not packet-verified."
+  - "Real 15-second online latency evidence must come from the VM/P1 exact-timestamp chain: P1-2/M0 15s window (publish interval P95 15.122s; window-end->write P95 1,490.76ms) and P1-4 VM paired 15s/60s experiment (first correct alert window-end 15s after event start), see docs/104, docs/108, results/p2/m0_p1_v2_20m_20261230_0950/report.md. Those measurements, not public CICIDS2017, are the basis for latency claims."
+  - "Strict pipeline comparisons are conditional on p2-strict's strict-isolation definition and the raw observation layer; they are not M3 training results."

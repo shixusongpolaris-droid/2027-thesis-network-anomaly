@@ -1,0 +1,323 @@
+{
+  "protocol_id": "p0_4_xgb_20261229_2345",
+  "p0_item": "P0-4",
+  "registered_at": "2026-12-29T23:54:35+08:00",
+  "registration_status": "written BEFORE any XGBoost model training in this run; config below is frozen",
+  "scope": "Retrain XGBoost on the frozen corrected CICIDS2017 five-class activity holdout so the paper core comparison (static GAT, temporal GAT, XGBoost) is complete. Read-only inputs; no VM/online/web changes.",
+  "script": {
+    "path": "scripts/_p0_4_xgb.py",
+    "sha256": "5fa5f8f6e1d826dbb08c4d01408bb500363ae89a17e27040b9c05faf6f3b09bf"
+  },
+  "data": {
+    "graphs": {
+      "path": "results/activity_clock/activity/graphs.pt",
+      "sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+      "bytes": 357561819
+    },
+    "rows": {
+      "path": "results/activity_clock/activity/rows.csv.gz",
+      "sha256": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+      "bytes": 4705435
+    },
+    "split_manifest": {
+      "path": "results/activity_clock/activity/split_manifest.csv",
+      "sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+      "bytes": 49679
+    },
+    "fit_scope": {
+      "path": "results/activity_clock/activity/fit_scope.json",
+      "sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+      "bytes": 11924
+    },
+    "comparison_sources": {
+      "activity_holdout_metrics": {
+        "path": "results/activity_clock/activity/activity_holdout_metrics.json",
+        "sha256": "c6e175c53bc23894aa1b502a2a03ccbd709b14299bc13fd0924c1548a042863a",
+        "bytes": 7162
+      },
+      "baseline_replay": {
+        "path": "results/activity_repair/20261229_2325/baseline_replay.json",
+        "sha256": "a52b39485a2d9e2966f6333e11a546748012dcda83dda56e8bd7571beda6a316",
+        "bytes": 45092
+      },
+      "e2_baseline_metrics": {
+        "path": "results/activity_repair/20261229_2325/E2-baseline/metrics.json",
+        "sha256": "d390f7e2a4b1e0964805122dd73e11eff51ab9deb707f85ad824568f2a000e47",
+        "bytes": 19914
+      }
+    },
+    "classes": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce",
+      "WebAttack"
+    ],
+    "label_mapping": {
+      "0": "Normal",
+      "1": "Scan",
+      "2": "DoS/DDoS",
+      "3": "BruteForce",
+      "4": "WebAttack"
+    },
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "class_support_by_split": {
+      "train": {
+        "Normal": 166283,
+        "Scan": 16209,
+        "DoS/DDoS": 11286,
+        "BruteForce": 6703,
+        "WebAttack": 1239
+      },
+      "val": {
+        "Normal": 45151,
+        "Scan": 11036,
+        "DoS/DDoS": 164962,
+        "BruteForce": 1233,
+        "WebAttack": 235
+      },
+      "test": {
+        "Normal": 136810,
+        "Scan": 9024,
+        "DoS/DDoS": 128027,
+        "BruteForce": 5897,
+        "WebAttack": 643
+      }
+    },
+    "features": {
+      "total": 99,
+      "flow_76": [
+        "Flow Duration",
+        "Total Fwd Packets",
+        "Total Backward Packets",
+        "Total Length of Fwd Packets",
+        "Total Length of Bwd Packets",
+        "Fwd Packet Length Max",
+        "Fwd Packet Length Min",
+        "Fwd Packet Length Mean",
+        "Fwd Packet Length Std",
+        "Bwd Packet Length Max",
+        "Bwd Packet Length Min",
+        "Bwd Packet Length Mean",
+        "Bwd Packet Length Std",
+        "Flow Bytes/s",
+        "Flow Packets/s",
+        "Flow IAT Mean",
+        "Flow IAT Std",
+        "Flow IAT Max",
+        "Flow IAT Min",
+        "Fwd IAT Total",
+        "Fwd IAT Mean",
+        "Fwd IAT Std",
+        "Fwd IAT Max",
+        "Fwd IAT Min",
+        "Bwd IAT Total",
+        "Bwd IAT Mean",
+        "Bwd IAT Std",
+        "Bwd IAT Max",
+        "Bwd IAT Min",
+        "Fwd PSH Flags",
+        "Bwd PSH Flags",
+        "Fwd URG Flags",
+        "Bwd URG Flags",
+        "Fwd Header Length",
+        "Bwd Header Length",
+        "Fwd Packets/s",
+        "Bwd Packets/s",
+        "Min Packet Length",
+        "Max Packet Length",
+        "Packet Length Mean",
+        "Packet Length Std",
+        "Packet Length Variance",
+        "FIN Flag Count",
+        "SYN Flag Count",
+        "RST Flag Count",
+        "PSH Flag Count",
+        "ACK Flag Count",
+        "URG Flag Count",
+        "CWE Flag Count",
+        "ECE Flag Count",
+        "Down/Up Ratio",
+        "Average Packet Size",
+        "Avg Fwd Segment Size",
+        "Avg Bwd Segment Size",
+        "Fwd Avg Bytes/Bulk",
+        "Fwd Avg Packets/Bulk",
+        "Fwd Avg Bulk Rate",
+        "Bwd Avg Bytes/Bulk",
+        "Bwd Avg Packets/Bulk",
+        "Bwd Avg Bulk Rate",
+        "Subflow Fwd Packets",
+        "Subflow Fwd Bytes",
+        "Subflow Bwd Packets",
+        "Subflow Bwd Bytes",
+        "Init_Win_bytes_forward",
+        "Init_Win_bytes_backward",
+        "act_data_pkt_fwd",
+        "min_seg_size_forward",
+        "Active Mean",
+        "Active Std",
+        "Active Max",
+        "Active Min",
+        "Idle Mean",
+        "Idle Std",
+        "Idle Max",
+        "Idle Min"
+      ],
+      "temporal_23": [
+        "ss_prev15_count",
+        "ss_prev15_windows",
+        "ss_prev60_count",
+        "ss_prev60_windows",
+        "ss_last_gap",
+        "ss_streak",
+        "ss_gap_cv",
+        "ds_prev15_count",
+        "ds_prev15_windows",
+        "ds_prev60_count",
+        "ds_prev60_windows",
+        "ds_last_gap",
+        "ds_streak",
+        "ds_prev15_extra_sum",
+        "ds_gap_cv",
+        "sd_prev15_count",
+        "sd_prev15_windows",
+        "sd_prev60_count",
+        "sd_prev60_windows",
+        "sd_last_gap",
+        "sd_streak",
+        "sh_prev15_windows",
+        "sh_prev60_windows"
+      ],
+      "construction": "per flow node: concat(g['flow'].x [76, standardized], g['flow'].temporal [23, standardized]) exactly as stored",
+      "preprocessing": "none in this script: no scaler/refit, no clipping, no feature recomputation; upstream frozen preprocessing is recorded in fit_scope.json",
+      "row_order": "graphs list order, rows inside each graph preserved; split arrays filtered in stored order; label order preserved",
+      "label_verification": "graph label arrays are checked to equal rows.csv.gz label arrays per split in stored order before training; window order also checked"
+    },
+    "test_status": "exploratory/regression: the corrected activity test set was already observed in prior activity-holdout experiments; test numbers are not an independent held-out estimate"
+  },
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "model": {
+    "library": "xgboost",
+    "version": "3.1.1",
+    "objective": "multi:softprob",
+    "num_class": 5,
+    "params": {
+      "objective": "multi:softprob",
+      "num_class": 5,
+      "tree_method": "hist",
+      "device": "cpu",
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "min_child_weight": 1,
+      "reg_lambda": 1.0,
+      "reg_alpha": 0.0,
+      "gamma": 0.0,
+      "max_bin": 256,
+      "disable_default_eval_metric": 1,
+      "nthread": 8,
+      "verbosity": 1,
+      "seed": "<per-seed: 42|2027|3407>"
+    },
+    "params_notes": {
+      "learning_rate": 0.05,
+      "max_depth": 6,
+      "subsample": 0.8,
+      "colsample_bytree": 0.8,
+      "tree_method": "hist",
+      "device": "cpu",
+      "min_child_weight": 1,
+      "reg_lambda": 1.0,
+      "reg_alpha": 0.0,
+      "gamma": 0.0,
+      "max_bin": 256,
+      "nthread": 8,
+      "disable_default_eval_metric": 1
+    },
+    "n_estimators_max": 500,
+    "early_stopping_rounds": 20,
+    "class_weights": "none (unweighted multi:softprob cross-entropy)",
+    "threshold_tuning": "none; predictions are argmax of class probabilities",
+    "determinism": "xgboost seed=seed controls subsample/colsample/tree growth; fixed row order; CPU hist; fixed nthread=8",
+    "eval_metric": {
+      "name": "macro_f1_fixed5",
+      "implementation": "xgboost custom_metric: read_metric(y_true, pred_probs)['macro_f1_fixed5'] from scripts/_activity_repair_lib.py; pred_probs = multi:softprob probabilities",
+      "definition": "unweighted mean of per-class F1 over the fixed five classes; absent true classes contribute 0; argmax over five probabilities",
+      "direction": "maximize",
+      "evaluated_on": "validation only; the only eval set passed to xgb.train is ('val', dval); default eval metric disabled"
+    }
+  },
+  "selection": {
+    "split": "val",
+    "metric": "macro_f1_fixed5",
+    "direction": "maximize",
+    "early_stopping_rounds": 20,
+    "max_rounds": 500,
+    "tie_break": "XGBoost EarlyStopping uses strict improvement and retains the earliest best iteration; verified against earliest argmax of the validation curve",
+    "best_iteration": "0-based XGBoost iteration selected on validation only; saved model contains trees[0:best_iteration+1]",
+    "score_precision": "the custom metric is computed full-precision by read_metric, but XGBoost's eval_set logs it to 5 decimals before the EarlyStopping callback consumes it; selection/ties therefore use the logged 5-decimal validation score, while all reported val/test metrics are full-precision read_metric from the reloaded model",
+    "test_policy": "test matrix is never passed to xgb.train; evaluated exactly once per seed after best iteration is fixed and the model JSON is saved/reloaded; no test-based selection, no test-based tuning, no threshold tuning",
+    "reported": "per-seed val/test canonical read_metric outputs; mean, sample std (ddof=1), worst (minimum) and worst seed across seeds 42/2027/3407"
+  },
+  "metrics": {
+    "canonical_reader": "scripts/_activity_repair_lib.read_metric",
+    "fields": [
+      "accuracy",
+      "macro_f1_fixed5",
+      "macro_f1_present",
+      "macro_recall_present",
+      "worst_class_recall",
+      "per_class precision/recall/f1/support",
+      "confusion 5x5",
+      "support",
+      "pred_counts",
+      "missing_true_classes"
+    ],
+    "macro_f1_fixed5": "unweighted mean F1 over fixed five classes; absent classes contribute 0",
+    "macro_f1_present": "unweighted mean F1 over classes with support>0",
+    "worst_class_recall": "minimum recall among present true classes",
+    "aggregation": {
+      "mean": "arithmetic mean across seeds",
+      "std": "sample standard deviation across seeds, ddof=1",
+      "worst": "minimum across seeds (all reported metrics are higher-is-better)",
+      "worst_seed": "seed attaining the minimum"
+    }
+  },
+  "comparison": {
+    "targets": [
+      "Static GAT (76 flow features, no temporal)",
+      "Temporal GAT (76 flow + 23 temporal = 99 features)"
+    ],
+    "policy": "assemble existing corrected-activity baseline numbers from activity_holdout_metrics.json / baseline_replay.json / E2-baseline; do not rerun GAT",
+    "selection_note": "all models select on validation macro_f1_fixed5 only; GAT best epoch, XGBoost best iteration",
+    "test_status": "exploratory/regression: the corrected activity test set was already observed in prior activity-holdout experiments; test numbers are not an independent held-out estimate",
+    "outputs": [
+      "core_comparison.csv",
+      "core_comparison_per_seed.csv",
+      "core_comparison_per_class.csv",
+      "core_comparison_provenance.json"
+    ]
+  },
+  "caveats": [
+    "The corrected activity test set was already observed in prior experiments; all test metrics here and in the comparison are exploratory/regression, not independent validation.",
+    "BruteForce validation windows are all FTP while test windows are all SSH; test BruteForce recall measures cross-service distribution shift, not in-distribution BruteForce performance.",
+    "XGBoost is a per-flow tabular model using the same 99 feature vectors; it does not use graph edges, unlike the GAT baselines.",
+    "No class weights, threshold tuning, or test-based hyperparameter/iteration selection were used.",
+    "Static/temporal GAT baseline numbers are existing run outputs (not rerun); baseline selection used validation macro_f1_fixed5."
+  ]
+}

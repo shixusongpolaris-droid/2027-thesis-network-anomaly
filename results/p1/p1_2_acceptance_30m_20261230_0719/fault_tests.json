@@ -1,0 +1,273 @@
+{
+  "check": "p1_2_isolated_fault_tests",
+  "generated_at": "2026-12-30T06:42:33+0800",
+  "root": "results/p1/faults_20261230_0645",
+  "run_dir": "results/p1/faults_20261230_0645/run",
+  "fixture": {
+    "normal_rows": 20,
+    "attack_cache_slot": 1798443180,
+    "attack_rows": 1043,
+    "normal_cache_sha256": "6463241c2e381c3692ce327631ab3f4ce64d6dab9991935a963fe3d8b46977f6",
+    "attack_cache_sha256": "37193259b5ed9334e21e2472461837ecd529c16e7ce381df71ffaa0f6bbbcf4d",
+    "attack_rows_sha256": "ef0d3a6bcd75eabea98d7dbb459e76ed3ef4bc81aed157f80e19299448a695ea"
+  },
+  "commands": [
+    {
+      "tag": "process1_two_sessions",
+      "cmd": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/faults_20261230_0645/run",
+        "--source-script",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/lab/p1_fake_source.py",
+        "--state-file",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/faults_20261230_0645/state.json",
+        "--max-sessions",
+        "2",
+        "--reconnect-delay",
+        "0.5"
+      ],
+      "returncode": 0,
+      "elapsed_s": 2.96,
+      "stdout_tail": "15 2027-01-15 16:00:00 {'Normal': 5, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415864.574 0\n15 2027-01-15 16:00:15 {'Normal': 0, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415879.567 0\n15 2027-01-15 16:00:30 {'Normal': 0, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415894.56 0\n15 2027-01-15 16:00:45 {'Normal': 0, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415909.55 0\n15 2027-01-15 16:01:00 {'Normal': 5, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415924.517 0\n15 2026-12-28 15:33:00 {'Normal': 19, 'Scan': 1024, 'DoS/DDoS': 0, 'BruteForce': 0} 140955.555 0\n60 2027-01-15 16:00:00 {'Normal': 5, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415909.413 0\n15 2027-01-15 16:01:15 {'Normal': 5, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415938.783 0\n",
+      "stderr_tail": "maly/lab/live15_service.py\", line 417, in main\n    reason = run(bundles, logger=logger, source_script=args.source_script, deadline=deadline, state_file=args.state_file)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py\", line 346, in run\n    raise RuntimeError(\"telemetry ended\")\nRuntimeError: telemetry ended\nTraceback (most recent call last):\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py\", line 417, in main\n    reason = run(bundles, logger=logger, source_script=args.source_script, deadline=deadline, state_file=args.state_file)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py\", line 346, in run\n    raise RuntimeError(\"telemetry ended\")\nRuntimeError: telemetry ended\n"
+    },
+    {
+      "tag": "process2_restart_same_run_dir",
+      "cmd": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/faults_20261230_0645/run",
+        "--source-script",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/lab/p1_fake_source.py",
+        "--state-file",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/faults_20261230_0645/state.json",
+        "--max-sessions",
+        "1",
+        "--reconnect-delay",
+        "0.5"
+      ],
+      "returncode": 0,
+      "elapsed_s": 2.16,
+      "stdout_tail": "15 2027-01-15 16:01:30 {'Normal': 5, 'Scan': 0, 'DoS/DDoS': 0, 'BruteForce': 0} -1415951.617 0\n",
+      "stderr_tail": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\nTraceback (most recent call last):\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py\", line 417, in main\n    reason = run(bundles, logger=logger, source_script=args.source_script, deadline=deadline, state_file=args.state_file)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/polaris/项目/2027-thesis-network-anomaly/lab/live15_service.py\", line 346, in run\n    raise RuntimeError(\"telemetry ended\")\nRuntimeError: telemetry ended\n"
+    }
+  ],
+  "all_checks_ok": true,
+  "checks": [
+    {
+      "check": "empty_window_not_normal",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "empty",
+            "无流量",
+            false
+          ]
+        ]
+      }
+    },
+    {
+      "check": "feature_failure_not_normal",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "error",
+            "处理失败",
+            "ValueError: packets without features"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "invalid_metadata_not_normal",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "error",
+            "处理失败",
+            "ValueError: invalid flow metadata"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "recovery_after_errors",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "ok",
+            5,
+            "Normal"
+          ]
+        ]
+      }
+    },
+    {
+      "check": "insufficient_history_first_window_ok",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "ok",
+            60,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "check": "attack_window_alert",
+      "ok": true,
+      "detail": {
+        "rows": [
+          [
+            "ok",
+            "Scan",
+            [
+              "Scan"
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "check": "duplicate_window_not_reappended",
+      "ok": true,
+      "detail": {
+        "window_keys": 9,
+        "unique": 9,
+        "duplicate_skipped_events": 3
+      }
+    },
+    {
+      "check": "no_duplicate_alert_counting",
+      "ok": true,
+      "detail": {
+        "event_records_for_attack_window": 1,
+        "event_ids": [
+          "run:15:1798443180:Scan"
+        ]
+      }
+    },
+    {
+      "check": "source_loss_reconnect_recovery",
+      "ok": true,
+      "detail": {
+        "source_lost": 3,
+        "session_starts": 3,
+        "instances": 2
+      }
+    },
+    {
+      "check": "process_restart_new_instance_persisted",
+      "ok": true,
+      "detail": {
+        "instances": [
+          "run_pid4428_1798584150130",
+          "run_pid4431_1798584153075"
+        ]
+      }
+    },
+    {
+      "check": "isolated_state_file_not_web_state",
+      "ok": true,
+      "detail": {
+        "web_live15_sha_before": "4d8da01530ebfc36f312232a342fd2ce57ced674e601530cc0968b787b27ef8a",
+        "web_live15_sha_after": "4d8da01530ebfc36f312232a342fd2ce57ced674e601530cc0968b787b27ef8a",
+        "isolated_state_file": "/Users/polaris/项目/2027-thesis-network-anomaly/results/p1/faults_20261230_0645/state.json"
+      }
+    },
+    {
+      "check": "no_runtime_exceptions_in_commands",
+      "ok": true,
+      "detail": [
+        {
+          "tag": "process1_two_sessions",
+          "returncode": 0
+        },
+        {
+          "tag": "process2_restart_same_run_dir",
+          "returncode": 0
+        }
+      ]
+    }
+  ],
+  "observed": {
+    "window_records": 9,
+    "event_records": 1,
+    "health_records": 32,
+    "instances": [
+      "run_pid4428_1798584150130",
+      "run_pid4431_1798584153075"
+    ],
+    "statuses": {
+      "empty": 1,
+      "error": 2,
+      "ok": 6
+    },
+    "window_keys_unique": true,
+    "health_event_counts": {
+      "duplicate_window_skipped": 3,
+      "process_start": 2,
+      "session_end": 3,
+      "session_exception": 3,
+      "session_start": 3,
+      "source_lost": 3,
+      "source_started": 3,
+      "window_gap_observed": 1,
+      "window_health": 9,
+      "window_processing_error": 2
+    }
+  },
+  "files": {
+    "fake_source_state.json": {
+      "bytes": 14,
+      "sha256": "443a80cb5585048863da3c96fe5d2e57281435f850653ce5710eeaff68616678"
+    },
+    "fixtures/attack_rows.csv": {
+      "bytes": 393646,
+      "sha256": "ef0d3a6bcd75eabea98d7dbb459e76ed3ef4bc81aed157f80e19299448a695ea"
+    },
+    "fixtures/normal_rows.csv": {
+      "bytes": 13088,
+      "sha256": "3ffe043cf7716e2b7018773c3e300fcbfcb6f7fa56909852c81e6a570082cd53"
+    },
+    "plan.json": {
+      "bytes": 5529,
+      "sha256": "2dfd56d27fdb9936ae943a3c4ab82c5f2f1f68e774876021368eb3e66d8e9bc1"
+    },
+    "run/display_log.jsonl": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run/event_log.jsonl": {
+      "bytes": 337,
+      "sha256": "58dcef973c277e2e69443fccd6703c9f359c9b0167e4016318b22da821f61dd6"
+    },
+    "run/health_log.jsonl": {
+      "bytes": 15229,
+      "sha256": "3e692dab78c6c85488a5a339828a102c9f725555c7dec119159372af45b8d5a1"
+    },
+    "run/protocol.json": {
+      "bytes": 8088,
+      "sha256": "b2b27a4d4a071721ed5529a770d269e5d9696da92f72c19221048ac5dd259a3b"
+    },
+    "run/window_log.jsonl": {
+      "bytes": 12437,
+      "sha256": "e310550654ec7b31bd4deef21e0d5a98b4c0c972923480aa077be35e59183608"
+    },
+    "state.json": {
+      "bytes": 2102,
+      "sha256": "124b693593175aecc281640591b917af00bcb958fac9d2cdbab42bff3be3bd35"
+    }
+  }
+}

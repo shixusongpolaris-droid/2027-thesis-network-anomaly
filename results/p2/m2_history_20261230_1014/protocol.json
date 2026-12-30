@@ -1,0 +1,68 @@
+{
+  "run_id": "20261230_1014",
+  "stage": "M2",
+  "started_at": "2026-12-30T10:12:22+08:00",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187
+  },
+  "config": "configs/p2/features.yaml",
+  "config_sha256": "ef86053de21ac95e4189a3559581a156a41f5882fc6e27d11fb5d647a51ccb6a",
+  "feature_version": "p2_history_fullgrid_v1",
+  "code_sha256_at_start": {
+    "scripts/p2/build_stream.py": "6cab5ef2a0fa9c43bbd4d8b51a51a1882dbb1511d64aec7ddc81f56a6ced8a72",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/features.yaml": "ef86053de21ac95e4189a3559581a156a41f5882fc6e27d11fb5d647a51ccb6a",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "tests/p2/test_asof.py": "3b031f0be3f2ad6a5fa7b04bfd0fb8ae2a86af48325441c12b0cf384e1cc7626",
+    "tests/p2/test_split.py": "6fc910592dfa1d480387413d22bc36496ded03a06ebbc61ea1bbc5dc4fd72728",
+    "tests/p2/test_graph.py": "d1fafc83d20ddafd9ddd5d170c12b267659e6161cb033fd776a6f59188fbd727",
+    "tests/p2/test_replay.py": "61e8bfe8d498ed2be9f5ba2023d5ac81dab3bb8dc8077598ebad155e0b4107cf"
+  },
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "results/activity_clock/activity/preprocess_stats.npz": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+    "results/activity_clock/activity/fit_scope.json": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "results/activity_clock/time_map.csv": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "scope": "M2 label-free causal full-grid history features, tests, diffs; no model training; no old/live files modified",
+  "planned_artifacts": [
+    "manifest.json",
+    "feature_schema.json",
+    "checksums.txt",
+    "old_vs_new_diff.csv/json",
+    "full_timeline_diff.csv",
+    "coverage_state.csv",
+    "availability_summary.json",
+    "fit_scope.json",
+    "asof_tests.json",
+    "test_output.txt",
+    "report.md",
+    "reproduce.sh"
+  ],
+  "commands": [
+    ".venv/bin/python -B scripts/p2/build_stream.py --run-id 20261230_1014 --config configs/p2/features.yaml"
+  ],
+  "variants": [
+    "old",
+    "selected_nolabel_reset",
+    "full_label_reset",
+    "full_nolabel",
+    "online_full_nolabel"
+  ],
+  "notes": [
+    "split manifest and old graphs/rows are frozen P0/P1 artifacts and are read only",
+    "labels are used only for audit/scoring and for the diagnostic legacy label-reset variant",
+    "same-scored old-vs-new diff uses offline full-flow assignment; online availability is reported separately"
+  ]
+}

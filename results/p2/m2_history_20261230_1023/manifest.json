@@ -1,0 +1,866 @@
+{
+  "run_id": "20261230_1023",
+  "stage": "M2",
+  "status": "ok",
+  "started_at": "2026-12-30T10:22:45+08:00",
+  "ended_at": "2026-12-30T10:25:29+08:00",
+  "elapsed_s": 163.1,
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187
+  },
+  "feature_version": "p2_history_fullgrid_v1",
+  "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+  "git_status_short_sha256": "0e5d55574a6ec5a8f3b8f6186b7baf23da16ec55f9a4911bba48e4e068ff8216",
+  "host": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.16",
+    "machine": "arm64",
+    "cpu_count": 15
+  },
+  "environment": {
+    "python": "3.12.16",
+    "pandas": "3.0.1",
+    "numpy": "2.3.5",
+    "pyyaml": "6.0.5"
+  },
+  "device": "cpu",
+  "seeds": [],
+  "model_training": "not_run_in_M2",
+  "code_sha256": {
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "tests/p2/test_asof.py": "3b031f0be3f2ad6a5fa7b04bfd0fb8ae2a86af48325441c12b0cf384e1cc7626",
+    "tests/p2/test_split.py": "6fc910592dfa1d480387413d22bc36496ded03a06ebbc61ea1bbc5dc4fd72728",
+    "tests/p2/test_graph.py": "d1fafc83d20ddafd9ddd5d170c12b267659e6161cb033fd776a6f59188fbd727",
+    "tests/p2/test_replay.py": "61e8bfe8d498ed2be9f5ba2023d5ac81dab3bb8dc8077598ebad155e0b4107cf"
+  },
+  "config_sha256": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "results/activity_clock/activity/preprocess_stats.npz": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+    "results/activity_clock/activity/fit_scope.json": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "results/activity_clock/time_map.csv": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "data": {
+    "raw_files": [
+      {
+        "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "session": "Tue",
+        "raw_rows": 445909,
+        "rows_after_filter": 445909,
+        "duplicates_dropped": 4,
+        "rows_kept": 445905,
+        "invalid_rows": 0,
+        "negative_duration_sentinels": 17,
+        "raw_min": "2017-07-04 01:00:00",
+        "raw_max": "2017-07-04 12:59:00",
+        "corrected_min": "2017-07-04 08:53:00",
+        "corrected_max": "2017-07-04 17:00:00",
+        "grid_min": "2017-07-04 08:53:00",
+        "grid_max": "2017-07-04 17:00:00",
+        "elapsed_s": 2.32
+      },
+      {
+        "file": "Wednesday-workingHours.pcap_ISCX.csv",
+        "session": "Wed",
+        "raw_rows": 692703,
+        "rows_after_filter": 692703,
+        "duplicates_dropped": 17,
+        "rows_kept": 692686,
+        "invalid_rows": 0,
+        "negative_duration_sentinels": 21,
+        "raw_min": "2017-07-05 01:00:00",
+        "raw_max": "2017-07-05 12:59:00",
+        "corrected_min": "2017-07-05 08:42:00",
+        "corrected_max": "2017-07-05 17:10:00",
+        "grid_min": "2017-07-05 08:42:00",
+        "grid_max": "2017-07-05 17:10:00",
+        "elapsed_s": 3.53
+      },
+      {
+        "file": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "session": "ThuAM",
+        "raw_rows": 458968,
+        "rows_after_filter": 170366,
+        "duplicates_dropped": 1,
+        "rows_kept": 170365,
+        "invalid_rows": 0,
+        "negative_duration_sentinels": 11,
+        "raw_min": "2017-07-06 08:59:00",
+        "raw_max": "2017-07-06 12:59:00",
+        "corrected_min": "2017-07-06 08:59:00",
+        "corrected_max": "2017-07-06 12:59:00",
+        "grid_min": "2017-07-06 08:59:00",
+        "grid_max": "2017-07-06 12:59:00",
+        "elapsed_s": 1.08
+      },
+      {
+        "file": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "session": "FriPortScan",
+        "raw_rows": 286467,
+        "rows_after_filter": 286467,
+        "duplicates_dropped": 1,
+        "rows_kept": 286466,
+        "invalid_rows": 0,
+        "negative_duration_sentinels": 36,
+        "raw_min": "2017-07-07 01:00:00",
+        "raw_max": "2017-07-07 03:29:00",
+        "corrected_min": "2017-07-07 13:00:00",
+        "corrected_max": "2017-07-07 15:29:00",
+        "grid_min": "2017-07-07 13:00:00",
+        "grid_max": "2017-07-07 15:29:00",
+        "elapsed_s": 1.34
+      },
+      {
+        "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "session": "FriDDoS",
+        "raw_rows": 225745,
+        "rows_after_filter": 225745,
+        "duplicates_dropped": 2,
+        "rows_kept": 225743,
+        "invalid_rows": 0,
+        "negative_duration_sentinels": 2,
+        "raw_min": "2017-07-07 03:30:00",
+        "raw_max": "2017-07-07 05:02:00",
+        "corrected_min": "2017-07-07 15:30:00",
+        "corrected_max": "2017-07-07 17:02:00",
+        "grid_min": "2017-07-07 15:30:00",
+        "grid_max": "2017-07-07 17:02:00",
+        "elapsed_s": 1.21
+      }
+    ],
+    "scored_windows": 284,
+    "scored_flows": 704738,
+    "full_windows": 1481,
+    "full_flows": 1821165,
+    "split_windows": {
+      "train": 135,
+      "test": 106,
+      "val": 43
+    },
+    "split_flows": {
+      "test": 280401,
+      "train": 201720,
+      "val": 222617
+    },
+    "sessions": [
+      "Tue",
+      "Wed",
+      "ThuAM",
+      "FriPortScan",
+      "FriDDoS"
+    ]
+  },
+  "history": {
+    "protocol": {
+      "read_predict_update": true,
+      "lookback_min": {
+        "short": 15,
+        "long": 60
+      },
+      "prefix_keys": {
+        "ss": {
+          "keys": [
+            "src",
+            "service"
+          ],
+          "extra": null,
+          "with_cv": true
+        },
+        "ds": {
+          "keys": [
+            "dst",
+            "service"
+          ],
+          "extra": "src_unique",
+          "with_cv": true
+        },
+        "sd": {
+          "keys": [
+            "src",
+            "dst"
+          ],
+          "extra": null,
+          "with_cv": false
+        },
+        "sh": {
+          "keys": [
+            "src"
+          ],
+          "extra": null,
+          "with_cv": false,
+          "output": [
+            "sh_prev15_windows",
+            "sh_prev60_windows"
+          ]
+        }
+      },
+      "log1p_columns": [
+        "ss_prev15_count",
+        "ss_prev15_windows",
+        "ss_prev60_count",
+        "ss_prev60_windows",
+        "ss_streak",
+        "ds_prev15_count",
+        "ds_prev15_windows",
+        "ds_prev60_count",
+        "ds_prev60_windows",
+        "ds_streak",
+        "ds_prev15_extra_sum",
+        "sd_prev15_count",
+        "sd_prev15_windows",
+        "sd_prev60_count",
+        "sd_prev60_windows",
+        "sd_streak"
+      ],
+      "no_history_defaults": {
+        "counts_and_windows": 0,
+        "extra_sum": 0,
+        "last_gap": 61,
+        "streak": 0,
+        "gap_cv": 0
+      },
+      "note": "Features depend only on previous non-empty windows of the same key in the same segment; current window is never in its own history. Empty windows add no key rows; they only affect last_gap/streak/timeout."
+    },
+    "reset": {
+      "policy": "reset on real session change, fixed timeout, or frozen experiment split change; label-free online stream receives no y/dominant",
+      "on_session_change": true,
+      "on_gap_gt_min": 5,
+      "on_split_change": true,
+      "on_label_change": false,
+      "on_dominant_change": false,
+      "diagnostic_label_reset": {
+        "on_dominant_change": true,
+        "note": "diagnostic only (legacy-style label-driven reset); not a candidate and expected to change under label perturbation"
+      },
+      "primary_online_reset": [
+        "session",
+        "timeout",
+        "split"
+      ],
+      "timeout_definition": "gap between consecutive processed grid windows > 5 minutes; empty windows still advance the grid clock"
+    },
+    "availability": {
+      "offline_full_flow": {
+        "visibility_window": "flow_start_window",
+        "flow_end_formula": "flow_start + Flow Duration (microseconds)",
+        "available_at": "flow_end",
+        "uses_end_of_flow_stats": true,
+        "causal": false,
+        "used_for": "same-scored-sample old-vs-new history diff (keeps identical 704,738 flow-to-window assignment as old)",
+        "flag": "available_by_cutoff = flow_end <= window_cutoff; backfilled if false"
+      },
+      "online_complete_only": {
+        "visibility_window": "first window whose cutoff >= flow_end, clamped to at least flow_start_window; cutoff inclusive (flow_end <= cutoff)",
+        "flow_end_formula": "flow_start + Flow Duration (microseconds)",
+        "available_at": "flow_end",
+        "uses_end_of_flow_stats": true,
+        "causal": true,
+        "partial_flow_snapshots": "not available in CICIDS2017 published records; in-flight flows are not represented with prefix statistics",
+        "used_for": "recommended primary protocol for M3/online; sample composition and visibility differ from old and must be retrained/reported separately",
+        "pending": "flows whose availability window is after the last grid window are pending_at_session_end and excluded (counted)"
+      },
+      "cutoff": "window_cutoff = window_start + 1min",
+      "cross_split": "flag flows whose start split epoch differs from end/visibility split epoch; recommended strict scoring excludes cross-split flows (reported, not silently dropped)"
+    },
+    "split_epochs": {
+      "source": "results/activity_clock/activity/split_manifest.csv",
+      "rule": "scored window -> its frozen split; unscored window in a session -> split of the next scored window (pre-roll), or of the last scored window if none follows",
+      "warmup": "full-grid pre-roll normal windows are allowed as history inside the same split epoch; epoch starts immediately after the last scored window of the preceding split",
+      "label_free_after_freeze": "split assignment is frozen metadata; changing y after freezing does not change it"
+    }
+  },
+  "fit_scope": {
+    "feature_version": "p2_history_fullgrid_v1",
+    "primary_temporal_fit": {
+      "rows": "135 train scored windows (201,720 flows), same rows as old fit",
+      "n_flows": 201720,
+      "splits_included": [
+        "train"
+      ],
+      "mean": [
+        5.005002807611341,
+        1.9424696698300423,
+        5.7619432184609005,
+        2.6849960664189285,
+        13.442965496728139,
+        1.5050387231785596,
+        0.1875584890038601,
+        4.519088744846189,
+        1.6199954020827494,
+        5.110247836567875,
+        2.233624724063497,
+        19.205101130279594,
+        1.8877983607015236,
+        2.1835934090194624,
+        0.12480111058576847,
+        4.088627332073192,
+        1.5483070618885795,
+        5.004355673919542,
+        2.2768641751899423,
+        16.26432678960936,
+        1.23683864635355,
+        2.329314092930969,
+        3.301319311613329
+      ],
+      "scale": [
+        2.8326291874607454,
+        1.0555183880512073,
+        3.1398534938535705,
+        1.4702843988636296,
+        23.7545747723565,
+        1.4952592752097187,
+        0.28469454061917215,
+        3.7557158132751,
+        1.2295142029468762,
+        4.132863040490938,
+        1.6968899578659467,
+        26.89976891483633,
+        1.8590645764760405,
+        1.8722003737327808,
+        0.3141095540030201,
+        3.390407390080853,
+        1.1607045757410623,
+        3.5253078867651646,
+        1.5092775017820024,
+        24.168048067021214,
+        1.4884128698283787,
+        0.8247555848425036,
+        1.0374872976936105
+      ],
+      "note": "log1p(LOG columns) then z-score ddof=0, clip +-20; no val/test rows"
+    },
+    "old_temporal_fit": {
+      "n_flows": 201720,
+      "mean": [
+        4.502795686503499,
+        1.6639727659069923,
+        4.834051843786225,
+        1.9929772120931661,
+        15.857971445568115,
+        1.0949061682181487,
+        0.1861257950167925,
+        4.142325160191004,
+        1.3902180893333,
+        4.408478976365665,
+        1.6430380465373051,
+        21.42101923458259,
+        1.2226732916369127,
+        1.9241927635048015,
+        0.11095247650174592,
+        3.7082704103326316,
+        1.3380745805045005,
+        3.975962381651424,
+        1.5866923400624366,
+        20.431077731509024,
+        0.9091183196876628,
+        1.9507224311029394,
+        2.3057964751952325
+      ],
+      "scale": [
+        2.957823286328706,
+        1.0808847810092348,
+        3.16939900264115,
+        1.3537765979774627,
+        25.366333923074922,
+        1.2020810307186438,
+        0.2801630394323395,
+        3.682373534275508,
+        1.174443461105461,
+        3.896105495890491,
+        1.4297331140360365,
+        27.931255700464433,
+        1.3881409165049774,
+        1.7876837399952417,
+        0.2652583317222637,
+        3.29240058944143,
+        1.1217754573683776,
+        3.487596270660319,
+        1.3773599554823197,
+        27.40245872305164,
+        1.184825892138238,
+        1.0029015686897758,
+        1.2708537676778966
+      ],
+      "source": "results/activity_clock/activity/preprocess_stats.npz (reused for old reproduction only)"
+    },
+    "per_variant_temporal_fit": {
+      "selected_nolabel_reset": {
+        "n_flows": 201720,
+        "train_only": true
+      },
+      "full_nolabel": {
+        "n_flows": 201720,
+        "train_only": true
+      },
+      "full_label_reset": {
+        "n_flows": 201720,
+        "train_only": true
+      },
+      "online_full_nolabel": {
+        "n_flows": 201720,
+        "rows": "train scored flows with finite online features",
+        "train_only": true
+      }
+    },
+    "full_train_epoch_alt_fit": {
+      "purpose": "for M3 if training uses full-grid windows (includes normal train-epoch pre-roll)",
+      "n_flows": 515863,
+      "split_counts": {
+        "train": 515863
+      },
+      "n_windows": 366,
+      "mean": [
+        4.4802423571811945,
+        1.7158206383171628,
+        5.005971995758251,
+        2.2154479148605746,
+        10.249356902898638,
+        1.3215711282117564,
+        0.15701299389300538,
+        4.203087734803997,
+        1.5047258591357067,
+        4.598479726816068,
+        1.9126477691222823,
+        15.15669664232558,
+        1.6956772154130486,
+        1.94665431059002,
+        0.08185254778079036,
+        5.34003248716786,
+        1.4137904279291869,
+        5.868158862043897,
+        2.1723160370458525,
+        14.025138457303587,
+        1.1495075572899345,
+        2.1140553558802324,
+        3.008609383455711
+      ],
+      "scale": [
+        2.46991206689427,
+        0.9588695425957904,
+        2.7896347211286634,
+        1.3833010470172216,
+        21.068281606199843,
+        1.2823910780680021,
+        0.27219094829182716,
+        3.2599292023406212,
+        1.1005973588371336,
+        3.5893270551864815,
+        1.5183442469702975,
+        24.955122955685955,
+        1.6291295740061207,
+        1.688367646022392,
+        0.2593838085152612,
+        4.064030729963664,
+        1.0297466585758428,
+        4.026201558511869,
+        1.3574991970064503,
+        23.580178552311274,
+        1.2784941653881456,
+        0.8165396431374116,
+        1.0219402484049112
+      ],
+      "note": "train split epoch only; no val/test rows"
+    },
+    "flow76_fit": {
+      "n_flows": 201720,
+      "source": "old preprocess_stats.npz (same 201,720 train scored flows; flow features unchanged in M2)",
+      "missing_counts_recomputed": "see feature_schema_flat.csv"
+    },
+    "forbidden_for_fit": [
+      "val",
+      "test",
+      "all_unscored_normal",
+      "online_pending"
+    ],
+    "note": "M3 must refit on its exact training fold; if it expands to full-grid training, use full_train_epoch_alt_fit (or refit) and re-register."
+  },
+  "denominators": {
+    "scored_flows_compared": 704738,
+    "scored_windows": 284,
+    "full_flows": 1821165,
+    "full_windows": 1481,
+    "old_recon_flows": 704738,
+    "old_fit_temporal_n": 201720
+  },
+  "checks": {
+    "old_reproduction": {
+      "n_flows": 704738,
+      "n_train_fit": 201720,
+      "temporal_n_frozen": 201720,
+      "max_abs_diff": 2.384185791015625e-07,
+      "mean_abs_diff": 1.9653450422651986e-08,
+      "n_gt_1e-5": 0,
+      "n_gt_1e-4": 0,
+      "hash_old_recon_std": "61d76bc73f8fcb191a5dc67c0d0a9616a4a1288f647961e90a0756eb49cdc66f",
+      "hash_frozen_old_std": "cc7c6d7d173ea641df4cc65f3a761e9821ce63f4da37143740ff4efb7c3f4599",
+      "passed_atol_1e-5": true
+    },
+    "old_alignment": {
+      "n_old_flows": 704738,
+      "n_full_scored_flows": 704738,
+      "key_set_equal": true,
+      "src_mismatch": 0,
+      "dst_mismatch": 0,
+      "service_mismatch": 0,
+      "y_mismatch": 0,
+      "split_mismatch": 0,
+      "window_mismatch": 0,
+      "passed": true
+    },
+    "graph_alignment": {
+      "n_windows_checked": 284,
+      "mismatches": {
+        "hosts": 0,
+        "services": 0,
+        "flows": 0,
+        "legacy_host_edges": 0,
+        "legacy_service_edges": 0,
+        "role_counts": 0
+      },
+      "max_abs_host_std_diff": 9.5367431640625e-07,
+      "max_abs_service_std_diff": 9.5367431640625e-07,
+      "max_abs_temporal_std_diff": 7.394264221191406,
+      "max_abs_temporal_oldfit_diff_informational": 7.394264221191406,
+      "passed": true,
+      "note": "graph.py rebuilds legacy G0 shared edges from original endpoint roles; host/service standardized with old train fit for topology/node-feature validation only. Temporal difference is expected (history changed) and is not part of the graph pass."
+    },
+    "label_invariance": {
+      "perturbation": "y -> (y+1)%5 for y>=0; split manifest, windows, topology, timings unchanged",
+      "feature_hashes": {
+        "full_nolabel_orig": "8abae5c23c37823de2fdca289bf42e766cc5cab060ac1134ff96dbae0c784ef4",
+        "full_nolabel_permuted_y": "8abae5c23c37823de2fdca289bf42e766cc5cab060ac1134ff96dbae0c784ef4",
+        "online_full_nolabel_orig": "fb9d1305523c004e6ed5ecf86ce36e167d0373fbc3ace5e7fd2df48db42752df",
+        "online_full_nolabel_permuted_y": "fb9d1305523c004e6ed5ecf86ce36e167d0373fbc3ace5e7fd2df48db42752df",
+        "y_orig": "226493f89de9d0be4d411dbe3d17d26be18e94eb1887d9af321835c3d37170f9",
+        "y_permuted": "ce9f806652f4b7ddf6d5c0db69d52aceea47876d0d1d433c15eadd8add874524"
+      },
+      "label_free_features_unchanged": true,
+      "graph_fingerprints_scored_windows": {
+        "n_windows": 284,
+        "orig_sha256": "efad5701dbf30a98def676707a7a3187086c557054be27516b6967479f556d20",
+        "permuted_y_sha256": "efad5701dbf30a98def676707a7a3187086c557054be27516b6967479f556d20",
+        "label_free_graphs_unchanged": true
+      },
+      "legacy_label_reset_diagnostic": {
+        "session": "Tue",
+        "n_flows": 445905,
+        "hash_legacy_label_reset_orig": "7e5bb2ec76c36a839a2c6e33deb3b4697237c9b91c645ea1ee07f227b5bc42dc",
+        "hash_legacy_label_reset_collapsed_dominant": "44992cbd576ff674efc2494eccd7c2eaa1c3c6de6a4b7a564a16793b27e56f3a",
+        "changed_under_label_edit": true,
+        "note": "diagnostic only; full_label_reset is not a candidate"
+      },
+      "passed": true
+    },
+    "asof_real": {
+      "session": "Tue",
+      "cutoff_window": "2017-07-04 10:10:00",
+      "windows_full": 488,
+      "windows_truncated": 78,
+      "flows_session": 445905,
+      "offline_compare_truncated_vs_full_earlier_flows": {
+        "n_flows_compared": 107211,
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "offline_truncated_vs_stored_full_variant": {
+        "n_flows_compared": 107211,
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "online_compare_truncated_vs_full_earlier_flows": {
+        "n_flows_compared": 106854,
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "online_truncated_vs_stored_full_variant": {
+        "n_flows_compared": 106854,
+        "nan_mismatch": 0,
+        "int_mismatch": 0,
+        "float_max_abs_diff": 0.0,
+        "float_atol": 1e-06,
+        "passed": true
+      },
+      "cross_boundary_flows_start_le_cutoff_lt_avail": 357,
+      "cross_boundary_visible_in_truncated_online": 0,
+      "cross_boundary_visible_in_full_online": 357,
+      "passed": true,
+      "note": "Tuesday session only (488 windows, 445,905 flows); unit tests cover synthetic all-mode cases"
+    },
+    "replay_alignment": {
+      "session": "Tue",
+      "n_flows": 445905,
+      "n_windows": 488,
+      "atol": 1e-06,
+      "offline": {
+        "batch_vs_replay": {
+          "nan_mismatch": 0,
+          "int_mismatch": 0,
+          "float_max_abs_diff": 0.0,
+          "float_atol": 1e-06,
+          "passed": true
+        },
+        "batch_vs_stored_variant": {
+          "nan_mismatch": 0,
+          "int_mismatch": 0,
+          "float_max_abs_diff": 0.0,
+          "float_atol": 1e-06,
+          "passed": true
+        },
+        "meta_equal": true
+      },
+      "online": {
+        "batch_vs_replay": {
+          "nan_mismatch": 0,
+          "int_mismatch": 0,
+          "float_max_abs_diff": 0.0,
+          "float_atol": 1e-06,
+          "passed": true
+        },
+        "batch_vs_stored_variant": {
+          "nan_mismatch": 0,
+          "int_mismatch": 0,
+          "float_max_abs_diff": 0.0,
+          "float_atol": 1e-06,
+          "passed": true
+        },
+        "meta_equal": true
+      },
+      "passed": true
+    },
+    "unittest": {
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_asof tests.p2.test_split tests.p2.test_graph tests.p2.test_replay -v",
+      "argv": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.p2.test_asof",
+        "tests.p2.test_split",
+        "tests.p2.test_graph",
+        "tests.p2.test_replay",
+        "-v"
+      ],
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+      "exit_code": 0,
+      "tests_run": 21,
+      "passed": true,
+      "output_file": "test_output.txt",
+      "elapsed_s": 3.07,
+      "test_files": [
+        "tests/p2/test_asof.py",
+        "tests/p2/test_split.py",
+        "tests/p2/test_graph.py",
+        "tests/p2/test_replay.py"
+      ]
+    }
+  },
+  "commands": {
+    "build": {
+      "argv": [
+        ".venv/bin/python",
+        "-B",
+        "scripts/p2/build_stream.py",
+        "--run-id",
+        "20261230_1023",
+        "--config",
+        "configs/p2/features.yaml"
+      ],
+      "exit_code": 0,
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly"
+    },
+    "tests": {
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_asof tests.p2.test_split tests.p2.test_graph tests.p2.test_replay -v",
+      "argv": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.p2.test_asof",
+        "tests.p2.test_split",
+        "tests.p2.test_graph",
+        "tests.p2.test_replay",
+        "-v"
+      ],
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+      "exit_code": 0,
+      "tests_run": 21,
+      "passed": true,
+      "output_file": "test_output.txt",
+      "elapsed_s": 3.07,
+      "test_files": [
+        "tests/p2/test_asof.py",
+        "tests/p2/test_split.py",
+        "tests/p2/test_graph.py",
+        "tests/p2/test_replay.py"
+      ]
+    },
+    "reproduce": "bash results/p2/m2_history_<new_run_id>/reproduce.sh <new_run_id>"
+  },
+  "artifacts": {
+    "asof_real.json": {
+      "size_bytes": 1257,
+      "sha256": "b39cc9a632539d4f4e7f9a64d62c896f1353807de2d4814b0e1dbe2c5bf90011"
+    },
+    "asof_tests.json": {
+      "size_bytes": 5866,
+      "sha256": "d3e109bd0382979dabdfd4bdc64e4b9342623dfccc74e18914c978bd6321d4b4"
+    },
+    "availability_fields_sample.csv": {
+      "size_bytes": 42533,
+      "sha256": "29d552566b5ae714e1755cad067285253d1187873104f11f0fce7b37a571dd6a"
+    },
+    "availability_summary.json": {
+      "size_bytes": 2333,
+      "sha256": "62a8ba70dc309751dfab5f1b77ce2b3b72b80f9e4a8cd44133618a70629ce60b"
+    },
+    "coverage_state.csv": {
+      "size_bytes": 377209,
+      "sha256": "77632904bf2ad570c10d53c6ff5ccea1a261d01efbb933385ebe04b0e541e68a"
+    },
+    "coverage_summary.json": {
+      "size_bytes": 5847,
+      "sha256": "31fc0a867fec43f3a03c1cbd00fb02b6bed9ea8d97e2c3a9ffb22cabab381c56"
+    },
+    "feature_schema.json": {
+      "size_bytes": 94987,
+      "sha256": "6edf36a26f47c4db5d689eb3682e509a27f7539e839f0558e785baff69965050"
+    },
+    "feature_schema_flat.csv": {
+      "size_bytes": 32392,
+      "sha256": "4b05e96ecafa91ba7e873d2fef86d0bad2d0c6b3ce0ec7d427e52db16cb0abc1"
+    },
+    "fit_scope.json": {
+      "size_bytes": 5321,
+      "sha256": "ad56041d2c84ff2c0a44e88658b08dd0d0e79477ea7b4fbb17fb346938723263"
+    },
+    "fit_stats.npz": {
+      "size_bytes": 8038,
+      "sha256": "8411f29b7d2f8d5e0f9ccd2e0510b9c391917a5d393cbe56c7bbee05fb281f5c"
+    },
+    "full_timeline_diff.csv": {
+      "size_bytes": 52657,
+      "sha256": "0c208fa5d1e623a9582a75b851e35cea513b544965cec60790c780d676bb6b0c"
+    },
+    "graph_alignment.json": {
+      "size_bytes": 676,
+      "sha256": "341beff0e1d34404018f77565bc865dd875ee8238b6c28d4aa428cd7d1cc2ddf"
+    },
+    "label_invariance.json": {
+      "size_bytes": 1453,
+      "sha256": "0f82ea45aec5ab2e295f9ba02754b45dab491e54ef3c698eef63f515d8195932"
+    },
+    "old_alignment.json": {
+      "size_bytes": 237,
+      "sha256": "bdc9cb021a795d17a7db5d7af3b42b2c837c79a2b1f196603528da3131bf8ccd"
+    },
+    "old_reproduction_check.json": {
+      "size_bytes": 413,
+      "sha256": "fd6d4dc4bbeb3ee16e52992d353eb36acb9b28fcce559cf1676b545c4119e2c8"
+    },
+    "old_vs_new_diff.csv": {
+      "size_bytes": 262714,
+      "sha256": "8618f750f8c55095c8e0c55f2ea88aa34c10218d4024ffac924bfe14e3c1ec4f"
+    },
+    "old_vs_new_diff.json": {
+      "size_bytes": 23462,
+      "sha256": "1d1f640fe3c806ffb1c14ce4a51ed0f654df43172678f021c036939684234740"
+    },
+    "old_vs_new_window_diff.csv": {
+      "size_bytes": 1378679,
+      "sha256": "38d8b5d742ccfe09582bb6028d8e6cc28e1745254ec1a4ce69053e1ad9ce95fa"
+    },
+    "protocol.json": {
+      "size_bytes": 4195,
+      "sha256": "a66762e26a2580fde0f33937967de102a0ee47f7077683625531a53a9263e5c3"
+    },
+    "replay_alignment.json": {
+      "size_bytes": 852,
+      "sha256": "311d8b20bf38c2620c738fca6bdcbdb2d7f877d4cd26995bb52dba1a5446b307"
+    },
+    "report.md": {
+      "size_bytes": 15600,
+      "sha256": "e9d971a633d970eee0029f503803fa4d6a3ca60e21c8b3fcdbe090c6e8fabb03"
+    },
+    "reproduce.sh": {
+      "size_bytes": 622,
+      "sha256": "fb893dce3e2c47e78042007156f3424b1e0daf43aae6a501fc5085b01f133194"
+    },
+    "sample_feature_frames/20170704_0853.csv": {
+      "size_bytes": 3972,
+      "sha256": "32329a00a9b3912e926ee257ea5c7b0c2c17c0bb68596a2d6d739e96490303cb"
+    },
+    "sample_feature_frames/20170704_0919.csv": {
+      "size_bytes": 1017625,
+      "sha256": "f39a95dfe567959d4bf40754d3106ff3be998f0fa75dc507af387eb1ae54b14e"
+    },
+    "sample_feature_frames/20170704_1409.csv": {
+      "size_bytes": 349250,
+      "sha256": "a060986dc958e1e46fd68726a32622be1f96e5b768931ef7ef028f475e77e75c"
+    },
+    "sample_feature_frames/20170705_1100.csv": {
+      "size_bytes": 1933413,
+      "sha256": "9aeca69378afd0754542931da284827969854c6ddac342419cc724bcefa3a3fd"
+    },
+    "sample_feature_frames/20170705_1118.csv": {
+      "size_bytes": 1867459,
+      "sha256": "eca5cf4ab1a0b04c347864cad7fa13e98283844afdea0713fb8ba5ff2cf26c0b"
+    },
+    "sample_feature_frames/20170707_1456.csv": {
+      "size_bytes": 1019025,
+      "sha256": "c590f94717d4834000234afd5bc86f0a927bc194e4e406e087e51f6d26f15ece"
+    },
+    "sample_feature_frames/20170707_1556.csv": {
+      "size_bytes": 1556479,
+      "sha256": "1bd33960e64ce0396ceb66f0ca9682a413a96d07a11ab36c4f3ecde984411de0"
+    },
+    "sample_flow_features.csv.gz": {
+      "size_bytes": 129883,
+      "sha256": "ae162ffc5a7725cfb854200d681060e1f5b878692f6f1c9e5a8cc55ba3197c5c"
+    },
+    "scored_windows.csv": {
+      "size_bytes": 20233,
+      "sha256": "dcaf8b78c7864d874699ea851cc2678fe96baadfe43c1d94bb2a2f53d23d6ae3"
+    },
+    "split_epochs.csv": {
+      "size_bytes": 162102,
+      "sha256": "7841c32363dabea1704f97022bef4133195c8119674a38fe6ec22b526ab17de1"
+    },
+    "test_output.txt": {
+      "size_bytes": 2762,
+      "sha256": "b3f12e21f200e702fc00dceee7b9367e361fcbcb863fec0733c4f00fdae84cca"
+    }
+  },
+  "limitations": [
+    "No model retraining in M2; no metric gains claimed.",
+    "CICIDS2017 lacks partial-flow snapshots: online mode uses completed flows only; in-flight flows are counted, not backfilled.",
+    "Clock correction is schedule-supported and not packet-verified; validated against frozen P0-2 manifest.",
+    "Empty windows cannot be distinguished from brief capture gaps without a per-minute capture log; zero empty windows occur in these five sessions.",
+    "Old selected-only window selection is label-derived; full-grid results include 1197 previously unselected normal/other windows and are not directly comparable to old model metrics.",
+    "Cross-split flows are flagged; strict M3 scoring should exclude them; offline full-flow includes them at start windows (same as old).",
+    "Fit-scope primary uses train scored windows for apples-to-apples; if M3 trains on full-grid windows it must refit on the train split epoch.",
+    "Old test set has been observed repeatedly; only development/regression use."
+  ]
+}

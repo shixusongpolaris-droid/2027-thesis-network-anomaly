@@ -1,0 +1,177 @@
+{
+  "policy": "strict_keep = obs_valid AND avail_window in session grid AND start epoch == availability epoch; excludes cross_split_online, pending_online, unavailable_no_availability_split, invalid_observation; applies to context rows too",
+  "summary": {
+    "policy": "strict_keep = obs_valid AND avail_window in session grid AND start epoch == availability epoch; excludes cross_split_online, pending_online, unavailable_no_availability_split, invalid_observation; applies to context rows too",
+    "total_observations": 1821190,
+    "total_excluded": 1155,
+    "total_kept": 1820035,
+    "by_reason_all": {
+      "invalid_observation": 0,
+      "pending_online": 153,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 1002
+    },
+    "by_reason_canonical": {
+      "invalid_observation": 0,
+      "pending_online": 153,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 1002
+    },
+    "by_reason_scored_keys": {
+      "invalid_observation": 0,
+      "pending_online": 0,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 1002
+    },
+    "by_reason_scored_sample": {
+      "invalid_observation": 0,
+      "pending_online": 0,
+      "unavailable_no_availability_split": 0,
+      "cross_split_online": 0
+    },
+    "excluded_by_start_split_all": {
+      "train": 669,
+      "val": 333,
+      "test": 153
+    },
+    "excluded_by_start_split_scored_keys": {
+      "train": 669,
+      "val": 333,
+      "test": 0
+    },
+    "crosstab_start_avail_all": {
+      "test": {
+        "pending": 153,
+        "test": 693190,
+        "train": 0,
+        "val": 0
+      },
+      "train": {
+        "pending": 0,
+        "test": 0,
+        "train": 515194,
+        "val": 669
+      },
+      "val": {
+        "pending": 0,
+        "test": 333,
+        "train": 0,
+        "val": 611651
+      }
+    },
+    "crosstab_start_avail_canonical": {
+      "test": {
+        "pending": 153,
+        "test": 693182,
+        "train": 0,
+        "val": 0
+      },
+      "train": {
+        "pending": 0,
+        "test": 0,
+        "train": 515194,
+        "val": 669
+      },
+      "val": {
+        "pending": 0,
+        "test": 333,
+        "train": 0,
+        "val": 611634
+      }
+    },
+    "crosstab_start_avail_scored_keys": {
+      "test": {
+        "test": 280401,
+        "train": 0,
+        "val": 0
+      },
+      "train": {
+        "test": 0,
+        "train": 201051,
+        "val": 669
+      },
+      "val": {
+        "test": 333,
+        "train": 0,
+        "val": 222284
+      }
+    },
+    "excluded_scored_window_counts": {},
+    "note": "scored_keys = frozen old scored keys (704,738); scored_sample = scored keys passing canonical/label_valid/no_conflict/obs_valid and strict_keep."
+  },
+  "scoring_report": {
+    "frozen_rows": 704738,
+    "matched_rows": 704738,
+    "unmatched_frozen": 0,
+    "extra_matched": 0,
+    "window_mismatch": 0,
+    "split_mismatch": 0,
+    "y_mismatch": 0,
+    "frozen_by_mask": {
+      "canonical": 704738,
+      "label_valid": 704738,
+      "no_conflict": 704738,
+      "context_only": 0,
+      "obs_valid": 704738,
+      "strict_keep": 703736
+    },
+    "frozen_not_scorable_mask": 0,
+    "scored_rows": 703736,
+    "scored_before_keep": 704738,
+    "scored_excluded": 1002
+  },
+  "crosstab_table": [
+    {
+      "start_split": "train",
+      "avail_split": "train",
+      "all_observations": 515194,
+      "canonical": 515194,
+      "frozen_scored_keys": 201051
+    },
+    {
+      "start_split": "train",
+      "avail_split": "val",
+      "all_observations": 669,
+      "canonical": 669,
+      "frozen_scored_keys": 669
+    },
+    {
+      "start_split": "val",
+      "avail_split": "val",
+      "all_observations": 611651,
+      "canonical": 611634,
+      "frozen_scored_keys": 222284
+    },
+    {
+      "start_split": "val",
+      "avail_split": "test",
+      "all_observations": 333,
+      "canonical": 333,
+      "frozen_scored_keys": 333
+    },
+    {
+      "start_split": "test",
+      "avail_split": "test",
+      "all_observations": 693190,
+      "canonical": 693182,
+      "frozen_scored_keys": 280401
+    },
+    {
+      "start_split": "test",
+      "avail_split": "pending",
+      "all_observations": 153,
+      "canonical": 153,
+      "frozen_scored_keys": 0
+    }
+  ],
+  "frozen_scoring_crosscheck": {
+    "raw_layer_frozen_scoring_present": true,
+    "rows_old": 704738,
+    "rows_raw": 704738,
+    "only_old": 0,
+    "only_raw": 0,
+    "split_mismatch": 0,
+    "window_mismatch": 0,
+    "y_mismatch": 0
+  }
+}

@@ -1,0 +1,2863 @@
+{
+  "run_id": "arch_20261230_1001",
+  "generated_at": "2026-12-30T10:11:13+08:00",
+  "status": "done",
+  "scope": "first-round G0/G1/G2 interfaces, model code, configs, synthetic small-graph tests; no M3/M4 training",
+  "environment": {
+    "checked_at": "2026-12-30T10:11:12+08:00",
+    "python": "3.12.16",
+    "python_executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "torch": "2.15.0",
+    "torch_cuda_available": false,
+    "device": "cpu",
+    "torch_num_threads": 5,
+    "numpy": "2.3.5",
+    "argv": [
+      "results/p2/arch_20261230_1001/run_checks.py",
+      "--out",
+      "results/p2/arch_20261230_1001",
+      "--real-graphs"
+    ],
+    "pid": 22053,
+    "torch_geometric": "2.8.1",
+    "pandas": "3.0.1",
+    "sklearn": "1.7.2",
+    "yaml": "6.0.5",
+    "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5"
+  },
+  "hashes": {
+    "scripts/p2/models.py": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+    "scripts/p2/synthetic_graph.py": "f87fd1633e4eb14915a2f9cdf9a78b8c152b9d4b5c3e64d3d363c64f8d35f010",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/architecture.yaml": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+    "configs/p2/protocol.yaml": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+    "configs/p2/features.yaml": "ef86053de21ac95e4189a3559581a156a41f5882fc6e27d11fb5d647a51ccb6a",
+    "tests/p2/test_models.py": "535fd1f27c89d31b1ea1fbbe5da32e3a3abedeb7352c1a25919cc594ff2b0a38",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "scripts/_activity_repair_lib.py": "a6ade4bfb5d5ecbc569a55117e796246d1c627223b0982cb44fcde2ef6a5eeae",
+    "results/activity_clock/activity/temporal_42.pt": "ec2074d2fa6d03f80a2084d3aeb1c52478b99238a72e10cc5d25f26049f00a7d",
+    "results/activity_clock/activity/temporal_2027.pt": "3bd0eec3dcc00712056057008e7fcb4d0342f02b4d0c5f0c2a3ff22de19ea554",
+    "results/activity_clock/activity/temporal_3407.pt": "c8dc56f38e3d195227d8b456a77a68a3c624a4ad2797acd4a3e20ef5723b4d71",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "results/activity_clock/activity/fit_scope.json": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "results/p2/arch_20261230_1001/snapshots/P2_guide.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "results/p2/arch_20261230_1001/snapshots/architecture.yaml": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+    "results/p2/arch_20261230_1001/snapshots/features.yaml": "060301379caaf5ed9db2314ba400e1362328750ecd2a184a0172674662930dbf",
+    "results/p2/arch_20261230_1001/snapshots/graph.py": "e99770c1284608ba3e75b051f8ed088eea2bd77498c90829ba86c3feac0af336",
+    "results/p2/arch_20261230_1001/snapshots/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/p2/arch_20261230_1001/snapshots/protocol.yaml": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+    "results/p2/arch_20261230_1001/preregistration.json": "02d6bc941c799bf3c9fd757c3c569a17636fee35929633a16f25f7a9a61e94cf"
+  },
+  "pre_registered_tolerances": {
+    "g0_vs_old": {
+      "dtype": "float32",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "device": "cpu",
+      "report": [
+        "max_abs_error",
+        "max_abs_rel_error",
+        "class_flips",
+        "n_flows",
+        "n_windows"
+      ],
+      "rule": "same device/precision, load old state_dict into G0, compare per-flow logits against old scripts/_activity_repair_lib.HeteroGAT on identical inputs"
+    },
+    "node_permutation_and_batch_split": {
+      "dtype": "float32",
+      "atol": 1e-05,
+      "rtol": 1e-05,
+      "device": "cpu",
+      "scope": [
+        "G0",
+        "G1a",
+        "G1",
+        "G1_no_graph",
+        "G2a",
+        "G2b"
+      ],
+      "rule": "eval mode, dropout off; permute node numbering consistently and invert, or merge two independent windows then split; per-flow logits must match within tolerance"
+    },
+    "source": "configs/p2/architecture.yaml + configs/p2/protocol.yaml + preregistration.json (written before comparisons)"
+  },
+  "class_order": {
+    "public_5class": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce",
+      "WebAttack"
+    ],
+    "vm_4class": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce"
+    ],
+    "label_mapping_sha256": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06"
+  },
+  "gates": {
+    "G0": "implemented_tested_not_trained",
+    "G1a": "implemented_tested_not_trained",
+    "G1": "implemented_tested_not_trained",
+    "G1_no_graph": "implemented_tested_not_trained_control",
+    "G2a": "implemented_tested_not_trained",
+    "G2b": "implemented_tested_not_trained",
+    "G3": "gated_not_run",
+    "G4": "deferred_formal_experiment_not_run"
+  },
+  "models": {
+    "public_5class": {
+      "99": {
+        "G0": {
+          "architecture": "G0",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 86821,
+          "n_named_parameter_tensors": 42,
+          "n_unique_parameter_tensors": 42,
+          "sum_named_numel": 86821,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 347284,
+          "adam_state_bytes_fp32": 694568,
+          "parameter_plus_adam_bytes_fp32": 1041852,
+          "optimizer_check": {
+            "optimizer_param_count": 42,
+            "optimizer_unique_ids": 42,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 42,
+            "ok": true
+          },
+          "state_dict_n_keys": 42,
+          "state_dict_keys_sha256": "cad4e587271711564d19fd5878c785e587bb22965df54b82b462fd5e4a8659e3"
+        },
+        "G1a": {
+          "architecture": "G1a",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 87909,
+          "n_named_parameter_tensors": 45,
+          "n_unique_parameter_tensors": 45,
+          "sum_named_numel": 87909,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 351636,
+          "adam_state_bytes_fp32": 703272,
+          "parameter_plus_adam_bytes_fp32": 1054908,
+          "optimizer_check": {
+            "optimizer_param_count": 45,
+            "optimizer_unique_ids": 45,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 45,
+            "ok": true
+          },
+          "state_dict_n_keys": 45,
+          "state_dict_keys_sha256": "abfb838bbf18c39290ffa4fe3786c02aac1e230a0b5be440a19c45f53035eeeb"
+        },
+        "G1": {
+          "architecture": "G1",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 91109,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91109,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364436,
+          "adam_state_bytes_fp32": 728872,
+          "parameter_plus_adam_bytes_fp32": 1093308,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G1_no_graph": {
+          "architecture": "G1_no_graph",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 91109,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91109,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364436,
+          "adam_state_bytes_fp32": 728872,
+          "parameter_plus_adam_bytes_fp32": 1093308,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G2a": {
+          "architecture": "G2a",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 91109,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91109,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364436,
+          "adam_state_bytes_fp32": 728872,
+          "parameter_plus_adam_bytes_fp32": 1093308,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "f22aa3f9b30287a4fe34af52fb9116dd630ab1bd4af4518d5cb46d36ecc0f889"
+        },
+        "G2b": {
+          "architecture": "G2b",
+          "dataset": "public_5class",
+          "flow_dim": 99,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 134309,
+          "n_named_parameter_tensors": 67,
+          "n_unique_parameter_tensors": 67,
+          "sum_named_numel": 134309,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 537236,
+          "adam_state_bytes_fp32": 1074472,
+          "parameter_plus_adam_bytes_fp32": 1611708,
+          "optimizer_check": {
+            "optimizer_param_count": 67,
+            "optimizer_unique_ids": 67,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 67,
+            "ok": true
+          },
+          "state_dict_n_keys": 67,
+          "state_dict_keys_sha256": "b3cd73406419507b0b32e473788f956726b48c4cab3d3cb613e332001ff6a267"
+        }
+      },
+      "76": {
+        "G0": {
+          "architecture": "G0",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 75045,
+          "n_named_parameter_tensors": 42,
+          "n_unique_parameter_tensors": 42,
+          "sum_named_numel": 75045,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 300180,
+          "adam_state_bytes_fp32": 600360,
+          "parameter_plus_adam_bytes_fp32": 900540,
+          "optimizer_check": {
+            "optimizer_param_count": 42,
+            "optimizer_unique_ids": 42,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 42,
+            "ok": true
+          },
+          "state_dict_n_keys": 42,
+          "state_dict_keys_sha256": "cad4e587271711564d19fd5878c785e587bb22965df54b82b462fd5e4a8659e3"
+        },
+        "G1a": {
+          "architecture": "G1a",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 76133,
+          "n_named_parameter_tensors": 45,
+          "n_unique_parameter_tensors": 45,
+          "sum_named_numel": 76133,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 304532,
+          "adam_state_bytes_fp32": 609064,
+          "parameter_plus_adam_bytes_fp32": 913596,
+          "optimizer_check": {
+            "optimizer_param_count": 45,
+            "optimizer_unique_ids": 45,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 45,
+            "ok": true
+          },
+          "state_dict_n_keys": 45,
+          "state_dict_keys_sha256": "abfb838bbf18c39290ffa4fe3786c02aac1e230a0b5be440a19c45f53035eeeb"
+        },
+        "G1": {
+          "architecture": "G1",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 78597,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 78597,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 314388,
+          "adam_state_bytes_fp32": 628776,
+          "parameter_plus_adam_bytes_fp32": 943164,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G1_no_graph": {
+          "architecture": "G1_no_graph",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 78597,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 78597,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 314388,
+          "adam_state_bytes_fp32": 628776,
+          "parameter_plus_adam_bytes_fp32": 943164,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G2a": {
+          "architecture": "G2a",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 78597,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 78597,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 314388,
+          "adam_state_bytes_fp32": 628776,
+          "parameter_plus_adam_bytes_fp32": 943164,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "f22aa3f9b30287a4fe34af52fb9116dd630ab1bd4af4518d5cb46d36ecc0f889"
+        },
+        "G2b": {
+          "architecture": "G2b",
+          "dataset": "public_5class",
+          "flow_dim": 76,
+          "num_classes": 5,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce",
+            "WebAttack"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            5
+          ],
+          "unique_trainable_parameters": 115909,
+          "n_named_parameter_tensors": 67,
+          "n_unique_parameter_tensors": 67,
+          "sum_named_numel": 115909,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 463636,
+          "adam_state_bytes_fp32": 927272,
+          "parameter_plus_adam_bytes_fp32": 1390908,
+          "optimizer_check": {
+            "optimizer_param_count": 67,
+            "optimizer_unique_ids": 67,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 67,
+            "ok": true
+          },
+          "state_dict_n_keys": 67,
+          "state_dict_keys_sha256": "b3cd73406419507b0b32e473788f956726b48c4cab3d3cb613e332001ff6a267"
+        }
+      }
+    },
+    "vm_4class": {
+      "99": {
+        "G0": {
+          "architecture": "G0",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 86788,
+          "n_named_parameter_tensors": 42,
+          "n_unique_parameter_tensors": 42,
+          "sum_named_numel": 86788,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 347152,
+          "adam_state_bytes_fp32": 694304,
+          "parameter_plus_adam_bytes_fp32": 1041456,
+          "optimizer_check": {
+            "optimizer_param_count": 42,
+            "optimizer_unique_ids": 42,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 42,
+            "ok": true
+          },
+          "state_dict_n_keys": 42,
+          "state_dict_keys_sha256": "cad4e587271711564d19fd5878c785e587bb22965df54b82b462fd5e4a8659e3"
+        },
+        "G1a": {
+          "architecture": "G1a",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 87876,
+          "n_named_parameter_tensors": 45,
+          "n_unique_parameter_tensors": 45,
+          "sum_named_numel": 87876,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 351504,
+          "adam_state_bytes_fp32": 703008,
+          "parameter_plus_adam_bytes_fp32": 1054512,
+          "optimizer_check": {
+            "optimizer_param_count": 45,
+            "optimizer_unique_ids": 45,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 45,
+            "ok": true
+          },
+          "state_dict_n_keys": 45,
+          "state_dict_keys_sha256": "abfb838bbf18c39290ffa4fe3786c02aac1e230a0b5be440a19c45f53035eeeb"
+        },
+        "G1": {
+          "architecture": "G1",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 91076,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91076,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364304,
+          "adam_state_bytes_fp32": 728608,
+          "parameter_plus_adam_bytes_fp32": 1092912,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G1_no_graph": {
+          "architecture": "G1_no_graph",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 91076,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91076,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364304,
+          "adam_state_bytes_fp32": 728608,
+          "parameter_plus_adam_bytes_fp32": 1092912,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "ab6b7e036489deeab68b7be9920aa307120b567c94d71758133cd925bc76b640"
+        },
+        "G2a": {
+          "architecture": "G2a",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 91076,
+          "n_named_parameter_tensors": 47,
+          "n_unique_parameter_tensors": 47,
+          "sum_named_numel": 91076,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 364304,
+          "adam_state_bytes_fp32": 728608,
+          "parameter_plus_adam_bytes_fp32": 1092912,
+          "optimizer_check": {
+            "optimizer_param_count": 47,
+            "optimizer_unique_ids": 47,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 47,
+            "ok": true
+          },
+          "state_dict_n_keys": 47,
+          "state_dict_keys_sha256": "f22aa3f9b30287a4fe34af52fb9116dd630ab1bd4af4518d5cb46d36ecc0f889"
+        },
+        "G2b": {
+          "architecture": "G2b",
+          "dataset": "vm_4class",
+          "flow_dim": 99,
+          "num_classes": 4,
+          "class_names": [
+            "Normal",
+            "Scan",
+            "DoS/DDoS",
+            "BruteForce"
+          ],
+          "logits_shape_on_multi_graph": [
+            7,
+            4
+          ],
+          "unique_trainable_parameters": 134276,
+          "n_named_parameter_tensors": 67,
+          "n_unique_parameter_tensors": 67,
+          "sum_named_numel": 134276,
+          "alias_groups": [],
+          "parameter_storage_bytes_fp32": 537104,
+          "adam_state_bytes_fp32": 1074208,
+          "parameter_plus_adam_bytes_fp32": 1611312,
+          "optimizer_check": {
+            "optimizer_param_count": 67,
+            "optimizer_unique_ids": 67,
+            "duplicate_optimizer_entries": 0,
+            "model_unique_trainable_count": 67,
+            "ok": true
+          },
+          "state_dict_n_keys": 67,
+          "state_dict_keys_sha256": "b3cd73406419507b0b32e473788f956726b48c4cab3d3cb613e332001ff6a267"
+        }
+      }
+    }
+  },
+  "micro_graph": {
+    "nodes": {
+      "flows": 3,
+      "hosts": 2,
+      "services": 2
+    },
+    "hosts": [
+      "A",
+      "B"
+    ],
+    "services": [
+      "22|6",
+      "80|6"
+    ],
+    "src_idx": [
+      0,
+      1,
+      0
+    ],
+    "dst_idx": [
+      1,
+      0,
+      0
+    ],
+    "svc_idx": [
+      1,
+      1,
+      0
+    ],
+    "edge_counts": {
+      "legacy": {
+        "flow|to|host": 6,
+        "flow|to|service": 3,
+        "host|rev_to|flow": 6,
+        "service|rev_to|flow": 3
+      },
+      "roles": {
+        "flow|to_src_host|host": 3,
+        "host|rev_to_src_host|flow": 3,
+        "flow|to_dst_host|host": 3,
+        "host|rev_to_dst_host|flow": 3,
+        "flow|to_service|service": 3,
+        "service|rev_to_service|flow": 3
+      }
+    },
+    "edges": {
+      "legacy": {
+        "flow|to|host": [
+          [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ]
+        ],
+        "flow|to|service": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "host|rev_to|flow": [
+          [
+            0,
+            1,
+            0,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            2,
+            0,
+            1,
+            2
+          ]
+        ],
+        "service|rev_to|flow": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "roles": {
+        "flow|to_src_host|host": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            0
+          ]
+        ],
+        "host|rev_to_src_host|flow": [
+          [
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "flow|to_dst_host|host": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            0,
+            0
+          ]
+        ],
+        "host|rev_to_dst_host|flow": [
+          [
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ],
+        "flow|to_service|service": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            1,
+            1,
+            0
+          ]
+        ],
+        "service|rev_to_service|flow": [
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            2
+          ]
+        ]
+      }
+    },
+    "A_to_A_roles": {
+      "src": [
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "dst": [
+        [
+          2
+        ],
+        [
+          0
+        ]
+      ],
+      "legacy_host_edges_for_flow_2": [
+        [
+          2,
+          2
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "forward": {
+      "G0": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 4.029539,
+            "total_l2": 6.979573
+          }
+        }
+      },
+      "G1a": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 4.027517,
+            "total_l2": 6.975901
+          },
+          "graph_proj": {
+            "mean_l2_over_nodes": 2.356136,
+            "total_l2": 4.120288
+          },
+          "normalized": {
+            "mean_l2_over_nodes": 5.656679,
+            "total_l2": 9.797656
+          }
+        }
+      },
+      "G1": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 4.027517,
+            "total_l2": 6.975901
+          },
+          "h_flow": {
+            "mean_l2_over_nodes": 2.644656,
+            "total_l2": 4.644258
+          },
+          "graph_proj": {
+            "mean_l2_over_nodes": 2.356136,
+            "total_l2": 4.120288
+          },
+          "fused": {
+            "mean_l2_over_nodes": 3.672471,
+            "total_l2": 6.368564
+          },
+          "normalized": {
+            "mean_l2_over_nodes": 5.656786,
+            "total_l2": 9.797841
+          }
+        }
+      },
+      "G1_no_graph": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 0.0,
+            "total_l2": 0.0
+          },
+          "h_flow": {
+            "mean_l2_over_nodes": 2.644656,
+            "total_l2": 4.644258
+          },
+          "graph_proj": {
+            "mean_l2_over_nodes": 0.0,
+            "total_l2": 0.0
+          },
+          "fused": {
+            "mean_l2_over_nodes": 2.644656,
+            "total_l2": 4.644258
+          },
+          "normalized": {
+            "mean_l2_over_nodes": 5.656707,
+            "total_l2": 9.797703
+          }
+        }
+      },
+      "G2a": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 10.160874,
+            "total_l2": 17.835974
+          },
+          "h_flow": {
+            "mean_l2_over_nodes": 2.292718,
+            "total_l2": 4.016678
+          },
+          "graph_proj": {
+            "mean_l2_over_nodes": 5.779814,
+            "total_l2": 10.078591
+          },
+          "fused": {
+            "mean_l2_over_nodes": 5.797527,
+            "total_l2": 10.134838
+          },
+          "normalized": {
+            "mean_l2_over_nodes": 5.656825,
+            "total_l2": 9.797909
+          }
+        }
+      },
+      "G2b": {
+        "logits_shape": [
+          3,
+          5
+        ],
+        "logits_finite": true,
+        "branch_norms": {
+          "h_graph": {
+            "mean_l2_over_nodes": 8.006313,
+            "total_l2": 13.906802
+          },
+          "h_flow": {
+            "mean_l2_over_nodes": 2.30908,
+            "total_l2": 4.075249
+          },
+          "graph_proj": {
+            "mean_l2_over_nodes": 4.408909,
+            "total_l2": 7.686957
+          },
+          "fused": {
+            "mean_l2_over_nodes": 5.150456,
+            "total_l2": 8.94551
+          },
+          "normalized": {
+            "mean_l2_over_nodes": 5.656818,
+            "total_l2": 9.797896
+          }
+        }
+      }
+    },
+    "g2_relation_norms": {
+      "G2a": {
+        "layer1": {
+          "flow|to_src_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 8.463249,
+            "max_l2": 9.777321
+          },
+          "flow|to_dst_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 8.572396,
+            "max_l2": 10.291752
+          },
+          "host|rev_to_src_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 5.023718,
+            "max_l2": 5.950827
+          },
+          "host|rev_to_dst_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 5.023718,
+            "max_l2": 5.950827
+          },
+          "flow|to_service|service": {
+            "target": "service",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              1
+            ],
+            "mean_l2_over_targets": 9.17675,
+            "max_l2": 9.974944
+          },
+          "service|rev_to_service|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 10.634885,
+            "max_l2": 10.988236
+          }
+        },
+        "layer2": {
+          "flow|to_src_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 6.342612,
+            "max_l2": 6.493975
+          },
+          "flow|to_dst_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 6.342612,
+            "max_l2": 6.493975
+          },
+          "host|rev_to_src_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 6.16877,
+            "max_l2": 8.281209
+          },
+          "host|rev_to_dst_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 6.16877,
+            "max_l2": 8.281209
+          },
+          "flow|to_service|service": {
+            "target": "service",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              1
+            ],
+            "mean_l2_over_targets": 7.80259,
+            "max_l2": 8.141638
+          },
+          "service|rev_to_service|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 4.974292,
+            "max_l2": 5.361462
+          }
+        }
+      },
+      "G2b": {
+        "layer1": {
+          "flow|to_src_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 8.463249,
+            "max_l2": 9.777321
+          },
+          "flow|to_dst_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 8.539412,
+            "max_l2": 10.257023
+          },
+          "host|rev_to_src_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 4.944085,
+            "max_l2": 5.878516
+          },
+          "host|rev_to_dst_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 5.344711,
+            "max_l2": 6.353083
+          },
+          "flow|to_service|service": {
+            "target": "service",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              1
+            ],
+            "mean_l2_over_targets": 8.358914,
+            "max_l2": 9.112236
+          },
+          "service|rev_to_service|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 128,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 10.185309,
+            "max_l2": 10.507905
+          }
+        },
+        "layer2": {
+          "flow|to_src_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 7.574636,
+            "max_l2": 7.848842
+          },
+          "flow|to_dst_host|host": {
+            "target": "host",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              0,
+              1
+            ],
+            "mean_l2_over_targets": 7.596079,
+            "max_l2": 7.722576
+          },
+          "host|rev_to_src_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 5.822801,
+            "max_l2": 7.000385
+          },
+          "host|rev_to_dst_host|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 5.87055,
+            "max_l2": 7.246334
+          },
+          "flow|to_service|service": {
+            "target": "service",
+            "n_targets": 2,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              1
+            ],
+            "mean_l2_over_targets": 6.938282,
+            "max_l2": 7.075755
+          },
+          "service|rev_to_service|flow": {
+            "target": "flow",
+            "n_targets": 3,
+            "n_edges": 3,
+            "output_width": 32,
+            "targets_with_edges": [
+              0,
+              1,
+              2
+            ],
+            "mean_l2_over_targets": 4.435562,
+            "max_l2": 5.791545
+          }
+        }
+      }
+    }
+  },
+  "invariance": {
+    "tolerance": {
+      "dtype": "float32",
+      "atol": 1e-05,
+      "rtol": 1e-05,
+      "device": "cpu",
+      "scope": [
+        "G0",
+        "G1a",
+        "G1",
+        "G1_no_graph",
+        "G2a",
+        "G2b"
+      ],
+      "rule": "eval mode, dropout off; permute node numbering consistently and invert, or merge two independent windows then split; per-flow logits must match within tolerance"
+    },
+    "variants": {
+      "G0": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 1.4901161193847656e-08,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 1.1175870895385742e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 8.940696716308594e-08,
+          "max_abs_error_window2": 1.1920928955078125e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      },
+      "G1a": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 3.5762786865234375e-07,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 2.682209014892578e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 3.5762786865234375e-07,
+          "max_abs_error_window2": 1.4901161193847656e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      },
+      "G1": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 1.1920928955078125e-07,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 2.384185791015625e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 4.172325134277344e-07,
+          "max_abs_error_window2": 2.384185791015625e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      },
+      "G1_no_graph": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 0.0,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 1.1920928955078125e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 3.5762786865234375e-07,
+          "max_abs_error_window2": 4.172325134277344e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      },
+      "G2a": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 1.1920928955078125e-07,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 1.7881393432617188e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 3.5762786865234375e-07,
+          "max_abs_error_window2": 3.5762786865234375e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      },
+      "G2b": {
+        "permutation": {
+          "random": {
+            "max_abs_error": 2.384185791015625e-07,
+            "allclose": true
+          },
+          "reversed": {
+            "max_abs_error": 2.384185791015625e-07,
+            "allclose": true
+          }
+        },
+        "batch_split": {
+          "sizes": [
+            7,
+            4
+          ],
+          "max_abs_error_window1": 3.5762786865234375e-07,
+          "max_abs_error_window2": 2.980232238769531e-07,
+          "allclose_w1": true,
+          "allclose_w2": true
+        }
+      }
+    }
+  },
+  "gradients": {
+    "tolerance": {
+      "nonzero_min_norm": 1e-09,
+      "dead_max_norm": 1e-12
+    },
+    "variants": {
+      "G0": {
+        "loss": 1.5682201385498047,
+        "incoming_mask_all": null,
+        "graph_path_weight_grad_norms": {
+          "conv1.convs.<flow___to___host>.lin_src.weight": 1.2274895906448364,
+          "conv1.convs.<flow___to___service>.lin_src.weight": 1.9801956415176392,
+          "conv2.convs.<host___rev_to___flow>.lin_src.weight": 0.8973250985145569,
+          "conv2.convs.<service___rev_to___flow>.lin_src.weight": 1.296889066696167
+        },
+        "head_weight_grad_norm": 1.6494975090026855
+      },
+      "G1a": {
+        "loss": 1.7636216878890991,
+        "incoming_mask_all": null,
+        "graph_path_weight_grad_norms": {
+          "conv1.convs.<flow___to___host>.lin_src.weight": 1.199463963508606,
+          "conv1.convs.<flow___to___service>.lin_src.weight": 1.785794973373413,
+          "conv2.convs.<host___rev_to___flow>.lin_src.weight": 0.9045282602310181,
+          "conv2.convs.<service___rev_to___flow>.lin_src.weight": 1.3461298942565918
+        },
+        "head_weight_grad_norm": 1.8816603422164917,
+        "graph_proj_weight_grad_norm": 2.208096742630005
+      },
+      "G1": {
+        "loss": 1.9293339252471924,
+        "incoming_mask_all": true,
+        "flow_encoder_weight_grad_norm": 2.5995969772338867,
+        "graph_path_weight_grad_norms": {
+          "conv1.convs.<flow___to___host>.lin_src.weight": 0.9242997765541077,
+          "conv1.convs.<flow___to___service>.lin_src.weight": 1.8623600006103516,
+          "conv2.convs.<host___rev_to___flow>.lin_src.weight": 0.6653178930282593,
+          "conv2.convs.<service___rev_to___flow>.lin_src.weight": 1.2732957601547241
+        },
+        "head_weight_grad_norm": 2.2231781482696533,
+        "graph_proj_weight_grad_norm": 1.3905733823776245
+      },
+      "G1_no_graph": {
+        "loss": 2.062046527862549,
+        "incoming_mask_all": true,
+        "flow_encoder_weight_grad_norm": 3.475736141204834,
+        "graph_path_weight_grad_norms": {
+          "conv1.convs.<flow___to___host>.lin_src.weight": null,
+          "conv2.convs.<host___rev_to___flow>.lin_src.weight": null
+        },
+        "head_weight_grad_norm": 2.185415506362915,
+        "graph_proj_weight_grad_norm": null
+      },
+      "G2a": {
+        "loss": 1.8199141025543213,
+        "incoming_mask_all": true,
+        "flow_encoder_weight_grad_norm": 1.7221770286560059,
+        "graph_path_weight_grad_norms": {
+          "conv1.host_forward.lin_src.weight": 1.6582037210464478,
+          "conv1.host_forward.lin_dst.weight": 0.06805409491062164,
+          "conv1.service_forward.lin_src.weight": 1.6634312868118286,
+          "conv2.host_reverse.lin_src.weight": 1.1831116676330566,
+          "conv2.service_reverse.lin_src.weight": 1.139961838722229
+        },
+        "head_weight_grad_norm": 1.7840182781219482,
+        "graph_proj_weight_grad_norm": 1.382371425628662,
+        "dead_param_grad_norms": {
+          "conv1.host_reverse.att_src": 0.0,
+          "conv1.host_reverse.att_dst": 0.0,
+          "conv1.host_reverse.bias": 0.0,
+          "conv1.host_reverse.lin_src.weight": 0.0,
+          "conv1.host_reverse.lin_dst.weight": 0.0,
+          "conv1.service_reverse.att_src": 0.0,
+          "conv1.service_reverse.att_dst": 0.0,
+          "conv1.service_reverse.bias": 0.0,
+          "conv1.service_reverse.lin_src.weight": 0.0,
+          "conv1.service_reverse.lin_dst.weight": 0.0,
+          "conv2.host_forward.att_src": null,
+          "conv2.host_forward.att_dst": null,
+          "conv2.host_forward.bias": null,
+          "conv2.host_forward.lin_src.weight": null,
+          "conv2.host_forward.lin_dst.weight": null,
+          "conv2.service_forward.att_src": null,
+          "conv2.service_forward.att_dst": null,
+          "conv2.service_forward.bias": null,
+          "conv2.service_forward.lin_src.weight": null,
+          "conv2.service_forward.lin_dst.weight": null
+        },
+        "observation": "G2 split: each flow has one incoming edge per role/service relation, so softmax over that target is constant 1; layer1 reverse outputs feed only layer2 attention targets and layer2 host/service target outputs are unused -> zero/None gradients. Effective graph path: layer1 flow->host/service (multi-incoming target attention) -> layer2 host/service->flow (lin_src)."
+      },
+      "G2b": {
+        "loss": 1.779295563697815,
+        "incoming_mask_all": true,
+        "flow_encoder_weight_grad_norm": 1.3735584020614624,
+        "graph_path_weight_grad_norms": {
+          "conv1.host_forward_src.lin_src.weight": 1.1006104946136475,
+          "conv1.host_forward_dst.lin_src.weight": 1.1585363149642944,
+          "conv1.service_forward.lin_src.weight": 0.7224452495574951,
+          "conv2.host_reverse_src.lin_src.weight": 0.8513188362121582,
+          "conv2.host_reverse_dst.lin_src.weight": 0.887312650680542,
+          "conv2.service_reverse.lin_src.weight": 0.48019006848335266
+        },
+        "head_weight_grad_norm": 1.6506410837173462,
+        "graph_proj_weight_grad_norm": 1.1652103662490845
+      }
+    }
+  },
+  "g0_compat_synthetic": {
+    "tolerance": {
+      "dtype": "float32",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "device": "cpu",
+      "report": [
+        "max_abs_error",
+        "max_abs_rel_error",
+        "class_flips",
+        "n_flows",
+        "n_windows"
+      ],
+      "rule": "same device/precision, load old state_dict into G0, compare per-flow logits against old scripts/_activity_repair_lib.HeteroGAT on identical inputs"
+    },
+    "reference": "scripts/_activity_repair_lib.py HeteroGAT (old implementation)",
+    "entries": [
+      {
+        "weights": "results/activity_clock/activity/temporal_42.pt",
+        "seed": 42,
+        "graph": "micro",
+        "n_flows": 3,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      },
+      {
+        "weights": "results/activity_clock/activity/temporal_42.pt",
+        "seed": 42,
+        "graph": "multi_neighbor",
+        "n_flows": 7,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      },
+      {
+        "weights": "results/activity_clock/activity/temporal_2027.pt",
+        "seed": 2027,
+        "graph": "micro",
+        "n_flows": 3,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      },
+      {
+        "weights": "results/activity_clock/activity/temporal_2027.pt",
+        "seed": 2027,
+        "graph": "multi_neighbor",
+        "n_flows": 7,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      },
+      {
+        "weights": "results/activity_clock/activity/temporal_3407.pt",
+        "seed": 3407,
+        "graph": "micro",
+        "n_flows": 3,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      },
+      {
+        "weights": "results/activity_clock/activity/temporal_3407.pt",
+        "seed": 3407,
+        "graph": "multi_neighbor",
+        "n_flows": 7,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true,
+        "state_dict_keys_equal": true
+      }
+    ],
+    "aggregate": {
+      "comparisons": 6,
+      "total_flows": 30,
+      "max_abs_error": 0.0,
+      "class_flips": 0,
+      "allclose": true,
+      "bitwise_equal": true
+    }
+  },
+  "g0_compat_real": {
+    "status": "done",
+    "tolerance": {
+      "dtype": "float32",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "device": "cpu",
+      "report": [
+        "max_abs_error",
+        "max_abs_rel_error",
+        "class_flips",
+        "n_flows",
+        "n_windows"
+      ],
+      "rule": "same device/precision, load old state_dict into G0, compare per-flow logits against old scripts/_activity_repair_lib.HeteroGAT on identical inputs"
+    },
+    "loaded_in_seconds": 0.234,
+    "n_graphs_loaded": 284,
+    "selected_windows": [
+      {
+        "window": "2017-07-06 09:38:00",
+        "split": "train",
+        "n_flows": 327,
+        "n_hosts": 135,
+        "n_services": 117,
+        "edge_counts_legacy": {
+          "flow->to->host": 654,
+          "flow->to->service": 327,
+          "host->rev_to->flow": 654,
+          "service->rev_to->flow": 327
+        }
+      },
+      {
+        "window": "2017-07-04 09:46:00",
+        "split": "train",
+        "n_flows": 937,
+        "n_hosts": 134,
+        "n_services": 172,
+        "edge_counts_legacy": {
+          "flow->to->host": 1874,
+          "flow->to->service": 937,
+          "host->rev_to->flow": 1874,
+          "service->rev_to->flow": 937
+        }
+      },
+      {
+        "window": "2017-07-04 09:25:00",
+        "split": "train",
+        "n_flows": 1627,
+        "n_hosts": 237,
+        "n_services": 241,
+        "edge_counts_legacy": {
+          "flow->to->host": 3254,
+          "flow->to->service": 1627,
+          "host->rev_to->flow": 3254,
+          "service->rev_to->flow": 1627
+        }
+      },
+      {
+        "window": "2017-07-07 14:51:00",
+        "split": "train",
+        "n_flows": 11205,
+        "n_hosts": 84,
+        "n_services": 1050,
+        "edge_counts_legacy": {
+          "flow->to->host": 22410,
+          "flow->to->service": 11205,
+          "host->rev_to->flow": 22410,
+          "service->rev_to->flow": 11205
+        }
+      },
+      {
+        "window": "2017-07-05 11:06:00",
+        "split": "val",
+        "n_flows": 274,
+        "n_hosts": 49,
+        "n_services": 39,
+        "edge_counts_legacy": {
+          "flow->to->host": 548,
+          "flow->to->service": 274,
+          "host->rev_to->flow": 548,
+          "service->rev_to->flow": 274
+        }
+      },
+      {
+        "window": "2017-07-04 10:14:00",
+        "split": "val",
+        "n_flows": 1318,
+        "n_hosts": 166,
+        "n_services": 123,
+        "edge_counts_legacy": {
+          "flow->to->host": 2636,
+          "flow->to->service": 1318,
+          "host->rev_to->flow": 2636,
+          "service->rev_to->flow": 1318
+        }
+      },
+      {
+        "window": "2017-07-07 15:10:00",
+        "split": "val",
+        "n_flows": 4669,
+        "n_hosts": 280,
+        "n_services": 1322,
+        "edge_counts_legacy": {
+          "flow->to->host": 9338,
+          "flow->to->service": 4669,
+          "host->rev_to->flow": 9338,
+          "service->rev_to->flow": 4669
+        }
+      },
+      {
+        "window": "2017-07-05 10:50:00",
+        "split": "val",
+        "n_flows": 14895,
+        "n_hosts": 129,
+        "n_services": 408,
+        "edge_counts_legacy": {
+          "flow->to->host": 29790,
+          "flow->to->service": 14895,
+          "host->rev_to->flow": 29790,
+          "service->rev_to->flow": 14895
+        }
+      },
+      {
+        "window": "2017-07-06 10:17:00",
+        "split": "test",
+        "n_flows": 234,
+        "n_hosts": 83,
+        "n_services": 76,
+        "edge_counts_legacy": {
+          "flow->to->host": 468,
+          "flow->to->service": 234,
+          "host->rev_to->flow": 468,
+          "service->rev_to->flow": 234
+        }
+      },
+      {
+        "window": "2017-07-06 10:27:00",
+        "split": "test",
+        "n_flows": 825,
+        "n_hosts": 165,
+        "n_services": 132,
+        "edge_counts_legacy": {
+          "flow->to->host": 1650,
+          "flow->to->service": 825,
+          "host->rev_to->flow": 1650,
+          "service->rev_to->flow": 825
+        }
+      },
+      {
+        "window": "2017-07-04 14:25:00",
+        "split": "test",
+        "n_flows": 1688,
+        "n_hosts": 254,
+        "n_services": 185,
+        "edge_counts_legacy": {
+          "flow->to->host": 3376,
+          "flow->to->service": 1688,
+          "host->rev_to->flow": 3376,
+          "service->rev_to->flow": 1688
+        }
+      },
+      {
+        "window": "2017-07-07 16:13:00",
+        "split": "test",
+        "n_flows": 11188,
+        "n_hosts": 267,
+        "n_services": 2001,
+        "edge_counts_legacy": {
+          "flow->to->host": 22376,
+          "flow->to->service": 11188,
+          "host->rev_to->flow": 22376,
+          "service->rev_to->flow": 11188
+        }
+      }
+    ],
+    "selected_all_seeds": {
+      "seeds": [
+        42,
+        2027,
+        3407
+      ],
+      "entries": [
+        {
+          "weights_seed": 42,
+          "window": "2017-07-06 09:38:00",
+          "split": "train",
+          "n_flows": 327,
+          "n_hosts": 135,
+          "n_services": 117,
+          "edge_counts_legacy": {
+            "flow->to->host": 654,
+            "flow->to->service": 327,
+            "host->rev_to->flow": 654,
+            "service->rev_to->flow": 327
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-04 09:46:00",
+          "split": "train",
+          "n_flows": 937,
+          "n_hosts": 134,
+          "n_services": 172,
+          "edge_counts_legacy": {
+            "flow->to->host": 1874,
+            "flow->to->service": 937,
+            "host->rev_to->flow": 1874,
+            "service->rev_to->flow": 937
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-04 09:25:00",
+          "split": "train",
+          "n_flows": 1627,
+          "n_hosts": 237,
+          "n_services": 241,
+          "edge_counts_legacy": {
+            "flow->to->host": 3254,
+            "flow->to->service": 1627,
+            "host->rev_to->flow": 3254,
+            "service->rev_to->flow": 1627
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-07 14:51:00",
+          "split": "train",
+          "n_flows": 11205,
+          "n_hosts": 84,
+          "n_services": 1050,
+          "edge_counts_legacy": {
+            "flow->to->host": 22410,
+            "flow->to->service": 11205,
+            "host->rev_to->flow": 22410,
+            "service->rev_to->flow": 11205
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-05 11:06:00",
+          "split": "val",
+          "n_flows": 274,
+          "n_hosts": 49,
+          "n_services": 39,
+          "edge_counts_legacy": {
+            "flow->to->host": 548,
+            "flow->to->service": 274,
+            "host->rev_to->flow": 548,
+            "service->rev_to->flow": 274
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-04 10:14:00",
+          "split": "val",
+          "n_flows": 1318,
+          "n_hosts": 166,
+          "n_services": 123,
+          "edge_counts_legacy": {
+            "flow->to->host": 2636,
+            "flow->to->service": 1318,
+            "host->rev_to->flow": 2636,
+            "service->rev_to->flow": 1318
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-07 15:10:00",
+          "split": "val",
+          "n_flows": 4669,
+          "n_hosts": 280,
+          "n_services": 1322,
+          "edge_counts_legacy": {
+            "flow->to->host": 9338,
+            "flow->to->service": 4669,
+            "host->rev_to->flow": 9338,
+            "service->rev_to->flow": 4669
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-05 10:50:00",
+          "split": "val",
+          "n_flows": 14895,
+          "n_hosts": 129,
+          "n_services": 408,
+          "edge_counts_legacy": {
+            "flow->to->host": 29790,
+            "flow->to->service": 14895,
+            "host->rev_to->flow": 29790,
+            "service->rev_to->flow": 14895
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-06 10:17:00",
+          "split": "test",
+          "n_flows": 234,
+          "n_hosts": 83,
+          "n_services": 76,
+          "edge_counts_legacy": {
+            "flow->to->host": 468,
+            "flow->to->service": 234,
+            "host->rev_to->flow": 468,
+            "service->rev_to->flow": 234
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-06 10:27:00",
+          "split": "test",
+          "n_flows": 825,
+          "n_hosts": 165,
+          "n_services": 132,
+          "edge_counts_legacy": {
+            "flow->to->host": 1650,
+            "flow->to->service": 825,
+            "host->rev_to->flow": 1650,
+            "service->rev_to->flow": 825
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-04 14:25:00",
+          "split": "test",
+          "n_flows": 1688,
+          "n_hosts": 254,
+          "n_services": 185,
+          "edge_counts_legacy": {
+            "flow->to->host": 3376,
+            "flow->to->service": 1688,
+            "host->rev_to->flow": 3376,
+            "service->rev_to->flow": 1688
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 42,
+          "window": "2017-07-07 16:13:00",
+          "split": "test",
+          "n_flows": 11188,
+          "n_hosts": 267,
+          "n_services": 2001,
+          "edge_counts_legacy": {
+            "flow->to->host": 22376,
+            "flow->to->service": 11188,
+            "host->rev_to->flow": 22376,
+            "service->rev_to->flow": 11188
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-06 09:38:00",
+          "split": "train",
+          "n_flows": 327,
+          "n_hosts": 135,
+          "n_services": 117,
+          "edge_counts_legacy": {
+            "flow->to->host": 654,
+            "flow->to->service": 327,
+            "host->rev_to->flow": 654,
+            "service->rev_to->flow": 327
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-04 09:46:00",
+          "split": "train",
+          "n_flows": 937,
+          "n_hosts": 134,
+          "n_services": 172,
+          "edge_counts_legacy": {
+            "flow->to->host": 1874,
+            "flow->to->service": 937,
+            "host->rev_to->flow": 1874,
+            "service->rev_to->flow": 937
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-04 09:25:00",
+          "split": "train",
+          "n_flows": 1627,
+          "n_hosts": 237,
+          "n_services": 241,
+          "edge_counts_legacy": {
+            "flow->to->host": 3254,
+            "flow->to->service": 1627,
+            "host->rev_to->flow": 3254,
+            "service->rev_to->flow": 1627
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-07 14:51:00",
+          "split": "train",
+          "n_flows": 11205,
+          "n_hosts": 84,
+          "n_services": 1050,
+          "edge_counts_legacy": {
+            "flow->to->host": 22410,
+            "flow->to->service": 11205,
+            "host->rev_to->flow": 22410,
+            "service->rev_to->flow": 11205
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-05 11:06:00",
+          "split": "val",
+          "n_flows": 274,
+          "n_hosts": 49,
+          "n_services": 39,
+          "edge_counts_legacy": {
+            "flow->to->host": 548,
+            "flow->to->service": 274,
+            "host->rev_to->flow": 548,
+            "service->rev_to->flow": 274
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-04 10:14:00",
+          "split": "val",
+          "n_flows": 1318,
+          "n_hosts": 166,
+          "n_services": 123,
+          "edge_counts_legacy": {
+            "flow->to->host": 2636,
+            "flow->to->service": 1318,
+            "host->rev_to->flow": 2636,
+            "service->rev_to->flow": 1318
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-07 15:10:00",
+          "split": "val",
+          "n_flows": 4669,
+          "n_hosts": 280,
+          "n_services": 1322,
+          "edge_counts_legacy": {
+            "flow->to->host": 9338,
+            "flow->to->service": 4669,
+            "host->rev_to->flow": 9338,
+            "service->rev_to->flow": 4669
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-05 10:50:00",
+          "split": "val",
+          "n_flows": 14895,
+          "n_hosts": 129,
+          "n_services": 408,
+          "edge_counts_legacy": {
+            "flow->to->host": 29790,
+            "flow->to->service": 14895,
+            "host->rev_to->flow": 29790,
+            "service->rev_to->flow": 14895
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-06 10:17:00",
+          "split": "test",
+          "n_flows": 234,
+          "n_hosts": 83,
+          "n_services": 76,
+          "edge_counts_legacy": {
+            "flow->to->host": 468,
+            "flow->to->service": 234,
+            "host->rev_to->flow": 468,
+            "service->rev_to->flow": 234
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-06 10:27:00",
+          "split": "test",
+          "n_flows": 825,
+          "n_hosts": 165,
+          "n_services": 132,
+          "edge_counts_legacy": {
+            "flow->to->host": 1650,
+            "flow->to->service": 825,
+            "host->rev_to->flow": 1650,
+            "service->rev_to->flow": 825
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-04 14:25:00",
+          "split": "test",
+          "n_flows": 1688,
+          "n_hosts": 254,
+          "n_services": 185,
+          "edge_counts_legacy": {
+            "flow->to->host": 3376,
+            "flow->to->service": 1688,
+            "host->rev_to->flow": 3376,
+            "service->rev_to->flow": 1688
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 2027,
+          "window": "2017-07-07 16:13:00",
+          "split": "test",
+          "n_flows": 11188,
+          "n_hosts": 267,
+          "n_services": 2001,
+          "edge_counts_legacy": {
+            "flow->to->host": 22376,
+            "flow->to->service": 11188,
+            "host->rev_to->flow": 22376,
+            "service->rev_to->flow": 11188
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-06 09:38:00",
+          "split": "train",
+          "n_flows": 327,
+          "n_hosts": 135,
+          "n_services": 117,
+          "edge_counts_legacy": {
+            "flow->to->host": 654,
+            "flow->to->service": 327,
+            "host->rev_to->flow": 654,
+            "service->rev_to->flow": 327
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-04 09:46:00",
+          "split": "train",
+          "n_flows": 937,
+          "n_hosts": 134,
+          "n_services": 172,
+          "edge_counts_legacy": {
+            "flow->to->host": 1874,
+            "flow->to->service": 937,
+            "host->rev_to->flow": 1874,
+            "service->rev_to->flow": 937
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-04 09:25:00",
+          "split": "train",
+          "n_flows": 1627,
+          "n_hosts": 237,
+          "n_services": 241,
+          "edge_counts_legacy": {
+            "flow->to->host": 3254,
+            "flow->to->service": 1627,
+            "host->rev_to->flow": 3254,
+            "service->rev_to->flow": 1627
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-07 14:51:00",
+          "split": "train",
+          "n_flows": 11205,
+          "n_hosts": 84,
+          "n_services": 1050,
+          "edge_counts_legacy": {
+            "flow->to->host": 22410,
+            "flow->to->service": 11205,
+            "host->rev_to->flow": 22410,
+            "service->rev_to->flow": 11205
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-05 11:06:00",
+          "split": "val",
+          "n_flows": 274,
+          "n_hosts": 49,
+          "n_services": 39,
+          "edge_counts_legacy": {
+            "flow->to->host": 548,
+            "flow->to->service": 274,
+            "host->rev_to->flow": 548,
+            "service->rev_to->flow": 274
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-04 10:14:00",
+          "split": "val",
+          "n_flows": 1318,
+          "n_hosts": 166,
+          "n_services": 123,
+          "edge_counts_legacy": {
+            "flow->to->host": 2636,
+            "flow->to->service": 1318,
+            "host->rev_to->flow": 2636,
+            "service->rev_to->flow": 1318
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-07 15:10:00",
+          "split": "val",
+          "n_flows": 4669,
+          "n_hosts": 280,
+          "n_services": 1322,
+          "edge_counts_legacy": {
+            "flow->to->host": 9338,
+            "flow->to->service": 4669,
+            "host->rev_to->flow": 9338,
+            "service->rev_to->flow": 4669
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-05 10:50:00",
+          "split": "val",
+          "n_flows": 14895,
+          "n_hosts": 129,
+          "n_services": 408,
+          "edge_counts_legacy": {
+            "flow->to->host": 29790,
+            "flow->to->service": 14895,
+            "host->rev_to->flow": 29790,
+            "service->rev_to->flow": 14895
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-06 10:17:00",
+          "split": "test",
+          "n_flows": 234,
+          "n_hosts": 83,
+          "n_services": 76,
+          "edge_counts_legacy": {
+            "flow->to->host": 468,
+            "flow->to->service": 234,
+            "host->rev_to->flow": 468,
+            "service->rev_to->flow": 234
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-06 10:27:00",
+          "split": "test",
+          "n_flows": 825,
+          "n_hosts": 165,
+          "n_services": 132,
+          "edge_counts_legacy": {
+            "flow->to->host": 1650,
+            "flow->to->service": 825,
+            "host->rev_to->flow": 1650,
+            "service->rev_to->flow": 825
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-04 14:25:00",
+          "split": "test",
+          "n_flows": 1688,
+          "n_hosts": 254,
+          "n_services": 185,
+          "edge_counts_legacy": {
+            "flow->to->host": 3376,
+            "flow->to->service": 1688,
+            "host->rev_to->flow": 3376,
+            "service->rev_to->flow": 1688
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        },
+        {
+          "weights_seed": 3407,
+          "window": "2017-07-07 16:13:00",
+          "split": "test",
+          "n_flows": 11188,
+          "n_hosts": 267,
+          "n_services": 2001,
+          "edge_counts_legacy": {
+            "flow->to->host": 22376,
+            "flow->to->service": 11188,
+            "host->rev_to->flow": 22376,
+            "service->rev_to->flow": 11188
+          },
+          "max_abs_error": 0.0,
+          "max_abs_rel_error": 0.0,
+          "class_flips": 0,
+          "allclose": true,
+          "bitwise_equal": true
+        }
+      ],
+      "aggregate": {
+        "comparisons": 36,
+        "total_flows": 147561,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true
+      }
+    },
+    "full": {
+      "seed": 42,
+      "splits": [
+        "test"
+      ],
+      "by_split": {
+        "test": {
+          "aggregate": {
+            "comparisons": 106,
+            "total_flows": 280401,
+            "max_abs_error": 0.0,
+            "max_abs_rel_error": 0.0,
+            "class_flips": 0,
+            "allclose": true,
+            "bitwise_equal": true
+          },
+          "n_windows": 106
+        }
+      },
+      "aggregate": {
+        "comparisons": 106,
+        "total_flows": 280401,
+        "max_abs_error": 0.0,
+        "max_abs_rel_error": 0.0,
+        "class_flips": 0,
+        "allclose": true,
+        "bitwise_equal": true
+      }
+    },
+    "note": "All comparisons use the old HeteroGAT weights loaded strict into both old and new G0, float32 CPU, eval mode, identical real graph tensors (old ToUndirected edge order preserved)."
+  },
+  "memory_inference": {
+    "inference_time": {
+      "threads": 1,
+      "device": "cpu",
+      "dtype": "float32",
+      "micro_n_flows": 3,
+      "small_n_flows": 256,
+      "variants": {
+        "G0": {
+          "micro_median_ms": 0.3958,
+          "micro_min_ms": 0.3731,
+          "micro_repeats": 200,
+          "small_median_ms": 0.7701,
+          "small_min_ms": 0.7417,
+          "small_repeats": 50
+        },
+        "G1a": {
+          "micro_median_ms": 0.3917,
+          "micro_min_ms": 0.38,
+          "micro_repeats": 200,
+          "small_median_ms": 0.7621,
+          "small_min_ms": 0.7335,
+          "small_repeats": 50
+        },
+        "G1": {
+          "micro_median_ms": 0.3944,
+          "micro_min_ms": 0.3845,
+          "micro_repeats": 200,
+          "small_median_ms": 0.7976,
+          "small_min_ms": 0.7675,
+          "small_repeats": 50
+        },
+        "G1_no_graph": {
+          "micro_median_ms": 0.0539,
+          "micro_min_ms": 0.0505,
+          "micro_repeats": 200,
+          "small_median_ms": 0.1082,
+          "small_min_ms": 0.1049,
+          "small_repeats": 50
+        },
+        "G2a": {
+          "micro_median_ms": 0.561,
+          "micro_min_ms": 0.5356,
+          "micro_repeats": 200,
+          "small_median_ms": 0.9763,
+          "small_min_ms": 0.9506,
+          "small_repeats": 50
+        },
+        "G2b": {
+          "micro_median_ms": 0.5585,
+          "micro_min_ms": 0.5463,
+          "micro_repeats": 200,
+          "small_median_ms": 0.9827,
+          "small_min_ms": 0.9447,
+          "small_repeats": 50
+        }
+      }
+    },
+    "peak_memory": {
+      "rss_units": "bytes on macOS ru_maxrss; Linux converted from KiB",
+      "note": "fresh subprocess per variant; baseline measured after imports, peak is ru_maxrss high-water after one eval forward + one train forward/backward on 256-flow synthetic graph; includes PyTorch allocator caching; approximate",
+      "variants": {
+        "G0": {
+          "variant": "G0",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 406421504,
+          "after_model_eval_rss": 410124288,
+          "after_train_step_rss": 415678464,
+          "delta_peak_over_import": 9256960,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.663252592086792
+        },
+        "G1a": {
+          "variant": "G1a",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 405913600,
+          "after_model_eval_rss": 409681920,
+          "after_train_step_rss": 415432704,
+          "delta_peak_over_import": 9519104,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.7840605974197388
+        },
+        "G1": {
+          "variant": "G1",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 406437888,
+          "after_model_eval_rss": 410238976,
+          "after_train_step_rss": 416104448,
+          "delta_peak_over_import": 9666560,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.7906423807144165
+        },
+        "G1_no_graph": {
+          "variant": "G1_no_graph",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 406274048,
+          "after_model_eval_rss": 408764416,
+          "after_train_step_rss": 413057024,
+          "delta_peak_over_import": 6782976,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.7927242517471313
+        },
+        "G2a": {
+          "variant": "G2a",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 406372352,
+          "after_model_eval_rss": 410255360,
+          "after_train_step_rss": 416366592,
+          "delta_peak_over_import": 9994240,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.7181782722473145
+        },
+        "G2b": {
+          "variant": "G2b",
+          "rss_units": "bytes",
+          "baseline_after_import_rss": 407109632,
+          "after_model_eval_rss": 411009024,
+          "after_train_step_rss": 417071104,
+          "delta_peak_over_import": 9961472,
+          "n_flows": 256,
+          "n_hosts": 24,
+          "n_services": 5,
+          "loss": 1.70693838596344
+        }
+      },
+      "g2b_minus_g2a": {
+        "delta_peak_over_import_bytes": -32768,
+        "after_train_step_rss_bytes": 704512,
+        "parameter_bytes_fp32_increment": 172800,
+        "adam_state_bytes_fp32_increment": 345600,
+        "parameter_plus_adam_bytes_fp32_increment": 518400,
+        "cuda_available": false,
+        "note": "no GPU present; CPU RSS is noisy; parameter/Adam increments are exact; CUDA VRAM not measured"
+      }
+    }
+  },
+  "tests": {
+    "command": ".venv/bin/python -B tests/p2/test_models.py -v",
+    "argv": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "tests/p2/test_models.py",
+      "-v"
+    ],
+    "returncode": 0,
+    "status": "OK",
+    "tests_run": 29,
+    "duration_s": 2.753,
+    "output_file": "test_output.txt",
+    "output_sha256": "fd9daa30290888c990ac80e42223d2e6f6eeba3aa732af6cfcda7d94bbe6a81d",
+    "tail": "test_g1a_is_hgraph_projection_layer_norm_control (__main__.TestMicroGraphAndForward.test_g1a_is_hgraph_projection_layer_norm_control) ... ok\ntest_g2_message_direction_relation_outputs (__main__.TestMicroGraphAndForward.test_g2_message_direction_relation_outputs) ... ok\ntest_g2_role_cross_check_against_legacy_edges (__main__.TestMicroGraphAndForward.test_g2_role_cross_check_against_legacy_edges) ... ok\ntest_g2_shared_and_unshared_parameter_sets (__main__.TestMicroGraphAndForward.test_g2_shared_and_unshared_parameter_sets) ... ok\ntest_isolated_flow_zeroes_graph_branch_preserves_flow_path (__main__.TestMicroGraphAndForward.test_isolated_flow_zeroes_graph_branch_preserves_flow_path) ... ok\ntest_micro_graph_counts_roles_and_A_to_A (__main__.TestMicroGraphAndForward.test_micro_graph_counts_roles_and_A_to_A) ... ok\ntest_nonfinite_inputs_are_rejected (__main__.TestMicroGraphAndForward.test_nonfinite_inputs_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 2.753s\n\nOK"
+  },
+  "limitations": [
+    "No M3/M4 training; no real-data accuracy/generalization claim; no M4 comparison.",
+    "G3 is gated_not_run (requires development-set complementary-error evidence); G4 is deferred_formal_experiment (relation-mean aggregation + rewiring structure control).",
+    "CPU only (torch.cuda.is_available()=False): memory is CPU RSS from fresh subprocesses, approximate; no CUDA VRAM measured. Parameter and Adam-state byte counts are exact.",
+    "G2a/G2b relation split makes flow-target softmax degenerate on real windows: each flow has exactly one incoming edge per role/service relation, so attention over that target is constant 1. Gradient checks show layer-1 reverse relations and unused layer-2 target outputs receive zero/None gradient; effective G2 graph path is layer-1 flow->host/service (multi-incoming host attention) -> layer-2 host/service->flow (message path). This is a design observation to evaluate in M4, not a training result.",
+    "Old G0 (and G1/G2) layer-2 host/service target outputs are unused because only the flow representation feeds the classifier; some graph-encoder parameters receive no gradient (pre-existing in old HeteroGAT).",
+    "GATConv target-side transform (lin_dst) gradients can be zero/tiny because the target attention term is common to all incoming edges of a target (softmax shift invariance; LeakyReLU sign effects can make it small nonzero). Tests assert gradients on effective message-path parameters, not on lin_dst.",
+    "G0 compatibility is demonstrated on finite float32 CPU inputs (synthetic 3/7-flow graphs and selected/full real activity graphs); non-finite inputs now fail fast with ValueError (old implementation would propagate NaN).",
+    "Class order for public set is read from datasets/CICIDS2017_clean/label_mapping.csv and asserted; VM 4-class head is configured separately from lab/vm_multiclass_gnn.py CLASSES. VM graph mode/feature width awaits M1/M3.",
+    "Model expects flow input already 76+23 concatenated once (D=99; or D=76 feature ablation) and train-fold standardized host/service features; standardization/imputation is upstream. graph.py x_dict returns flow_x if provided, so the loader must pass concatenated features.",
+    "Edge/role correctness relies on graph.py constructing role edges from raw endpoints; model validation enforces counts, reverse symmetry and (when both legacy and role relations are present) union consistency, but cannot recover original endpoints from edges alone.",
+    "No class weights, loss, optimizer or selection tuning was tested beyond the recorded M3 recipe; tests use synthetic labels only for gradient checks.",
+    "Heavy old-graph checks were deferred until after 10:11 local (P1 short test end) per instructions; check ps/live-service record in g0_compat_real."
+  ],
+  "elapsed_seconds": 19.04
+}

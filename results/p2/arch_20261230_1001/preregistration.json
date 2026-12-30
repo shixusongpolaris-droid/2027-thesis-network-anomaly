@@ -1,0 +1,51 @@
+{
+  "run_id": "arch_20261230_1001",
+  "created_at": "2026-12-30T10:01:14+08:00",
+  "purpose": "P2 first-round G0/G1/G2 architecture deliverable: interfaces, model code, configs, synthetic small-graph tests only (no training, no M3/M4 comparison)",
+  "pre_registration_written_before_running": true,
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187
+  },
+  "pre_registered_tolerances": {
+    "g0_vs_old": {
+      "dtype": "float32",
+      "device": "cpu",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "report": [
+        "max_abs_error",
+        "class_flips"
+      ]
+    },
+    "node_permutation_and_batch_split": {
+      "dtype": "float32",
+      "device": "cpu",
+      "atol": 1e-05,
+      "rtol": 1e-05
+    }
+  },
+  "planned_commands": [
+    ".venv/bin/python -B tests/p2/test_models.py -v",
+    ".venv/bin/python -B results/p2/<this run>/run_checks.py --out results/p2/<this run> --real-graphs"
+  ],
+  "hashes_at_preregistration": {
+    "configs/p2/protocol.yaml": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+    "configs/p2/architecture.yaml": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+    "configs/p2/features.yaml": "060301379caaf5ed9db2314ba400e1362328750ecd2a184a0172674662930dbf",
+    "scripts/p2/graph.py": "e99770c1284608ba3e75b051f8ed088eea2bd77498c90829ba86c3feac0af336",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/activity_clock/activity/temporal_42.pt": "ec2074d2fa6d03f80a2084d3aeb1c52478b99238a72e10cc5d25f26049f00a7d",
+    "results/activity_clock/activity/temporal_2027.pt": "3bd0eec3dcc00712056057008e7fcb4d0342f02b4d0c5f0c2a3ff22de19ea554",
+    "results/activity_clock/activity/temporal_3407.pt": "c8dc56f38e3d195227d8b456a77a68a3c624a4ad2797acd4a3e20ef5723b4d71",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "scripts/_activity_repair_lib.py": "a6ade4bfb5d5ecbc569a55117e796246d1c627223b0982cb44fcde2ef6a5eeae"
+  },
+  "notes": [
+    "P1 20-minute live short test running until 10:10 local; only small synthetic CPU tests before then; real old-graph G0 comparison deferred until after 10:10 and after confirming the live service ended.",
+    "No writes outside scripts/p2/models.py, scripts/p2/synthetic_graph.py, configs/p2/architecture.yaml, tests/p2/test_models.py and this results dir.",
+    "G3 gated_not_run; G4 deferred_formal_experiment; no M3/M4 training."
+  ]
+}

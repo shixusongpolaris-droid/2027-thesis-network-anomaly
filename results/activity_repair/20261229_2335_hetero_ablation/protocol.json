@@ -1,0 +1,82 @@
+{
+  "protocol_id": "activity_hetero_ablation_20261229_2335",
+  "created_at": "2026-12-29T23:37:25+08:00",
+  "purpose": "Re-run CICIDS heterogeneous-graph ablation under the corrected P0-2 activity-holdout split and train-only v2 preprocessing.",
+  "scope": "CICIDS2017 five-class offline only; no VM/online/web changes",
+  "baseline_manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+  "data": {
+    "graphs": "results/activity_clock/activity/graphs.pt",
+    "graphs_sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "split_manifest": "results/activity_clock/activity/split_manifest.csv",
+    "split_sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "fit_scope": "results/activity_clock/activity/fit_scope.json",
+    "fit_scope_sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "classes": [
+      "Normal",
+      "Scan",
+      "DoS/DDoS",
+      "BruteForce",
+      "WebAttack"
+    ],
+    "input": "76 flow + 23 temporal = 99 dims for every variant; frozen corrected activity split; no preprocessing change",
+    "test_status": "test already observed in docs/97; all test metrics are regression/exploratory, not independent generalization"
+  },
+  "model_budget": {
+    "architecture_base": "HeteroGAT 2 layers, hidden=32, heads=4, dropout=0.3; relation-specific GATConv",
+    "other_variants": "same hidden/heads/dropout/budget: shared_params shares one GATConv across relations (all node features padded to 99); homogeneous collapses all node/edge types to one GAT (host/service padded to 99); no_host=flow+service; no_service=flow+host; mlp_flow_only=old ablation MLP hidden=64 dropout=0.3 (99 dims)",
+    "optimizer": "Adam lr=0.005 wd=1e-4",
+    "loss": "plain CrossEntropyLoss",
+    "epochs": 61,
+    "patience": 6,
+    "early_stopping_metric": "val macro_f1_fixed5",
+    "seeds": [
+      42,
+      2027,
+      3407
+    ]
+  },
+  "variants": [
+    "full_hetero",
+    "shared_params",
+    "homogeneous",
+    "no_host",
+    "no_service",
+    "mlp_flow_only"
+  ],
+  "evaluation": {
+    "canonical": "scripts/_activity_repair_lib.py:read_metric",
+    "metrics": [
+      "accuracy",
+      "macro_f1_fixed5",
+      "macro_f1_present",
+      "per-class support/precision/recall/F1",
+      "confusion 5x5",
+      "worst_class_recall"
+    ],
+    "missing_true_class_recall": "NA",
+    "selection": "validation only; test once after checkpoint fixed",
+    "aggregation": "mean, sample std(ddof=1), worst seed; no seed deletion"
+  },
+  "known_caveats": [
+    "homogeneous/shared baselines zero-pad host/service features to 99, matching old ablation convention; not optimal capacity-matched baselines",
+    "no new independent data; test observed",
+    "this is an ablation at temporal 99-dim protocol; static results remain the existing P0-2 baseline evidence"
+  ],
+  "not_in_scope": [
+    "XGBoost retraining",
+    "new architectures",
+    "test tuning",
+    "seed deletion",
+    "online/VM/web changes"
+  ]
+}

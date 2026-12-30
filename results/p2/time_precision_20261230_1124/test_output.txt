@@ -1,0 +1,42 @@
+$ .venv/bin/python -B -m unittest tests.p2.test_time_precision -v
+[exit_code] 0
+
+[raw-passA] Tuesday-WorkingHours.pcap_ISCX.csv: raw=445909 obs=445909 excluded=0 (7.7s)
+[raw-passA] Wednesday-workingHours.pcap_ISCX.csv: raw=692703 obs=692703 excluded=0 (11.5s)
+[raw-passA] Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: raw=458968 obs=170366 excluded=288602 (4.2s)
+[raw-passA] Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: raw=286467 obs=286467 excluded=0 (3.8s)
+[raw-passA] Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: raw=225745 obs=225745 excluded=0 (4.0s)
+[raw-passB] Tuesday-WorkingHours.pcap_ISCX.csv: built=445909 (5.8s)
+[raw-passB] Wednesday-workingHours.pcap_ISCX.csv: built=692703 (8.8s)
+[raw-passB] Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: built=170366 (3.5s)
+[raw-passB] Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: built=286467 (3.2s)
+[raw-passB] Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: built=225745 (2.8s)
+[raw] observations=1821190 canonical=1821165 context_only=25 scorable=1821154 elapsed=65.02s
+
+[stderr]
+test_cutoff_inclusive_rules (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_cutoff_inclusive_rules) ... ok
+test_exact_boundary_table (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_exact_boundary_table) ... ok
+test_flow_end_formula_and_start_window (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_flow_end_formula_and_start_window) ... ok
+test_invalid_offsets_raise (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_invalid_offsets_raise) ... ok
+test_start_window_never_moves (tests.p2.test_time_precision.TestAvailabilityBoundaries.test_start_window_never_moves) ... ok
+test_assumption_statement_has_required_caveats (tests.p2.test_time_precision.TestProtocolConfig.test_assumption_statement_has_required_caveats) ... ok
+test_deterministic_helpers (tests.p2.test_time_precision.TestProtocolConfig.test_deterministic_helpers) ... ok
+test_pre_registered_offsets_and_variants (tests.p2.test_time_precision.TestProtocolConfig.test_pre_registered_offsets_and_variants) ... ok
+test_tampered_pre_registration_is_rejected (tests.p2.test_time_precision.TestProtocolConfig.test_tampered_pre_registration_is_rejected) ... ok
+test_all_valid_timestamps_seconds_zero (tests.p2.test_time_precision.TestRawTimestampPrecision.test_all_valid_timestamps_seconds_zero) ... ok
+test_blank_rows_have_nat_timestamp (tests.p2.test_time_precision.TestRawTimestampPrecision.test_blank_rows_have_nat_timestamp) ... ok
+test_no_exact_seconds_recoverable_and_no_naive_claim (tests.p2.test_time_precision.TestRawTimestampPrecision.test_no_exact_seconds_recoverable_and_no_naive_claim) ... ok
+test_per_file_counts_and_unique_minutes (tests.p2.test_time_precision.TestRawTimestampPrecision.test_per_file_counts_and_unique_minutes) ... ok
+test_minute_start_reproduces_audit_baseline (tests.p2.test_time_precision.TestRealDataSensitivity.test_minute_start_reproduces_audit_baseline) ... ok
+test_observation_and_scored_denominators (tests.p2.test_time_precision.TestRealDataSensitivity.test_observation_and_scored_denominators) ... ok
+test_real_label_free_invariance (tests.p2.test_time_precision.TestRealDataSensitivity.test_real_label_free_invariance) ... ok
+test_sensitivity_shifts_flows_and_counts_consistent (tests.p2.test_time_precision.TestRealDataSensitivity.test_sensitivity_shifts_flows_and_counts_consistent) ... ok
+test_deterministic_sensitivity (tests.p2.test_time_precision.TestSensitivitySynthetic.test_deterministic_sensitivity) ... ok
+test_label_free_invariance (tests.p2.test_time_precision.TestSensitivitySynthetic.test_label_free_invariance) ... ok
+test_minute_start_is_earliest_and_end_never_earlier (tests.p2.test_time_precision.TestSensitivitySynthetic.test_minute_start_is_earliest_and_end_never_earlier) ... ok
+test_offsets_shift_some_flows_and_counts_consistent (tests.p2.test_time_precision.TestSensitivitySynthetic.test_offsets_shift_some_flows_and_counts_consistent) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 82.065s
+
+OK

@@ -1,0 +1,384 @@
+{
+  "protocol_id": "p1_3_events_20261230_0652",
+  "run_id": "20261230_0652",
+  "task": "P1-3 multi-class event alerting (docs/103 §P1-3)",
+  "status": "frozen_before_inference",
+  "created_at": "2026-12-30T06:52:20+08:00",
+  "created_at_utc": "2026-12-29T22:52:20+00:00",
+  "timezone": "Asia/Shanghai",
+  "operator": "subagent p1-3-events",
+  "scope": "Offline event-level evaluation of multi-class alerting vs legacy single-main-class baseline on existing authorised 15s VM caches; no new attacks, no model/weight changes, no live service/web/state changes, no existing file/result/dataset modification, no git commit/push.",
+  "model": {
+    "path": "datasets/experiments/vm_lab/shadow15_v1.pt",
+    "sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+    "name": "shadow15_v1.pt",
+    "architecture": "TemporalHeteroGAT (15s, 3-seed ensemble, mean softmax)",
+    "seeds": [
+      42,
+      2027,
+      3407
+    ],
+    "ensemble": "arithmetic mean of per-seed softmax probabilities; per-flow argmax for legacy baseline",
+    "history_protocol": "causal_history_steps60_v2",
+    "history_steps": 60,
+    "width_s": 15,
+    "weights_frozen": true,
+    "source": "lab/shadow15.py::load(); trained on victim4-6 only; not retrained"
+  },
+  "data_roles": {
+    "train": "victim4-6 captures (frozen shadow15_v1.pt weights; not re-trained or re-used for thresholds)",
+    "validation": "victim7 attack + victim7 normal_ext (phase0 only; threshold/min-support selection only)",
+    "test": "victim8 attack + victim8 normal_ext (natural alignment and +7s offset; evaluated once after freeze)"
+  },
+  "inputs": [
+    {
+      "split": "val",
+      "role": "validation_attack",
+      "capture": "new_machine7_attack",
+      "host": 7,
+      "phase": 0,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine7_attack_15.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine7_attack_predictions.csv",
+      "cache_sha256": "6da2648235f5d090b94d46d17b69e32c9506445ab0ed9860096097825bf83a58",
+      "cache_bytes": 2015300,
+      "ref_sha256": "bab851d7adc83e6320758009e2843f17757afb7cfdde15ebdadfcd59bdb1c07b",
+      "ref_bytes": 3356324
+    },
+    {
+      "split": "val",
+      "role": "validation_normal_background",
+      "capture": "new_machine7_normal_ext",
+      "host": 7,
+      "phase": 0,
+      "cache": "results/p1/p1_3_events_20261230_0652/cache/new_machine7_normal_ext_15.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine7_normal_ext_predictions.csv",
+      "cache_sha256": null,
+      "cache_note": "derived at execute from authorised pcap before validation inference",
+      "ref_sha256": "f095b507dc675a9ee44da200b068067599bb72c10d889b896061c13d13e76246",
+      "ref_bytes": 1882505
+    },
+    {
+      "split": "test_natural",
+      "role": "test_attack",
+      "capture": "new_machine8_attack",
+      "host": 8,
+      "phase": 0,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv",
+      "cache_sha256": "37193259b5ed9334e21e2472461837ecd529c16e7ce381df71ffaa0f6bbbcf4d",
+      "cache_bytes": 1960954,
+      "ref_sha256": "d0fad6e10bd4e4aac1d55b98c930b3129029db7d019e5b94ca0b105deeecd7c9",
+      "ref_bytes": 3299663
+    },
+    {
+      "split": "test_natural",
+      "role": "test_normal_background",
+      "capture": "new_machine8_normal_ext",
+      "host": 8,
+      "phase": 0,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine8_normal_ext_predictions.csv",
+      "cache_sha256": "6463241c2e381c3692ce327631ab3f4ce64d6dab9991935a963fe3d8b46977f6",
+      "cache_bytes": 1041105,
+      "ref_sha256": "a643379b36df005b78dbdb9c129efcd996f564aca54693db6c0b57abdd4af757",
+      "ref_bytes": 1295827
+    },
+    {
+      "split": "test_phase7",
+      "role": "test_attack_offset7",
+      "capture": "new_machine8_attack",
+      "host": 8,
+      "phase": 7,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine8_attack_15_phase7.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv",
+      "cache_sha256": "e8eb4d41cab0e08ef70ad19020793eadd517ce8754857987866951f4591715ed",
+      "cache_bytes": 1965854,
+      "ref_sha256": "d0fad6e10bd4e4aac1d55b98c930b3129029db7d019e5b94ca0b105deeecd7c9",
+      "ref_bytes": 3299663
+    },
+    {
+      "split": "test_phase7",
+      "role": "test_normal_background_offset7",
+      "capture": "new_machine8_normal_ext",
+      "host": 8,
+      "phase": 7,
+      "cache": "datasets/experiments/vm_lab/short_window_v1/new_machine8_normal_ext_15_phase7.csv",
+      "ref": "datasets/experiments/vm_lab/new_machine8_normal_ext_predictions.csv",
+      "cache_sha256": "ac7ed7e9de9d492e5eee6c08abb8b43577a7c8873eef3c46791243464dcd73e0",
+      "cache_bytes": 1042245,
+      "ref_sha256": "a643379b36df005b78dbdb9c129efcd996f564aca54693db6c0b57abdd4af757",
+      "ref_bytes": 1295827
+    },
+    {
+      "name": "model_shadow15_v1",
+      "path": "datasets/experiments/vm_lab/shadow15_v1.pt",
+      "sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+      "bytes": 1807363
+    },
+    {
+      "name": "victim7_normal_ext_pcap",
+      "path": "datasets/experiments/vm_lab/new_machine7_normal_ext.pcap",
+      "sha256": "f0e27eb89c3a31baa4f77b6dd9481bbf30ae67a71d56c7f1962ddf9f31404356",
+      "bytes": 49428704
+    },
+    {
+      "name": "victim7_attack_pcap",
+      "path": "datasets/experiments/vm_lab/new_machine7_attack.pcap",
+      "sha256": "201a8d147a779c079558b3a7843b5e46890143054804d844b9002142d44bce67",
+      "bytes": 9157295
+    },
+    {
+      "name": "victim8_attack_pcap",
+      "path": "datasets/experiments/vm_lab/new_machine8_attack.pcap",
+      "sha256": "3facacb449be05a3e4442c106ddd9fda5cbb9c01a12c9201a78fb8a4ad9185e9",
+      "bytes": 9344552
+    },
+    {
+      "name": "victim8_normal_ext_pcap",
+      "path": "datasets/experiments/vm_lab/new_machine8_normal_ext.pcap",
+      "sha256": "2ce6bb9e184b06da499b43c192e6ee0e28825c46f0d38d55760f11807804051e",
+      "bytes": 43048425
+    },
+    {
+      "name": "script_p1_3_events",
+      "path": "scripts/_p1_3_events.py",
+      "sha256": "78bc3046dce6c359809f7e4e4b654552c789bafbafde1ceb66fd501f69345954",
+      "bytes": 134447
+    },
+    {
+      "name": "lab_eval_vm_short_windows",
+      "path": "lab/eval_vm_short_windows.py",
+      "sha256": "2c3859c8ba852d43462519d4a821a27abd756d1bcd4efe168aa220d766ae50ec",
+      "bytes": 5468
+    },
+    {
+      "name": "lab_shadow15",
+      "path": "lab/shadow15.py",
+      "sha256": "735ff0a4a00fdd9743cd9168fcee8203422782dc4754ce0e6d98fcefe3da67ed",
+      "bytes": 6573
+    },
+    {
+      "name": "lab_live_monitor_multiclass",
+      "path": "lab/live_monitor_multiclass.py",
+      "sha256": "5459bc81c15f046fef340b057d0645ce07e0faeabee7394895f2f175e016cb36",
+      "bytes": 41229
+    },
+    {
+      "name": "lab_vm_multiclass_gnn",
+      "path": "lab/vm_multiclass_gnn.py",
+      "sha256": "266c7975b42241424786353b214716ec412f413760234e7faa3121dfb44ffa35",
+      "bytes": 40992
+    },
+    {
+      "name": "docs_103",
+      "path": "docs/103-DeepSeek执行任务书-P1连续评估与在线验收.md",
+      "sha256": "95b77f8c8846acce0e0ae2136027189bce7dde1bd76d19363b74b98c4bd66bd4",
+      "bytes": 8118
+    }
+  ],
+  "derived_data_plan": {
+    "victim7_normal_ext_15s_cache": {
+      "reason": "short_window_v1 has new_machine7_attack_15.csv and new_machine7_normal_15.csv but no 15s cache for the authorised new_machine7_normal_ext.pcap (the victim8 normal_ext analogue).",
+      "source_pcap": "datasets/experiments/vm_lab/new_machine7_normal_ext.pcap",
+      "source_pcap_sha256": "f0e27eb89c3a31baa4f77b6dd9481bbf30ae67a71d56c7f1962ddf9f31404356",
+      "output": "results/p1/p1_3_events_20261230_0652/cache/new_machine7_normal_ext_15.csv",
+      "procedure": "same packet-slicing as lab/extract_vm_short_windows.py for width=15 (cipflowmeter flow session per 15s slot, packet timestamp, TZ=Asia/Shanghai); writes only inside this run dir; no existing cache modified",
+      "built_at": "execute phase, before validation inference; hash recorded in manifest.json",
+      "fallback_if_missing_or_failed": "stop and report failure; do not substitute victim7 normal (10min) silently"
+    }
+  },
+  "truth_definition": {
+    "source": "reference labeled minutes in new_machine7_attack_predictions.csv / new_machine8_attack_predictions.csv (columns timestamp,y,label)",
+    "event": "contiguous run of same-class reference-labeled minutes (y>0); event interval = [first_minute_start, last_minute_start+60s)",
+    "per_capture_events": "victim7 and victim8 each have 3 one-minute labeled events (Scan, BruteForce, DoS/DDoS)",
+    "not_used": "attack schedule JSON (has ~2s offsets) is NOT used to define truth; only to document capture context",
+    "weak_labels": "No independent per-flow labels exist. Per-flow weak labels in flows_*.csv assign the labeled minute's class only to flows involving the attacker endpoint (192.168.64.3), and Normal to other flows in that minute; these are not independent flow labels and cannot validate same-group flow-level discrimination.",
+    "entity": "victim7 monitoring object 192.168.64.15 for validation; victim8 monitoring object 192.168.64.17 for test. All events are on a single entity per split."
+  },
+  "alerting_rule_new_default": {
+    "classes": {
+      "Scan": 1,
+      "DoS/DDoS": 2,
+      "BruteForce": 3
+    },
+    "normal_is_non_alert": true,
+    "flow_support_floor": 0.5,
+    "flow_support_definition": "flow supports class c iff ensemble mean p_c >= 0.5; independent per class (a flow may support >1 class)",
+    "window_score": "S_c(window) = sum_i p_{i,c} over all flows in the 15s window (probability mass)",
+    "window_support": "U_c(window) = #{i: p_{i,c} >= 0.5}",
+    "trigger": "class c triggers in a window iff S_c >= theta_c AND U_c >= m_c; each class independent; a window may trigger several different classes",
+    "same_class_dedup": "all triggered windows of the same class in one active episode become one alert event; trigger windows are retained",
+    "cross_window_merge": "same-class triggered windows whose starts differ by <= 30s merge (bridges at most one non-triggering 15s slot); only same class, never cross-class",
+    "recovery": "2 consecutive non-triggering 15s slots (gap > 30s) close the class episode; a later trigger starts a new alert event",
+    "event_span": "[first trigger window start, last trigger window end)"
+  },
+  "threshold_selection": {
+    "data": "victim7 attack + victim7 normal_ext (phase0) ONLY; never test",
+    "grid_theta": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "grid_min_support": [
+      2,
+      3,
+      4,
+      5,
+      8,
+      10
+    ],
+    "required_positive_windows": "validation windows with >=1 weakly labelled class-c flow",
+    "negative_windows": "validation windows not overlapping any class-c truth event",
+    "neutral_windows": "windows inside a class-c truth event without weak class-c flows (neither required nor penalised)",
+    "feasible": "all required positives trigger AND zero negative windows trigger",
+    "margin": "theta <= 0.5*min validation positive score AND m <= 0.5*min validation positive support",
+    "selection": "among margin-feasible feasible candidates, maximise (m, theta); else among feasible maximise (min_pos_score-theta, min_pos_support-m)",
+    "fallback": "if no validation positive window: class BLOCKED (no threshold tuning, no alerts); if no feasible (theta,m): class BLOCKED. No test labels or test outputs are ever used to tune or unblock a class.",
+    "freeze": "thresholds.json written immediately after validation inference/selection and BEFORE test data is loaded or inferred; frozen_at timestamp + input/model/protocol hashes recorded in thresholds.json"
+  },
+  "matching_rule": {
+    "class_and_entity": "same alert class and same monitoring entity required",
+    "temporal": "eligible iff temporal overlap > 0 OR gap <= 15s (grace = one 15s window); primary grace=15s, sensitivity grace=0 and grace=30s reported",
+    "one_to_one": "one alert matches at most one truth event; one truth event matched by at most one alert; per class/entity maximum-cardinality then maximum total overlap then minimum total gap matching (deterministic DP, tie-break lexicographic)",
+    "duplicate_alert": "unmatched alert of the same class/entity eligible for a truth event that is already matched; counted as FP and reported separately as duplicate_alerts",
+    "miss": "truth event with no matched alert"
+  },
+  "legacy_baseline": {
+    "definition": "lab/live_monitor_multiclass.py::summarize_window: single-flow trigger (any flow with argmax != Normal) and single main class per window (argmax of attack flow counts); one alert per triggered window, no min support / per-class threshold / dedup / merge",
+    "evaluation": "raw legacy alerts matched with the same one-to-one rule (legacy_raw). Additionally legacy_merged applies the same merge/recovery to legacy main-class windows as a sensitivity analysis isolating post-processing.",
+    "comparison": "same truth events, same splits, same matching grace, same hours denominators"
+  },
+  "metrics_definitions": {
+    "per_class": "TP truth events of class matched; FP unmatched alerts of class; FN unmatched truth events of class; precision=TP/(TP+FP); recall=TP/(TP+FN); F1; duplicate_alerts; false alarms per hour",
+    "overall": "micro sums across Scan, DoS/DDoS, BruteForce",
+    "false_alarms_per_hour_primary": "all unmatched alerts / effective_observation_hours (all evaluated non-empty windows * 15s / 3600)",
+    "false_alarms_per_hour_normal_only": "unmatched alerts on normal background / normal_only_observation_hours (windows without any weak attack flow * 15s / 3600); reported separately",
+    "latency_primary": "truth event start -> first correct alert window end (window close; signed, can be negative if alert starts before truth); also report start->first alert window start",
+    "latency_percentiles": "nearest-rank P50/P95 over hit events per class and overall (small n: 3 events/class; interpret with care)",
+    "page_visible": "NA: offline replay has NO browser display receipts; page-visible P50/P95 explicitly null and missing receipt count reported; not fabricated",
+    "weak_flow_level": "auxiliary only, from minute-derived weak labels; cannot validate same-group flow-level discrimination"
+  },
+  "denominators": {
+    "effective_observation_hours": "evaluated non-empty 15s windows * 15s / 3600 (all splits; includes truth-event windows)",
+    "normal_only_observation_hours": "evaluated non-empty 15s windows with zero weak attack flows * 15s / 3600",
+    "empty_or_missing_windows": "caches contain flows only; no inference is run on absent windows; they are not counted as normal or as alerts. coverage.csv reports present vs grid slots."
+  },
+  "splits": {
+    "val": "victim7 attack (phase0) + victim7 normal_ext (phase0); used for threshold selection only; not reported as test",
+    "test_natural": "victim8 attack + victim8 normal_ext, natural 15s alignment (phase0); evaluated once after freeze",
+    "test_phase7": "victim8 attack + victim8 normal_ext, +7s window start offset (phase7); evaluated once after freeze; same truth events"
+  },
+  "exclusions": [
+    "No new attacks; only existing authorised offline data/caches and the authorised new_machine7_normal_ext.pcap for the missing validation 15s cache.",
+    "Live 30-minute normal-only P1-2 acceptance run is NOT integrated into this alert engine and not used here; it has no attack truth.",
+    "No warmup exclusion: history starts empty per capture; earliest attack capture windows have <60 prior slots (documented in real_data_cases).",
+    "per-capture history reset: normal_ext and attack captures are processed separately (the established eval_vm_short_windows.capture protocol), not as one continuous stream.",
+    "No browser display receipts exist for offline replay; page-visible latency is NA.",
+    "No independent per-flow labels; weak flow-level metrics are auxiliary and not evidence of same-group flow discrimination."
+  ],
+  "test_tuning_guard": "Test (victim8) is loaded/inferred only after thresholds.json exists. Any failure after test starts is recorded in manifest.json and requires a NEW run dir; the test is not re-run to tune rules.",
+  "failure_policy": "Record failures/retries in manifest.json; do not overwrite existing run dirs; do not tune on test.",
+  "commands": {
+    "protocol": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase protocol",
+    "execute": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase execute --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p1/p1_3_events_20261230_0652",
+    "check": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase check --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p1/p1_3_events_20261230_0652",
+    "boundary_only": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase boundary"
+  },
+  "environment": {
+    "git": {
+      "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+      "status_porcelain": [
+        " M .gitignore",
+        " M \"docs/91-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\344\\274\\230\\345\\214\\226\\346\\200\\273\\350\\241\\250\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\241\\345\\210\\222.md\"",
+        " M lab/eval_vm_short_windows.py",
+        " M lab/live_monitor_multiclass.py",
+        " M lab/serve_dashboard.py",
+        " M lab/shadow15.py",
+        " M lab/victim8_realtime_service.py",
+        " M scripts/_eval_activity_holdout.py",
+        " M web/index.html",
+        " M web/multiclass.js",
+        " M web/shadow15.js",
+        " M web/topology.html",
+        "?? \"docs/100-P0-3\\345\\216\\206\\345\\217\\262\\347\\211\\271\\345\\276\\201\\347\\273\\237\\344\\270\\200\\344\\270\\216P0-4\\346\\240\\270\\345\\277\\203\\345\\257\\271\\347\\205\\247\\350\\241\\250.md\"",
+        "?? \"docs/101-DeepSeek\\344\\272\\244\\344\\273\\230\\345\\256\\241\\350\\256\\241\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\345\\256\\236\\351\\252\\214\\346\\226\\271\\346\\241\\210.md\"",
+        "?? \"docs/102-P0\\346\\224\\266\\345\\260\\276\\344\\270\\216\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+        "?? \"docs/103-DeepSeek\\346\\211\\247\\350\\241\\214\\344\\273\\273\\345\\212\\241\\344\\271\\246-P1\\350\\277\\236\\347\\273\\255\\350\\257\\204\\344\\274\\260\\344\\270\\216\\345\\234\\250\\347\\272\\277\\351\\252\\214\\346\\224\\266.md\"",
+        "?? \"docs/104-P1\\345\\256\\236\\346\\226\\275\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+        "?? \"docs/92-15\\347\\247\\222\\345\\256\\236\\346\\227\\266\\344\\270\\212\\347\\272\\277\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+        "?? \"docs/93-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\345\\205\\250\\350\\267\\257\\347\\272\\277\\345\\244\\215\\350\\257\\204\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+        "?? \"docs/95-\\345\\256\\241\\350\\256\\241\\345\\244\\215\\346\\240\\270\\344\\270\\216\\346\\225\\264\\346\\224\\271\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+        "?? \"docs/96-P0-1\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\351\\242\\204\\345\\244\\204\\347\\220\\206\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\252\\214\\346\\224\\266.md\"",
+        "?? \"docs/97-P0-2\\346\\227\\266\\345\\272\\217\\344\\277\\256\\346\\255\\243\\345\\256\\236\\351\\252\\214\\344\\270\\216DeepSeek\\344\\277\\256\\345\\244\\215\\344\\272\\244\\346\\216\\245.md\"",
+        "?? \"docs/98-\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\344\\277\\256\\345\\244\\215\\350\\256\\260\\345\\275\\225.md\"",
+        "?? \"docs/99-\\344\\277\\256\\346\\255\\243\\345\\220\\216\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\266\\210\\350\\236\\215.md\"",
+        "?? lab/check_cicflowmeter_patch.py",
+        "?? lab/check_live15.py",
+        "?? lab/fixtures/",
+        "?? lab/live15_service.py",
+        "?? lab/live15_source.py",
+        "?? lab/make_cicflowmeter_patch_fixture.py",
+        "?? lab/p1_1_continuous.py",
+        "?? lab/p1_background.py",
+        "?? lab/p1_check_run.py",
+        "?? lab/p1_fake_source.py",
+        "?? lab/p1_fault_tests.py",
+        "?? lab/p1_prepare_run.py",
+        "?? lab/p1_runtime.py",
+        "?? patches/",
+        "?? requirements-lab.txt",
+        "?? results/activity_clock/",
+        "?? results/activity_repair/",
+        "?? results/activity_v2/",
+        "?? results/audit_101/",
+        "?? results/audit_102/",
+        "?? results/live15_dec29_2159.csv",
+        "?? results/p0_3_extraction_env/",
+        "?? results/p0_3_history_align/",
+        "?? results/p0_4_xgb/",
+        "?? results/p1/",
+        "?? scripts/_activity_clock.py",
+        "?? scripts/_activity_hetero_ablation.py",
+        "?? scripts/_activity_repair_audit.py",
+        "?? scripts/_activity_repair_lib.py",
+        "?? scripts/_activity_repair_train.py",
+        "?? scripts/_audit_activity_clock.py",
+        "?? scripts/_build_activity_v2.py",
+        "?? scripts/_p0_3_history_align.py",
+        "?? scripts/_p0_4_xgb.py",
+        "?? scripts/_p1_3_events.py",
+        "?? scripts/_p1_4_paired.py",
+        "?? scripts/_p1_audit.py",
+        "?? web/live-source.js"
+      ],
+      "branch": "main"
+    },
+    "software": {
+      "python": "3.12.16",
+      "platform": "macOS-27.3.1-arm64-arm-64bit",
+      "machine": "arm64",
+      "torch": "2.15.0",
+      "pandas": "3.0.1",
+      "numpy": "2.3.5",
+      "scipy": "1.16.3",
+      "sklearn": "1.7.2",
+      "memory_bytes": 51539607552,
+      "cpu": "Apple M5 Pro"
+    },
+    "hardware": {
+      "platform": "macOS-27.3.1-arm64-arm-64bit",
+      "machine": "arm64"
+    },
+    "torch_threads": 2
+  },
+  "protocol_written_at": "2026-12-30T06:52:21+08:00",
+  "rules_frozen": true
+}

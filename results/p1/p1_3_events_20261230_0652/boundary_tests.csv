@@ -1,0 +1,16 @@
+test,description,n_checks,n_passed,passed
+trigger_threshold_and_min_support,score>=theta AND support>=m; neither alone triggers,4,4,True
+one_window_multi_class,same window triggers Scan and DoS independently -> two alert events,3,3,True
+same_class_dedup,three consecutive Scan trigger windows merge into one alert event,4,4,True
+cross_window_merge_and_recovery,gap 30s (one missed 15s slot) merges; gap 45s (two missed slots) starts a new event,5,5,True
+real_bruteforce_gap_pattern,"trigger windows at 0,15,45s (one 30s gap) merge into a single 60s event",3,3,True
+overlap_and_grace,phase7-style window overlapping 7s matches; gap 15s matches only with grace; gap 16s never matches,7,7,True
+one_alert_cannot_match_two_events,one alert bridging two same-class truth events matches exactly one; the other truth is missed,3,3,True
+one_event_cannot_match_two_alerts_legacy_duplicates,"three legacy per-window alerts in one DoS event: one TP, two duplicates/FP",5,5,True
+new_rule_dedup_no_duplicate_alerts,merged same-class triggers produce one alert and no duplicate alerts,4,4,True
+entity_and_class_mismatch,different class or entity cannot match; truth is missed and alert is FP,4,4,True
+legacy_single_main_class_vs_new_multi_class,"a window with Scan=5, DoS=6: legacy emits only the main class DoS; new rule emits both Scan and DoS",4,4,True
+empty_denominators_na,"no truth and no alerts: precision/recall/FA-h are None (NA), not 0 or fabricated",4,4,True
+latency_and_page_visible_na,latency uses window close; page-visible is explicitly NA with missing receipt count,6,6,True
+offset_boundary_overlap_merge,phase7-style triggers 8s before truth + inside merge; overlap 22s; latency 7s from true start,5,5,True
+grace_sensitivity,"alert 15s before truth: TP with grace=15, FP+FN with grace=0",5,5,True

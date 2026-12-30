@@ -1,0 +1,185 @@
+{
+  "run_id": "20261230_1058",
+  "stage": "P2 raw-data-layer label invariance (docs/109 issue 3)",
+  "status": "ok",
+  "started_at": "2026-12-30T11:11:25+08:00",
+  "finished_at": "2026-12-30T11:16:57+08:00",
+  "elapsed_s": 331.52,
+  "scope": "Separate raw label association from observation processing; fixed raw record keys; retain unlabeled valid observations in context with supervision masked; explicit duplicate retention policy. New files only; old M2 runs/scripts/outputs preserved; no M3/M4 training; no edits to build_stream.py/build_strict.py/strict_isolation.py/configs/features*.yaml/other tests; no git commit.",
+  "flags": {
+    "training": "not_run",
+    "datasets_modified": false,
+    "old_m2_preserved": true,
+    "git_commit": false
+  },
+  "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "pandas": "3.0.1",
+    "numpy": "2.3.5",
+    "pyyaml": "6.0.5",
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly"
+  },
+  "inputs_sha256": {
+    "docs/109-P2首轮独立复核与M3准入条件.md": "9d7f67770a248a76c4484829cb1effe7b6f8da45e700d444987733fa107c47c1",
+    "docs/108-P2首轮M0-M2与G0-G2交付.md": "6a6eebda2da9f14076d14dc64660f96666b11d9bd28ad9396082bced8f7117f2",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "code_sha256": {
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137"
+  },
+  "commands": [
+    {
+      "name": "raw_audit",
+      "command": ".venv/bin/python -B scripts/p2/raw_observations.py --run-id 20261230_1058",
+      "exit_code": 0,
+      "note": "this process; audit loaded raw data and wrote artifacts"
+    },
+    {
+      "name": "unit_test_raw_labels",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B -m unittest tests.p2.test_raw_labels -v",
+      "exit_code": 0,
+      "elapsed_s": 79.03,
+      "output_file": "test_output.txt",
+      "output_sha256": "e5c881e4cce9e31579c23e94adb934fefcaed147f421de7293ace90b98025aea"
+    },
+    {
+      "name": "discover_p2",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B -m unittest discover -s tests/p2 -p test_*.py -v",
+      "exit_code": 0,
+      "elapsed_s": 177.28,
+      "output_file": "discover_output.txt",
+      "output_sha256": "c8a1022d3a6e57f84cbfaa693179e6701275cc49679e3b1ba690739c56a4394d"
+    },
+    {
+      "name": "invariance_checks",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B tests/p2/test_raw_labels.py --checks-out /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/raw_labels_20261230_1058/invariance_checks.json",
+      "exit_code": 0,
+      "elapsed_s": 0.96,
+      "output_file": "invariance_checks_stdout.txt",
+      "output_sha256": "6bc78f8c52100b22f1efb6559f8d4f7e737fef8729e6828ac0dad737b6a2ac61"
+    }
+  ],
+  "result_counts": {
+    "raw_rows_total": 2109792,
+    "observation_rows": 1821190,
+    "excluded_raw_rows": 288602,
+    "duplicate_groups": 14,
+    "duplicate_extra_rows": 25,
+    "canonical_rows": 1821165,
+    "context_only_rows": 25,
+    "scorable_rows": 1821154,
+    "label_missing_valid_observations": 0,
+    "label_conflict_groups": 0,
+    "seconds_nonzero_valid": 0,
+    "old_scored_keys": 704738,
+    "old_scored_matched_canonical": 704738,
+    "old_scored_matched_scorable": 704738,
+    "old_scored_duplicate_group_members": 6
+  },
+  "checks": {
+    "observation_rows": 1821190,
+    "observation_fingerprint_before_labels": "ba3c4943260030fd565bcb2a0c170c56f99cf882572350a1ad3b9839f66208b9",
+    "observation_fingerprint_after_labels": "ba3c4943260030fd565bcb2a0c170c56f99cf882572350a1ad3b9839f66208b9",
+    "observation_fingerprint_unchanged_by_label_attach": true,
+    "row_id_contiguous": true,
+    "unique_session_record": true,
+    "canonical_plus_context_only_equals_observations": true,
+    "canonical_equals_observations_minus_context_only": true,
+    "label_valid_implies_y_ge_0": true,
+    "scorable_matches_definition": true,
+    "duplicate_extra_rows_dropped": 0,
+    "candidate_rows_not_exact_group": 0,
+    "canonical_rows": 1821165,
+    "context_only_rows": 25,
+    "scorable_rows": 1821154,
+    "old_scored_keys": 704738,
+    "old_scored_matched": 704738,
+    "old_scored_all_matched": true,
+    "old_scored_all_canonical": true,
+    "old_scored_all_scorable": true,
+    "old_scored_extra_duplicate_copies": 0,
+    "old_scored_duplicate_group_members": 6,
+    "old_y_mismatch": 0
+  },
+  "old_m2_preservation": {
+    "run_dir": "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m2_history_20261230_1023",
+    "available": true,
+    "checksums_file": "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m2_history_20261230_1023/checksums.txt",
+    "verified_files": 34,
+    "total_files": 34,
+    "mismatches": [],
+    "all_ok": true
+  },
+  "tests": [
+    {
+      "name": "unit_test_raw_labels",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B -m unittest tests.p2.test_raw_labels -v",
+      "exit_code": 0,
+      "elapsed_s": 79.03,
+      "output_file": "test_output.txt",
+      "output_sha256": "e5c881e4cce9e31579c23e94adb934fefcaed147f421de7293ace90b98025aea"
+    },
+    {
+      "name": "discover_p2",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B -m unittest discover -s tests/p2 -p test_*.py -v",
+      "exit_code": 0,
+      "elapsed_s": 177.28,
+      "output_file": "discover_output.txt",
+      "output_sha256": "c8a1022d3a6e57f84cbfaa693179e6701275cc49679e3b1ba690739c56a4394d"
+    },
+    {
+      "name": "invariance_checks",
+      "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B tests/p2/test_raw_labels.py --checks-out /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/raw_labels_20261230_1058/invariance_checks.json",
+      "exit_code": 0,
+      "elapsed_s": 0.96,
+      "output_file": "invariance_checks_stdout.txt",
+      "output_sha256": "6bc78f8c52100b22f1efb6559f8d4f7e737fef8729e6828ac0dad737b6a2ac61"
+    }
+  ],
+  "artifacts": {
+    "discover_output.txt": "c8a1022d3a6e57f84cbfaa693179e6701275cc49679e3b1ba690739c56a4394d",
+    "duplicate_groups.csv": "cdcf2235727d4751bee5b38894a142ace343a629fa0922d163fcece6b4f70c86",
+    "duplicate_policy.json": "a52a00942e37b429f0ec66280b045d379c0d2cea12671e4416a4d5c3449b6004",
+    "invariance_checks.json": "8b35151f350eb56d482951fc22bf0148bdb3223d46cdc29da4fe90d3804c7616",
+    "invariance_checks_stdout.txt": "6bc78f8c52100b22f1efb6559f8d4f7e737fef8729e6828ac0dad737b6a2ac61",
+    "label_audit.json": "70de13ccf35d7ff76dee4987925fd1dd8bb5030ec2be4acb32f8a4fa8a36856c",
+    "observation_schema.json": "1fdb89480e6dc91ac09ed700bb374e308f668a4eeff8c0976e6eb2c0f161507c",
+    "old_m2_preservation.json": "1dd54debf596d2b402468a656cd6b2a5c64fec00abce814184125322333af5de",
+    "old_scored_overlap.json": "b14bab4334ef2c691b49cd8ff8787ff2c79ed8fe485a61383183731db1472596",
+    "per_file.json": "39b20235691b28e32cc9691ed1c8a4234efa2088ebd07d0f6bf107d1c7aa888b",
+    "protocol.json": "086b824f3105ca9f14423a3f8e4c3f4cd624ade48dc158788b1cc47e61ac63aa",
+    "raw_records.json": "1caf2752ff52e6aa3363d40fcc78b72b8c8fc03340974c1b41981d1c3dba81bd",
+    "raw_summary.json": "633ea5833e9d0eab819dc674f5aa9b193b20ba6ad6b89fb7838ce5406160d3d3",
+    "report.md": "b9597af6a4c8623b03ede4b114131b11542edd0bd800bd26ed1280c3470f69ce",
+    "reproduce.sh": "99d0fc685969944e4a22feb12a5980b68d6163499f3b8a737c0397b460449b52",
+    "test_output.txt": "e5c881e4cce9e31579c23e94adb934fefcaed147f421de7293ace90b98025aea",
+    "time_precision_audit.json": "9987bcb96aea1a580efda8894eb7d52d0759ac2b94a17808d9421ef650151043",
+    "code_hashes.txt": "5423addc0a9f82da0145450f00c53c0228f9eab5b1428b68cc1923be8842bc5b"
+  },
+  "protocol_sha256": "086b824f3105ca9f14423a3f8e4c3f4cd624ade48dc158788b1cc47e61ac63aa",
+  "limitations": [
+    "No model training and no M3/M4 execution; not an M3 admission decision or independent evaluation.",
+    "Baseline flow_end/avail_window use the old M2 minute-start availability convention; within-minute start sensitivity is owned by p2-time.",
+    "scorable is a raw-layer mask; strict cross-split/pending exclusion and final supervision are applied by the strict builder.",
+    "Old M2 run and source files are read-only preserved; duplicate extra rows are retained as context, not scored."
+  ],
+  "exit_code": 0,
+  "new_code_sha256": {
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+    "tests/p2/test_raw_labels.py": "6177069e6a48cf307892a732f1bf9cadbb99815d93425351c081c0b3c03be0e0"
+  }
+}

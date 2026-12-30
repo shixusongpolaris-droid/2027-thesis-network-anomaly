@@ -1,0 +1,104 @@
+{
+  "check": "p1_1_continuous_vm_four_class",
+  "generated_at": "2026-12-30T07:18:21.952+08:00",
+  "run_id": "live15_30m_20261230_0647",
+  "source_run_dir": "results/p1/live15_30m_20261230_0647",
+  "source_truth": "normal-only background; no attack VM started; all windows are normal by campaign design",
+  "independence_note": "new live capture on 2026-12-30 after model freeze; training used victim4-7 only; victim8 is the monitoring target and was not used for fitting",
+  "block_start": 1798584360,
+  "block_end": 1798586160,
+  "block_seconds": 1800,
+  "grid": {
+    "width_s": [
+      15,
+      60
+    ],
+    "expected_windows_15": 120,
+    "expected_windows_60": 30
+  },
+  "false_alarm_definition": "predicted attack class or alert on a normal-truth window with flows; per-class windows merged if gap <= one window",
+  "event_rule": "same class, contiguous or gap <= one window; dedup per width; one event counted once",
+  "window_denominator_rule": "observed, status=ok, flow_count>0, not oversized, normal truth; confirmed empty/fault/unknown excluded",
+  "wallclock_rule": "normal denominator plus confirmed_empty windows; faults/unknown/oversized excluded",
+  "oversized_threshold_flows": 15000,
+  "widths": {
+    "15": {
+      "expected_windows": 120,
+      "observed_windows": 120,
+      "observed_coverage_rate": 1.0,
+      "state_counts": {
+        "flow_normal": 120
+      },
+      "state_count_sum": 120,
+      "normal_denominator_windows": 120,
+      "effective_normal_coverage_rate": 1.0,
+      "wallclock_with_empty_denominator_windows": 120,
+      "wallclock_with_empty_hours": 0.5,
+      "effective_normal_hours": 0.5,
+      "false_alarm_windows": 0,
+      "false_alarm_window_rate": 0.0,
+      "dedup_false_alarm_events": 0,
+      "false_alarms_per_effective_normal_hour": 0.0,
+      "false_alarms_per_wallclock_with_empty_hour": 0.0,
+      "event_recall_by_intensity": {
+        "blocked": "normal-only run; no independent attack events; only false alarms reported",
+        "total_events": 0,
+        "hits": 0,
+        "recall": null
+      },
+      "oversized_threshold_flows": 15000,
+      "oversized_windows": 0,
+      "restarts_instances": [
+        "live15_30m_20261230_0647_pid5035_1798584306370"
+      ],
+      "restarts_sessions": [
+        "live15_30m_20261230_0647_pid5035_1798584306370_s1"
+      ]
+    },
+    "60": {
+      "expected_windows": 30,
+      "observed_windows": 30,
+      "observed_coverage_rate": 1.0,
+      "state_counts": {
+        "flow_normal": 30
+      },
+      "state_count_sum": 30,
+      "normal_denominator_windows": 30,
+      "effective_normal_coverage_rate": 1.0,
+      "wallclock_with_empty_denominator_windows": 30,
+      "wallclock_with_empty_hours": 0.5,
+      "effective_normal_hours": 0.5,
+      "false_alarm_windows": 0,
+      "false_alarm_window_rate": 0.0,
+      "dedup_false_alarm_events": 0,
+      "false_alarms_per_effective_normal_hour": 0.0,
+      "false_alarms_per_wallclock_with_empty_hour": 0.0,
+      "event_recall_by_intensity": {
+        "blocked": "normal-only run; no independent attack events; only false alarms reported",
+        "total_events": 0,
+        "hits": 0,
+        "recall": null
+      },
+      "oversized_threshold_flows": 15000,
+      "oversized_windows": 0,
+      "restarts_instances": [
+        "live15_30m_20261230_0647_pid5035_1798584306370"
+      ],
+      "restarts_sessions": [
+        "live15_30m_20261230_0647_pid5035_1798584306370_s1"
+      ]
+    }
+  },
+  "all_state_totals_match_grid": true,
+  "limitations": [
+    "Only 30 minutes of normal background; no low-intensity attack events; event recall is not estimable/blocked.",
+    "Normal-only live run cannot validate attack detection or label mapping; it only measures normal false alarms and capture/reporting coverage.",
+    "Public five-class continuous evaluation is blocked (see public_five_class/blocked.json).",
+    "Browser visible latency is reported in P1-2, not P1-1."
+  ],
+  "files": {
+    "coverage.csv": "sha256:b9b0917e8325e54a03944973c9881d99e9c61e1b9e9e1b22d57a7eb542df922e",
+    "window_predictions.csv": "sha256:3f8ba67321e4ec0d3b00d91c798a0851f6670a5b3c4421313cd2b929e4b20af9",
+    "false_alarms.csv": "sha256:29614e3fe6281170fe438115bbd634b32756527cb4036d5be74d88fb06bd47dd"
+  }
+}

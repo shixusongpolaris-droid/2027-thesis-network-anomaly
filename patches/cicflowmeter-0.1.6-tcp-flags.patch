@@ -1,0 +1,14 @@
+--- a/cicflowmeter/features/flag_count.py
++++ b/cicflowmeter/features/flag_count.py
+@@ -32,6 +32,10 @@
+         )
+ 
+         for packet in packets:
+-            if flag[0] in str(packet.flags):
++            # Fix: packet.flags resolves to the IP header flags (e.g. DF) in
++            # modern Scapy; TCP flags must be read from the TCP layer.
++            if "TCP" not in packet:
++                continue
++            if flag[0] in str(packet["TCP"].flags):
+                 return 1
+         return 0

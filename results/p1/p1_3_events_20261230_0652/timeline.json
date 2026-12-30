@@ -1,0 +1,135 @@
+{
+  "run_id": "20261230_0652",
+  "protocol_written_at": "2026-12-30T06:52:20+08:00",
+  "protocol_command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase protocol",
+  "stages": [
+    {
+      "stage": "protocol_written",
+      "at": "2026-12-30T06:52:20+08:00"
+    },
+    {
+      "stage": "execute_started",
+      "at": "2026-12-30T07:17:12+08:00"
+    },
+    {
+      "stage": "derive_cache_start",
+      "at": "2026-12-30T07:17:13+08:00"
+    },
+    {
+      "stage": "derive_cache_done",
+      "at": "2026-12-30T07:17:25+08:00",
+      "cache": "results/p1/p1_3_events_20261230_0652/cache/new_machine7_normal_ext_15.csv",
+      "cache_sha256": "246898d493d953aace603e2a63501c387686814f76da003e4d90bb99e0cfeb01",
+      "cache_rows": 2523
+    },
+    {
+      "stage": "model_load_start",
+      "at": "2026-12-30T07:17:25+08:00"
+    },
+    {
+      "stage": "model_load_done",
+      "at": "2026-12-30T07:17:25+08:00",
+      "model": {
+        "seeds": [
+          42,
+          2027,
+          3407
+        ],
+        "config": {
+          "hidden": 32,
+          "heads": 4,
+          "dropout": 0.3,
+          "lr": 0.003,
+          "wd": 0.0001,
+          "epochs": 15
+        },
+        "history_protocol": null,
+        "history_steps": null,
+        "model_sha256": "e93b43343d7e538dba127c088479966b8f6c1e2b7e23f844427f8af9a6286037",
+        "n_weights": 3,
+        "n_models_loaded": 3
+      }
+    },
+    {
+      "stage": "validation_inference_start",
+      "at": "2026-12-30T07:17:25+08:00"
+    },
+    {
+      "stage": "validation_inference_done",
+      "at": "2026-12-30T07:17:29+08:00",
+      "n_flows": 6844,
+      "n_windows": 140,
+      "n_captures": 2
+    },
+    {
+      "stage": "threshold_selection_start",
+      "at": "2026-12-30T07:17:29+08:00"
+    },
+    {
+      "stage": "thresholds_frozen",
+      "at": "2026-12-30T07:17:29+08:00",
+      "thresholds_sha256": "29069366172038331a3f7e67270897c2a358284c9421152b3977f9e14cbfdb35",
+      "selected": {
+        "Scan": {
+          "theta": 256.0,
+          "min_support": 10,
+          "blocked": false,
+          "mode": "validation_margin"
+        },
+        "DoS/DDoS": {
+          "theta": 256.0,
+          "min_support": 10,
+          "blocked": false,
+          "mode": "validation_margin"
+        },
+        "BruteForce": {
+          "theta": 2.0,
+          "min_support": 4,
+          "blocked": false,
+          "mode": "validation_margin"
+        }
+      }
+    },
+    {
+      "stage": "test_inference_start",
+      "at": "2026-12-30T07:17:29+08:00"
+    },
+    {
+      "stage": "test_inference_done",
+      "at": "2026-12-30T07:17:38+08:00",
+      "test_natural": {
+        "flows": 6073,
+        "windows": 143
+      },
+      "test_phase7": {
+        "flows": 6086,
+        "windows": 144
+      }
+    },
+    {
+      "stage": "evaluation_start",
+      "at": "2026-12-30T07:17:38+08:00"
+    },
+    {
+      "stage": "evaluation_matching_done",
+      "at": "2026-12-30T07:17:38+08:00"
+    },
+    {
+      "stage": "coverage_done",
+      "at": "2026-12-30T07:17:38+08:00"
+    },
+    {
+      "stage": "boundary_tests_done",
+      "at": "2026-12-30T07:17:38+08:00",
+      "n_tests": 15,
+      "n_passed": 15
+    },
+    {
+      "stage": "evaluation_done",
+      "at": "2026-12-30T07:17:38+08:00"
+    }
+  ],
+  "execute_command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/_p1_3_events.py --phase execute --run-dir results/p1/p1_3_events_20261230_0652",
+  "thresholds_frozen_at": "2026-12-30T07:17:29+08:00",
+  "test_inference_started_at": "2026-12-30T07:17:29+08:00"
+}

@@ -1,0 +1,143 @@
+{
+  "trim_boundary": {
+    "current_60_keeps_60_previous": {
+      "rows": 60,
+      "min": "2000-01-01 00:00:00",
+      "max": "2000-01-01 00:59:00",
+      "current_excluded": true,
+      "ok": true
+    },
+    "current_61_keeps_1_to_60": {
+      "rows": 60,
+      "min": "2000-01-01 00:01:00",
+      "max": "2000-01-01 01:00:00",
+      "ok": true
+    },
+    "gap_100_drops_all_older_than_40": {
+      "rows": 5,
+      "kept": [
+        40,
+        50,
+        60,
+        70,
+        80
+      ],
+      "ok": true
+    },
+    "empty_history": {
+      "ok": true
+    },
+    "all_ok": true
+  },
+  "source_checks": {
+    "checks": [
+      {
+        "check": "HISTORY_STEPS==60",
+        "ok": true,
+        "detail": "60"
+      },
+      {
+        "check": "HISTORY_PROTOCOL",
+        "ok": true,
+        "detail": "causal_history_steps60_v2"
+      },
+      {
+        "check": "live15.evaluate uses bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live15.evaluate no manual 60min filter",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live15.run writes protocol",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "shadow15.process uses bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "shadow15.process no manual 900s filter",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "shadow15.train records protocol",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "victim8.process_window uses bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "victim8 state writes protocol",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live_monitor._process_and_publish uses bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live_monitor.run_replay uses bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live_monitor.make_state writes protocol",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "eval_vm_short_windows.capture uses sequential",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "eval_vm_short_windows.capture accepts history_steps",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "live15 module points to shared bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "shadow15 module points to shared bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "victim8 module points to shared bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "eval module points to shared bounded",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "offline sequential uses shared bounded internally",
+        "ok": true,
+        "detail": ""
+      },
+      {
+        "check": "bounded trims before features",
+        "ok": true,
+        "detail": ""
+      }
+    ],
+    "all_ok": true,
+    "n_checks": 21
+  }
+}

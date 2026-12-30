@@ -1,0 +1,67 @@
+{
+  "decision_at": "2026-12-29T23:31:32+08:00",
+  "official_baseline": "kept: results/activity_clock/activity/temporal_{42,2027,3407}.pt; no replacement",
+  "validation_selected_candidate_for_future": "E3-service-zero (best validation mean .9459, worst .9244, std .0231; test mean .6925, worst .6386, std .0874)",
+  "candidate_notes": {
+    "E2-shuffle": "validation mean .8363 > .8070 and worst .7628 > .6973, but test std .1639 worse than .1123, seed 3407 DoS still 0; not a stable fix",
+    "E3-service-zero": "largest validation stability gain; test worst-seed macro .6386 vs .5382; seed 3407 DoS test .2984 (from 0); but BF test recall mean .0043 (still unresolved) and seed 42 WebAttack recall .1602; not deployable yet",
+    "E3-flow-mlp": "validation std .0138 and seed 3407 DoS test .7419, but test macro mean .5444, BF test recall .0045; flow-only model loses graph benefit and still misses BF",
+    "E3-no-service-edge": "poor on validation and test; reject; service edges carry useful graph information beyond port shortcut"
+  },
+  "cross_protocol_bruteforce": {
+    "status": "NOT solved by any pre-registered candidate",
+    "baseline_test_bf_recall_mean": 0.008591939404216833,
+    "candidates_test_bf_recall_mean": {
+      "E2-shuffle": 0.3242326606749194,
+      "E3-service-zero": 0.004295969702108417,
+      "E3-no-service-edge": 0.0,
+      "E3-flow-mlp": 0.004522073370640439
+    },
+    "shuffle_exploratory_bf_mean": 0.3242326606749194,
+    "reason_evidence": "train/val BF all FTP service 21|6; test BF all SSH service 22|6; no independent SSH validation; flow features shift (SYN/PSH flags etc.); zeroing service features/removing service edges/MLP all fail BF test",
+    "boundary": "E2-shuffle BF gain is exploratory and not independently validated; do not move SSH to train or tune on test; need independent SSH validation/domain adaptation"
+  },
+  "seed_3407_dos": {
+    "status": "partially mitigated, not fully fixed",
+    "baseline_best_val_dos_recall": 0.0644,
+    "baseline_test_dos_recall": 0.0,
+    "service_zero_val_dos_recall": 0.8027,
+    "service_zero_test_dos_recall": 0.2984,
+    "flow_mlp_val_dos_recall": 0.8856,
+    "flow_mlp_test_dos_recall": 0.7419,
+    "shuffle_test_dos_recall": 0.0,
+    "note": "validation contains GoldenEye/Hulk; test contains Friday DDoS; train contains only slowloris/Slowhttptest. Seed 3407 is retained; do not delete it."
+  },
+  "metrics": {
+    "canonical_module": "scripts/_activity_repair_lib.py:read_metric",
+    "fixed5_vs_present_global_example": {
+      "variant": "static",
+      "seed": 42,
+      "old_macro_f1": 0.41870217141378574,
+      "old_macro_f1_fixed5": 0.3349617371310286,
+      "new_fixed5": 0.3349617371310286,
+      "new_present": 0.5582695618850476,
+      "new_legacy_union": 0.41870217141378574,
+      "missing_true": [
+        "BruteForce",
+        "WebAttack"
+      ],
+      "support": {
+        "Normal": 67831,
+        "Scan": 36269,
+        "DoS/DDoS": 128027,
+        "BruteForce": 0,
+        "WebAttack": 0
+      }
+    },
+    "note": "Activity val/test contain all five true classes, so fixed5/present/legacy-union coincide there; global test lacks BruteForce/WebAttack and exposes the difference (old union macro .4187 vs fixed5 .3350 vs present .5583 for static seed 42)."
+  },
+  "adoption_rule_result": "No candidate promoted to replace baseline; E3-service-zero is the best validation-selected candidate for a future independent validation, conditional on fixing its BF/WebAttack tradeoffs.",
+  "not_done": [
+    "class-balanced/focal loss",
+    "other architectures",
+    "new independent SSH test set",
+    "deployment/online integration",
+    "test-set tuning (forbidden)"
+  ]
+}

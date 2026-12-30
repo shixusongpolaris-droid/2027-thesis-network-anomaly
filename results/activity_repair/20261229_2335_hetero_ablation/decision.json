@@ -1,0 +1,60 @@
+{
+  "decision_at": "2026-12-29T23:43:03+08:00",
+  "question": "Does the heterogeneous graph property still hold under the corrected activity-holdout protocol?",
+  "verdict": "YES for relation-specific heterogeneous structure among graph variants; NO for claim that full GAT universally dominates MLP or is stable/generalizable.",
+  "evidence_for_hetero": {
+    "full_vs_shared": {
+      "val_delta": -0.062,
+      "test_delta": -0.027,
+      "test_acc_delta": -0.1471
+    },
+    "full_vs_homogeneous": {
+      "val_delta": -0.1052,
+      "test_delta": -0.1991,
+      "test_acc_delta": -0.2818
+    },
+    "full_vs_no_host": {
+      "val_delta": -0.2812,
+      "test_delta": -0.145
+    },
+    "full_vs_no_service": {
+      "val_delta": -0.1145,
+      "test_delta": -0.1488
+    }
+  },
+  "counter_evidence": {
+    "mlp_flow_only": {
+      "val_delta": 0.0116,
+      "test_macro_delta": -0.1293,
+      "test_acc_delta": 0.0406,
+      "note": "MLP validation mean and test accuracy are higher; full GAT only higher on test Macro-F1 (observed test; exploratory)."
+    },
+    "full_bf_test_recall_mean": 0.0085919394042168,
+    "full_seed_instability": "test Macro std 0.1123; seed3407 DoS 0"
+  },
+  "full_weight_reproduction": [
+    {
+      "seed": 42,
+      "max_abs_weight_diff": 0.0
+    },
+    {
+      "seed": 2027,
+      "max_abs_weight_diff": 0.0
+    },
+    {
+      "seed": 3407,
+      "max_abs_weight_diff": 0.0
+    }
+  ],
+  "caveats": [
+    "test set already observed; all test numbers exploratory/regression",
+    "homogeneous/shared baselines use zero-padding to 99 dims, not capacity-matched",
+    "3 seeds; no XGBoost retrain in this ablation",
+    "old six-class 212/43/52 ablation remains historical; this is corrected activity 135/43/106, 5 classes"
+  ],
+  "not_changed": [
+    "baseline graphs/splits/weights",
+    "online/VM/web",
+    "old ablation results"
+  ]
+}

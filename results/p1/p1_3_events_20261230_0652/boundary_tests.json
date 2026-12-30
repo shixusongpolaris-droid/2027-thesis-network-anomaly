@@ -1,0 +1,565 @@
+{
+  "generated_at": "2026-12-30T07:17:38+08:00",
+  "synthetic_only": true,
+  "note": "Boundary tests use synthetic windows/events to validate logic only; real-data cases are reported separately in event_metrics.json.",
+  "n_tests": 15,
+  "n_passed": 15,
+  "all_passed": true,
+  "tests": [
+    {
+      "test": "trigger_threshold_and_min_support",
+      "description": "score>=theta AND support>=m; neither alone triggers",
+      "checks": [
+        {
+          "check": "score10_support1_theta4_m2",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "check": "score3_support10_theta4_m2",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "check": "score4_support2_theta4_m2",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "check": "score4_support1_theta4_m2_edge",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "one_window_multi_class",
+      "description": "same window triggers Scan and DoS independently -> two alert events",
+      "checks": [
+        {
+          "check": "n_events",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "check": "classes",
+          "expected": [
+            "DoS/DDoS",
+            "Scan"
+          ],
+          "actual": [
+            "DoS/DDoS",
+            "Scan"
+          ],
+          "passed": true
+        },
+        {
+          "check": "both_start",
+          "expected": [
+            1800000000,
+            1800000000
+          ],
+          "actual": [
+            1800000000,
+            1800000000
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "same_class_dedup",
+      "description": "three consecutive Scan trigger windows merge into one alert event",
+      "checks": [
+        {
+          "check": "n_events",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "trigger_windows",
+          "expected": [
+            1800000000,
+            1800000015,
+            1800000030
+          ],
+          "actual": [
+            1800000000,
+            1800000015,
+            1800000030
+          ],
+          "passed": true
+        },
+        {
+          "check": "start_end",
+          "expected": [
+            1800000000,
+            1800000045
+          ],
+          "actual": [
+            1800000000,
+            1800000045
+          ],
+          "passed": true
+        },
+        {
+          "check": "first_trigger_end",
+          "expected": 1800000015,
+          "actual": 1800000015,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "cross_window_merge_and_recovery",
+      "description": "gap 30s (one missed 15s slot) merges; gap 45s (two missed slots) starts a new event",
+      "checks": [
+        {
+          "check": "gap30_n_events",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "gap30_span",
+          "expected": [
+            1800000000,
+            1800000045
+          ],
+          "actual": [
+            1800000000,
+            1800000045
+          ],
+          "passed": true
+        },
+        {
+          "check": "gap45_n_events",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "check": "gap45_first_end",
+          "expected": 1800000015,
+          "actual": 1800000015,
+          "passed": true
+        },
+        {
+          "check": "gap45_second_start",
+          "expected": 1800000045,
+          "actual": 1800000045,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "real_bruteforce_gap_pattern",
+      "description": "trigger windows at 0,15,45s (one 30s gap) merge into a single 60s event",
+      "checks": [
+        {
+          "check": "n_events",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "span",
+          "expected": [
+            1800000000,
+            1800000060
+          ],
+          "actual": [
+            1800000000,
+            1800000060
+          ],
+          "passed": true
+        },
+        {
+          "check": "trigger_windows",
+          "expected": [
+            1800000000,
+            1800000015,
+            1800000045
+          ],
+          "actual": [
+            1800000000,
+            1800000015,
+            1800000045
+          ],
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "overlap_and_grace",
+      "description": "phase7-style window overlapping 7s matches; gap 15s matches only with grace; gap 16s never matches",
+      "checks": [
+        {
+          "check": "overlap_basis",
+          "expected": "overlap",
+          "actual": "overlap",
+          "passed": true
+        },
+        {
+          "check": "overlap_value",
+          "expected": 7.0,
+          "actual": 7.0,
+          "passed": true
+        },
+        {
+          "check": "grace15_gap15_matches",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "grace15_gap15_basis",
+          "expected": "grace",
+          "actual": "grace",
+          "passed": true
+        },
+        {
+          "check": "grace0_gap15_matches",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "grace15_gap16_matches",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "overlap7_grace0_matches",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "one_alert_cannot_match_two_events",
+      "description": "one alert bridging two same-class truth events matches exactly one; the other truth is missed",
+      "checks": [
+        {
+          "check": "n_pairs",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "n_unmatched_truth",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "n_unmatched_alerts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "one_event_cannot_match_two_alerts_legacy_duplicates",
+      "description": "three legacy per-window alerts in one DoS event: one TP, two duplicates/FP",
+      "checks": [
+        {
+          "check": "tp",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "fp",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "check": "fn",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "duplicate_alerts",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "check": "precision",
+          "expected": 0.3333333333333333,
+          "actual": 0.3333333333333333,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "new_rule_dedup_no_duplicate_alerts",
+      "description": "merged same-class triggers produce one alert and no duplicate alerts",
+      "checks": [
+        {
+          "check": "n_alerts",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "tp",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "fp",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "duplicate_alerts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "entity_and_class_mismatch",
+      "description": "different class or entity cannot match; truth is missed and alert is FP",
+      "checks": [
+        {
+          "check": "wrong_class_pairs",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "wrong_class_missed",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "wrong_entity_pairs",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "wrong_entity_missed",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "legacy_single_main_class_vs_new_multi_class",
+      "description": "a window with Scan=5, DoS=6: legacy emits only the main class DoS; new rule emits both Scan and DoS",
+      "checks": [
+        {
+          "check": "new_triggers",
+          "expected": {
+            "scan": true,
+            "dos": true,
+            "brute": false
+          },
+          "actual": {
+            "scan": true,
+            "dos": true,
+            "brute": false
+          },
+          "passed": true
+        },
+        {
+          "check": "legacy_main_class",
+          "expected": "DoS/DDoS",
+          "actual": "DoS/DDoS",
+          "passed": true
+        },
+        {
+          "check": "legacy_alert_count",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "new_alert_count_same_window",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "empty_denominators_na",
+      "description": "no truth and no alerts: precision/recall/FA-h are None (NA), not 0 or fabricated",
+      "checks": [
+        {
+          "check": "precision",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "check": "recall",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        },
+        {
+          "check": "false_alarms_per_hour",
+          "expected": 0.0,
+          "actual": 0.0,
+          "passed": true
+        },
+        {
+          "check": "latency_p50",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "latency_and_page_visible_na",
+      "description": "latency uses window close; page-visible is explicitly NA with missing receipt count",
+      "checks": [
+        {
+          "check": "latency_end",
+          "expected": 15.0,
+          "actual": 15.0,
+          "passed": true
+        },
+        {
+          "check": "latency_start",
+          "expected": 0.0,
+          "actual": 0.0,
+          "passed": true
+        },
+        {
+          "check": "page_visible_status",
+          "expected": "NA",
+          "actual": "NA",
+          "passed": true
+        },
+        {
+          "check": "display_receipts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "missing_receipts",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "page_visible_p50",
+          "expected": null,
+          "actual": null,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "offset_boundary_overlap_merge",
+      "description": "phase7-style triggers 8s before truth + inside merge; overlap 22s; latency 7s from true start",
+      "checks": [
+        {
+          "check": "n_alerts",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "overlap_s",
+          "expected": 22.0,
+          "actual": 22.0,
+          "passed": true
+        },
+        {
+          "check": "basis",
+          "expected": "overlap",
+          "actual": "overlap",
+          "passed": true
+        },
+        {
+          "check": "latency_end",
+          "expected": 7.0,
+          "actual": 7.0,
+          "passed": true
+        },
+        {
+          "check": "hit",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "test": "grace_sensitivity",
+      "description": "alert 15s before truth: TP with grace=15, FP+FN with grace=0",
+      "checks": [
+        {
+          "check": "grace15_tp",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "grace15_fp",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "grace0_tp",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "check": "grace0_fp",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "check": "grace0_fn",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Lab packet-extraction environment (.venv-lab, Python 3.9.6)
+# Verified against `.venv-lab/bin/python -m pip freeze` on 2026-12-29.
+#
+# This is a separate environment from requirements.txt. It is required by
+# lab/live15_source.py, lab/shadow15_extract.py, lab/live15_service.py's source
+# child process and the lab CICIDS/VM extraction scripts.
+#
+# Install:
+#   python3.9 -m venv .venv-lab
+#   .venv-lab/bin/python -m pip install -r requirements-lab.txt
+#   patch -d .venv-lab/lib/python3.9/site-packages -p1 < patches/cicflowmeter-0.1.6-tcp-flags.patch
+#   .venv/bin/python -B lab/check_cicflowmeter_patch.py \
+#       --out results/p0_3_extraction_env/<run_id>/report.json
+#
+# The patch is required: upstream cicflowmeter 0.1.6 reads `packet.flags`
+# (which resolves to IP header flags such as DF in modern Scapy) instead of
+# TCP flags. Without it every flow can be mislabeled FIN=1/SYN=0/ACK=0.
+certifi==2026.11.20
+charset-normalizer==3.5.3
+cicflowmeter==0.1.6
+idna==3.20
+numpy==1.24.4
+requests==2.32.5
+scapy==2.5.0
+scipy==1.10.1
+urllib3==2.6.3

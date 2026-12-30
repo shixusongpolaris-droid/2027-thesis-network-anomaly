@@ -1,0 +1,395 @@
+{
+  "schema": "p1_4_test_manifest_v1",
+  "created_at": "2026-12-30T07:19:31+08:00",
+  "test_evaluated_once": true,
+  "evaluation_order": "immediately after each seed's training: val (victim7 natural), test natural (victim8 attack+normal_ext), test phase7 (victim8 attack+normal_ext offset 7); each split evaluated once per seed",
+  "tests_never_used_for_selection": true,
+  "raw": {
+    "val_flow_predictions.csv": {
+      "path": "results/p1/p1_4_paired_20261230_0718/raw/val_flow_predictions.csv",
+      "sha256": "3a3a115e1bcdc21ac4b4ad927dd39c75e66bad1d4a93818b8d65ca783a6eb821",
+      "bytes": 8580789,
+      "rows": 26012,
+      "flows_note": "per-flow rows across all configs and seeds; val hosts victim7 only"
+    },
+    "test_flow_predictions.csv": {
+      "path": "results/p1/p1_4_paired_20261230_0718/raw/test_flow_predictions.csv",
+      "sha256": "ab2bdc338739cc39ef643fa0942f1c0363abecf285cb3e3cab47ceb51217e95e",
+      "bytes": 19715004,
+      "rows": 59658,
+      "flows_note": "per-flow rows across all configs and seeds; victim8 attack + normal_ext; natural and phase7"
+    }
+  },
+  "split_definitions": {
+    "val": "host victim7 natural alignment (attack + normal)",
+    "test_natural": "host victim8 natural alignment (attack + normal_ext)",
+    "test_phase7": "host victim8 +7s phase offset (attack + normal_ext)",
+    "event_truth": "victim8_attack reference labelled minutes",
+    "false_alarms_primary": "victim8_normal_ext all windows"
+  },
+  "evaluations": [
+    {
+      "config_id": "temporal_w15_h60",
+      "variant": "temporal",
+      "width": 15,
+      "history_steps": 60,
+      "seed": 42,
+      "evaluated_at": "2026-12-30T07:18:50+08:00",
+      "val": {
+        "inference_s": 0.138737,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.311944,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.3133,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w15_h60",
+      "variant": "temporal",
+      "width": 15,
+      "history_steps": 60,
+      "seed": 2027,
+      "evaluated_at": "2026-12-30T07:18:54+08:00",
+      "val": {
+        "inference_s": 0.144837,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.326134,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.32935,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w15_h60",
+      "variant": "temporal",
+      "width": 15,
+      "history_steps": 60,
+      "seed": 3407,
+      "evaluated_at": "2026-12-30T07:18:57+08:00",
+      "val": {
+        "inference_s": 0.150213,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.327846,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.314131,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h15",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 15,
+      "seed": 42,
+      "evaluated_at": "2026-12-30T07:19:02+08:00",
+      "val": {
+        "inference_s": 0.043823,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.086492,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.091007,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h15",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 15,
+      "seed": 2027,
+      "evaluated_at": "2026-12-30T07:19:04+08:00",
+      "val": {
+        "inference_s": 0.045444,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.089893,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.092875,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h15",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 15,
+      "seed": 3407,
+      "evaluated_at": "2026-12-30T07:19:06+08:00",
+      "val": {
+        "inference_s": 0.043375,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.08642,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.090968,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h60",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 60,
+      "seed": 42,
+      "evaluated_at": "2026-12-30T07:19:11+08:00",
+      "val": {
+        "inference_s": 0.043689,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.086645,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.092093,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h60",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 60,
+      "seed": 2027,
+      "evaluated_at": "2026-12-30T07:19:12+08:00",
+      "val": {
+        "inference_s": 0.043975,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.087058,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.090248,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "temporal_w60_h60",
+      "variant": "temporal",
+      "width": 60,
+      "history_steps": 60,
+      "seed": 3407,
+      "evaluated_at": "2026-12-30T07:19:14+08:00",
+      "val": {
+        "inference_s": 0.043806,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.087811,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.091884,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w15",
+      "variant": "static",
+      "width": 15,
+      "history_steps": 0,
+      "seed": 42,
+      "evaluated_at": "2026-12-30T07:19:18+08:00",
+      "val": {
+        "inference_s": 0.137722,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.317971,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.316735,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w15",
+      "variant": "static",
+      "width": 15,
+      "history_steps": 0,
+      "seed": 2027,
+      "evaluated_at": "2026-12-30T07:19:22+08:00",
+      "val": {
+        "inference_s": 0.13853,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.314038,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.31348,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w15",
+      "variant": "static",
+      "width": 15,
+      "history_steps": 0,
+      "seed": 3407,
+      "evaluated_at": "2026-12-30T07:19:25+08:00",
+      "val": {
+        "inference_s": 0.138247,
+        "n_flows": 5257,
+        "n_windows": 61
+      },
+      "test_natural": {
+        "inference_s": 0.309095,
+        "n_flows": 6073,
+        "n_windows": 143
+      },
+      "test_phase7": {
+        "inference_s": 0.316927,
+        "n_flows": 6086,
+        "n_windows": 144
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w60",
+      "variant": "static",
+      "width": 60,
+      "history_steps": 0,
+      "seed": 42,
+      "evaluated_at": "2026-12-30T07:19:27+08:00",
+      "val": {
+        "inference_s": 0.04263,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.084891,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.089018,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w60",
+      "variant": "static",
+      "width": 60,
+      "history_steps": 0,
+      "seed": 2027,
+      "evaluated_at": "2026-12-30T07:19:29+08:00",
+      "val": {
+        "inference_s": 0.043563,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.085738,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.089924,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    },
+    {
+      "config_id": "static_w60",
+      "variant": "static",
+      "width": 60,
+      "history_steps": 0,
+      "seed": 3407,
+      "evaluated_at": "2026-12-30T07:19:30+08:00",
+      "val": {
+        "inference_s": 0.042765,
+        "n_flows": 5166,
+        "n_windows": 16
+      },
+      "test_natural": {
+        "inference_s": 0.085558,
+        "n_flows": 5886,
+        "n_windows": 36
+      },
+      "test_phase7": {
+        "inference_s": 0.089846,
+        "n_flows": 5894,
+        "n_windows": 37
+      },
+      "test_evaluated_once": true
+    }
+  ],
+  "total_inference_seconds_all_splits": 6.650677,
+  "test_inference_note": "inference time is model forward (vm.predict_gat) inside this offline script; it excludes feature extraction, file I/O and any browser/display latency",
+  "test_use": "test metrics computed after training; no test-set tuning, threshold selection, or seed dropping"
+}

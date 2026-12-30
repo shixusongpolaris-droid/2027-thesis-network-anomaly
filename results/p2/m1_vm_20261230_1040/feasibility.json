@@ -1,0 +1,489 @@
+{
+  "generated_at": "2026-12-30T10:16:12.989172+08:00",
+  "run_id": "20261230_1040",
+  "verdict": "blocked_for_independent_final_evaluation",
+  "short_answer": "缺少独立终评数据：现有 VM 四分类数据全部已被训练、验证、选阈值、回放或反复查看；victim8 已多次用于测试/回放/P1 正常背景，victim7 已用于 P1 阈值选择，c6-c8+c1-c5/multi 也已参与其他实验；所有标签均为事件分钟/计划派生弱标签，无独立逐流真值；短窗自然对齐同组混合标签 0，但分钟级多主机捕获有 12 个边界/afterglow 混合组（非独立混合标签监督）；无未见服务、无独立未来攻击批次。",
+  "can_do_now": [
+    "development 组级交叉验证（按 host/capture/event 分组；LOVO 仅作诊断）",
+    "把 victim8 明确降级为开发回归集；不得宣称独立终评",
+    "在已有数据上做分组等权/事件等权敏感性分析（同时保留流级结果）",
+    "把 15/30/60 与 phase7 视为同一采集批次/同一事件的派生视图，同组同折",
+    "用 P1 正常背景日志报告正常误报/有效小时（仅正常背景，不报告攻击召回）",
+    "pre-register 新的独立采集协议：新主机/新日期/新正常负载/新攻击活动/新服务，独立真值；在冻结后只打开一次"
+  ],
+  "must_recollect_or_holdout": [
+    "新的独立采集批次（建议新 victim 主机，如 victim9；不同日期，最好不同实验室/网段）",
+    "每类至少多个独立事件（现有每类约 20 个事件但同一工具/同一实验室；BruteForce 仅 SSH/hydra，需新工具/服务/活动）",
+    "独立逐流真值或至少可审计的包级/会话级真值（不能仅靠分钟标签）",
+    "至少一个同组内混合标签事件或明确报告同组区分能力未验证",
+    "新服务目标（例如 FTP/21 BruteForce、其他端口/协议的 DoS）与未见正常服务背景",
+    "独立未来时间段（在冻结日之后采集）；不能拿 multi captures 或 replay/P1 normal-only 冒充",
+    "若保留 victim4-7 LOVO，只能作开发诊断；不能用 victim8 作为终评"
+  ],
+  "four_tables": {
+    "Normal": {
+      "total_reference_events": 0,
+      "total_flows": 0,
+      "hosts": [],
+      "dates": [],
+      "n_hosts": 0,
+      "n_dates": 0,
+      "services_observed_in_event_flows": [],
+      "activities": [
+        "normal=HTTP80+8080+iperf3_5201",
+        "normal=HTTP80+8080+iperf3_5201+ssh",
+        "normal=HTTP80_curl",
+        "normal=HTTP80_curl_x2",
+        "normal=multihost_HTTP80+8080+iperf3+ssh"
+      ],
+      "same_type_new_activity": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events": 0,
+        "candidate_events_already_observed": 0,
+        "candidate_captures": [],
+        "candidate_hosts": [],
+        "candidate_dates": [],
+        "reason": "c1-c5 are earlier campaigns on the same lab host/tool family and were used by earlier VM experiments; multi-host captures are used by VGAE docs/68 and involve training hosts, same day. None is untouched or new activity/host/date."
+      },
+      "future_time": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events_after_2026-12-28": 0,
+        "candidate_events_after_victim8_test_end": 0,
+        "candidate_captures": [],
+        "candidate_hosts": [],
+        "candidate_dates": [],
+        "reason": "After victim8 attack end (2026-12-28 15:37), only multi6 (16:31) and multi7 (17:15) labelled attack events exist; same day, training hosts 6/7, already used in VGAE. Dec-29/30 P1 logs are normal-only with no attack truth. No independent future labelled events."
+      },
+      "unseen_host": {
+        "status": "blocked_for_independent_eval",
+        "untouched_unseen_hosts": [],
+        "candidate_diagnostic_hosts": [
+          "victim4 (LOVO fold 4)",
+          "victim5 (LOVO fold 5)",
+          "victim6 (LOVO fold 6)",
+          "victim7 (LOVO fold 7)",
+          "victim8 (repeated test)"
+        ],
+        "lovo_fold_events_per_class": {
+          "victim4": 0,
+          "victim5": 0,
+          "victim6": 0,
+          "victim7": 0
+        },
+        "victim8_events": 0,
+        "reason": "Only victim8 has a held-out test role; it is repeatedly observed. LOVO victims 4-7 were already evaluated in docs/77/78 (diagnostic, not untouched). victim2/3 were never held out and were always in training. No new unseen-host batch."
+      },
+      "unseen_service": {
+        "status": "blocked_for_independent_eval",
+        "held_out_service_events": 0,
+        "reason": "No capture has an attack service absent from training; BruteForce uses SSH/22, DoS uses HTTP/80 (hping3/ab/slowhttptest/slowloris), Scan targets 1-1024; normal includes 80/8080/5201/22/53. No FTP-21 or other unseen-service attack events. Need new collection with new target service and independent truth."
+      }
+    },
+    "Scan": {
+      "total_reference_events": 20,
+      "total_flows": 20171,
+      "hosts": [
+        "campaign0",
+        "victim2",
+        "victim3",
+        "victim4",
+        "victim5",
+        "victim6",
+        "victim7",
+        "victim8"
+      ],
+      "dates": [
+        "2026-12-25",
+        "2026-12-26",
+        "2026-12-28"
+      ],
+      "n_hosts": 8,
+      "n_dates": 3,
+      "services_observed_in_event_flows": [
+        "110|6",
+        "111|6",
+        "113|6",
+        "135|6",
+        "139|6",
+        "143|6",
+        "199|6",
+        "21|6",
+        "22|6",
+        "23|6",
+        "256|6",
+        "25|6",
+        "443|6",
+        "445|6",
+        "5201|6",
+        "53|6",
+        "554|6",
+        "587|6",
+        "8080|6",
+        "80|6",
+        "993|6",
+        "995|6"
+      ],
+      "activities": [
+        "scan=nmap_sS(1-1024)",
+        "scan=nmap_sT(1-1024)"
+      ],
+      "same_type_new_activity": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events": 0,
+        "candidate_events_already_observed": 7,
+        "candidate_captures": [
+          "lab_campaign",
+          "lab_campaign2",
+          "lab_campaign3",
+          "lab_campaign4",
+          "lab_campaign5",
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "campaign0",
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-28"
+        ],
+        "reason": "c1-c5 are earlier campaigns on the same lab host/tool family and were used by earlier VM experiments; multi-host captures are used by VGAE docs/68 and involve training hosts, same day. None is untouched or new activity/host/date."
+      },
+      "future_time": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events_after_2026-12-28": 0,
+        "candidate_events_after_victim8_test_end": 2,
+        "candidate_captures": [
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-28"
+        ],
+        "reason": "After victim8 attack end (2026-12-28 15:37), only multi6 (16:31) and multi7 (17:15) labelled attack events exist; same day, training hosts 6/7, already used in VGAE. Dec-29/30 P1 logs are normal-only with no attack truth. No independent future labelled events."
+      },
+      "unseen_host": {
+        "status": "blocked_for_independent_eval",
+        "untouched_unseen_hosts": [],
+        "candidate_diagnostic_hosts": [
+          "victim4 (LOVO fold 4)",
+          "victim5 (LOVO fold 5)",
+          "victim6 (LOVO fold 6)",
+          "victim7 (LOVO fold 7)",
+          "victim8 (repeated test)"
+        ],
+        "lovo_fold_events_per_class": {
+          "victim4": 2,
+          "victim5": 1,
+          "victim6": 3,
+          "victim7": 3
+        },
+        "victim8_events": 1,
+        "reason": "Only victim8 has a held-out test role; it is repeatedly observed. LOVO victims 4-7 were already evaluated in docs/77/78 (diagnostic, not untouched). victim2/3 were never held out and were always in training. No new unseen-host batch."
+      },
+      "unseen_service": {
+        "status": "blocked_for_independent_eval",
+        "held_out_service_events": 0,
+        "reason": "No capture has an attack service absent from training; BruteForce uses SSH/22, DoS uses HTTP/80 (hping3/ab/slowhttptest/slowloris), Scan targets 1-1024; normal includes 80/8080/5201/22/53. No FTP-21 or other unseen-service attack events. Need new collection with new target service and independent truth."
+      }
+    },
+    "DoS/DDoS": {
+      "total_reference_events": 20,
+      "total_flows": 55929,
+      "hosts": [
+        "campaign0",
+        "victim2",
+        "victim3",
+        "victim4",
+        "victim5",
+        "victim6",
+        "victim7",
+        "victim8"
+      ],
+      "dates": [
+        "2026-12-25",
+        "2026-12-26",
+        "2026-12-28"
+      ],
+      "n_hosts": 8,
+      "n_dates": 3,
+      "services_observed_in_event_flows": [
+        "5201|6",
+        "8080|6",
+        "80|6"
+      ],
+      "activities": [
+        "dos=ab_HTTP(4000/80)",
+        "dos=hping3_SYN",
+        "dos=slowhttptest",
+        "dos=slowloris"
+      ],
+      "same_type_new_activity": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events": 0,
+        "candidate_events_already_observed": 7,
+        "candidate_captures": [
+          "lab_campaign",
+          "lab_campaign2",
+          "lab_campaign3",
+          "lab_campaign4",
+          "lab_campaign5",
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "campaign0",
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-28"
+        ],
+        "reason": "c1-c5 are earlier campaigns on the same lab host/tool family and were used by earlier VM experiments; multi-host captures are used by VGAE docs/68 and involve training hosts, same day. None is untouched or new activity/host/date."
+      },
+      "future_time": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events_after_2026-12-28": 0,
+        "candidate_events_after_victim8_test_end": 2,
+        "candidate_captures": [
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-28"
+        ],
+        "reason": "After victim8 attack end (2026-12-28 15:37), only multi6 (16:31) and multi7 (17:15) labelled attack events exist; same day, training hosts 6/7, already used in VGAE. Dec-29/30 P1 logs are normal-only with no attack truth. No independent future labelled events."
+      },
+      "unseen_host": {
+        "status": "blocked_for_independent_eval",
+        "untouched_unseen_hosts": [],
+        "candidate_diagnostic_hosts": [
+          "victim4 (LOVO fold 4)",
+          "victim5 (LOVO fold 5)",
+          "victim6 (LOVO fold 6)",
+          "victim7 (LOVO fold 7)",
+          "victim8 (repeated test)"
+        ],
+        "lovo_fold_events_per_class": {
+          "victim4": 2,
+          "victim5": 1,
+          "victim6": 3,
+          "victim7": 3
+        },
+        "victim8_events": 1,
+        "reason": "Only victim8 has a held-out test role; it is repeatedly observed. LOVO victims 4-7 were already evaluated in docs/77/78 (diagnostic, not untouched). victim2/3 were never held out and were always in training. No new unseen-host batch."
+      },
+      "unseen_service": {
+        "status": "blocked_for_independent_eval",
+        "held_out_service_events": 0,
+        "reason": "No capture has an attack service absent from training; BruteForce uses SSH/22, DoS uses HTTP/80 (hping3/ab/slowhttptest/slowloris), Scan targets 1-1024; normal includes 80/8080/5201/22/53. No FTP-21 or other unseen-service attack events. Need new collection with new target service and independent truth."
+      }
+    },
+    "BruteForce": {
+      "total_reference_events": 20,
+      "total_flows": 432,
+      "hosts": [
+        "campaign0",
+        "victim2",
+        "victim3",
+        "victim4",
+        "victim5",
+        "victim6",
+        "victim7",
+        "victim8"
+      ],
+      "dates": [
+        "2026-12-25",
+        "2026-12-26",
+        "2026-12-28"
+      ],
+      "n_hosts": 8,
+      "n_dates": 3,
+      "services_observed_in_event_flows": [
+        "22|6",
+        "5201|6",
+        "8080|6",
+        "80|6"
+      ],
+      "activities": [
+        "brute=hydra_ssh(50pw)",
+        "brute=hydra_ssh(80pw)"
+      ],
+      "same_type_new_activity": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events": 0,
+        "candidate_events_already_observed": 7,
+        "candidate_captures": [
+          "lab_campaign",
+          "lab_campaign2",
+          "lab_campaign3",
+          "lab_campaign4",
+          "lab_campaign5",
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "campaign0",
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-25",
+          "2026-12-26",
+          "2026-12-28"
+        ],
+        "reason": "c1-c5 are earlier campaigns on the same lab host/tool family and were used by earlier VM experiments; multi-host captures are used by VGAE docs/68 and involve training hosts, same day. None is untouched or new activity/host/date."
+      },
+      "future_time": {
+        "status": "blocked_for_independent_eval",
+        "untouched_events_after_2026-12-28": 0,
+        "candidate_events_after_victim8_test_end": 2,
+        "candidate_captures": [
+          "new_machine6_multi_attack",
+          "new_machine7_multi_attack"
+        ],
+        "candidate_hosts": [
+          "victim6",
+          "victim7"
+        ],
+        "candidate_dates": [
+          "2026-12-28"
+        ],
+        "reason": "After victim8 attack end (2026-12-28 15:37), only multi6 (16:31) and multi7 (17:15) labelled attack events exist; same day, training hosts 6/7, already used in VGAE. Dec-29/30 P1 logs are normal-only with no attack truth. No independent future labelled events."
+      },
+      "unseen_host": {
+        "status": "blocked_for_independent_eval",
+        "untouched_unseen_hosts": [],
+        "candidate_diagnostic_hosts": [
+          "victim4 (LOVO fold 4)",
+          "victim5 (LOVO fold 5)",
+          "victim6 (LOVO fold 6)",
+          "victim7 (LOVO fold 7)",
+          "victim8 (repeated test)"
+        ],
+        "lovo_fold_events_per_class": {
+          "victim4": 2,
+          "victim5": 1,
+          "victim6": 3,
+          "victim7": 3
+        },
+        "victim8_events": 1,
+        "reason": "Only victim8 has a held-out test role; it is repeatedly observed. LOVO victims 4-7 were already evaluated in docs/77/78 (diagnostic, not untouched). victim2/3 were never held out and were always in training. No new unseen-host batch."
+      },
+      "unseen_service": {
+        "status": "blocked_for_independent_eval",
+        "held_out_service_events": 0,
+        "reason": "No capture has an attack service absent from training; BruteForce uses SSH/22, DoS uses HTTP/80 (hping3/ab/slowhttptest/slowloris), Scan targets 1-1024; normal includes 80/8080/5201/22/53. No FTP-21 or other unseen-service attack events. Need new collection with new target service and independent truth."
+      }
+    }
+  },
+  "label_limits": {
+    "no_independent_per_flow_truth": true,
+    "evidence": "prediction CSV labels are computed from schedule attacker-src rule; short-window labels are minute-derived; P1 normal-only has no attack truth; schedules are hand-built; no packet/session-level independent annotation.",
+    "same_group_mixed_labels": {
+      "minute_groups_mixed": 12,
+      "short_window_groups_mixed": 0,
+      "short_window_windows_mixed": 81,
+      "note": "Short-window caches are homogeneous by construction in natural alignment (mixed groups 0). Minute-level prediction CSVs have 12 mixed-label groups in multi6/multi7 boundary minutes (afterglow/schedule boundary), which are weak-label conflicts rather than independent mixed-label supervision; phase7 30/60s and boundary windows can mix attack classes (see label_conflicts.csv). Within-group discrimination cannot be validated."
+    },
+    "reverse_and_boundary_label_extension": "short-window weak rule labels reverse flows and all .3-involved fragments in attack minutes; prediction CSV schedule rule labels only attacker-src in segment. See label_conflicts.csv.",
+    "afterglow": "multi6 16:35 residual DoS labels; schedule flow rule vs minute labels differ; event duration may extend; see label_conflicts.json",
+    "missing_schedule": "lab_campaign3 schedule and pcap absent; labels only embedded in prediction CSV; not independently recomputable."
+  },
+  "event_flow_grouping": {
+    "p1_requirements": [
+      "report window-level, event-level and flow-level denominators separately; do not count repeated flows from one communication group/event as independent samples",
+      "event truth from contiguous labelled minutes (P1 convention); schedule events and reference-minute events are distinct objects; align explicitly",
+      "P1 live normal logs have no attack truth; cannot provide event recall/first-detection; only normal false alarms per effective normal hour",
+      "cross-window event merging (<=30s start gap, recovery after two non-trigger windows) must be frozen before final eval; event IDs are per run/session",
+      "missing/empty/error windows separate; empty not normal; display receipt missing != no alert"
+    ],
+    "p2_requirements": [
+      "freeze grouping before training: capture batch, host, event, communication group, flow natural key; all derived widths/offsets/replays inherit group",
+      "split by independent activity/event or host/capture batch, never by random flow; all caches/fragments of one PCAP/event in one split",
+      "history isolation: reset at split/capture/session boundaries; warm-up only from training or past visible windows; no test labels in history/selection",
+      "report flow-level macro-F1 as primary (pre-registered), plus group-equal and event-equal secondary; if group has one label, group-equal is still not mixed-label evidence",
+      "per-class support across folds; missing class -> NA not 0; report seeds, worst seed, confusion, per-activity, per-host, per-service"
+    ],
+    "group_equal_metrics": {
+      "definition": "flow weight w_i = 1/n_group for each flow in its pre-declared communication group (minute/short-window group), or compute metric per group and average groups equally; report both flow-equal and group-equal.",
+      "event_equal": "one weight per reference event (attack) or per normal observation segment; do not multiply by number of fragments/windows.",
+      "caution": "with homogeneous groups this reduces dominance but cannot test within-group mixed-label discrimination; no substitute for independent event truth."
+    }
+  },
+  "victim8_reuse": [
+    "original_gnn_test",
+    "xgb_test",
+    "short_window_test",
+    "docs94_group_audit",
+    "shadow15_replay_dec29",
+    "p1_3_test",
+    "p1_4_test",
+    "p1_live_normal_background"
+  ],
+  "victim7_reuse": [
+    "original_gnn_train",
+    "lovo_fold7_test",
+    "xgb_train",
+    "short_window_val",
+    "p1_3_val",
+    "p1_4_val",
+    "p1_threshold_selection",
+    "vgae_multihost_victim7"
+  ],
+  "blocked_questions": [
+    {
+      "question": "独立终评是否可能用现有数据?",
+      "status": "blocked",
+      "reason": "缺少未参与任何选择的新采集批次/活动; victim8 已被反复使用; victim7 用于 P1 阈值; multi 已用于 VGAE; replay/P1 normal-only 无独立真值"
+    },
+    {
+      "question": "每类是否有独立活动/服务/未来时间段?",
+      "status": "blocked",
+      "reason": "四张表均为 0 个 untouched 独立事件; 见 four_tables"
+    },
+    {
+      "question": "同组内是否能区分不同类别?",
+      "status": "unverified",
+      "reason": "短窗/victim8 自然对齐同组同质；分钟级 multi6/multi7 有 12 个边界/afterglow 混合组，但为弱标签冲突而非独立真值；只能报告未验证"
+    },
+    {
+      "question": "P1 日志能否提供攻击召回/首次检出?",
+      "status": "blocked",
+      "reason": "P1 当前/旧日志均为正常背景，无攻击真值；不能评价攻击召回/准确率/首次检出"
+    },
+    {
+      "question": "15/60 秒缓存是否独立样本?",
+      "status": "no",
+      "reason": "同 PCAP 重切/提流，跨窗长/偏移共享原始观测；不可当作独立重复"
+    }
+  ],
+  "guide_sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+  "guide_lines": 187,
+  "counterexamples_known": [
+    "campaign3 schedule/pcap absent -> labels not independently recomputable",
+    "reverse flows: prediction label Normal vs short-window weak label attack (counts in label_conflicts.csv)",
+    "phase7 30/60s windows can contain multiple attack labels (15s phase7 groups mixed=0; see docs94 reproduction and label_conflicts)",
+    "minute-level multi6/multi7 boundary minutes contain 12 communication groups with mixed weak labels (afterglow/schedule boundary); short-window natural-alignment mixed groups=0",
+    "multi-host captures include training hosts and victim8 normal peer .18, and were used in VGAE; not untouched",
+    "victim8 normal host .18 appears in new_machine7_multi_normal/multi_attack; host-level overlap with training-adjacent captures"
+  ],
+  "next_steps": [
+    "P2 development: use short-window train/val (victim4-6/7) with group-aware splitting; treat victim8 as dev regression only",
+    "pre-register independent collection (new victim9/new date/new service/new activity) and independent truth before M5",
+    "for any P2 split, carry all 15/30/60/phase7/replay views of an event into one group; assert no cross-split group/event/natural-key overlap"
+  ]
+}

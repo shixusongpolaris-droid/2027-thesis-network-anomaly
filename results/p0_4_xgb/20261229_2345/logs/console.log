@@ -1,0 +1,45 @@
+[2026-12-29T23:54:35+08:00] protocol.json pre-registered: results/p0_4_xgb/20261229_2345/protocol.json sha256=1086219af6edf9d8e820a10d6d1e45ed93c6b3b0d0c043c8dcece5451c176a1f
+[2026-12-29T23:54:35+08:00] script sha256=5fa5f8f6e1d826dbb08c4d01408bb500363ae89a17e27040b9c05faf6f3b09bf
+environment: {"python": "3.12.16", "platform": "macOS-27.3.1-arm64-arm-64bit", "numpy": "2.3.5", "pandas": "3.0.1", "scikit_learn": "1.7.2", "xgboost": "3.1.1", "torch": "2.15.0", "torch_geometric": "2.8.1", "libomp_dir": "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/libomp/23.1.8/lib", "nthread": 8, "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly"}
+Run directory: results/p0_4_xgb/20261229_2345
+Protocol SHA-256: 1086219af6edf9d8e820a10d6d1e45ed93c6b3b0d0c043c8dcece5451c176a1f
+Loading frozen graphs (read-only) ...
+Graph/row integrity checks passed: {"train": {"graphs": 135, "flows": 201720, "labels_equal_rows_in_stored_order": true, "window_order_equal_rows": true, "support": {"Normal": 166283, "Scan": 16209, "DoS/DDoS": 11286, "BruteForce": 6703, "WebAttack": 1239}}, "val": {"graphs": 43, "flows": 222617, "labels_equal_rows_in_stored_order": true, "window_order_equal_rows": true, "support": {"Normal": 45151, "Scan": 11036, "DoS/DDoS": 164962, "BruteForce": 1233, "WebAttack": 235}}, "test": {"graphs": 106, "flows": 280401, "labels_equal_rows_in_stored_order": true, "window_order_equal_rows": true, "support": {"Normal": 136810, "Scan": 9024, "DoS/DDoS": 128027, "BruteForce": 5897, "WebAttack": 643}}}
+  train: X=(201720, 99) y=(201720,) support=[166283, 16209, 11286, 6703, 1239]
+  val: X=(222617, 99) y=(222617,) support=[45151, 11036, 164962, 1233, 235]
+  test: X=(280401, 99) y=(280401,) support=[136810, 9024, 128027, 5897, 643]
+
+==============================================================================
+XGBoost seed 42: training (max 500 rounds, early stopping 20, nthread 8)
+==============================================================================
+[0]	val-macro_f1_fixed5:0.06745
+[10]	val-macro_f1_fixed5:0.66826
+[20]	val-macro_f1_fixed5:0.69633
+[27]	val-macro_f1_fixed5:0.69692
+seed 42: best_iteration=8 rounds_run=29 stop=early_stop logged_val_macro_f1_fixed5=0.725444
+seed 42: reloaded test accuracy=0.739987 macro_f1_fixed5=0.449543 BF_recall=0.0027132440223842634 DoS_recall=0.4810703992126661 Web_recall=0.8833592534992224 seeds_seconds=1.9
+seed 42: wrote model results/p0_4_xgb/20261229_2345/models/xgb_seed42.json (0.12 MB, sha256 5b7a7e687c87e3db7c1d080703985f0629b0ab0c1b33be3447fecfe43bdab193)
+
+==============================================================================
+XGBoost seed 2027: training (max 500 rounds, early stopping 20, nthread 8)
+==============================================================================
+[0]	val-macro_f1_fixed5:0.06745
+[10]	val-macro_f1_fixed5:0.73797
+[20]	val-macro_f1_fixed5:0.69844
+[30]	val-macro_f1_fixed5:0.70223
+seed 2027: best_iteration=10 rounds_run=31 stop=early_stop logged_val_macro_f1_fixed5=0.737973
+seed 2027: reloaded test accuracy=0.860792 macro_f1_fixed5=0.530917 BF_recall=0.0027132440223842634 DoS_recall=0.7509665929842924 Web_recall=0.9455676516329704 seeds_seconds=1.8
+seed 2027: wrote model results/p0_4_xgb/20261229_2345/models/xgb_seed2027.json (0.15 MB, sha256 36aafbe7908db5f6a8c3bc8d544df4cca537f57b9a67f0aac27b2616235c5ca3)
+
+==============================================================================
+XGBoost seed 3407: training (max 500 rounds, early stopping 20, nthread 8)
+==============================================================================
+[0]	val-macro_f1_fixed5:0.06745
+[10]	val-macro_f1_fixed5:0.77397
+[20]	val-macro_f1_fixed5:0.68585
+[29]	val-macro_f1_fixed5:0.70573
+seed 3407: best_iteration=10 rounds_run=31 stop=early_stop logged_val_macro_f1_fixed5=0.773974
+seed 3407: reloaded test accuracy=0.863834 macro_f1_fixed5=0.702410 BF_recall=0.0027132440223842634 DoS_recall=0.7543486920727659 Web_recall=0.9035769828926905 seeds_seconds=1.8
+seed 3407: wrote model results/p0_4_xgb/20261229_2345/models/xgb_seed3407.json (0.15 MB, sha256 fd363ee034c276807a910e0d6d7e2b0bd0e6cacaa477dffd4f0e98aac7c0c869)
+
+Wrote metrics, tables, comparison and reports.

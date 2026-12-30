@@ -1,0 +1,49 @@
+{
+  "run_id": "m3_20261230_1400",
+  "generated_at": "2026-12-30T14:48:05+08:00",
+  "helper_script": "scripts/p2/m3_regenerate_checksums.py",
+  "helper_script_sha256": "f6e30e4ff7174178f583b922e4a581dc1033d50c548126188fa507b4d9be6a6b",
+  "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B scripts/p2/m3_regenerate_checksums.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m3_20261230_1400 --write-info",
+  "root_cause": "frozen scripts/p2/m3_train.py::_write_checksums appended the hashlib object repr instead of hexdigest(); the first run checksums.txt was malformed (<sha256 _hashlib.HASH object @ ...>).",
+  "frozen_code": {
+    "path": "scripts/p2/m3_train.py",
+    "sha256": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+    "manifest_code_sha256": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+    "matches_manifest": true,
+    "note": "frozen m3_train.py is restored/unchanged and matches manifest.json code_sha256; the standalone helper is NOT part of frozen training code."
+  },
+  "malformed_backup": {
+    "available": false,
+    "path": "checksums.malformed.bak",
+    "note": "The malformed checksums.txt was overwritten before a backup was preserved; no malformed backup is available. The original malformed content was the frozen helper's output (hashlib object repr per line); this is recorded here rather than fabricating a backup."
+  },
+  "coverage": {
+    "rule": "every regular file under the run directory except checksums.txt itself (and temporary checksums.txt.tmp), including prepared/ and this regeneration JSON",
+    "prepared_included": true,
+    "files_to_hash_before_info": 448,
+    "expected_final_hashed_files": 449,
+    "total_regular_files_in_run_dir_before_final_checksums": 450
+  },
+  "unchanged": [
+    "predictions/",
+    "results/ (per-run JSON)",
+    "logs/",
+    "checkpoints/",
+    "prepared/",
+    "analysis/",
+    "manifest.json",
+    "summary.json",
+    "summary.csv",
+    "selection.json",
+    "per_*.csv",
+    "report.md",
+    "resource_usage.csv",
+    "failures.json",
+    "gradient_contributions.csv",
+    "extreme_graph_impact.csv",
+    "protocol_snapshot.json",
+    "train_console.log",
+    "GO_AUTHORIZATION.md"
+  ],
+  "note": "Final standalone checksum regeneration; frozen m3_train.py restored to executed hash 52af8e41; malformed original not backed up; no run data changed during regeneration."
+}

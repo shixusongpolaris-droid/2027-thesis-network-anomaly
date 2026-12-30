@@ -1,0 +1,388 @@
+{
+  "run_id": "20261230_1337",
+  "stage": "M2-strict-v2",
+  "started_at": "2026-12-30T13:34:23+08:00",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187
+  },
+  "reference_docs": {
+    "audit": "docs/111-P2严格隔离复核与评分图覆盖审计.md",
+    "previous_delivery": "docs/110-P2遗留问题修复与独立复核材料.md",
+    "first_audit": "docs/109-P2首轮独立复核与M3准入条件.md",
+    "v1_canonical_run": "results/p2/m2_strict_20261230_1127",
+    "v1_config": "configs/p2/features_strict.yaml",
+    "v1_module": "scripts/p2/strict_isolation.py"
+  },
+  "config": "configs/p2/features_strict_v2.yaml",
+  "config_sha256": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+  "feature_version": "p2_history_fullgrid_strict_v2",
+  "previous_feature_version": "p2_history_fullgrid_strict_v1",
+  "supersedes": {
+    "config": "configs/p2/features_strict.yaml",
+    "feature_version": "p2_history_fullgrid_strict_v1",
+    "module": "scripts/p2/strict_isolation.py",
+    "canonical_run": "results/p2/m2_strict_20261230_1127",
+    "note": "v1 runs/code/configs/results preserved untouched; v2 is a new versioned layer for scoring-graph coverage (docs/111)"
+  },
+  "code_sha256_at_start": {
+    "scripts/p2/strict_v2.py": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+    "scripts/p2/build_strict_v2.py": "4ebb4cd0f5afd9f55d4a4900742e95c6332f82ec018883616052a792402dc919",
+    "configs/p2/features_strict_v2.yaml": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "scripts/p2/strict_isolation.py": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078",
+    "scripts/p2/build_strict.py": "095890483f515fcea7a8ab8447571825b709615eee032cd24d76642fcabf9018",
+    "configs/p2/features_strict.yaml": "33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91",
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "tests/p2/test_strict_isolation.py": "f7300b5e8d4ebfdbe7441d87a66322bab3db7f8b69a5bc5043a40a978c6ff109",
+    "tests/p2/test_refit.py": "cb3f30ce99d05722a1bf56ab01f1f4ff757cee7dff9bd62f94a63d3c606366dd",
+    "tests/p2/test_strict_v2.py": "16693c7b12dbb870f57f58c70f48f2efe674257dd647e510acab27901628039a"
+  },
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "results/activity_clock/activity/fit_scope.json": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "results/activity_clock/activity/preprocess_stats.npz": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+    "results/activity_clock/time_map.csv": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+    "results/p2/m2_history_20261230_1023/split_epochs.csv": "7841c32363dabea1704f97022bef4133195c8119674a38fe6ec22b526ab17de1",
+    "results/p2/m2_history_20261230_1023/fit_stats.npz": "8411f29b7d2f8d5e0f9ccd2e0510b9c391917a5d393cbe56c7bbee05fb281f5c",
+    "results/p2/m2_history_20261230_1023/fit_scope.json": "ad56041d2c84ff2c0a44e88658b08dd0d0e79477ea7b4fbb17fb346938723263",
+    "results/p2/m2_history_20261230_1023/checksums.txt": "d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/p2/m1_public_20261230_1035/cv_folds_batch.csv": "7ba7bd39762bacf19b5cc804b3d89913523f923d0718ce3ec2e841a5199a2504",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4",
+    "results/p2/m2_strict_20261230_1127/sample_counts.json": "5616821475c5ab415827572d824c307cfed2c57127b536cb158845c4ef3d93e4",
+    "results/p2/m2_strict_20261230_1127/fit_stats.npz": "4348326294cd6836a99963215f3ea5d2c6887ca4fa6407fbe2040f8f696bcd67",
+    "results/p2/m2_strict_20261230_1127/perturbation_check.json": "f3b1b107a7e68f5e909ced40652200dfd527e0e404a23fdd403bbda607b4def9",
+    "results/p2/m2_strict_20261230_1127/fold_isolation.json": "7708e7cce2ce8e9dc8b09bce769b165237d5a601ee4c5f08aededa0bfc78d662",
+    "results/p2/m2_strict_20261230_1127/fold_fit_stats.npz": "2de5efe3af1cdb73fd58f13c701478cc02b4df11547c378ced08fd187fff45ef",
+    "results/p2/m2_strict_20261230_1127/strict_scored_keys.csv.gz": "831d9f8b540f97a4fde314c489b5bd927755232f83ea846cbbe8f6c533bd6122",
+    "results/p2/m2_strict_20261230_1127/graph_fingerprints.csv": "d58aff220592a9cc67536d9f71b910a8cc9506008ee22e9bd5b983d9ce897c38",
+    "results/p2/m2_strict_20261230_1127/checksums.txt": "03c4a63143de830ae1616ed029fa915acf68933f91acedfd9c998a235b33eda7",
+    "results/p2/m2_strict_20261230_1127/manifest.json": "e112b71bd2ed353a382f689d6be6d0953096ce19f2d01a326a3b787fde1d5d0d",
+    "results/p2/m2_strict_20261230_1127/fit_before_after.json": "6b2f1e16102c9f161ef22f161e2e46fd8ba08fbb63dfaa0fb688487e3b8a03b6",
+    "results/p2/m2_strict_20261230_1127/history_change_summary.json": "9e414e1ee88a8bf33694ecbb67232bb2fa6b05fc8e0a8cc016e8dd58053939cd",
+    "results/p2/m2_strict_20261230_1127/label_invariance_strict.json": "156ac2250c52076bd85220bf181d8f4f93656a31b2df3c2a5feb0dc168d3e10c"
+  },
+  "v1_preservation_at_start": {
+    "run_1127": {
+      "checksums_file": "results/p2/m2_strict_20261230_1127/checksums.txt",
+      "files_checked": 23,
+      "matched": 23,
+      "mismatched": [],
+      "missing": [],
+      "all_ok": true
+    },
+    "run_1135": {
+      "checksums_file": "results/p2/m2_strict_20261230_1135/checksums.txt",
+      "files_checked": 23,
+      "matched": 23,
+      "mismatched": [],
+      "missing": [],
+      "all_ok": true
+    },
+    "v1_code_hashes_unchanged": {
+      "scripts/p2/strict_isolation.py": true,
+      "scripts/p2/build_strict.py": true,
+      "configs/p2/features_strict.yaml": true,
+      "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": true,
+      "scripts/p2/build_stream.py": true,
+      "scripts/p2/graph.py": true,
+      "configs/p2/features.yaml": true,
+      "tests/p2/test_strict_isolation.py": true,
+      "tests/p2/test_refit.py": true
+    }
+  },
+  "scope": "docs/111 scoring-flow vs graph coverage: strict v2 splits old start-window marker from supervised target-window marker; target windows derived from final scored keys; each target graph includes all strict-visible context flows; only supervision-mask nodes enter loss/metrics; temporal/flow76 identical to v1; host/service refit on training target-window graphs; bidirectional supervised-node alignment + prediction key manifest; perturbation/label/per-fold v2; NO model training; v1 runs/code/configs/results preserved.",
+  "no_training_statement": "This run trains NO model: training_runs=0, no optimizer/checkpoint/model forward; only FeatureStream history, graph node features, median/mean/std statistics, target-window graphs, supervised-node exports and fingerprints are computed.",
+  "target_window_policy": {
+    "policy": "Split the old start-window marker (grid.scored from split_manifest.csv) from the supervised target marker (avail_window of scored flows). After isolation, label-validity and conflict masks, derive unique (session, avail_window, split) target windows from the FINAL scored keys. The same generator is used for fixed 3-split fit/aux graphs, per-fold fit/aux graphs and time-assumption sensitivity.",
+    "generator": "scripts/p2/strict_v2.py:derive_target_windows(obs_scored, scored_mask, grid_df)",
+    "start_window_marker": "grid.scored = frozen old start-window scored windows (135/43/106; v1 graph list, retained for audit/v1 comparison only)",
+    "target_window_marker": "unique (session, avail_window, epoch) of scored rows where scored = frozen_scored AND canonical AND label_valid AND NOT label_conflict AND NOT context_only AND obs_valid AND strict_keep",
+    "graph_content": "Each target-window graph includes ALL strictly kept observations visible at that avail_window (scored rows + unscored canonical context + context-only exact duplicates + out-of-scope-label rows). Supervised nodes are the subset in the scoring mask; only they enter loss/metrics/denominators.",
+    "delayed_flows": "Flows are never moved back to their start window and never deleted. A scored flow is supervised in the target graph of its avail_window (which may be an old-unscored window); its start window is recorded only as metadata.",
+    "extra_context_graphs": "Additional pure-context graphs are allowed by docs/111 but not built here; every required target window has exactly one graph.",
+    "loss_and_metrics": "Only supervised nodes from the target-window graphs enter loss/metrics/denominators; context nodes in the same graphs (duplicates, unlabeled, unscored normal) are excluded from supervision.",
+    "time_sensitivity": "minute_start/minute_mid/minute_end all call derive_target_windows on the scored mask produced under that time assumption; target window counts are computed, never hardcoded."
+  },
+  "strict_isolation_policy": {
+    "policy": "Before history update, graph/degree construction, imputation, standardization, training and scoring, exclude every observation that is not strictly online-isolated.",
+    "exclude_reasons": [
+      "invalid_observation",
+      "pending_online",
+      "unavailable_no_availability_split",
+      "cross_split_online"
+    ],
+    "reason_rules": {
+      "invalid_observation": "obs_valid is False",
+      "pending_online": "avail_window > session grid max (not yet complete when the session ends)",
+      "unavailable_no_availability_split": "avail_window is not a window of the session grid / has no availability epoch (e.g. NaT or before grid)",
+      "cross_split_online": "start epoch != availability epoch, both defined"
+    },
+    "strict_keep": "obs_valid and avail_window in session grid and start epoch == availability epoch",
+    "applies_before": [
+      "history_update",
+      "graph_edges",
+      "degree",
+      "imputation",
+      "standardization",
+      "training",
+      "scoring"
+    ],
+    "applies_to_context": true,
+    "context_included": "all strictly kept observation-valid rows: scored rows, unscored canonical rows, exact-duplicate context-only rows, out-of-scope-label rows",
+    "labels_in_stream": false,
+    "per_fold": "For a fold assignment session/window->fold, each fold is an isolated epoch: cross-fold and pending flows are excluded before stream/graph/fit, history resets at fold boundaries, and statistics are refit on the held-out fold's train partition only."
+  },
+  "scoring_definition": {
+    "keys_source": "results/activity_clock/activity/rows.csv.gz (704,738 frozen old scored rows, matched by (file, record)); raw['frozen_scoring'] cross-checked when present",
+    "masks": [
+      "frozen_scored",
+      "canonical",
+      "label_valid",
+      "not label_conflict",
+      "not context_only",
+      "obs_valid",
+      "strict_keep"
+    ],
+    "definition": "scored = frozen old scoring key AND canonical AND label_valid AND NOT label_conflict AND NOT context_only AND obs_valid AND strict_keep",
+    "split": "start split epoch of the observation (= availability split for every strictly kept row)",
+    "note": "Counts are computed from data, never hardcoded; audit expectations are used only as canonical assertions."
+  },
+  "fit_scope": {
+    "primary": "strict training scoring rows only (fit epochs = frozen train split; old scoring keys; strict_keep; canonical/label_valid/no_conflict)",
+    "temporal": {
+      "rows": "strict train scoring rows",
+      "space": "log1p(LOG columns) then z-score with population std (ddof=0); scale < 1e-6 -> 1; clip +-20"
+    },
+    "flow76": {
+      "rows": "same strict train scoring rows",
+      "imputation": "median over strict train rows ignoring NaN; all-NaN column -> 0; non-finite treated as missing",
+      "standardization": "mean/std (ddof=0) on median-imputed strict train rows; scale < 1e-6 -> 1; no clip"
+    },
+    "host": {
+      "rows": "host nodes of strict training TARGET-window graphs: target windows whose epoch is in the fit partition (144 train target windows for the fixed 3-split), with all strictly kept context flows visible online at that avail_window",
+      "features": "[log1p(degree), degree]; degree = source+destination endpoint incidences in the window; z-score ddof=0, scale < 1e-6 -> 1"
+    },
+    "service": {
+      "rows": "service nodes of the same strict training target-window graphs",
+      "features": "[log1p(port), protocol, log1p(degree)]; degree = number of flows using the service in the window; z-score ddof=0, scale < 1e-6 -> 1"
+    },
+    "forbidden": [
+      "val",
+      "test",
+      "cross_split_online",
+      "pending_online",
+      "unavailable_no_availability_split",
+      "reused_old_fit_stats",
+      "reused_old_preprocess_stats"
+    ],
+    "per_fold": "Given a fold assignment, temporal/flow76/host/service statistics are recomputed from that fold's strict training partition only.",
+    "note": "v2 temporal/flow76 fit rows and features are identical to v1; host/service refit on training target-window graphs; old M2/M1/v1 fit artifacts are read-only before-reference, never reused.",
+    "v1_host_service_reference": {
+      "host_n": 27418,
+      "service_n": 31733,
+      "source": "results/p2/m2_strict_20261230_1127/fit_stats.npz",
+      "note": "v1 fit on 135 old start-window train graphs (historical reference only, not reused)"
+    }
+  },
+  "fit_epochs_main": [
+    "train"
+  ],
+  "audit_expectations_used_only_for_assertions": {
+    "note": "v2_host_n/v2_service_n are computed at runtime from target-window graphs (not hardcoded).",
+    "observations_total": 1821190,
+    "canonical_total": 1821165,
+    "exact_duplicate_extra": 25,
+    "old_scored_rows": 704738,
+    "old_scored_by_split": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "scored_strict_total": 703736,
+    "scored_cross_split": 1002,
+    "scored_pending": 0,
+    "canonical_cross_split_all": 1002,
+    "canonical_pending_all": 153,
+    "old_online_fit_n": 201720,
+    "strict_temporal_fit_n": 201051,
+    "old_host_n": 27097,
+    "old_service_n": 31733,
+    "grid_windows": 1481,
+    "scored_windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "time_precision_crosscheck_canonical": {
+      "minute_start": {
+        "cross_all": 1002,
+        "pending_all": 153,
+        "cross_scored": 1002,
+        "pending_scored": 0
+      },
+      "minute_mid": {
+        "cross_all": 1695,
+        "pending_all": 287,
+        "cross_scored": 1434,
+        "pending_scored": 0
+      },
+      "minute_end": {
+        "cross_all": 14276,
+        "pending_all": 2201,
+        "cross_scored": 13902,
+        "pending_scored": 0
+      }
+    },
+    "v1_feature_version": "p2_history_fullgrid_strict_v1",
+    "v1_canonical_run": "results/p2/m2_strict_20261230_1127",
+    "v2_target_windows": {
+      "minute_start": {
+        "train": 144,
+        "val": 49,
+        "test": 110
+      },
+      "minute_mid": {
+        "train": 150,
+        "val": 53,
+        "test": 114
+      },
+      "minute_end": {
+        "train": 150,
+        "val": 52,
+        "test": 113
+      }
+    },
+    "v1_graph_windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "v1_coverage_gap_flows": {
+      "train": 517,
+      "val": 18399,
+      "test": 432,
+      "total": 19348
+    },
+    "v1_coverage_gap_windows": {
+      "train": 9,
+      "val": 6,
+      "test": 4,
+      "total": 19
+    },
+    "v1_coverage_gap_by_class": {
+      "train": {
+        "Normal": 513,
+        "Scan": 4
+      },
+      "val": {
+        "Normal": 1284,
+        "DoS/DDoS": 17115
+      },
+      "test": {
+        "Normal": 432
+      }
+    },
+    "v1_host_n": 27418,
+    "v1_service_n": 31733,
+    "v1_supervised_rows": 703736,
+    "v2_supervised_rows": 703736,
+    "v2_prediction_manifest_rows": 703736,
+    "v1_scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "v2_scored_strict_by_split_same_as_v1": true,
+    "v1_temporal_flow_identical": true,
+    "v2_host_n": null,
+    "v2_service_n": null,
+    "v1_scored_key_sha256": "from v1 sample_counts.json scored_strict.key_sha256",
+    "m3_candidate_reconciliation": {
+      "note": "computed from M3-candidate 2-fold fold-epoch isolation (odd/even cb groups); used only as canonical assertions; fold cache reports the same reconciliation.",
+      "oof_keys": 704192,
+      "v1_strict_keys": 703736,
+      "v1_strict_intersection": 703667,
+      "v1_lost_vs_oof": 69,
+      "v1_lost_by_fold": {
+        "fold_a": 39,
+        "fold_b": 30
+      },
+      "old_frozen_extra_kept_vs_v1": 525,
+      "old_frozen_extra_kept_by_frozen_split": {
+        "train": 525
+      },
+      "lost_vs_frozen_scored": 546,
+      "lost_vs_frozen_by_frozen_split": {
+        "train": 213,
+        "val": 333
+      },
+      "frozen_scored_keys": 704738,
+      "explanation": "OOF under fold epochs is 704,192 = v1 strict 703,736 - 69 (old frozen keys that remain cross-fold) + 525 (old frozen train-split keys that were cross-split under fixed 3-split but are intra-fold under m3_2fold). 546 old frozen-scored keys are lost: 213 old train + 333 old val (of which 333 old val are lost in both v1 and m3)."
+    }
+  },
+  "planned_artifacts": [
+    "protocol.json",
+    "manifest.json",
+    "checksums.txt",
+    "report.md",
+    "reproduce.sh",
+    "coverage_gap.json",
+    "target_windows.csv",
+    "target_window_graphs.csv",
+    "supervised_nodes.csv.gz",
+    "prediction_key_manifest.csv.gz",
+    "scoring_graph_alignment.json",
+    "temporal_flow_v1_equality.json",
+    "host_service_v1_vs_v2.json",
+    "fit_before_after.json",
+    "fit_before_after.csv",
+    "fit_stats_v2.npz",
+    "fold_isolation_v2.json",
+    "fold_fit_stats_v2.npz",
+    "perturbation_check.json",
+    "label_invariance_strict.json",
+    "history_change_summary.json",
+    "isolation_assertions.json",
+    "check_table.csv",
+    "sample_counts.json",
+    "strict_exclusions.csv",
+    "strict_exclusions.json",
+    "crosstab_start_avail.csv",
+    "strict_scored_keys.csv.gz",
+    "strict_split_epochs.csv",
+    "strict_stream_meta.csv",
+    "graph_fingerprints_v2.csv",
+    "test_output.txt"
+  ],
+  "commands": [
+    ".venv/bin/python -B scripts/p2/build_strict_v2.py --run-id 20261230_1337 --config configs/p2/features_strict_v2.yaml",
+    ".venv/bin/python -B -m unittest tests.p2.test_strict_isolation tests.p2.test_refit tests.p2.test_strict_v2 -v",
+    ".venv/bin/python -B -m unittest discover -s tests/p2 -p 'test_*.py' -v"
+  ],
+  "notes": [
+    "old start-window marker grid.scored is retained only for audit/v1 comparison; target windows come from derive_target_windows (unique (session, avail_window, split) of final scored keys)",
+    "the same derive_target_windows generator is used for fixed 3-split fit/aux, per-fold fit/aux and time-assumption sensitivity",
+    "delayed scored flows are never moved back to their start window and never deleted",
+    "target-window graphs contain ALL strictly kept visible observations (context-only duplicates/unlabeled/unscored rows included); only supervision-mask nodes enter loss/metrics/denominators",
+    "v1 runs 1127/1135 and v1 code/config/tests are preserved read-only and verified before/after; old M2 1023 also verified",
+    "no independent final-evaluation data; this is a coverage/supervision repair, not an M3/M5 result"
+  ]
+}

@@ -1,0 +1,1009 @@
+{
+  "run_id": "20261230_1308",
+  "stage": "P2 time precision sensitivity v2 (docs/111 target-window fix)",
+  "status": "ok",
+  "started_at": "2026-12-30T13:07:52+08:00",
+  "ended_at": "2026-12-30T13:12:57+08:00",
+  "elapsed_s": 305.5,
+  "guide": {
+    "path": "docs/111-P2严格隔离复核与评分图覆盖审计.md",
+    "sha256": "353108322a606505d353a338b54c6a712850985b3c8f4be040bc21663ba3e82d"
+  },
+  "git_head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+  "git_status_short_sha256": "6617bfb721a9670a0c3aa91c935a9bb1e8cb929588e2bac59a359bdea6276640",
+  "host": {
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "python": "3.12.16",
+    "machine": "arm64",
+    "cpu_count": 15
+  },
+  "environment": {
+    "python": "3.12.16",
+    "pandas": "3.0.1",
+    "numpy": "2.3.5",
+    "pyyaml": "6.0.5"
+  },
+  "model_training": "not_run",
+  "training_runs": 0,
+  "code_sha256": {
+    "scripts/p2/time_precision_v2.py": "ca4a04076b0774de5ad44c17be430d580b5e8ca4bdfd708dd11be255a687cba1",
+    "configs/p2/time_precision_v2.yaml": "c0e1c58c281a690ff0e162fb4fc0816e1c0e9b1678b46bfbb1ac78175b014104",
+    "scripts/p2/time_precision.py": "8cf22d023a2c61db7195760fd7afa4157aed4637c4e8a522f4ed094ae4ae753a",
+    "configs/p2/time_precision.yaml": "34cca69bc8e9028ff9f199dd86989f103ac6ceec10316bfb651dfd19b5767242",
+    "tests/p2/test_time_precision.py": "ad31bb9f52663da1762e9f243db4097bf2aa55720ea9aba96bedf7ff7f588bed",
+    "tests/p2/test_time_precision_v2.py": "19c2173fbd41b3855e2cc9e2d47431c19ad2a79477b87e20b6d6949aecc7ed95",
+    "docs/111-P2严格隔离复核与评分图覆盖审计.md": "353108322a606505d353a338b54c6a712850985b3c8f4be040bc21663ba3e82d",
+    "scripts/p2/raw_observations.py": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+    "scripts/p2/strict_v2.py": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+    "configs/p2/features_strict_v2.yaml": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+    "scripts/p2/build_strict_v2.py": "8694ec1c11450c92edafb736cf15783bed1bfacdc4005ff98c3c3a085757105c",
+    "scripts/p2/strict_v2_fold_cache.py": "bc46ae48ffdfbcfa00980f42dc484243453cc51cf898f7d50b70fc74495be836"
+  },
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/p2/m2_history_20261230_1023/split_epochs.csv": "7841c32363dabea1704f97022bef4133195c8119674a38fe6ec22b526ab17de1",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "v1_reference": {
+    "run": "results/p2/time_precision_20261230_1134",
+    "manifest_sha256": "5ffc5dfec376ea27026f6876bc9e08947720eb804e055d56eb49cef5094af381",
+    "checksums_at_start": {
+      "ok": true,
+      "n_ok": 24,
+      "n_fail": 0,
+      "failed": []
+    },
+    "checksums_at_end": {
+      "ok": true,
+      "n_ok": 24,
+      "n_fail": 0,
+      "failed": []
+    },
+    "preserved": true,
+    "v1_code_config_tests": "unchanged; v1 run 1134 and v1 strict run 1127 read-only"
+  },
+  "time_assumptions": {
+    "minute_start": {
+      "offset_seconds": 0,
+      "offset_us": 0,
+      "conditional": false,
+      "is_observation": false
+    },
+    "minute_mid": {
+      "offset_seconds": 30,
+      "offset_us": 30000000,
+      "conditional": false,
+      "is_observation": false
+    },
+    "minute_end": {
+      "offset_seconds": 59.999999,
+      "offset_us": 59999999,
+      "conditional": true,
+      "is_observation": false
+    }
+  },
+  "assumption_statement": {
+    "raw_timestamp_precision": "All valid observation timestamps in the five public CSVs are minute-only (format M/D/YYYY H:MM); parsed seconds=0 and microseconds=0. Blank rows have NaT.",
+    "seconds_recoverable": false,
+    "rounding_rule": "Unknown. The public CSVs cannot confirm whether true start seconds were floored, rounded, or dropped. No exact seconds can be recovered.",
+    "clock_correction": "Existing 12h schedule clock correction (raw hour < 6 -> +12h) is schedule-supported (results/activity_clock/time_map.csv + split_manifest.csv), not packet-verified.",
+    "minute_start": "Simulation / earliest-start assumption: recorded minute treated as :00, then Flow Duration added (current M2 compute_availability). Not an observation.",
+    "minute_mid": "Central sensitivity only (offset +30s); not a point estimate.",
+    "minute_end": "Conditional upper bound only if raw timestamps are left-truncated/floored (offset 60s - 1us); not a fact. Would not be a bound under rounding or arbitrary second-dropping.",
+    "public_data_claim": "Public data cannot establish real second-level availability and must not be used to claim it. This sensitivity is a simulation, not a measurement of true flow completion seconds.",
+    "true_latency_evidence": "Real 15-second latency must come from the VM/P1 exact-timestamp chain: P1-2 30m run 15s publish interval P95 15.114s, window-end->write P95 1,517.91ms (docs/104); M0 v2 20m 15s publish interval P95 15.122s, window-end->write P95 1,490.76ms, 80/80 windows (docs/108, results/p2/m0_p1_v2_20m_20261230_0950/report.md); P1-4 VM paired 15s/60s experiment first correct alert window-end 15s after event start for 15s windows vs 60s for 60s windows (docs/104 §4). These are exact-timestamp VM/P1 measurements, not derived from public CICIDS2017.",
+    "variants": {
+      "minute_start": {
+        "offset_seconds": 0,
+        "offset_us": 0,
+        "role": "simulation / earliest-start assumption; current v1-compatible baseline; v2 generator baseline",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Only a simulation convention."
+      },
+      "minute_mid": {
+        "offset_seconds": 30,
+        "offset_us": 30000000,
+        "role": "central sensitivity",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Central sensitivity only."
+      },
+      "minute_end": {
+        "offset_seconds": 59.999999,
+        "offset_us": 59999999,
+        "role": "latest start under a floor/left-truncation assumption; conditional upper bound",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": true,
+        "claim_limit": "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+      }
+    },
+    "limitations": [
+      "Public CICIDS2017 CSVs record minute-only timestamps; exact seconds cannot be recovered. We cannot confirm whether seconds were floored, rounded, or dropped.",
+      "minute_start (offset 0) is the current simulation/earliest-start assumption, not a measured start.",
+      "minute_end is a conditional upper bound only under a floor/left-truncation model; it is not a fact.",
+      "Public data cannot establish real second-level availability and must not be used to claim it.",
+      "The 12h clock correction is schedule-supported, not packet-verified.",
+      "Real 15-second online latency evidence must come from the VM/P1 exact-timestamp chain (docs/104, docs/108, M0/P1 results), not from public CICIDS2017."
+    ]
+  },
+  "raw_scan_aggregate": {
+    "files_scanned": 5,
+    "total_data_rows": 2109792,
+    "blank_rows": 288602,
+    "blank_rows_with_timestamp": 0,
+    "nonblank_rows": 1821190,
+    "nonblank_rows_empty_timestamp": 0,
+    "minute_format_rows": 1821190,
+    "seconds_format_rows": 0,
+    "other_format_rows": 0,
+    "unique_timestamps": 1481,
+    "parsed_seconds_nonzero": 0,
+    "parsed_microseconds_nonzero": 0,
+    "unique_min": "2017-07-04 01:00:00",
+    "unique_max": "2017-07-07 05:02:00",
+    "all_unique_timestamps_match_minute_pattern": true,
+    "blank_timestamp_parses_to_nat": true,
+    "exact_seconds_recoverable": false,
+    "rounding_rule": "unknown (public CSVs cannot confirm floored, rounded, or dropped seconds)",
+    "any_seconds_or_subsecond_field_in_raw": false
+  },
+  "raw_scan_checks": {
+    "nonblank_rows": {
+      "expected": 1821190,
+      "observed": 1821190,
+      "ok": true
+    },
+    "blank_rows": {
+      "expected": 288602,
+      "observed": 288602,
+      "ok": true
+    },
+    "seconds_format_rows": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "other_format_rows": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "nonblank_rows_empty_timestamp": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "blank_rows_with_timestamp": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "unique_timestamps": {
+      "expected": 1481,
+      "observed": 1481,
+      "ok": true
+    },
+    "parsed_seconds_nonzero_zero": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "parsed_microseconds_nonzero_zero": {
+      "expected": 0,
+      "observed": 0,
+      "ok": true
+    },
+    "blank_timestamp_parses_to_nat": {
+      "expected": true,
+      "observed": true,
+      "ok": true
+    },
+    "all_unique_match_minute_pattern": {
+      "expected": true,
+      "observed": true,
+      "ok": true
+    },
+    "all_ok": true
+  },
+  "availability": {
+    "scored_old": {
+      "minute_start": {
+        "n_flows": 704738,
+        "n_shifted": 0,
+        "pct_shifted": 0.0,
+        "shift_0": 704738,
+        "shift_1": 0,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 0,
+        "cross_split_online": 1002,
+        "strict_eligible": 703736,
+        "strict_eligible_pct": 99.85782,
+        "avail_train": 201051,
+        "avail_val": 222953,
+        "avail_test": 280734,
+        "avail_pending": 0,
+        "avail_unmapped": 0
+      },
+      "minute_mid": {
+        "n_flows": 704738,
+        "n_shifted": 102032,
+        "pct_shifted": 14.478005,
+        "shift_0": 602706,
+        "shift_1": 102032,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 0,
+        "cross_split_online": 1434,
+        "strict_eligible": 703304,
+        "strict_eligible_pct": 99.79652,
+        "avail_train": 200815,
+        "avail_val": 222993,
+        "avail_test": 280930,
+        "avail_pending": 0,
+        "avail_unmapped": 0
+      },
+      "minute_end": {
+        "n_flows": 704738,
+        "n_shifted": 694238,
+        "pct_shifted": 98.510085,
+        "shift_0": 10500,
+        "shift_1": 694238,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 0,
+        "cross_split_online": 13902,
+        "strict_eligible": 690836,
+        "strict_eligible_pct": 98.027352,
+        "avail_train": 193808,
+        "avail_val": 224539,
+        "avail_test": 286391,
+        "avail_pending": 0,
+        "avail_unmapped": 0
+      }
+    },
+    "canonical_observations": {
+      "minute_start": {
+        "n_flows": 1821165,
+        "n_shifted": 0,
+        "pct_shifted": 0.0,
+        "shift_0": 1821165,
+        "shift_1": 0,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 153,
+        "cross_split_online": 1002,
+        "strict_eligible": 1820010,
+        "strict_eligible_pct": 99.936579,
+        "avail_train": 515194,
+        "avail_val": 612303,
+        "avail_test": 693515,
+        "avail_pending": 153,
+        "avail_unmapped": 0
+      },
+      "minute_mid": {
+        "n_flows": 1821165,
+        "n_shifted": 205667,
+        "pct_shifted": 11.293156,
+        "shift_0": 1615498,
+        "shift_1": 205667,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 287,
+        "cross_split_online": 1695,
+        "strict_eligible": 1819183,
+        "strict_eligible_pct": 99.891169,
+        "avail_train": 514697,
+        "avail_val": 612604,
+        "avail_test": 693577,
+        "avail_pending": 287,
+        "avail_unmapped": 0
+      },
+      "minute_end": {
+        "n_flows": 1821165,
+        "n_shifted": 1799080,
+        "pct_shifted": 98.787315,
+        "shift_0": 22085,
+        "shift_1": 1799080,
+        "shift_2plus": 0,
+        "shift_negative": 0,
+        "pending_online": 2201,
+        "cross_split_online": 14276,
+        "strict_eligible": 1804688,
+        "strict_eligible_pct": 99.095249,
+        "avail_train": 507577,
+        "avail_val": 614262,
+        "avail_test": 697125,
+        "avail_pending": 2201,
+        "avail_unmapped": 0
+      }
+    },
+    "minute_start_baseline_matches_audit": true,
+    "unchanged_vs_v1": true
+  },
+  "strict_v2": {
+    "engine": "p2-strict v2 scripts/p2/strict_v2.py CLI (analyze_strict_v2, --write-features); configs/p2/features_strict_v2.yaml",
+    "status": "ok",
+    "strict_v2_code_hashes": {
+      "strict_v2_module": "cb6d4953aac5928c5a05c853b61fb90a9d93acab59ad247bb5c4bf1d141b7f26",
+      "raw_observations_module": "71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000",
+      "strict_v2_config": "9409a051495364f893b1e4e0d44ce0668e7ea6555e25ce8d475f35a7b908c849",
+      "build_stream": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+      "graph": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+      "features_config": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+      "v1_strict_module": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078"
+    },
+    "cross_checks_all_passed": true,
+    "v1_preserved": {
+      "ok": true,
+      "n_ok": 24,
+      "n_fail": 0,
+      "failed": []
+    },
+    "expected": {
+      "target_windows_by_split": {
+        "minute_start": {
+          "train": 144,
+          "val": 49,
+          "test": 110
+        },
+        "minute_mid": {
+          "train": 150,
+          "val": 53,
+          "test": 114
+        },
+        "minute_end": {
+          "train": 150,
+          "val": 52,
+          "test": 113
+        }
+      },
+      "scored_strict_by_split": {
+        "minute_start": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "minute_mid": {
+          "train": 200815,
+          "val": 222088,
+          "test": 280401
+        },
+        "minute_end": {
+          "train": 193808,
+          "val": 216627,
+          "test": 280401
+        }
+      },
+      "missing_flow_count": {
+        "minute_start": 0,
+        "minute_mid": 0,
+        "minute_end": 0
+      },
+      "v1_missing_flow_count_minute_start": 19348
+    },
+    "v1_gap_reference": {
+      "minute_start_missing_flows": 19348,
+      "minute_start_missing_by_split": {
+        "train": 517,
+        "val": 18399,
+        "test": 432
+      },
+      "v1_existing_graphs_by_split": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      },
+      "v1_missing_flows_by_variant_reference": {
+        "minute_start": {
+          "train": 517,
+          "val": 18399,
+          "test": 432,
+          "total": 19348
+        },
+        "minute_mid": {
+          "train": 990,
+          "val": 19203,
+          "test": 780,
+          "total": 20973
+        },
+        "minute_end": {
+          "train": 23515,
+          "val": 32433,
+          "test": 10054,
+          "total": 66002
+        }
+      }
+    },
+    "summary": {
+      "minute_start": {
+        "offset_us": 0,
+        "target_windows_by_split": {
+          "train": 144,
+          "val": 49,
+          "test": 110
+        },
+        "expected_target_windows_by_split": {
+          "train": 144,
+          "val": 49,
+          "test": 110
+        },
+        "target_window_graphs_rows": 303,
+        "old_start_scored_windows_by_split": {
+          "train": 135,
+          "val": 43,
+          "test": 106
+        },
+        "old_start_dropped_vs_v1": 0,
+        "missing_flow_count_v2": 0,
+        "missing_flow_count_v1_reference": 19348,
+        "supervision_diffs": {
+          "fields_found": [
+            "missing",
+            "extra_supervised",
+            "extra_candidates",
+            "duplicate",
+            "cross_partition",
+            "avail_window_mismatch",
+            "split_mismatch",
+            "y_mismatch",
+            "n_supervised_nodes_from_graphs",
+            "n_scored_keys",
+            "n_supervision_eligible_graph_nodes"
+          ],
+          "missing": 0,
+          "extra": 0,
+          "extra_candidates": 0,
+          "duplicate": 0,
+          "cross_partition": 0,
+          "avail_window_mismatch": 0,
+          "split_mismatch": 0,
+          "y_mismatch": 0,
+          "n_supervised_nodes_from_graphs": 703736,
+          "n_scored_keys": 703736,
+          "n_supervision_eligible_graph_nodes": 703736,
+          "n_supported_nodes": null,
+          "n_nodes": null,
+          "matched": null,
+          "supports_identical": true,
+          "by_split_identical": true
+        },
+        "n_supervised_sum": 703736,
+        "scored_strict_total": 703736,
+        "resolved": true,
+        "temporal_equal_to_v1": true,
+        "flow76_equal_to_v1": true,
+        "history_payload_equal_to_v1": true,
+        "history_changes_equal_to_v1": true,
+        "host_n_v1": 27418,
+        "host_n_v2": 28679,
+        "host_max_abs_mean_diff_vs_v1": 5.3735523844490025,
+        "host_max_abs_scale_diff_vs_v1": 359.1888064872891,
+        "service_n_v1": 31733,
+        "service_n_v2": 35345,
+        "service_max_abs_mean_diff_vs_v1": 0.15488355839926715,
+        "service_max_abs_scale_diff_vs_v1": 0.2380786399485042,
+        "scored_strict": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "fit_rows": 201051,
+        "history_any_change_rate_all": 0.0,
+        "history_any_change_rate_scored": 0.0,
+        "large_effect_any": false,
+        "large_effect_components": []
+      },
+      "minute_mid": {
+        "offset_us": 30000000,
+        "target_windows_by_split": {
+          "train": 150,
+          "val": 53,
+          "test": 114
+        },
+        "expected_target_windows_by_split": {
+          "train": 150,
+          "val": 53,
+          "test": 114
+        },
+        "target_window_graphs_rows": 317,
+        "old_start_scored_windows_by_split": {
+          "train": 135,
+          "val": 43,
+          "test": 106
+        },
+        "old_start_dropped_vs_v1": 0,
+        "missing_flow_count_v2": 0,
+        "missing_flow_count_v1_reference": 20973,
+        "supervision_diffs": {
+          "fields_found": [
+            "missing",
+            "extra_supervised",
+            "extra_candidates",
+            "duplicate",
+            "cross_partition",
+            "avail_window_mismatch",
+            "split_mismatch",
+            "y_mismatch",
+            "n_supervised_nodes_from_graphs",
+            "n_scored_keys",
+            "n_supervision_eligible_graph_nodes"
+          ],
+          "missing": 0,
+          "extra": 0,
+          "extra_candidates": 0,
+          "duplicate": 0,
+          "cross_partition": 0,
+          "avail_window_mismatch": 0,
+          "split_mismatch": 0,
+          "y_mismatch": 0,
+          "n_supervised_nodes_from_graphs": 703304,
+          "n_scored_keys": 703304,
+          "n_supervision_eligible_graph_nodes": 703304,
+          "n_supported_nodes": null,
+          "n_nodes": null,
+          "matched": null,
+          "supports_identical": true,
+          "by_split_identical": true
+        },
+        "n_supervised_sum": 703304,
+        "scored_strict_total": 703304,
+        "resolved": true,
+        "temporal_equal_to_v1": true,
+        "flow76_equal_to_v1": true,
+        "history_payload_equal_to_v1": true,
+        "history_changes_equal_to_v1": true,
+        "host_n_v1": 24942,
+        "host_n_v2": 26881,
+        "host_max_abs_mean_diff_vs_v1": 8.916583823527539,
+        "host_max_abs_scale_diff_vs_v1": 501.364650534878,
+        "service_n_v1": 31725,
+        "service_n_v2": 37341,
+        "service_max_abs_mean_diff_vs_v1": 0.22236869504407852,
+        "service_max_abs_scale_diff_vs_v1": 0.3227791712430843,
+        "scored_strict": {
+          "train": 200815,
+          "val": 222088,
+          "test": 280401
+        },
+        "fit_rows": 200815,
+        "history_any_change_rate_all": 0.750344105786694,
+        "history_any_change_rate_scored": 0.713259131186514,
+        "large_effect_any": true,
+        "large_effect_components": [
+          "fit_stat:flow76_mean",
+          "fit_stat:flow76_scale",
+          "fit_stat:host_mean",
+          "fit_stat:host_scale",
+          "fit_stat:service_mean",
+          "fit_stat:service_scale",
+          "fit_stat:temporal_mean",
+          "fit_stat:temporal_scale",
+          "history_change:all_common_kept",
+          "history_change:scored_common_kept"
+        ]
+      },
+      "minute_end": {
+        "offset_us": 59999999,
+        "target_windows_by_split": {
+          "train": 150,
+          "val": 52,
+          "test": 113
+        },
+        "expected_target_windows_by_split": {
+          "train": 150,
+          "val": 52,
+          "test": 113
+        },
+        "target_window_graphs_rows": 315,
+        "old_start_scored_windows_by_split": {
+          "train": 135,
+          "val": 42,
+          "test": 105
+        },
+        "old_start_dropped_vs_v1": 2,
+        "missing_flow_count_v2": 0,
+        "missing_flow_count_v1_reference": 66002,
+        "supervision_diffs": {
+          "fields_found": [
+            "missing",
+            "extra_supervised",
+            "extra_candidates",
+            "duplicate",
+            "cross_partition",
+            "avail_window_mismatch",
+            "split_mismatch",
+            "y_mismatch",
+            "n_supervised_nodes_from_graphs",
+            "n_scored_keys",
+            "n_supervision_eligible_graph_nodes"
+          ],
+          "missing": 0,
+          "extra": 0,
+          "extra_candidates": 0,
+          "duplicate": 0,
+          "cross_partition": 0,
+          "avail_window_mismatch": 0,
+          "split_mismatch": 0,
+          "y_mismatch": 0,
+          "n_supervised_nodes_from_graphs": 690836,
+          "n_scored_keys": 690836,
+          "n_supervision_eligible_graph_nodes": 690836,
+          "n_supported_nodes": null,
+          "n_nodes": null,
+          "matched": null,
+          "supports_identical": true,
+          "by_split_identical": true
+        },
+        "n_supervised_sum": 690836,
+        "scored_strict_total": 690836,
+        "resolved": true,
+        "temporal_equal_to_v1": true,
+        "flow76_equal_to_v1": true,
+        "history_payload_equal_to_v1": true,
+        "history_changes_equal_to_v1": true,
+        "host_n_v1": 27806,
+        "host_n_v2": 30033,
+        "host_max_abs_mean_diff_vs_v1": 2.8115333197258217,
+        "host_max_abs_scale_diff_vs_v1": 61.71844791980118,
+        "service_n_v1": 30718,
+        "service_n_v2": 37039,
+        "service_max_abs_mean_diff_vs_v1": 0.15630642869096434,
+        "service_max_abs_scale_diff_vs_v1": 0.08720508097731172,
+        "scored_strict": {
+          "train": 193808,
+          "val": 216627,
+          "test": 280401
+        },
+        "fit_rows": 193808,
+        "history_any_change_rate_all": 0.5100833207274509,
+        "history_any_change_rate_scored": 0.5188206752398543,
+        "large_effect_any": true,
+        "large_effect_components": [
+          "fit_stat:flow76_mean",
+          "fit_stat:flow76_scale",
+          "fit_stat:host_mean",
+          "fit_stat:host_scale",
+          "fit_stat:service_mean",
+          "fit_stat:service_scale",
+          "fit_stat:temporal_mean",
+          "fit_stat:temporal_scale",
+          "history_change:all_common_kept",
+          "history_change:scored_common_kept",
+          "sample_count:scored_strict_train",
+          "sample_count:scored_strict_val"
+        ]
+      }
+    }
+  },
+  "v1_vs_v2_summary": {
+    "minute_start": {
+      "temporal_equal_to_v1": true,
+      "flow76_equal_to_v1": true,
+      "history_payload_equal_to_v1": true,
+      "history_changes_equal_to_v1": true,
+      "sample_counts_equal_to_v1": true,
+      "host_n_v1": 27418,
+      "host_n_v2": 28679,
+      "host_max_abs_mean_diff": 5.3735523844490025,
+      "host_max_abs_scale_diff": 359.1888064872891,
+      "service_n_v1": 31733,
+      "service_n_v2": 35345,
+      "service_max_abs_mean_diff": 0.15488355839926715,
+      "service_max_abs_scale_diff": 0.2380786399485042
+    },
+    "minute_mid": {
+      "temporal_equal_to_v1": true,
+      "flow76_equal_to_v1": true,
+      "history_payload_equal_to_v1": true,
+      "history_changes_equal_to_v1": true,
+      "sample_counts_equal_to_v1": true,
+      "host_n_v1": 24942,
+      "host_n_v2": 26881,
+      "host_max_abs_mean_diff": 8.916583823527539,
+      "host_max_abs_scale_diff": 501.364650534878,
+      "service_n_v1": 31725,
+      "service_n_v2": 37341,
+      "service_max_abs_mean_diff": 0.22236869504407852,
+      "service_max_abs_scale_diff": 0.3227791712430843
+    },
+    "minute_end": {
+      "temporal_equal_to_v1": true,
+      "flow76_equal_to_v1": true,
+      "history_payload_equal_to_v1": true,
+      "history_changes_equal_to_v1": true,
+      "sample_counts_equal_to_v1": true,
+      "host_n_v1": 27806,
+      "host_n_v2": 30033,
+      "host_max_abs_mean_diff": 2.8115333197258217,
+      "host_max_abs_scale_diff": 61.71844791980118,
+      "service_n_v1": 30718,
+      "service_n_v2": 37039,
+      "service_max_abs_mean_diff": 0.15630642869096434,
+      "service_max_abs_scale_diff": 0.08720508097731172
+    }
+  },
+  "commands": [
+    {
+      "step": "main",
+      "command": ".venv/bin/python -B scripts/p2/time_precision_v2.py --run-id 20261230_1308 --config configs/p2/time_precision_v2.yaml",
+      "argv": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "scripts/p2/time_precision_v2.py",
+        "--run-id",
+        "20261230_1308",
+        "--config",
+        "configs/p2/time_precision_v2.yaml"
+      ],
+      "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+      "started_at": "2026-12-30T13:07:52+08:00",
+      "exit_code": 0,
+      "ended_at": "2026-12-30T13:12:57+08:00"
+    },
+    {
+      "step": "strict_v2_minute_start",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_start --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_start --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.5
+    },
+    {
+      "step": "strict_v2_minute_mid",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_mid --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_mid --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.7
+    },
+    {
+      "step": "strict_v2_minute_end",
+      "command": ".venv/bin/python -B scripts/p2/strict_v2.py --config configs/p2/features_strict_v2.yaml --time-assumption minute_end --out-dir results/p2/time_precision_v2_20261230_1308/strict_minute_end --write-features",
+      "started_at": "2026-12-30T13:09:14+08:00",
+      "ended_at": "2026-12-30T13:11:11+08:00",
+      "exit_code": 0,
+      "elapsed_s": 117.7
+    },
+    {
+      "step": "tests",
+      "command": ".venv/bin/python -B -m unittest tests.p2.test_time_precision tests.p2.test_time_precision_v2 -v",
+      "started_at": "2026-12-30T13:12:57+08:00",
+      "exit_code": 0
+    }
+  ],
+  "tests_exit_code": 0,
+  "artifacts": [
+    {
+      "path": "availability_sensitivity.csv",
+      "size": 10559,
+      "sha256": "e0e13f3fe7c4f42c520d2822bde4fbfb2952a099676f30391ac10d7b2eaa24d6"
+    },
+    {
+      "path": "availability_sensitivity.json",
+      "size": 81880,
+      "sha256": "869e15dd10a425f78b1b9a27a75225ffc28bcd9ad5db51b3463cdf8621e4a6d2"
+    },
+    {
+      "path": "command_log.json",
+      "size": 2500,
+      "sha256": "cbdce84237a2928086e4d077c83e3992c16d0866511a4a194116f356f3d8f8f9"
+    },
+    {
+      "path": "process_notes.md",
+      "size": 1009,
+      "sha256": "972812dc27bba0ffda0026e2e311ca3a8c5dc63c43fbfa1a146b03c3d642aae2"
+    },
+    {
+      "path": "protocol.json",
+      "size": 14869,
+      "sha256": "4fd9c6d8fc34b8f49729e7997a7771298dddd77623674a1ed4d91aef0dbae5af"
+    },
+    {
+      "path": "raw_timestamp_precision.json",
+      "size": 10992,
+      "sha256": "9403478ebc97e806c684d28500f1a26ea2a7c5a2778a4f576a4a3dea3a0d1d1f"
+    },
+    {
+      "path": "report.md",
+      "size": 20599,
+      "sha256": "a984d1e102427920466544e04cdd23ec3b86ea1e6dd4c23c02de307cbd91c882"
+    },
+    {
+      "path": "reproduce.sh",
+      "size": 529,
+      "sha256": "970b529f3a83a2c087d785f3e513d76990949564c4bdf82af3fc3635e2b74890"
+    },
+    {
+      "path": "strict_minute_end/cli_stdout.txt",
+      "size": 1254,
+      "sha256": "4a9e0057ea1ad80fa3f996fad59d534494e1fa206f257dc4759977943e6a3f78"
+    },
+    {
+      "path": "strict_minute_end/coverage_gap.json",
+      "size": 3337,
+      "sha256": "7c9f33709830cd98098d7c08d1fb7abdeec25c7e8514ec3eb5ca8b07eb5d8bd4"
+    },
+    {
+      "path": "strict_minute_end/prediction_key_manifest.csv.gz",
+      "size": 7087807,
+      "sha256": "ca2117cd5c0c9820b3af2bd9d08eba2b816ba0cf8f1bc34809dca83c6797c0f3"
+    },
+    {
+      "path": "strict_minute_end/scoring_graph_alignment.json",
+      "size": 1872,
+      "sha256": "de6cc1f0b158b23d0ee77e84aa789df2f720380aaf5fe79393b088896d2a8788"
+    },
+    {
+      "path": "strict_minute_end/strict_analysis.json",
+      "size": 106902,
+      "sha256": "ae4a7313e5afcb67c47a7129f5d734348f96267be0177ce4e1d173725e666b2a"
+    },
+    {
+      "path": "strict_minute_end/strict_features.npz",
+      "size": 13232544,
+      "sha256": "e58a36b4fdcd22cdd9d1d7c3f51061c1d18b9aeca342c3ed7da820746d0a6578"
+    },
+    {
+      "path": "strict_minute_end/strict_fit_stats.npz",
+      "size": 7816,
+      "sha256": "d0dfc4cb2da085bf25ae4a88272ed27342f0b4799de18e41fa115a29c88a53f3"
+    },
+    {
+      "path": "strict_minute_end/supervised_nodes.csv.gz",
+      "size": 7087800,
+      "sha256": "c36a483fdf2a1b815af202940582790cdd17b749eb2ea55906b9ec5d0c89c852"
+    },
+    {
+      "path": "strict_minute_end/target_window_graphs.csv",
+      "size": 144092,
+      "sha256": "5c6f74a1abc5c4ccc05b18af500e3827ec9b5e22f14c5c7b9757cd4ac702771d"
+    },
+    {
+      "path": "strict_minute_end/target_windows.csv",
+      "size": 30146,
+      "sha256": "544d60df1b8855cfe067a0a10974d2709868d5dbcf19a7b8d1206d2ac81b0d84"
+    },
+    {
+      "path": "strict_minute_mid/cli_stdout.txt",
+      "size": 1254,
+      "sha256": "cdf27469348a3ee78c9e7741892c9a009838d73e2810e049009a96e5c1a74e7a"
+    },
+    {
+      "path": "strict_minute_mid/coverage_gap.json",
+      "size": 3156,
+      "sha256": "8fd60ffd65262f6163788d8ebbb767cfd1113d6fd234dc8dbad865a9f52afbaa"
+    },
+    {
+      "path": "strict_minute_mid/prediction_key_manifest.csv.gz",
+      "size": 7210857,
+      "sha256": "c6072393bb649863f5ce5c2caa0658bddf3418ca1e4c4dc21631f82b3e124f69"
+    },
+    {
+      "path": "strict_minute_mid/scoring_graph_alignment.json",
+      "size": 1874,
+      "sha256": "376485fe935b7bcb294e7a8b1d57d7b03e0fbc323317c5c42b9f7c3e75c323df"
+    },
+    {
+      "path": "strict_minute_mid/strict_analysis.json",
+      "size": 106906,
+      "sha256": "18bc261f2dad52fc9fe8a5192959405e5e8a4d0fe2ab91f2914941db3c22a5e5"
+    },
+    {
+      "path": "strict_minute_mid/strict_features.npz",
+      "size": 13273822,
+      "sha256": "1b227ca711631335d46e45549535ef94fd3068042bf2de08bcf176248beeb192"
+    },
+    {
+      "path": "strict_minute_mid/strict_fit_stats.npz",
+      "size": 7816,
+      "sha256": "102e42a3c49031dbcb07974887e621d538e031436f01db8d73c151a1c401240c"
+    },
+    {
+      "path": "strict_minute_mid/supervised_nodes.csv.gz",
+      "size": 7210850,
+      "sha256": "2ec89d7649fc4ba851f26aaf7c4d0924d9610c137465738f52e4c706e314f8cd"
+    },
+    {
+      "path": "strict_minute_mid/target_window_graphs.csv",
+      "size": 145044,
+      "sha256": "920cb106799bdd8385fdd52b18478d4cd1c6d472cd8fb5ce0e9c8421d2fd781b"
+    },
+    {
+      "path": "strict_minute_mid/target_windows.csv",
+      "size": 30093,
+      "sha256": "682a9b6215eef8ed15b809075e4226211c94728220e4c71cc44f7ff4b5a246d8"
+    },
+    {
+      "path": "strict_minute_start/cli_stdout.txt",
+      "size": 1256,
+      "sha256": "e98dc1175258c4ca06c2a9773274ea4e70785c8da517fd66521cc9ea59e2d586"
+    },
+    {
+      "path": "strict_minute_start/coverage_gap.json",
+      "size": 2557,
+      "sha256": "ad24b7b11406234b83a485126e4cc47475540ece983187e77cacd3a5c1263ce2"
+    },
+    {
+      "path": "strict_minute_start/prediction_key_manifest.csv.gz",
+      "size": 7193666,
+      "sha256": "ea45251ed013075aa4e6ebde48858b70feb9d5bfb59f3bc0cdaeff6bfa768c07"
+    },
+    {
+      "path": "strict_minute_start/scoring_graph_alignment.json",
+      "size": 1874,
+      "sha256": "599a42e1a0e9762b01c87029d32b668f29e8a5f3081fb70dcd55ff7bbf32dc41"
+    },
+    {
+      "path": "strict_minute_start/strict_analysis.json",
+      "size": 103001,
+      "sha256": "631b6b7ff607febeaa8ac7c4b9d4e5b9f90fc2b0d23f1dc2b0003051284793b9"
+    },
+    {
+      "path": "strict_minute_start/strict_features.npz",
+      "size": 13095607,
+      "sha256": "86fe166ed04dcd4eb25484e6e224e0ba93be6be3dbf975b39790c3efc9d45f68"
+    },
+    {
+      "path": "strict_minute_start/strict_fit_stats.npz",
+      "size": 7816,
+      "sha256": "237155c6d31daf2be7563d3dddfd2a0b1f4b8111346b5fcaaf4add61198b6bdd"
+    },
+    {
+      "path": "strict_minute_start/supervised_nodes.csv.gz",
+      "size": 7193659,
+      "sha256": "5693bb99130fe40b4de265d52763ff83a72d2cecec4978f90f4a9bc3b934710d"
+    },
+    {
+      "path": "strict_minute_start/target_window_graphs.csv",
+      "size": 138586,
+      "sha256": "1bf3aa5bdf5e446d6a00c9ef26a3b8935e14d0c652310cedec9631a14f637408"
+    },
+    {
+      "path": "strict_minute_start/target_windows.csv",
+      "size": 28699,
+      "sha256": "01d5ab72575da1092b8d09e2530bb661e46c38ccc4c532e765e815ccc9241a3c"
+    },
+    {
+      "path": "strict_variant_comparison.csv",
+      "size": 3132,
+      "sha256": "be953d9a1b4aad63d317bad364f84bd8397229e3f05e414e7d1ac05d759ac95b"
+    },
+    {
+      "path": "strict_variant_comparison.json",
+      "size": 312167,
+      "sha256": "ba040a27d28b34d0f03195bad55dff7e96e8bf3a6c30a162ad9a48d92e248bc7"
+    },
+    {
+      "path": "test_output.txt",
+      "size": 6794,
+      "sha256": "c2cd0d100d3c7a2a0ad4eb3cf58530d2e41e089a5bcf7a46d0faffad08a9e32f"
+    },
+    {
+      "path": "v1_v2_fit_comparison.csv",
+      "size": 1385,
+      "sha256": "a31315fd89391e9b00f5772318af818a01d8893ab64a65c42a70e5a985d60ecc"
+    },
+    {
+      "path": "v2_target_coverage.csv",
+      "size": 1132,
+      "sha256": "a3af0945e2210888694a9b138f5db8ed9bdaf83699a4228e3eb9be21858761f1"
+    }
+  ],
+  "process_notes": [
+    "v1 canonical run results/p2/time_precision_20261230_1134 and v1 strict run results/p2/m2_strict_20261230_1127 are preserved read-only; v1 code/config/tests are not edited.",
+    "This v2 run uses p2-strict v2 generator scripts/p2/strict_v2.py + configs/p2/features_strict_v2.yaml for all three time assumptions, with a strict-code/config hash guard before/after each variant.",
+    "Hash guard covers strict_v2.py, raw_observations.py, features_strict_v2.yaml and imported dependencies (build_stream.py, graph.py, features.yaml, v1 strict_isolation.py). build_strict_v2.py and strict_v2_fold_cache.py are not imported by this CLI path; their start hashes are recorded in protocol.json/manifest.json but they are not abort-guarded.",
+    "Availability sensitivity counts are expected unchanged from v1 (same raw layer, same offsets, same availability rule); v2 only fixes strict target-window graph coverage.",
+    "No M3/M4 training; no model weights or metrics; no git commit; no datasets/P0/P1/M2 overwrite."
+  ],
+  "preserved_failed_attempts": "new v2 run dirs only; v1 time_precision_20261230_1134, v1 strict 1127 and old M2 untouched"
+}

@@ -1,0 +1,2505 @@
+{
+  "assumptions": {
+    "raw_timestamp_precision": "All valid observation timestamps in the five public CSVs are minute-only (format M/D/YYYY H:MM); parsed seconds=0 and microseconds=0. Blank rows have NaT.",
+    "seconds_recoverable": false,
+    "rounding_rule": "Unknown. The public CSVs cannot confirm whether true start seconds were floored, rounded, or dropped. No exact seconds can be recovered.",
+    "clock_correction": "Existing 12h schedule clock correction (raw hour < 6 -> +12h) is schedule-supported (results/activity_clock/time_map.csv + split_manifest.csv), not packet-verified.",
+    "minute_start": "Simulation / earliest-start assumption: recorded minute treated as :00, then Flow Duration added (current M2 compute_availability). Not an observation.",
+    "minute_mid": "Central sensitivity only (offset +30s); not a point estimate.",
+    "minute_end": "Conditional upper bound only if raw timestamps are left-truncated/floored (offset 60s - 1us); not a fact. Would not be a bound under rounding or arbitrary second-dropping.",
+    "public_data_claim": "Public data cannot establish real second-level availability and must not be used to claim it. This sensitivity is a simulation, not a measurement of true flow completion seconds.",
+    "true_latency_evidence": "Real 15-second latency must come from the VM/P1 exact-timestamp chain: P1-2 30m run 15s publish interval P95 15.114s, window-end->write P95 1,517.91ms (docs/104); M0 v2 20m 15s publish interval P95 15.122s, window-end->write P95 1,490.76ms, 80/80 windows (docs/108, results/p2/m0_p1_v2_20m_20261230_0950/report.md); P1-4 VM paired 15s/60s experiment first correct alert window-end 15s after event start for 15s windows vs 60s for 60s windows (docs/104 §4). These are exact-timestamp VM/P1 measurements, not derived from public CICIDS2017.",
+    "variants": {
+      "minute_start": {
+        "offset_seconds": 0,
+        "offset_us": 0,
+        "role": "simulation / earliest-start assumption; current compute_availability; primary for reproducing old M2 diagnostics",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Only a simulation convention."
+      },
+      "minute_mid": {
+        "offset_seconds": 30,
+        "offset_us": 30000000,
+        "role": "central sensitivity",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": false,
+        "claim_limit": "Not real second-level availability. Central sensitivity only."
+      },
+      "minute_end": {
+        "offset_seconds": 59.999999,
+        "offset_us": 59999999,
+        "role": "latest start under a floor/left-truncation assumption; conditional upper bound",
+        "is_observation": false,
+        "simulation": true,
+        "conditional": true,
+        "claim_limit": "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability."
+      }
+    },
+    "limitations": [
+      "Public CICIDS2017 CSVs record minute-only timestamps; exact seconds cannot be recovered. We cannot confirm whether seconds were floored, rounded, or dropped.",
+      "minute_start (offset 0) is the current simulation/earliest-start assumption, not a measured start.",
+      "minute_end is a conditional upper bound only under a floor/left-truncation model; it is not a fact.",
+      "Public data cannot establish real second-level availability and must not be used to claim it.",
+      "The 12h clock correction is schedule-supported, not packet-verified.",
+      "Real 15-second online latency evidence must come from the VM/P1 exact-timestamp chain (docs/104, docs/108, M0/P1 results), not from public CICIDS2017."
+    ]
+  },
+  "availability_rule": {
+    "flow_start": "corrected recorded start (12h schedule clock correction); flow_start_window = floor(corrected recorded start)",
+    "flow_end": "corrected recorded start + offset + max(Flow Duration microseconds, 0)",
+    "duration_negative_sentinel": "CICFlowMeter -1 us sentinel clipped to 0 (counted; 87 rows in canonical observations)",
+    "start_window": "flow_start_window stays the recorded minute for every offset; offsets never change flow_start_window or start-split assignment",
+    "cutoff": "window_cutoff = window_start + 1min; a flow is visible at a window iff flow_end <= window_cutoff (inclusive)",
+    "availability_window": "first grid window whose cutoff >= flow_end, clamped to >= flow_start_window; implemented by calling build_stream.compute_availability on (corrected start + offset, max(duration,0)) so the cutoff logic is identical",
+    "pending": "availability window after the session grid max -> pending_at_session_end; not backfilled",
+    "cross_split": "start-split epoch != availability-window split epoch -> cross_split_online; flagged and (for strict) excluded",
+    "grid": "frozen M2 split_epochs.csv (1,481 one-minute windows across the five sessions) defines split epochs and session grid max",
+    "partial_flows": "CICIDS2017 has no partial-flow snapshots; only completed-flow records are used; no prefix features are invented"
+  },
+  "universes": {
+    "all_nonblank_records": {
+      "definition": "all non-blank raw observation rows (valid timing); includes 25 context-only exact duplicates",
+      "n": 1821190,
+      "raw_nonblank_rows": 1821190,
+      "invalid_timing_rows_excluded": 0
+    },
+    "canonical_observations": {
+      "definition": "label-free canonical observations (exact duplicates flagged context_only/scorable=False)",
+      "n": 1821165,
+      "context_only_rows": 25
+    },
+    "scored_old": {
+      "definition": "canonical observations starting in the 284 frozen scored windows (matches old M2 scoring rows)",
+      "n": 704738,
+      "scored_windows": 284,
+      "note": "baseline comparison universe for audit 108"
+    },
+    "strict_eligible": "not pending_at_session_end and not cross_split_online; for scored_old flows the old-scoring strict view"
+  },
+  "grid": {
+    "n_windows": 1481,
+    "n_scored_windows": 284,
+    "split_window_counts": {
+      "test": 692,
+      "val": 423,
+      "train": 366
+    },
+    "session_max": {
+      "FriDDoS": "2017-07-07 17:02:00",
+      "FriPortScan": "2017-07-07 15:29:00",
+      "ThuAM": "2017-07-06 12:59:00",
+      "Tue": "2017-07-04 17:00:00",
+      "Wed": "2017-07-05 17:10:00"
+    },
+    "source": "results/p2/m2_history_20261230_1023/split_epochs.csv"
+  },
+  "variants": {
+    "minute_start": {
+      "variant": "minute_start",
+      "offset_seconds": 0,
+      "offset_us": 0,
+      "role": "simulation / earliest-start assumption; current compute_availability; primary for reproducing old M2 diagnostics",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": false,
+      "rationale": "Treats the recorded minute as the exact start (:00). Under a floor/left-truncation model it is the earliest possible start and gives the earliest availability.",
+      "claim_limit": "Not real second-level availability. Only a simulation convention.",
+      "universes": {
+        "all_nonblank_records": {
+          "groups": {
+            "all": {
+              "n_flows": 1821190,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 1821190,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 153,
+              "cross_split_online": 1002,
+              "strict_eligible": 1820035,
+              "strict_eligible_pct": 99.93658,
+              "avail_train": 515194,
+              "avail_val": 612320,
+              "avail_test": 693523,
+              "avail_pending": 153,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 515863,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 669,
+              "strict_eligible": 515194,
+              "strict_eligible_pct": 99.870314,
+              "avail_train": 515194,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611984,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 611984,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 333,
+              "strict_eligible": 611651,
+              "strict_eligible_pct": 99.945587,
+              "avail_train": 0,
+              "avail_val": 611651,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693343,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 693343,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 153,
+              "cross_split_online": 0,
+              "strict_eligible": 693190,
+              "strict_eligible_pct": 99.977933,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693190,
+              "avail_pending": 153,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445909,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 445909,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 386,
+              "strict_eligible": 445523,
+              "strict_eligible_pct": 99.913435,
+              "avail_train": 106854,
+              "avail_val": 9397,
+              "avail_test": 329658,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692703,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 692703,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 113,
+              "strict_eligible": 692590,
+              "strict_eligible_pct": 99.983687,
+              "avail_train": 121675,
+              "avail_val": 571028,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170366,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 170366,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 9,
+              "cross_split_online": 207,
+              "strict_eligible": 170150,
+              "strict_eligible_pct": 99.873214,
+              "avail_train": 55338,
+              "avail_val": 6947,
+              "avail_test": 108072,
+              "avail_pending": 9,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286467,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 286467,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 144,
+              "cross_split_online": 296,
+              "strict_eligible": 286027,
+              "strict_eligible_pct": 99.846405,
+              "avail_train": 231327,
+              "avail_val": 24948,
+              "avail_test": 30048,
+              "avail_pending": 144,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225745,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 225745,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 225745,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225745,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 515194,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 611651,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "total": 611984
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693190,
+              "avail_pending": 153,
+              "total": 693343
+            },
+            "total": {
+              "avail_train": 515194,
+              "avail_val": 612320,
+              "avail_test": 693523,
+              "avail_pending": 153,
+              "total": 1821190
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2188,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490896,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "canonical_observations": {
+          "groups": {
+            "all": {
+              "n_flows": 1821165,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 1821165,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 153,
+              "cross_split_online": 1002,
+              "strict_eligible": 1820010,
+              "strict_eligible_pct": 99.936579,
+              "avail_train": 515194,
+              "avail_val": 612303,
+              "avail_test": 693515,
+              "avail_pending": 153,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 515863,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 669,
+              "strict_eligible": 515194,
+              "strict_eligible_pct": 99.870314,
+              "avail_train": 515194,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611967,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 611967,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 333,
+              "strict_eligible": 611634,
+              "strict_eligible_pct": 99.945585,
+              "avail_train": 0,
+              "avail_val": 611634,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693335,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 693335,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 153,
+              "cross_split_online": 0,
+              "strict_eligible": 693182,
+              "strict_eligible_pct": 99.977933,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693182,
+              "avail_pending": 153,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445905,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 445905,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 386,
+              "strict_eligible": 445519,
+              "strict_eligible_pct": 99.913434,
+              "avail_train": 106854,
+              "avail_val": 9397,
+              "avail_test": 329654,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692686,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 692686,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 113,
+              "strict_eligible": 692573,
+              "strict_eligible_pct": 99.983687,
+              "avail_train": 121675,
+              "avail_val": 571011,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170365,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 170365,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 9,
+              "cross_split_online": 207,
+              "strict_eligible": 170149,
+              "strict_eligible_pct": 99.873213,
+              "avail_train": 55338,
+              "avail_val": 6947,
+              "avail_test": 108071,
+              "avail_pending": 9,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286466,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 286466,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 144,
+              "cross_split_online": 296,
+              "strict_eligible": 286026,
+              "strict_eligible_pct": 99.846404,
+              "avail_train": 231327,
+              "avail_val": 24948,
+              "avail_test": 30047,
+              "avail_pending": 144,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225743,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 225743,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 225743,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225743,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 515194,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 611634,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "total": 611967
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693182,
+              "avail_pending": 153,
+              "total": 693335
+            },
+            "total": {
+              "avail_train": 515194,
+              "avail_val": 612303,
+              "avail_test": 693515,
+              "avail_pending": 153,
+              "total": 1821165
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2187,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490872,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "scored_old": {
+          "groups": {
+            "all": {
+              "n_flows": 704738,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 704738,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 1002,
+              "strict_eligible": 703736,
+              "strict_eligible_pct": 99.85782,
+              "avail_train": 201051,
+              "avail_val": 222953,
+              "avail_test": 280734,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 201720,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 201720,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 669,
+              "strict_eligible": 201051,
+              "strict_eligible_pct": 99.668352,
+              "avail_train": 201051,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 222617,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 222617,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 333,
+              "strict_eligible": 222284,
+              "strict_eligible_pct": 99.850416,
+              "avail_train": 0,
+              "avail_val": 222284,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 280401,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 280401,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 280401,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 164221,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 164221,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 386,
+              "strict_eligible": 163835,
+              "strict_eligible_pct": 99.764951,
+              "avail_train": 81580,
+              "avail_val": 9397,
+              "avail_test": 73244,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 250269,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 250269,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 113,
+              "strict_eligible": 250156,
+              "strict_eligible_pct": 99.954849,
+              "avail_train": 58838,
+              "avail_val": 191431,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 58121,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 58121,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 207,
+              "strict_eligible": 57914,
+              "strict_eligible_pct": 99.643846,
+              "avail_train": 36384,
+              "avail_val": 6947,
+              "avail_test": 14790,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 52012,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 52012,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 296,
+              "strict_eligible": 51716,
+              "strict_eligible_pct": 99.430901,
+              "avail_train": 24249,
+              "avail_val": 15178,
+              "avail_test": 12585,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 180115,
+              "n_shifted": 0,
+              "pct_shifted": 0.0,
+              "shift_0": 180115,
+              "shift_1": 0,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 180115,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 180115,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 201051,
+              "avail_val": 669,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 201720
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 222284,
+              "avail_test": 333,
+              "avail_pending": 0,
+              "total": 222617
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "total": 280401
+            },
+            "total": {
+              "avail_train": 201051,
+              "avail_val": 222953,
+              "avail_test": 280734,
+              "avail_pending": 0,
+              "total": 704738
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 974,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 527921,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 7117,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 73811,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 94915,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        }
+      },
+      "audit_baseline_comparison": {
+        "baseline_table_minute_start_scored_old": {
+          "start_train": {
+            "avail_train": 201051,
+            "avail_val": 669,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 222284,
+            "avail_test": 333,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "observed_start_to_avail_scored_old": {
+          "start_train": {
+            "avail_train": 201051,
+            "avail_val": 669,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 222284,
+            "avail_test": 333,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "table_matches_baseline": true,
+        "baseline_strict_eligible": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "observed_strict_eligible": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "strict_eligible_delta": {
+          "train": 0,
+          "val": 0,
+          "test": 0
+        },
+        "baseline_total_scored": 704738,
+        "observed_total_scored": 704738,
+        "note": "The audit baseline is defined for minute_start old scoring; other variants are compared cell-by-cell and by strict-eligible counts."
+      }
+    },
+    "minute_mid": {
+      "variant": "minute_mid",
+      "offset_seconds": 30,
+      "offset_us": 30000000,
+      "role": "central sensitivity",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": false,
+      "rationale": "Mid-minute start as a central sensitivity point (not a point estimate of the unknown start).",
+      "claim_limit": "Not real second-level availability. Central sensitivity only.",
+      "universes": {
+        "all_nonblank_records": {
+          "groups": {
+            "all": {
+              "n_flows": 1821190,
+              "n_shifted": 205667,
+              "pct_shifted": 11.293001,
+              "shift_0": 1615523,
+              "shift_1": 205667,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 287,
+              "cross_split_online": 1695,
+              "strict_eligible": 1819208,
+              "strict_eligible_pct": 99.89117,
+              "avail_train": 514697,
+              "avail_val": 612621,
+              "avail_test": 693585,
+              "avail_pending": 287,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 35035,
+              "pct_shifted": 6.791532,
+              "shift_0": 480828,
+              "shift_1": 35035,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 1166,
+              "strict_eligible": 514697,
+              "strict_eligible_pct": 99.773971,
+              "avail_train": 514697,
+              "avail_val": 1166,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611984,
+              "n_shifted": 118835,
+              "pct_shifted": 19.417991,
+              "shift_0": 493149,
+              "shift_1": 118835,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 529,
+              "strict_eligible": 611455,
+              "strict_eligible_pct": 99.91356,
+              "avail_train": 0,
+              "avail_val": 611455,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693343,
+              "n_shifted": 51797,
+              "pct_shifted": 7.470617,
+              "shift_0": 641546,
+              "shift_1": 51797,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 287,
+              "cross_split_online": 0,
+              "strict_eligible": 693056,
+              "strict_eligible_pct": 99.958606,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693056,
+              "avail_pending": 287,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445909,
+              "n_shifted": 34024,
+              "pct_shifted": 7.630256,
+              "shift_0": 411885,
+              "shift_1": 34024,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 598,
+              "strict_eligible": 445311,
+              "strict_eligible_pct": 99.865892,
+              "avail_train": 106713,
+              "avail_val": 9467,
+              "avail_test": 329729,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692703,
+              "n_shifted": 129833,
+              "pct_shifted": 18.742953,
+              "shift_0": 562870,
+              "shift_1": 129833,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 247,
+              "strict_eligible": 692456,
+              "strict_eligible_pct": 99.964343,
+              "avail_train": 121541,
+              "avail_val": 571162,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170366,
+              "n_shifted": 15227,
+              "pct_shifted": 8.937816,
+              "shift_0": 155139,
+              "shift_1": 15227,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 18,
+              "cross_split_online": 362,
+              "strict_eligible": 169986,
+              "strict_eligible_pct": 99.776951,
+              "avail_train": 55273,
+              "avail_val": 6922,
+              "avail_test": 108153,
+              "avail_pending": 18,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286467,
+              "n_shifted": 11633,
+              "pct_shifted": 4.060852,
+              "shift_0": 274834,
+              "shift_1": 11633,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 265,
+              "cross_split_online": 488,
+              "strict_eligible": 285714,
+              "strict_eligible_pct": 99.737142,
+              "avail_train": 231170,
+              "avail_val": 25070,
+              "avail_test": 29962,
+              "avail_pending": 265,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225745,
+              "n_shifted": 14950,
+              "pct_shifted": 6.622517,
+              "shift_0": 210795,
+              "shift_1": 14950,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 4,
+              "cross_split_online": 0,
+              "strict_eligible": 225741,
+              "strict_eligible_pct": 99.998228,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225741,
+              "avail_pending": 4,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 514697,
+              "avail_val": 1166,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 611455,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "total": 611984
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693056,
+              "avail_pending": 287,
+              "total": 693343
+            },
+            "total": {
+              "avail_train": 514697,
+              "avail_val": 612621,
+              "avail_test": 693585,
+              "avail_pending": 287,
+              "total": 1821190
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2188,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490896,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 22888,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 182779,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "canonical_observations": {
+          "groups": {
+            "all": {
+              "n_flows": 1821165,
+              "n_shifted": 205667,
+              "pct_shifted": 11.293156,
+              "shift_0": 1615498,
+              "shift_1": 205667,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 287,
+              "cross_split_online": 1695,
+              "strict_eligible": 1819183,
+              "strict_eligible_pct": 99.891169,
+              "avail_train": 514697,
+              "avail_val": 612604,
+              "avail_test": 693577,
+              "avail_pending": 287,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 35035,
+              "pct_shifted": 6.791532,
+              "shift_0": 480828,
+              "shift_1": 35035,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 1166,
+              "strict_eligible": 514697,
+              "strict_eligible_pct": 99.773971,
+              "avail_train": 514697,
+              "avail_val": 1166,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611967,
+              "n_shifted": 118835,
+              "pct_shifted": 19.418531,
+              "shift_0": 493132,
+              "shift_1": 118835,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 529,
+              "strict_eligible": 611438,
+              "strict_eligible_pct": 99.913557,
+              "avail_train": 0,
+              "avail_val": 611438,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693335,
+              "n_shifted": 51797,
+              "pct_shifted": 7.470703,
+              "shift_0": 641538,
+              "shift_1": 51797,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 287,
+              "cross_split_online": 0,
+              "strict_eligible": 693048,
+              "strict_eligible_pct": 99.958606,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693048,
+              "avail_pending": 287,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445905,
+              "n_shifted": 34024,
+              "pct_shifted": 7.630325,
+              "shift_0": 411881,
+              "shift_1": 34024,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 598,
+              "strict_eligible": 445307,
+              "strict_eligible_pct": 99.865891,
+              "avail_train": 106713,
+              "avail_val": 9467,
+              "avail_test": 329725,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692686,
+              "n_shifted": 129833,
+              "pct_shifted": 18.743413,
+              "shift_0": 562853,
+              "shift_1": 129833,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 247,
+              "strict_eligible": 692439,
+              "strict_eligible_pct": 99.964342,
+              "avail_train": 121541,
+              "avail_val": 571145,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170365,
+              "n_shifted": 15227,
+              "pct_shifted": 8.937869,
+              "shift_0": 155138,
+              "shift_1": 15227,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 18,
+              "cross_split_online": 362,
+              "strict_eligible": 169985,
+              "strict_eligible_pct": 99.776949,
+              "avail_train": 55273,
+              "avail_val": 6922,
+              "avail_test": 108152,
+              "avail_pending": 18,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286466,
+              "n_shifted": 11633,
+              "pct_shifted": 4.060866,
+              "shift_0": 274833,
+              "shift_1": 11633,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 265,
+              "cross_split_online": 488,
+              "strict_eligible": 285713,
+              "strict_eligible_pct": 99.737142,
+              "avail_train": 231170,
+              "avail_val": 25070,
+              "avail_test": 29961,
+              "avail_pending": 265,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225743,
+              "n_shifted": 14950,
+              "pct_shifted": 6.622575,
+              "shift_0": 210793,
+              "shift_1": 14950,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 4,
+              "cross_split_online": 0,
+              "strict_eligible": 225739,
+              "strict_eligible_pct": 99.998228,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225739,
+              "avail_pending": 4,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 514697,
+              "avail_val": 1166,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 611438,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "total": 611967
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 693048,
+              "avail_pending": 287,
+              "total": 693335
+            },
+            "total": {
+              "avail_train": 514697,
+              "avail_val": 612604,
+              "avail_test": 693577,
+              "avail_pending": 287,
+              "total": 1821165
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2187,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490872,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 22888,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 182779,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "scored_old": {
+          "groups": {
+            "all": {
+              "n_flows": 704738,
+              "n_shifted": 102032,
+              "pct_shifted": 14.478005,
+              "shift_0": 602706,
+              "shift_1": 102032,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 1434,
+              "strict_eligible": 703304,
+              "strict_eligible_pct": 99.79652,
+              "avail_train": 200815,
+              "avail_val": 222993,
+              "avail_test": 280930,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 201720,
+              "n_shifted": 18678,
+              "pct_shifted": 9.259369,
+              "shift_0": 183042,
+              "shift_1": 18678,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 905,
+              "strict_eligible": 200815,
+              "strict_eligible_pct": 99.551358,
+              "avail_train": 200815,
+              "avail_val": 905,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 222617,
+              "n_shifted": 65175,
+              "pct_shifted": 29.27674,
+              "shift_0": 157442,
+              "shift_1": 65175,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 529,
+              "strict_eligible": 222088,
+              "strict_eligible_pct": 99.762372,
+              "avail_train": 0,
+              "avail_val": 222088,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 280401,
+              "n_shifted": 18179,
+              "pct_shifted": 6.483215,
+              "shift_0": 262222,
+              "shift_1": 18179,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 280401,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 164221,
+              "n_shifted": 12012,
+              "pct_shifted": 7.314533,
+              "shift_0": 152209,
+              "shift_1": 12012,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 598,
+              "strict_eligible": 163623,
+              "strict_eligible_pct": 99.635857,
+              "avail_train": 81439,
+              "avail_val": 9467,
+              "avail_test": 73315,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 250269,
+              "n_shifted": 72010,
+              "pct_shifted": 28.77304,
+              "shift_0": 178259,
+              "shift_1": 72010,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 131,
+              "strict_eligible": 250138,
+              "strict_eligible_pct": 99.947656,
+              "avail_train": 58820,
+              "avail_val": 191449,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 58121,
+              "n_shifted": 5023,
+              "pct_shifted": 8.642315,
+              "shift_0": 53098,
+              "shift_1": 5023,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 362,
+              "strict_eligible": 57759,
+              "strict_eligible_pct": 99.377161,
+              "avail_train": 36319,
+              "avail_val": 6922,
+              "avail_test": 14880,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 52012,
+              "n_shifted": 1407,
+              "pct_shifted": 2.705145,
+              "shift_0": 50605,
+              "shift_1": 1407,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 343,
+              "strict_eligible": 51669,
+              "strict_eligible_pct": 99.340537,
+              "avail_train": 24237,
+              "avail_val": 15155,
+              "avail_test": 12620,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 180115,
+              "n_shifted": 11580,
+              "pct_shifted": 6.429226,
+              "shift_0": 168535,
+              "shift_1": 11580,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 180115,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 180115,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 200815,
+              "avail_val": 905,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 201720
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 222088,
+              "avail_test": 529,
+              "avail_pending": 0,
+              "total": 222617
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "total": 280401
+            },
+            "total": {
+              "avail_train": 200815,
+              "avail_val": 222993,
+              "avail_test": 280930,
+              "avail_pending": 0,
+              "total": 704738
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 974,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 527921,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 7117,
+              "n_shifted": 7117,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 73811,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 94915,
+              "n_shifted": 94915,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        }
+      },
+      "audit_baseline_comparison": {
+        "baseline_table_minute_start_scored_old": {
+          "start_train": {
+            "avail_train": 201051,
+            "avail_val": 669,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 222284,
+            "avail_test": 333,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "observed_start_to_avail_scored_old": {
+          "start_train": {
+            "avail_train": 200815,
+            "avail_val": 905,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 222088,
+            "avail_test": 529,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "table_matches_baseline": false,
+        "baseline_strict_eligible": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "observed_strict_eligible": {
+          "train": 200815,
+          "val": 222088,
+          "test": 280401
+        },
+        "strict_eligible_delta": {
+          "train": -236,
+          "val": -196,
+          "test": 0
+        },
+        "baseline_total_scored": 704738,
+        "observed_total_scored": 704738,
+        "note": "The audit baseline is defined for minute_start old scoring; other variants are compared cell-by-cell and by strict-eligible counts."
+      }
+    },
+    "minute_end": {
+      "variant": "minute_end",
+      "offset_seconds": 59.999999,
+      "offset_us": 59999999,
+      "role": "latest start under a floor/left-truncation assumption; conditional upper bound",
+      "is_observation": false,
+      "simulation": true,
+      "conditional": true,
+      "rationale": "60s - 1us, the latest start compatible with a floored minute timestamp; gives the latest availability.",
+      "claim_limit": "Conditional, not a fact. Not real second-level availability; cannot be used as real second-level availability.",
+      "universes": {
+        "all_nonblank_records": {
+          "groups": {
+            "all": {
+              "n_flows": 1821190,
+              "n_shifted": 1799082,
+              "pct_shifted": 98.786068,
+              "shift_0": 22108,
+              "shift_1": 1799082,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 2201,
+              "cross_split_online": 14276,
+              "strict_eligible": 1804713,
+              "strict_eligible_pct": 99.095262,
+              "avail_train": 507577,
+              "avail_val": 614279,
+              "avail_test": 697133,
+              "avail_pending": 2201,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 511748,
+              "pct_shifted": 99.202308,
+              "shift_0": 4115,
+              "shift_1": 511748,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 8286,
+              "strict_eligible": 507577,
+              "strict_eligible_pct": 98.39376,
+              "avail_train": 507577,
+              "avail_val": 8286,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611984,
+              "n_shifted": 598583,
+              "pct_shifted": 97.810237,
+              "shift_0": 13401,
+              "shift_1": 598583,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1,
+              "cross_split_online": 5990,
+              "strict_eligible": 605993,
+              "strict_eligible_pct": 99.021053,
+              "avail_train": 0,
+              "avail_val": 605993,
+              "avail_test": 5990,
+              "avail_pending": 1,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693343,
+              "n_shifted": 688751,
+              "pct_shifted": 99.337702,
+              "shift_0": 4592,
+              "shift_1": 688751,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 2200,
+              "cross_split_online": 0,
+              "strict_eligible": 691143,
+              "strict_eligible_pct": 99.682697,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 691143,
+              "avail_pending": 2200,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445909,
+              "n_shifted": 442071,
+              "pct_shifted": 99.139286,
+              "shift_0": 3838,
+              "shift_1": 442071,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 182,
+              "cross_split_online": 3778,
+              "strict_eligible": 441949,
+              "strict_eligible_pct": 99.111926,
+              "avail_train": 103900,
+              "avail_val": 11913,
+              "avail_test": 329914,
+              "avail_pending": 182,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692703,
+              "n_shifted": 678597,
+              "pct_shifted": 97.963629,
+              "shift_0": 14106,
+              "shift_1": 678597,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1,
+              "cross_split_online": 1549,
+              "strict_eligible": 691153,
+              "strict_eligible_pct": 99.776239,
+              "avail_train": 120239,
+              "avail_val": 572463,
+              "avail_test": 0,
+              "avail_pending": 1,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170366,
+              "n_shifted": 168846,
+              "pct_shifted": 99.107803,
+              "shift_0": 1520,
+              "shift_1": 168846,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 173,
+              "cross_split_online": 2574,
+              "strict_eligible": 167619,
+              "strict_eligible_pct": 98.387589,
+              "avail_train": 53788,
+              "avail_val": 7680,
+              "avail_test": 108725,
+              "avail_pending": 173,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286467,
+              "n_shifted": 284287,
+              "pct_shifted": 99.239005,
+              "shift_0": 2180,
+              "shift_1": 284287,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1678,
+              "cross_split_online": 6375,
+              "strict_eligible": 278414,
+              "strict_eligible_pct": 97.188856,
+              "avail_train": 229650,
+              "avail_val": 22223,
+              "avail_test": 32916,
+              "avail_pending": 1678,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225745,
+              "n_shifted": 225281,
+              "pct_shifted": 99.794458,
+              "shift_0": 464,
+              "shift_1": 225281,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 167,
+              "cross_split_online": 0,
+              "strict_eligible": 225578,
+              "strict_eligible_pct": 99.926023,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225578,
+              "avail_pending": 167,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 507577,
+              "avail_val": 8286,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 605993,
+              "avail_test": 5990,
+              "avail_pending": 1,
+              "total": 611984
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 691143,
+              "avail_pending": 2200,
+              "total": 693343
+            },
+            "total": {
+              "avail_train": 507577,
+              "avail_val": 614279,
+              "avail_test": 697133,
+              "avail_pending": 2201,
+              "total": 1821190
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2188,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490896,
+              "n_shifted": 1470976,
+              "pct_shifted": 98.663891
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 22888,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 122439,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 182779,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "canonical_observations": {
+          "groups": {
+            "all": {
+              "n_flows": 1821165,
+              "n_shifted": 1799080,
+              "pct_shifted": 98.787315,
+              "shift_0": 22085,
+              "shift_1": 1799080,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 2201,
+              "cross_split_online": 14276,
+              "strict_eligible": 1804688,
+              "strict_eligible_pct": 99.095249,
+              "avail_train": 507577,
+              "avail_val": 614262,
+              "avail_test": 697125,
+              "avail_pending": 2201,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 515863,
+              "n_shifted": 511748,
+              "pct_shifted": 99.202308,
+              "shift_0": 4115,
+              "shift_1": 511748,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 8286,
+              "strict_eligible": 507577,
+              "strict_eligible_pct": 98.39376,
+              "avail_train": 507577,
+              "avail_val": 8286,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 611967,
+              "n_shifted": 598582,
+              "pct_shifted": 97.812791,
+              "shift_0": 13385,
+              "shift_1": 598582,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1,
+              "cross_split_online": 5990,
+              "strict_eligible": 605976,
+              "strict_eligible_pct": 99.021026,
+              "avail_train": 0,
+              "avail_val": 605976,
+              "avail_test": 5990,
+              "avail_pending": 1,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 693335,
+              "n_shifted": 688750,
+              "pct_shifted": 99.338704,
+              "shift_0": 4585,
+              "shift_1": 688750,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 2200,
+              "cross_split_online": 0,
+              "strict_eligible": 691135,
+              "strict_eligible_pct": 99.682693,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 691135,
+              "avail_pending": 2200,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 445905,
+              "n_shifted": 442070,
+              "pct_shifted": 99.139951,
+              "shift_0": 3835,
+              "shift_1": 442070,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 182,
+              "cross_split_online": 3778,
+              "strict_eligible": 441945,
+              "strict_eligible_pct": 99.111918,
+              "avail_train": 103900,
+              "avail_val": 11913,
+              "avail_test": 329910,
+              "avail_pending": 182,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 692686,
+              "n_shifted": 678596,
+              "pct_shifted": 97.965889,
+              "shift_0": 14090,
+              "shift_1": 678596,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1,
+              "cross_split_online": 1549,
+              "strict_eligible": 691136,
+              "strict_eligible_pct": 99.776233,
+              "avail_train": 120239,
+              "avail_val": 572446,
+              "avail_test": 0,
+              "avail_pending": 1,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 170365,
+              "n_shifted": 168846,
+              "pct_shifted": 99.108385,
+              "shift_0": 1519,
+              "shift_1": 168846,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 173,
+              "cross_split_online": 2574,
+              "strict_eligible": 167618,
+              "strict_eligible_pct": 98.38758,
+              "avail_train": 53788,
+              "avail_val": 7680,
+              "avail_test": 108724,
+              "avail_pending": 173,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 286466,
+              "n_shifted": 284287,
+              "pct_shifted": 99.239351,
+              "shift_0": 2179,
+              "shift_1": 284287,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 1678,
+              "cross_split_online": 6375,
+              "strict_eligible": 278413,
+              "strict_eligible_pct": 97.188846,
+              "avail_train": 229650,
+              "avail_val": 22223,
+              "avail_test": 32915,
+              "avail_pending": 1678,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 225743,
+              "n_shifted": 225281,
+              "pct_shifted": 99.795342,
+              "shift_0": 462,
+              "shift_1": 225281,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 167,
+              "cross_split_online": 0,
+              "strict_eligible": 225576,
+              "strict_eligible_pct": 99.926022,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 225576,
+              "avail_pending": 167,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 507577,
+              "avail_val": 8286,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 515863
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 605976,
+              "avail_test": 5990,
+              "avail_pending": 1,
+              "total": 611967
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 691135,
+              "avail_pending": 2200,
+              "total": 693335
+            },
+            "total": {
+              "avail_train": 507577,
+              "avail_val": 614262,
+              "avail_test": 697125,
+              "avail_pending": 2201,
+              "total": 1821165
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 2187,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 1490872,
+              "n_shifted": 1470974,
+              "pct_shifted": 98.665345
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 22888,
+              "n_shifted": 22888,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 122439,
+              "n_shifted": 122439,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 182779,
+              "n_shifted": 182779,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        },
+        "scored_old": {
+          "groups": {
+            "all": {
+              "n_flows": 704738,
+              "n_shifted": 694238,
+              "pct_shifted": 98.510085,
+              "shift_0": 10500,
+              "shift_1": 694238,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 13902,
+              "strict_eligible": 690836,
+              "strict_eligible_pct": 98.027352,
+              "avail_train": 193808,
+              "avail_val": 224539,
+              "avail_test": 286391,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "train": {
+              "n_flows": 201720,
+              "n_shifted": 199952,
+              "pct_shifted": 99.123538,
+              "shift_0": 1768,
+              "shift_1": 199952,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 7912,
+              "strict_eligible": 193808,
+              "strict_eligible_pct": 96.077732,
+              "avail_train": 193808,
+              "avail_val": 7912,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "val": {
+              "n_flows": 222617,
+              "n_shifted": 214817,
+              "pct_shifted": 96.496224,
+              "shift_0": 7800,
+              "shift_1": 214817,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 5990,
+              "strict_eligible": 216627,
+              "strict_eligible_pct": 97.30928,
+              "avail_train": 0,
+              "avail_val": 216627,
+              "avail_test": 5990,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "test": {
+              "n_flows": 280401,
+              "n_shifted": 279469,
+              "pct_shifted": 99.667619,
+              "shift_0": 932,
+              "shift_1": 279469,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 280401,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Tue": {
+              "n_flows": 164221,
+              "n_shifted": 162740,
+              "pct_shifted": 99.098166,
+              "shift_0": 1481,
+              "shift_1": 162740,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 3778,
+              "strict_eligible": 160443,
+              "strict_eligible_pct": 97.699442,
+              "avail_train": 78626,
+              "avail_val": 11913,
+              "avail_test": 73682,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "Wed": {
+              "n_flows": 250269,
+              "n_shifted": 242211,
+              "pct_shifted": 96.780264,
+              "shift_0": 8058,
+              "shift_1": 242211,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 1393,
+              "strict_eligible": 248876,
+              "strict_eligible_pct": 99.443399,
+              "avail_train": 57558,
+              "avail_val": 192711,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "ThuAM": {
+              "n_flows": 58121,
+              "n_shifted": 57660,
+              "pct_shifted": 99.206827,
+              "shift_0": 461,
+              "shift_1": 57660,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 2574,
+              "strict_eligible": 55547,
+              "strict_eligible_pct": 95.571308,
+              "avail_train": 34834,
+              "avail_val": 7680,
+              "avail_test": 15607,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriPortScan": {
+              "n_flows": 52012,
+              "n_shifted": 51652,
+              "pct_shifted": 99.307852,
+              "shift_0": 360,
+              "shift_1": 51652,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 6157,
+              "strict_eligible": 45855,
+              "strict_eligible_pct": 88.162347,
+              "avail_train": 22790,
+              "avail_val": 12235,
+              "avail_test": 16987,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            },
+            "FriDDoS": {
+              "n_flows": 180115,
+              "n_shifted": 179975,
+              "pct_shifted": 99.922272,
+              "shift_0": 140,
+              "shift_1": 179975,
+              "shift_2plus": 0,
+              "shift_negative": 0,
+              "pending_online": 0,
+              "cross_split_online": 0,
+              "strict_eligible": 180115,
+              "strict_eligible_pct": 100.0,
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 180115,
+              "avail_pending": 0,
+              "avail_unmapped": 0
+            }
+          },
+          "crosstab_start_to_avail": {
+            "start_train": {
+              "avail_train": 193808,
+              "avail_val": 7912,
+              "avail_test": 0,
+              "avail_pending": 0,
+              "total": 201720
+            },
+            "start_val": {
+              "avail_train": 0,
+              "avail_val": 216627,
+              "avail_test": 5990,
+              "avail_pending": 0,
+              "total": 222617
+            },
+            "start_test": {
+              "avail_train": 0,
+              "avail_val": 0,
+              "avail_test": 280401,
+              "avail_pending": 0,
+              "total": 280401
+            },
+            "total": {
+              "avail_train": 193808,
+              "avail_val": 224539,
+              "avail_test": 286391,
+              "avail_pending": 0,
+              "total": 704738
+            }
+          },
+          "duration_brackets": [
+            {
+              "bracket": "[0,1e-06)s",
+              "n_flows": 974,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            },
+            {
+              "bracket": "[1e-06,30)s",
+              "n_flows": 527921,
+              "n_shifted": 518395,
+              "pct_shifted": 98.195563
+            },
+            {
+              "bracket": "[30,60)s",
+              "n_flows": 7117,
+              "n_shifted": 7117,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[60,90)s",
+              "n_flows": 73811,
+              "n_shifted": 73811,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": "[90,120)s",
+              "n_flows": 94915,
+              "n_shifted": 94915,
+              "pct_shifted": 100.0
+            },
+            {
+              "bracket": ">=120s",
+              "n_flows": 0,
+              "n_shifted": 0,
+              "pct_shifted": 0.0
+            }
+          ]
+        }
+      },
+      "audit_baseline_comparison": {
+        "baseline_table_minute_start_scored_old": {
+          "start_train": {
+            "avail_train": 201051,
+            "avail_val": 669,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 222284,
+            "avail_test": 333,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "observed_start_to_avail_scored_old": {
+          "start_train": {
+            "avail_train": 193808,
+            "avail_val": 7912,
+            "avail_test": 0,
+            "avail_pending": 0
+          },
+          "start_val": {
+            "avail_train": 0,
+            "avail_val": 216627,
+            "avail_test": 5990,
+            "avail_pending": 0
+          },
+          "start_test": {
+            "avail_train": 0,
+            "avail_val": 0,
+            "avail_test": 280401,
+            "avail_pending": 0
+          }
+        },
+        "table_matches_baseline": false,
+        "baseline_strict_eligible": {
+          "train": 201051,
+          "val": 222284,
+          "test": 280401
+        },
+        "observed_strict_eligible": {
+          "train": 193808,
+          "val": 216627,
+          "test": 280401
+        },
+        "strict_eligible_delta": {
+          "train": -7243,
+          "val": -5657,
+          "test": 0
+        },
+        "baseline_total_scored": 704738,
+        "observed_total_scored": 704738,
+        "note": "The audit baseline is defined for minute_start old scoring; other variants are compared cell-by-cell and by strict-eligible counts."
+      }
+    }
+  },
+  "shift_definition": "availability_window(variant) - availability_window(minute_start), in whole minutes",
+  "same_flow_keys": "all variants use the same canonical/prepared observation rows and order",
+  "labels_used": [],
+  "note": "Availability sensitivity is a public-data simulation. minute_start is the current/earliest-start assumption; minute_end is conditional on a floor/left-truncation model only; none is real second-level availability.",
+  "raw_observations_time_precision_audit": {
+    "timestamp_format_observed": "M/D/YYYY H:MM (minute precision; seconds absent from raw text)",
+    "observations": 1821190,
+    "valid_observations": 1821190,
+    "seconds_nonzero": 0,
+    "valid_seconds_nonzero": 0,
+    "microseconds_nonzero_valid": 0,
+    "nanoseconds_nonzero_valid": 0,
+    "all_zero_seconds_valid": true,
+    "all_zero_subminute_valid": true,
+    "per_file": {
+      "Tuesday-WorkingHours.pcap_ISCX.csv": {
+        "observations": 445909,
+        "valid_observations": 445909,
+        "seconds_nonzero": 0,
+        "valid_seconds_nonzero": 0,
+        "raw_start_min": "2017-07-04 01:00:00",
+        "raw_start_max": "2017-07-04 12:59:00",
+        "example_raw_timestamp": "4/7/2017 8:54"
+      },
+      "Wednesday-workingHours.pcap_ISCX.csv": {
+        "observations": 692703,
+        "valid_observations": 692703,
+        "seconds_nonzero": 0,
+        "valid_seconds_nonzero": 0,
+        "raw_start_min": "2017-07-05 01:00:00",
+        "raw_start_max": "2017-07-05 12:59:00",
+        "example_raw_timestamp": "5/7/2017 8:42"
+      },
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": {
+        "observations": 170366,
+        "valid_observations": 170366,
+        "seconds_nonzero": 0,
+        "valid_seconds_nonzero": 0,
+        "raw_start_min": "2017-07-06 08:59:00",
+        "raw_start_max": "2017-07-06 12:59:00",
+        "example_raw_timestamp": "6/7/2017 8:59"
+      },
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": {
+        "observations": 286467,
+        "valid_observations": 286467,
+        "seconds_nonzero": 0,
+        "valid_seconds_nonzero": 0,
+        "raw_start_min": "2017-07-07 01:00:00",
+        "raw_start_max": "2017-07-07 03:29:00",
+        "example_raw_timestamp": "7/7/2017 1:00"
+      },
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": {
+        "observations": 225745,
+        "valid_observations": 225745,
+        "seconds_nonzero": 0,
+        "valid_seconds_nonzero": 0,
+        "raw_start_min": "2017-07-07 03:30:00",
+        "raw_start_max": "2017-07-07 05:02:00",
+        "example_raw_timestamp": "7/7/2017 3:30"
+      }
+    },
+    "example_raw_timestamps_by_file": {
+      "Tuesday-WorkingHours.pcap_ISCX.csv": "4/7/2017 8:54",
+      "Wednesday-workingHours.pcap_ISCX.csv": "5/7/2017 8:42",
+      "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "6/7/2017 8:59",
+      "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7/7/2017 1:00",
+      "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "7/7/2017 3:30"
+    },
+    "baseline_availability": {
+      "flow_end_formula": "flow_start + Flow Duration (microseconds; negative sentinel clipped to 0)",
+      "avail_window_formula": "compute_availability() from build_stream (minute-start assumption)",
+      "note": "flow_end/avail_window are provided only for compatibility with old M2. Within-minute start sensitivity is owned by p2-time; no alternative start assumption is baked into this layer."
+    }
+  },
+  "run_id": "20261230_1134",
+  "generated_at": "2026-12-30T11:34:48+08:00"
+}

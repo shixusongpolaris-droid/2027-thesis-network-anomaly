@@ -1,0 +1,96 @@
+# P2 首轮实验矩阵与状态。首轮做 M0–M2 的数据审计/旧基线复核/历史特征重建与测试，
+# 并按 09:52 新版指南第 6/7 节交付 G0/G1/G2 的模型代码、配置和小图单测；
+# M3/M4 的完整训练与配对只有在 M1/M2 通过且用户授权后启动。
+version: p2-experiments-v2
+created_at: "2026-12-30T09:50:00+08:00"
+revised_at: "2026-12-30T09:56:00+08:00"
+outcome_recorded_at: "2026-12-30T10:40:00+08:00"
+guide_version: "2026-12-30T09:52:00+08:00 (187 lines)"
+guide_sha256: "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9"
+first_round_status:
+  M0: completed_server_side_pass_display_unverified
+  M1: completed_independent_final_eval_blocked
+  M2: completed
+  G0: completed_not_trained
+  G1: completed_not_trained
+  G2: completed_not_trained
+  G3: gated_not_run
+  G4: deferred_formal_experiment
+  M3: not_started
+  M4: not_started
+  M5: not_started
+  M6: not_started
+experiment_families:
+  C0:
+    name: "同输入强基线与无历史组"
+    candidates: [original_temporal_gat, xgboost_99, mlp_99, no_history]
+    status: planned_not_run
+    check: "same samples/folds/selection budget; per-class results; no test tuning"
+  C1:
+    name: "训练图顺序"
+    candidates: [fixed_graph_order, per_epoch_shuffle]
+    status: planned_not_run
+    check: "shuffle only generated training graphs; history construction remains time-ordered; no cross-graph state"
+  C2:
+    name: "损失与活动权重"
+    candidates: [plain_ce, activity_equal_weight, class_weight]
+    status: planned_not_run
+    check: "activity-internal average loss first; report gradient contribution/extreme large graphs"
+  C3:
+    name: "选模规则"
+    candidates: [original_val_macro_f1, grouped_val_macro_f1]
+    status: planned_not_run
+    check: "record per-epoch per-class recall/pred share/best epoch; detect DoS collapse onset"
+  C4:
+    name: "服务属性与身份线索"
+    candidates: [full_service_attrs, hide_port, zero_service_attrs_keep_edges, service_bucketing]
+    status: planned_not_run
+    check: "separate attribute/edge/history identity effects; check flow features and ss/ds history keys"
+  C5:
+    name: "历史类别与主机行为"
+    candidates: [history_all, history_no_service_keys, host_behavior_only, host_behavior_addback]
+    status: planned_not_run
+    check: "availability time respected; report same scored samples and full-period results"
+architecture_gates:
+  G0: {name: "原结构", status: completed_not_trained, deliverable: "模型代码/配置/小图测试，保留原参数名与旧权重加载；旧权重真实测试集 280,401 流 max error 0.0、0 flips"}
+  G1: {name: "流残差", status: completed_not_trained, deliverable: "G1a 投影归一化对照 + G1 流残差 + G1_no_graph 同头对照；代码/配置/小图测试"}
+  G2: {name: "方向关系", status: completed_not_trained, deliverable: "G2a 源/目的共享参数 + G2b 独立参数；代码/配置/小图测试；记录参数与显存增量；M4 需验证单入边注意力退化"}
+  G3: {name: "拼接/门控融合", status: gated_not_run, gate: "仅当开发集显示流路径与图路径有互补错误时启用"}
+  G4: {name: "均值聚合/重连结构归因", status: deferred_formal_experiment, note: "正式实验保留结构对照；首轮不执行完整训练比较"}
+four_required_tables:
+  - same_type_new_activity
+  - future_time_period
+  - unseen_host
+  - unseen_service
+first_round_deliverables:
+  M0:
+    - "20-minute short test conclusion (page receipts separated from server-side)"
+    - "8h stopped-early archive with actual duration, reason, raw logs and hashes"
+  M1:
+    - "public baseline recomputation and data group/leakage audit"
+    - "VM four-class group/duplicate/leakage audit"
+    - "independent final evaluation feasibility and four-table analysis"
+  M2:
+    - "label-free causal full-grid history feature builder"
+    - "feature schema and old-vs-new diff on same scored samples"
+    - "as-of/future/label-invariance/cross-boundary/empty/restart/streaming alignment tests"
+  architecture:
+    - "G0/G1a/G1/G2a/G2b model code, configs and synthetic small-graph tests"
+    - "3-flow micro graph edge counts by role, permutation/batch invariance, empty/single/isolated/non-finite cases, both-path gradients"
+    - "old-weight G0 compatibility report (same device/precision; atol=1e-6, rtol=1e-5; max error, class flips)"
+    - "per-layer shapes, unique trainable parameter count; tiny synthetic memory/inference cost if cheap"
+blocking_rules:
+  - "No independent final eval data -> do not claim independent validation success; continue grouped development CV only."
+  - "Missing target domain (e.g. target SSH) in train/val/scaling/threshold -> zero-shot claim must be separated; no target leakage."
+  - "If service/date/host are fully confounded, conclusions limited to that combination and labeled as confounding."
+  - "No full M3/M4 training before M1/M2 acceptance and user authorization; first-round G0–G2 work is limited to interfaces, configs and synthetic small-graph tests."
+  - "No domain-adversarial or self-supervised work before M3/M4 evidence."
+canonical_results:
+  M0: results/p2/m0_p1_v2_20m_20261230_0950
+  M1_public: results/p2/m1_public_20261230_1035
+  M1_vm: results/p2/m1_vm_20261230_1040
+  M2: results/p2/m2_history_20261230_1023
+  architecture: results/p2/arch_20261230_1001
+  summary_doc: docs/108-P2首轮M0-M2与G0-G2交付.md
+  first_round_tests: "50/50 (29 architecture + 21 M2) via unittest discover; m1 public 217/217 checks; vm 8/8 split assertions and 9/9 docs checks"
+  training_runs_executed: 0

@@ -1,0 +1,82 @@
+{
+  "schema": "p1_4_paired_rules_v1",
+  "classes": [
+    "Normal",
+    "Scan",
+    "DoS/DDoS",
+    "BruteForce"
+  ],
+  "event_truth": {
+    "source": "datasets/experiments/vm_lab/new_machine8_attack_predictions.csv",
+    "definition": "Event truth derives from the reference labelled minutes in new_machine8_attack_predictions.csv using the same mapping as eval_vm_short_windows.capture(): rows with y>0, minute=floor(timestamp,1min).",
+    "merge_rule": "Labeled minutes are sorted; consecutive minutes (difference exactly 1 minute) with the same y merge into one event. A different class or a gap of >=1 unlabelled minute starts a new event. Adjacent different-class minutes remain separate events. No grace-based merging.",
+    "event_id_rule": "EVT{ordinal:02d}_{class_slug}_{start:%Y%m%dT%H%M%S} in start-time order",
+    "event_duration": "end is exclusive; event = [first labelled minute start, last labelled minute end)",
+    "timezone": "Asia/Shanghai local naive timestamps as stored in the CSVs",
+    "grace_seconds": 0
+  },
+  "alerts": {
+    "unit": "(window_start, window_end, class_id); one window may emit at most one alert per class",
+    "definition": "A window is a class-c alert iff it contains at least one flow whose true y==c AND at least one flow whose predicted class==c. Alerts are class-specific; a window can be an alert for multiple classes if it contains true and predicted flows of each class (pre-registered to match P1-3 multi-class semantics).",
+    "alarm_for_false_alarms": "A window on victim8_normal_ext (all flows true Normal) is a false-alarm window iff at least one flow is predicted non-Normal."
+  },
+  "matching": {
+    "eligible_pair": "same class_id and overlap_seconds(window, event) > grace_seconds, where overlap_seconds=max(0,min(window_end,event_end)-max(window_start,event_start)) in seconds",
+    "grace_seconds": 0,
+    "one_to_one": true,
+    "one_alert_rule": "Each (window,class) alert can match at most one event and each event at most one alert.",
+    "algorithm": "Exact enumeration over the 3 events: lexicographic objective (1) maximize matched event count, (2) prefer earlier events hit (chronological hit vector), (3) minimize sum of (alert window_end - event start), (4) lexicographically smallest alert index tuple (alerts sorted by window_end, window_start, class).",
+    "latency": "event_latency_s = matched alert window_end - event start (offline window-end relative latency; not browser/end-to-end). legacy_latency_s = matched alert window_end - earliest true-class flow timestamp in the test flows (docs/89 wait_s analogue).",
+    "paired_latency_difference": "For a paired event: diff = short_latency - long_latency, computed ONLY when both widths hit the event (common_hit). Negative means 15s has smaller offline window-end latency.",
+    "paired_status": [
+      "common_hit",
+      "short_only",
+      "long_only",
+      "both_miss"
+    ]
+  },
+  "false_alarms": {
+    "primary_capture": "new_machine8_normal_ext (all windows true Normal)",
+    "window_definition": "A non-empty window is a false-alarm window iff any flow pred != 0.",
+    "episode_merge": "Within one config/seed/capture, sorted alarm windows merge into one false-alarm episode iff next.window_start == previous.window_end (contiguous non-empty windows). Any non-alarm window or time gap starts a new episode.",
+    "rate_per_hour": "false_alarm_episodes / exposure_hours, exposure_hours = sum(width of all non-empty normal_ext windows)/3600",
+    "secondary": "victim8_attack windows with all true flows Normal are reported separately (not in primary false-alarm denominator)."
+  },
+  "history_rules": {
+    "fixed_seconds_900": {
+      "15": 60,
+      "60": 15,
+      "seconds": {
+        "15": 900,
+        "60": 900
+      },
+      "note": "60 history steps for 15s; 15 history steps for 60s"
+    },
+    "fixed_steps_60": {
+      "15": 60,
+      "60": 60,
+      "note": "60 history steps for both widths"
+    },
+    "same_for_15s": true,
+    "step_horizon_note": "history_steps counts non-empty retained time steps; the offline cache only contains non-empty windows."
+  },
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "ensemble": "per-seed softmax probabilities are averaged (float32) and argmaxed; ensemble rows are reported separately and excluded from seed mean/std/worst",
+  "stats": {
+    "n_seeds": 3,
+    "std": "sample standard deviation ddof=1",
+    "worst": "minimum for higher-is-better metrics; maximum for lower-is-better metrics",
+    "worst_seed_tie_break": "first seed in order 42,2027,3407 attaining the worst value",
+    "ensemble_excluded_from_seed_stats": true
+  },
+  "model_selection": "Fixed pre-registered budget CFG (15 epochs, batch 6, final epoch); no early stopping and no checkpoint selection. Validation is evaluated but never selects weights; test is evaluated once after training.",
+  "decision_rule": {
+    "scope": "Descriptive comparison only; not a significance test.",
+    "per_stratum": "For each (history_rule, alignment) temporal comparison: label 15s_advantage only if mean event recall short>=long, mean FA episodes/hour and FA windows short<=long, mean normal_ext flow FA rate short<=long, mean paired latency difference <=0, common hits exist, and at least one of recall/FA/latency is strictly better. Label 60s_advantage symmetrically. Otherwise mixed_or_no_clear_advantage. If no common hits, insufficient_common_hits.",
+    "overall": "15s_advantage if all strata are 15s_advantage; 60s_advantage if all are 60s_advantage; otherwise mixed_or_no_clear_advantage."
+  }
+}

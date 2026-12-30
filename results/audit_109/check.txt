@@ -1,0 +1,497 @@
+P2 docs/109 independent audit - results/audit_109/verify.py
+started=2026-12-30T11:54:43+0800 root=/Users/polaris/项目/2027-thesis-network-anomaly
+canonical: raw=results/p2/raw_labels_20261230_1058 strict=results/p2/m2_strict_20261230_1127 time=results/p2/time_precision_20261230_1134 old_m2=results/p2/m2_history_20261230_1023
+process/superseded: raw none; strict 1135 replay; time 1124 superseded (report-only bug), 1118 failed attempt
+
+== 1. Frozen hashes, checksum sets, old-M2 preservation ==
+[PASS] checksums_raw_labels: 19 files checked (expected >= 19); bad=[]; missing=[]
+       expected={'min_count': 19, 'bad': [], 'missing': []}
+       actual  ={'n': 19, 'bad': [], 'missing': []}
+[PASS] checksums_m2_strict_1127: 23 files checked (expected >= 23); bad=[]; missing=[]
+       expected={'min_count': 23, 'bad': [], 'missing': []}
+       actual  ={'n': 23, 'bad': [], 'missing': []}
+[PASS] checksums_time_precision_1134: 24 files checked (expected >= 24); bad=[]; missing=[]
+       expected={'min_count': 24, 'bad': [], 'missing': []}
+       actual  ={'n': 24, 'bad': [], 'missing': []}
+[PASS] checksums_m2_history_1023: 34 files checked (expected >= 34); bad=[]; missing=[]
+       expected={'min_count': 34, 'bad': [], 'missing': []}
+       actual  ={'n': 34, 'bad': [], 'missing': []}
+[PASS] checksums_time_precision_1124_superseded: process/superseded run 1124: checksums exists=True, n=24, bad=[], missing=[]
+[INFO] checksums_time_precision_1118_failed: process/superseded run 1118: checksums exists=False, n=0, bad=[], missing=[]
+[PASS] checksums_m2_strict_1135_replay: process/superseded run 1135: checksums exists=True, n=23, bad=[], missing=[]
+[PASS] hash_raw_code: current files vs raw_labels manifest code_sha256 + new_code_sha256: 5 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_raw_code_hashes_txt: raw code_hashes.txt lines verified; mismatches=[]
+       expected=[]
+       actual  =[]
+[PASS] hash_strict_1127: current files vs strict 1127 protocol code_sha256_at_start: 9 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_strict_1127_manifest: current files vs strict 1127 manifest code_sha256: 9 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_time_1134: current files vs time 1134 protocol code_sha256_at_start: 10 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_time_1134_manifest: current files vs time 1134 manifest code_sha256: 10 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_old_m2: current files vs old M2 1023 protocol code_sha256_at_start: 8 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_first_round_scripts: current files vs first_round_manifest scripts: 8 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_first_round_tests: current files vs first_round_manifest tests: 5 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_first_round_configs: current files vs first_round_manifest configs: 4 hashes, mismatches=0
+       expected=[]
+       actual  =[]
+[PASS] hash_docs_frozen: guide/docs109/docs108 hashes match frozen references; mismatches=[]
+       expected=[]
+       actual  =[]
+[PASS] guide_line_count: guide line count
+       expected=187
+       actual  =187
+[PASS] audit108_link: docs/109 references results/audit_108/verify.py (exists)
+       expected=True
+       actual  =True
+[PASS] old_m2_report_vs_first_round: old M2 report bytes/sha256 equal first_round_manifest (10:37, pre-fix) record
+       expected={'bytes': 15600, 'sha256': 'e9d971a633d970eee0029f503803fa4d6a3ca60e21c8b3fcdbe090c6e8fabb03'}
+       actual  ={'bytes': 15600, 'sha256': 'e9d971a633d970eee0029f503803fa4d6a3ca60e21c8b3fcdbe090c6e8fabb03'}
+[PASS] old_m2_report_content: old M2 report still identifies run 1023 and old online fit
+       expected=True
+       actual  =True
+[PASS] old_m2_checksums_vs_first_round: old M2 checksums.txt unchanged vs first_round_manifest
+       expected='d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4'
+       actual  ='d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4'
+[PASS] old_m2_artifacts_vs_first_round: old M2 report/manifest/protocol/checksums bytes+sha256 unchanged vs pre-fix first_round_manifest
+       expected={'mismatches': {}}
+       actual  ={'mismatches': {}}
+[PASS] canonical_ids: canonical run ids: strict 1127 completed (training_runs=0), time 1134
+       expected={'strict': '20261230_1127', 'time': '20261230_1134'}
+       actual  ={'strict': '20261230_1127', 'time': '20261230_1134', 'strict_status': 'completed'}
+[PASS] strict_1135_is_same_protocol: 1135 replay protocol config hash matches 1127: True; only a replay record, not canonical
+       expected='33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91'
+       actual  ='33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91'
+[PASS] git_head_unchanged: git HEAD unchanged at 9f877fe (no git commit by fixes or audit); no model training reported
+       expected={'head': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'heads': {'raw': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'strict': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'time': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5'}}
+       actual  ={'head': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'heads': {'raw': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'strict': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5', 'time': '9f877fef4a39b259485d3ffc67479cfde6d7f1b5'}}
+
+== 7. Independent test runs ==
+[PASS] tests_required: required command (.venv/bin/python -B -m unittest tests.p2.test_raw_labels tests.p2.test_strict_isolation tests.p2.test_refit tests.p2.test_time_precision -v)
+       expected={'exit_code': 0, 'ran': 46, 'ok': True}
+       actual  ={'exit_code': 0, 'ran': 46, 'ok': True, 'elapsed_s': 154.9, 'log': 'results/audit_109/tests_required.log'}
+[PASS] tests_discover: full unittest discover -s tests/p2 -p 'test_*.py' -v
+       expected={'exit_code': 0, 'ran': 96, 'ok': True}
+       actual  ={'exit_code': 0, 'ran': 96, 'ok': True, 'elapsed_s': 159.5, 'log': 'results/audit_109/tests_discover.log'}
+
+== 2. Independent raw label layer (own chunked pandas reader) ==
+  raw Tuesday-WorkingHours.pcap_ISCX.csv: rows=445909 blank=0 elapsed=5.8s
+  raw Wednesday-workingHours.pcap_ISCX.csv: rows=692703 blank=0 elapsed=14.8s
+  raw Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv: rows=458968 blank=288602 elapsed=18.4s
+  raw Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv: rows=286467 blank=0 elapsed=21.5s
+  raw Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv: rows=225745 blank=0 elapsed=24.5s
+  pass1: raw_rows=2109792 blank=288602 nonblank=1821190 elapsed=24.8s
+[PASS] raw_rows_total: raw physical data rows in five CSVs
+       expected=2109792
+       actual  =2109792
+[PASS] raw_blank_rows: rows with every non-label observation column missing/blank (ThuAM only)
+       expected=288602
+       actual  =288602
+[PASS] raw_blank_by_file: all blank rows are in Thursday Morning-WebAttacks
+       expected={'ThuAM': 288602, 'others': 0}
+       actual  ={'Tue': 0, 'Wed': 0, 'ThuAM': 288602, 'FriPortScan': 0, 'FriDDoS': 0}
+[PASS] raw_observation_rows: observation-valid nonblank rows
+       expected=1821190
+       actual  =1821190
+[PASS] raw_obs_invalid: observation rows failing duration/topology validity
+       expected=0
+       actual  =0
+[PASS] raw_seconds_nonzero: nonblank Timestamp values with nonzero seconds/microseconds
+       expected=0
+       actual  =0
+[PASS] raw_timestamp_empty: nonblank rows with empty Timestamp / blank rows with Timestamp
+       expected={'nonblank_empty': 0, 'blank_with_ts': 0}
+       actual  ={'nonblank_empty': 0, 'blank_with_ts': 0}
+[PASS] raw_negative_duration_sentinels: negative Flow Duration sentinel rows (clipped to 0 for availability)
+       expected=87
+       actual  =87
+[PASS] raw_missing_topology: missing src/dst/port/proto among observation rows
+       expected={'src': 0, 'dst': 0, 'port': 0, 'proto': 0}
+       actual  ={'missing_src': 0, 'missing_dst': 0, 'missing_port': 0, 'missing_proto': 0}
+  duplicate hash candidates: 14 groups, 39 rows
+[PASS] raw_duplicate_groups: exact non-label duplicate groups (raw text, global across sessions)
+       expected=14
+       actual  =14
+[PASS] raw_duplicate_rows: rows in exact duplicate groups
+       expected=39
+       actual  =39
+[PASS] raw_duplicate_extras: extra duplicate rows retained as context-only
+       expected=25
+       actual  =25
+[PASS] raw_duplicate_exact_verified: hash candidates that are not exact raw-text groups (collisions)
+       expected=0
+       actual  =0
+[PASS] raw_canonical_rows: canonical observations = obs - extra duplicate copies
+       expected=1821165
+       actual  =1821165
+[PASS] raw_duplicate_by_file: duplicate groups/extras by session agree with raw run
+       expected={'groups': {'Tue': 4, 'Wed': 6, 'ThuAM': 1, 'FriPortScan': 1, 'FriDDoS': 2}, 'extras': {'Tue': 4, 'Wed': 17, 'ThuAM': 1, 'FriPortScan': 1, 'FriDDoS': 2}}
+       actual  ={'groups': {'Tue': 4, 'Wed': 6, 'ThuAM': 1, 'FriPortScan': 1, 'FriDDoS': 2}, 'extras': {'Tue': 4, 'Wed': 17, 'ThuAM': 1, 'FriPortScan': 1, 'FriDDoS': 2}}
+[PASS] raw_label_conflict: raw-label conflict groups/rows in duplicate groups
+       expected={'groups': 0, 'rows': 0}
+       actual  ={'groups': 0, 'rows': 0}
+[PASS] raw_label_missing_valid_obs: observation-valid rows with missing Label
+       expected=0
+       actual  =0
+[PASS] raw_label_unknown: unknown raw labels (not in label_mapping.csv)
+       expected=0
+       actual  =0
+[PASS] raw_label_counts: label y/status counts vs raw label_audit.json; out-of-scope rows=11 (Heartbleed)
+       expected={'y': {'-1': 11, '0': 1265546, '1': 158930, '2': 380688, '3': 13835, '4': 2180}, 'status': {'ok': 1821179, 'out_of_scope': 11}}
+       actual  ={'y': {'-1': 11, '0': 1265546, '1': 158930, '2': 380688, '3': 13835, '4': 2180}, 'status': {'ok': 1821179, 'out_of_scope': 11}}
+[PASS] raw_scorable_rows: scorable rows = canonical & label_valid & no conflict & obs_valid
+       expected=1821154
+       actual  =1821154
+[PASS] raw_old_rows_total: rows in frozen old rows.csv.gz
+       expected=704738
+       actual  =704738
+[PASS] raw_old_keys_matched: old scored (file,record) keys found in raw observations
+       expected={'rows': 704738, 'unmatched': 0}
+       actual  ={'matched': 704738, 'unmatched': 0}
+[PASS] raw_old_keys_unique: old rows.csv.gz keys unique
+       expected=704738
+       actual  =704738
+[PASS] raw_old_y_match: old scored y equals y mapped from raw Label
+       expected=0
+       actual  =0
+[PASS] raw_old_all_canonical: all old scored rows are canonical observations (no extra duplicate copies)
+       expected={'canonical': 704738, 'extra': 0}
+       actual  ={'canonical': 704738, 'extra': 0}
+[PASS] raw_old_duplicate_group_members: old scored rows that are members of exact-duplicate groups (canonical copies)
+       expected=6
+       actual  =6
+[PASS] raw_old_timestamp_text: old rows Timestamp text equals raw CSV Timestamp for every key
+       expected=0
+       actual  =0
+[PASS] raw_old_window_match: old window_1min equals independently corrected/ floored raw Timestamp
+       expected=0
+       actual  =0
+
+== 3. Independent start->availability crosstabs (raw Timestamp + Duration + 12h rule + M2 epochs) ==
+[PASS] grid_windows: M2 split_epochs grid windows per session (Tue/Wed/ThuAM/FriPortScan/FriDDoS) = 1481
+       expected={'total': 1481, 'by_session': [488, 509, 241, 150, 93]}
+       actual  ={'total': 1481, 'by_session': [488, 509, 241, 150, 93]}
+[PASS] scored_windows_by_split: frozen scored 1-minute windows by split epoch
+       expected={'train': 135, 'val': 43, 'test': 106}
+       actual  ={'train': 135, 'test': 106, 'val': 43}
+[PASS] start_windows_in_grid_minute_start: all observation start windows found in frozen split grid
+       expected=0
+       actual  =0
+[PASS] start_windows_in_grid_minute_mid: all observation start windows found in frozen split grid
+       expected=0
+       actual  =0
+[PASS] start_windows_in_grid_minute_end: all observation start windows found in frozen split grid
+       expected=0
+       actual  =0
+[PASS] old_split_matches_clock: old rows.csv.gz split equals independently derived start split
+       expected=0
+       actual  =0
+[PASS] crosstab_all_observations: baseline start->availability split, all 1,821,190 observations
+       expected={('train', 'train'): 515194, ('train', 'val'): 669, ('val', 'val'): 611651, ('val', 'test'): 333, ('test', 'test'): 693190, ('test', 'pending'): 153}
+       actual  ={('test', 'pending'): 153, ('test', 'test'): 693190, ('test', 'train'): 0, ('test', 'val'): 0, ('train', 'pending'): 0, ('train', 'test'): 0, ('train', 'train'): 515194, ('train', 'val'): 669, ('val', 'pending'): 0, ('val', 'test'): 333, ('val', 'train'): 0, ('val', 'val'): 611651}
+[PASS] crosstab_canonical: baseline start->availability split, 1,821,165 canonical observations
+       expected={('train', 'train'): 515194, ('train', 'val'): 669, ('val', 'val'): 611634, ('val', 'test'): 333, ('test', 'test'): 693182, ('test', 'pending'): 153}
+       actual  ={('test', 'pending'): 153, ('test', 'test'): 693182, ('test', 'train'): 0, ('test', 'val'): 0, ('train', 'pending'): 0, ('train', 'test'): 0, ('train', 'train'): 515194, ('train', 'val'): 669, ('val', 'pending'): 0, ('val', 'test'): 333, ('val', 'train'): 0, ('val', 'val'): 611634}
+[PASS] crosstab_old_scored: baseline start->availability split, 704,738 frozen scored rows
+       expected={('train', 'train'): 201051, ('train', 'val'): 669, ('val', 'val'): 222284, ('val', 'test'): 333, ('test', 'test'): 280401}
+       actual  ={('test', 'test'): 280401, ('test', 'train'): 0, ('test', 'val'): 0, ('train', 'test'): 0, ('train', 'train'): 201051, ('train', 'val'): 669, ('val', 'test'): 333, ('val', 'train'): 0, ('val', 'val'): 222284}
+[PASS] old_scored_strict_split: old scoring rows remaining after cross-split removal, by start split
+       expected={'train': 201051, 'val': 222284, 'test': 280401}
+       actual  ={'train': 201051, 'val': 222284, 'test': 280401}
+[PASS] old_scored_cross_pending: old scored rows excluded: cross_split=1002 (train->val 669 + val->test 333), pending=0
+       expected={'cross': 1002, 'pending': 0}
+       actual  ={'cross': 1002, 'pending': 0}
+[PASS] all_cross_pending: all observations: cross_split=1002, pending=153
+       expected={'cross': 1002, 'pending': 153}
+       actual  ={'cross': 1002, 'pending': 153}
+[PASS] canonical_cross_pending: canonical observations: cross_split=1002, pending=153
+       expected={'cross': 1002, 'pending': 153}
+       actual  ={'cross': 1002, 'pending': 153}
+
+== 4. Strict isolation + refit: independent recomputation ==
+[PASS] strict_scored_total: independently recomputed strict scored rows = old scored & masks & strict_keep
+       expected=703736
+       actual  =703736
+[PASS] strict_scored_by_split: strict scored rows by start split
+       expected={'train': 201051, 'val': 222284, 'test': 280401}
+       actual  ={'train': 201051, 'val': 222284, 'test': 280401}
+[PASS] strict_scored_key_sha256: sha256 of sorted (session,record) keys of strict scored sample
+       expected='31397109c5e65505dbe1d12364843ff7e0473a7e461b37c1bc56939e8a0f4829'
+       actual  ='31397109c5e65505dbe1d12364843ff7e0473a7e461b37c1bc56939e8a0f4829'
+[PASS] strict_scored_keys_csv: strict_scored_keys.csv matches independently derived scored sample (all fields)
+       expected={'rows': 703736, 'mismatches': {'row_id_order': 0, 'session': 0, 'record': 0, 'split_start': 0, 'flow_start_window': 0, 'avail_window': 0, 'y': 0, 'canonical': 0, 'label_valid': 0, 'strict_keep': 0, 'context_only_true': 0}}
+       actual  ={'rows': 703736, 'mismatches': {'row_id_order': 0, 'session': 0, 'record': 0, 'split_start': 0, 'flow_start_window': 0, 'avail_window': 0, 'y': 0, 'canonical': 0, 'label_valid': 0, 'strict_keep': 0, 'context_only_true': 0}}
+[PASS] strict_context_kept: context kept = all strict_keep observations (canonical / exact-duplicate context)
+       expected={'context_kept': 1820035, 'canonical': 1820010}
+       actual  ={'context_kept': 1820035, 'canonical': 1820010}
+[PASS] strict_context_by_split: context kept by start split
+       expected={'train': 515194, 'val': 611651, 'test': 693190}
+       actual  ={'train': 515194, 'val': 611651, 'test': 693190}
+[PASS] strict_excluded_total: all observations excluded by strict_keep
+       expected=1155
+       actual  =1155
+[PASS] strict_excluded_all_canonical: all excluded rows are strict_keep=False (same rule for context rows)
+       expected=1155
+       actual  =1155
+[PASS] strict_excluded_reasons: exclusion reasons over all observations
+       expected={'invalid_observation': 0, 'pending_online': 153, 'unavailable_no_availability_split': 0, 'cross_split_online': 1002}
+       actual  ={'invalid_observation': 0, 'pending_online': 153, 'unavailable_no_availability_split': 0, 'cross_split_online': 1002}
+[PASS] strict_scored_excluded: frozen scored rows excluded by strict isolation (all cross_split_online)
+       expected={'total': 1002, 'reasons': {'cross_split_online': 1002}}
+       actual  ={'total': 1002, 'reasons': {'invalid_observation': 0, 'pending_online': 0, 'unavailable_no_availability_split': 0, 'cross_split_online': 1002}}
+[PASS] strict_exclusions_csv: strict_exclusions.csv rows/reasons/splits match independent exclusion set (1,155 all; 1,002 frozen scored)
+       expected={'rows': 1155, 'reason_mismatch': 0, 'strict_keep_true': 0, 'scored_true': 0, 'frozen_scored': 1002, 'split_mismatch': 0, 'split_avail_ok': True}
+       actual  ={'rows': 1155, 'set_ok': True, 'reason_mismatch': 0, 'strict_keep_true': 0, 'scored_true': 0, 'frozen_scored': 1002, 'split_mismatch': 0, 'split_avail_ok': True}
+[PASS] feature_columns_order: independently read 76 flow feature names/order match fit_before_after.csv
+       expected={'n': 76, 'first': ['Flow Duration', 'Total Fwd Packets']}
+       actual  ={'n': 76, 'first': ['Flow Duration', 'Total Fwd Packets']}
+[PASS] old_train_n: old scored train rows (frozen split)
+       expected=201720
+       actual  =201720
+[PASS] old_online_fit_n: old M2 fit_scope online_full_nolabel n_flows
+       expected=201720
+       actual  =201720
+[PASS] temporal_feature_columns: 23 temporal feature names and 18 log1p columns from config
+       expected={'temporal': 23, 'log1p': 18}
+       actual  ={'temporal': 23, 'log1p': 18}
+[PASS] strict_split_epochs_match_m2: strict_split_epochs.csv equals M2 split_epochs.csv on all 1,481 grid windows
+       expected={'mismatches': 0}
+       actual  ={'mismatches': 0}
+[PASS] fit_windows_n: frozen scored train windows (fit window graphs)
+       expected=135
+       actual  =135
+  baseline graphs rebuilt for 284 scored windows in 0.9s
+[PASS] graph_fingerprints_284: independently rebuilt all 284 scored-window graphs match graph_fingerprints.csv (all 9 fields incl. full fingerprint/edges/degree)
+       expected={'windows': 284, 'mismatches': {'n_flows': 0, 'n_hosts': 0, 'n_services': 0, 'graph_fingerprint': 0, 'flow_keys_sha256': 0, 'edges_sha256': 0, 'degree_sha256': 0, 'host_x_sha256': 0, 'service_x_sha256': 0}}
+       actual  ={'windows': 284, 'rebuilt': 284, 'mismatches': {'n_flows': 0, 'n_hosts': 0, 'n_services': 0, 'graph_fingerprint': 0, 'flow_keys_sha256': 0, 'edges_sha256': 0, 'degree_sha256': 0, 'host_x_sha256': 0, 'service_x_sha256': 0}, 'only_csv': 0, 'only_rebuilt': 0}
+[PASS] host_service_n_recomputed: independently rebuilt strict train node rows: host=27,418, service=31,733
+       expected={'host_n': 27418, 'service_n': 31733}
+       actual  ={'host_n': 27418, 'service_n': 31733}
+[PASS] fit_graph_flows: flows across 135 train fit window graphs (stable, includes context/unlabeled)
+       expected=202318
+       actual  =202318
+[PASS] payload_alignment_minute_start: strict_minute_start/strict_features.npz row keys/flags match independent assignment over all 1,821,190 rows
+       expected={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+       actual  ={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+[PASS] fit_stats_match_npz_minute_start: recomputed fits match strict_minute_start/strict_fit_stats.npz and strict_analysis.json (max abs diffs)
+       expected={'all_npz_diffs_le_1e-9': True, 'all_analysis_diffs_le_1e-9': True}
+       actual  ={'npz': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'service_mean': 0.0, 'service_scale': 0.0}, 'analysis': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_mean': 0.0, 'host_mean': 0.0, 'service_mean': 0.0}}
+[PASS] fit_fingerprints_minute_start: recomputed fit fingerprints match strict_minute_start/strict_analysis.json (15 hashes incl. graphs/edges/degree/node keys)
+       expected={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+       actual  ={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+[PASS] fit_n_minute_start: fit row/window-node counts for minute_start
+       expected={'temporal': 201051, 'flow76': 201051, 'host': 27418, 'service': 31733}
+       actual  ={'temporal': 201051, 'flow76': 201051, 'host': 27418, 'service': 31733}
+  minute_start: fits recomputed in 0.8s
+[PASS] payload_alignment_minute_mid: strict_minute_mid/strict_features.npz row keys/flags match independent assignment over all 1,821,190 rows
+       expected={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+       actual  ={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+[PASS] fit_stats_match_npz_minute_mid: recomputed fits match strict_minute_mid/strict_fit_stats.npz and strict_analysis.json (max abs diffs)
+       expected={'all_npz_diffs_le_1e-9': True, 'all_analysis_diffs_le_1e-9': True}
+       actual  ={'npz': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'service_mean': 0.0, 'service_scale': 0.0}, 'analysis': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_mean': 0.0, 'host_mean': 0.0, 'service_mean': 0.0}}
+[PASS] fit_fingerprints_minute_mid: recomputed fit fingerprints match strict_minute_mid/strict_analysis.json (15 hashes incl. graphs/edges/degree/node keys)
+       expected={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+       actual  ={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+[PASS] fit_n_minute_mid: fit row/window-node counts for minute_mid
+       expected={'temporal': 200815, 'flow76': 200815, 'host': 24942, 'service': 31725}
+       actual  ={'temporal': 200815, 'flow76': 200815, 'host': 24942, 'service': 31725}
+  minute_mid: fits recomputed in 1.2s
+[PASS] payload_alignment_minute_end: strict_minute_end/strict_features.npz row keys/flags match independent assignment over all 1,821,190 rows
+       expected={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+       actual  ={'row_id': 0, 'session': 0, 'record': 0, 'strict_keep': 0, 'split_start': 0, 'split_avail': 0}
+[PASS] fit_stats_match_npz_minute_end: recomputed fits match strict_minute_end/strict_fit_stats.npz and strict_analysis.json (max abs diffs)
+       expected={'all_npz_diffs_le_1e-9': True, 'all_analysis_diffs_le_1e-9': True}
+       actual  ={'npz': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'service_mean': 0.0, 'service_scale': 0.0}, 'analysis': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_mean': 0.0, 'host_mean': 0.0, 'service_mean': 0.0}}
+[PASS] fit_fingerprints_minute_end: recomputed fit fingerprints match strict_minute_end/strict_analysis.json (15 hashes incl. graphs/edges/degree/node keys)
+       expected={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+       actual  ={'mismatches': {'fit_sample_keys_sha256': False, 'fit_rows_n': False, 'temporal_raw_sha256': False, 'temporal_std_sha256': False, 'flow_raw_sha256': False, 'flow_std_sha256': False, 'host_raw_sha256': False, 'service_raw_sha256': False, 'y_fit_sha256': False, 'train_graph_fingerprints_sha256': False, 'train_context_keys_sha256': False, 'train_edges_sha256': False, 'train_degree_sha256': False, 'train_node_keys_sha256': False, 'train_windows_sha256': False}}
+[PASS] fit_n_minute_end: fit row/window-node counts for minute_end
+       expected={'temporal': 193808, 'flow76': 193808, 'host': 27806, 'service': 30718}
+       actual  ={'temporal': 193808, 'flow76': 193808, 'host': 27806, 'service': 30718}
+  minute_end: fits recomputed in 1.3s
+[PASS] fit_fingerprints_1127: recomputed baseline fit fingerprints equal 1127 perturbation/label base fingerprints (14 hashes)
+       expected={'all_equal': True}
+       actual  ={'mismatches': []}
+[PASS] fit_stats_1127: recomputed baseline fits match 1127 fit_stats.npz (temporal 23, flow76 76, host 2, service 3)
+       expected={'max_abs_diffs': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'temporal_median_log1p': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'host_median': 0.0, 'service_mean': 0.0, 'service_scale': 0.0, 'service_median': 0.0}}
+       actual  ={'max_abs_diffs': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'temporal_median_log1p': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'host_median': 0.0, 'service_mean': 0.0, 'service_scale': 0.0, 'service_median': 0.0}}
+[PASS] fit_n_1127: 1127 fit_stats n: temporal=201051, flow76=201051, host=27418, service=31733
+       expected={'temporal_n': 201051, 'flow_n': 201051, 'host_n': 27418, 'service_n': 31733}
+       actual  ={'temporal_n': 201051, 'flow_n': 201051, 'host_n': 27418, 'service_n': 31733}
+[PASS] fit_rows_train_only: fit rows are exactly strict scored train rows; zero val/test rows in fit
+       expected={'fit_rows': 201051, 'val_in_fit': 0, 'test_in_fit': 0, 'n_valtest_scored': 502685}
+       actual  ={'fit_rows': 201051, 'intersect_valtest': 0, 'n_valtest_scored': 502685}
+[PASS] valtest_not_in_fit_keys: strict scored split totals (fit only train)
+       expected={'train': 201051, 'val': 222284, 'test': 280401}
+       actual  ={'train': 201051, 'val': 222284, 'test': 280401}
+[PASS] flow76_missing_by_split: raw-read x76 non-finite counts among strict scored rows by split (all NaN/inf are in Flow Bytes/s, Flow Packets/s)
+       expected={'train': 312, 'val': 1474, 'test': 120, 'train_by_col': {'Flow Bytes/s': 156, 'Flow Packets/s': 156}}
+       actual  ={'train': {'rows': 201051, 'total': 312}, 'val': {'rows': 222284, 'total': 1474}, 'test': {'rows': 280401, 'total': 120}}
+[PASS] flow76_fallback_zero: strict flow76 all-NaN fallback columns
+       expected=0
+       actual  =0
+[PASS] old_flow76_recompute_from_raw_float64: old flow76 stats recomputed from raw float64 on 201,720 old train rows match stored preprocess_stats.npz
+       expected={'n': 201720, 'max_abs_diff': {'median': 0.0, 'mean': 0.0, 'scale': 0.0}}
+       actual  ={'n': 201720, 'max_abs_diff': {'median': 0.0, 'mean': 0.0, 'scale': 0.0}}
+[PASS] old_flow76_float32_dtype_check: float32-x76 recomputation explains report's 8.45e-05 median / 0.015277 mean-scale stored-old difference (mean 5.57e-4, scale 0.015277)
+       expected={'median_abs': 8.451562507616472e-05, 'mean_scale_max_abs': 0.015277366619557142}
+       actual  ={'median': 8.451562507616472e-05, 'mean': 0.0005567664120462723, 'scale': 0.015277366619557142}
+[PASS] before_reference_vs_stored: saved before-reference arrays match stored old references: temporal/flow76 exact; host/service old-node recompute differs from stored preprocess_stats by <= 8.3e-9 / 6.6e-9
+       expected={'temporal': 0.0, 'flow76': 0.0, 'host_le': 1e-08, 'service_le': 1e-08}
+       actual  ={'temporal': 0.0, 'flow76': 0.0, 'host': 8.28666912866538e-09, 'service': 6.625952897465481e-09}
+[PASS] fit_before_after_diffs: old-vs-strict max |delta| recomputed vs fit_before_after.json (14 summary rows) match; means/scales <=1e-9, medians <=1e-6 (old median only saved rounded to 6dp)
+       expected={'mismatches': {}, 'reported': {'temporal.mean': 0.1580201914903867, 'temporal.scale': 0.11783842016208368, 'temporal.median_log1p': 0.07924937165414025, 'flow76.median': 158.5, 'flow76.mean': 284072.25973109156, 'flow76.scale': 363627.3015252203, 'host.mean': 0.13069090799825567, 'host.scale': 1.9545143919525714, 'host.median': 0.0, 'service.mean': 0.002154442153019076, 'service.scale': 0.008314862149910729, 'service.median': 1.9073486328125e-05, 'temporal_old_preprocess_reference.mean': 5.298942104230374, 'temporal_old_preprocess_reference.scale': 3.8298961737147295}}
+       actual  ={'mismatches': {}, 'recomputed': {'temporal.mean': 0.1580201914903867, 'temporal.scale': 0.11783842016208368, 'temporal.median_log1p': 0.07924937165414025, 'flow76.median': 158.5, 'flow76.mean': 284072.25973109156, 'flow76.scale': 363627.3015252203, 'host.mean': 0.13069090799825567, 'host.scale': 1.9545143919525714, 'host.median': 0.0, 'service.mean': 0.002154442153019076, 'service.scale': 0.008314862149910729, 'service.median': 1.9073486328125e-05, 'temporal_old_preprocess_reference.mean': 5.298942104230374, 'temporal_old_preprocess_reference.scale': 3.8298961737147295}}
+[PASS] fit_before_after_csv_rows: all 358 per-column fit_before_after.csv rows (old, strict, abs diff) match independent values within CSV 6dp rounding; before-reference means/scales verified vs stored old refs; old host/service median only available from saved CSV artifact
+       expected={'rows': 358, 'mismatches': 0}
+       actual  ={'rows': 358, 'mismatches': 0}
+[PASS] fit_before_after_old_n: old vs strict fit n: old online 201,720 -> strict 201,051; old host 27,097 -> 27,418; service 31,733 -> 31,733
+       expected={'old_online': 201720, 'strict': 201051, 'old_host': 27097, 'strict_host': 27418, 'old_service': 31733, 'strict_service': 31733}
+       actual  ={'old_online': 201720, 'strict': 201051, 'old_host': 27097, 'strict_host': 27418, 'old_service': 31733, 'strict_service': 31733}
+[PASS] old_online_temporal_stored_match: old online mean/scale = M2 fit_stats.online_mean/scale = fit_before_after old values (indirect: old online history stream has no saved payload)
+       expected={'rows': 69, 'mismatches': 0}
+       actual  ={'rows': 69, 'mismatches': 0}
+[PASS] strict_1135_replay_identical: 1135 replay (non-canonical) reproduces identical numeric artifacts: fit stats, graphs, exclusions, scored keys, invariance JSONs
+       expected={'all_equal': True}
+       actual  ={'equal': {'fit_before_after.csv': True, 'fit_before_after.json': True, 'fit_stats.npz': True, 'graph_fingerprints.csv': True, 'strict_exclusions.csv': True, 'strict_exclusions.json': True, 'strict_stream_meta.csv': True, 'label_invariance_strict.json': True, 'perturbation_check.json': True, 'strict_split_epochs.csv': True, 'check_table.csv': True, 'strict_scored_keys_decompressed': True, 'sample_counts_except_elapsed': True}}
+
+== 5. Time-precision sensitivity (canonical 1134; raw-independent counts + fits) ==
+[PASS] time_minute_start_matches_1127: time 1134 strict_minute_start fit arrays equal canonical strict 1127 fit_stats.npz
+       expected={'max_abs_diffs': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'service_mean': 0.0, 'service_scale': 0.0}}
+       actual  ={'max_abs_diffs': {'temporal_mean': 0.0, 'temporal_scale': 0.0, 'flow_median': 0.0, 'flow_mean': 0.0, 'flow_scale': 0.0, 'host_mean': 0.0, 'host_scale': 0.0, 'service_mean': 0.0, 'service_scale': 0.0}}
+[PASS] time_manifest_status: canonical time run 1134: status ok, tests_exit_code 0, no model training
+       expected={'status': 'ok', 'tests_exit_code': 0, 'training_runs': 0}
+       actual  ={'status': 'ok', 'tests_exit_code': 0, 'training_runs': 0}
+[PASS] time_commands_exit_zero: time 1134 command log: main + 3 strict variants + tests all exit 0
+       expected={'n_commands': 5, 'all_exit_zero': True}
+       actual  ={'n_commands': 5, 'exit_codes': [0, 0, 0, 0, 0]}
+[PASS] time_variant_code_hashes: all 3 variants ran identical frozen strict code/config hashes equal to current files
+       expected={'strict_module': '64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078', 'raw_observations_module': '71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000', 'strict_config': '33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91'}
+       actual  ={'strict_module': '64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078', 'raw_observations_module': '71d3d71a3534339d85331d84782bf80dde13bbb761ee3d34a7996b79d9bc6000', 'strict_config': '33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91'}
+[PASS] time_variant_artifacts: all three strict_<variant> dirs exist with analysis, fit stats, feature payload, cli stdout
+       expected={'minute_start': True, 'minute_mid': True, 'minute_end': True}
+       actual  ={'minute_start': True, 'minute_mid': True, 'minute_end': True}
+[PASS] raw_timestamp_precision_json: raw_timestamp_precision.json per-file row/blank/unique/seconds counts match independent raw scan
+       expected={'total_data_rows': 2109792, 'nonblank': 1821190, 'blank': 288602, 'unique_timestamps': 1481}
+       actual  ={'total_data_rows': 2109792, 'nonblank': 1821190, 'blank': 288602, 'unique_timestamps': 1481, 'bad_files': []}
+[PASS] raw_timestamp_no_seconds: raw_timestamp_precision conclusion: seconds not recoverable from minute-only public CSVs
+       expected={'can_recover_exact_seconds': False}
+       actual  ='Every non-blank observation timestamp in the five CSVs is minute-only (M/D/YYYY H:MM); parsed seconds=0 and microseconds=0 for all 1,821,190 rows. 288,602 all-blank rows occur only in ThuAM and have empty Timestamp (NaT). No seconds/sub-seconds field exists, so exact seconds cannot be recovered; we cannot confirm whether true start seconds were floored, rounded, or dropped.'
+[PASS] time_offsets_config: config offsets 0 / 30000000 / 59999999 us; minute_end conditional only
+       expected={'offsets_us': {'minute_start': 0, 'minute_mid': 30000000, 'minute_end': 59999999}, 'conditional': {'minute_end': True}}
+       actual  ={'offsets_us': {'minute_start': 0, 'minute_mid': 30000000, 'minute_end': 59999999}, 'conditional': {'minute_start': False, 'minute_mid': False, 'minute_end': True}}
+[PASS] availability_sensitivity_csv_81: all 81 availability_sensitivity.csv rows (3 variants x 3 universes x 9 groups) independently recomputed
+       expected={'rows': 81, 'mismatches': 0}
+       actual  ={'rows': 81, 'mismatches': [], 'n_mismatch': 0}
+[PASS] availability_sensitivity_json: availability_sensitivity.json: all groups and crosstabs (all 3 universes x 3 variants) match independent recomputation
+       expected={'mismatches': 0}
+       actual  ={'n_mismatch': 0, 'first': []}
+[PASS] time_headline_counts: independent availability counts for minute_start/mid/end match canonical expected numbers
+       expected={'minute_start': {'scored': {'train': 201051, 'val': 222284, 'test': 280401}, 'cross_scored': 1002, 'pending_scored': 0, 'cross_all': 1002, 'pending_all': 153, 'context_kept': 1820035, 'canonical_kept': 1820010}, 'minute_mid': {'scored': {'train': 200815, 'val': 222088, 'test': 280401}, 'cross_scored': 1434, 'pending_scored': 0, 'cross_all': 1695, 'pending_all': 287, 'context_kept': 1819208, 'canonical_kept': 1819183}, 'minute_end': {'scored': {'train': 193808, 'val': 216627, 'test': 280401}, 'cross_scored': 13902, 'pending_scored': 0, 'cross_all': 14276, 'pending_all': 2201, 'context_kept': 1804713, 'canonical_kept': 1804688}}
+       actual  ={'minute_start': {'scored': {'train': 201051, 'val': 222284, 'test': 280401}, 'cross_scored': 1002, 'pending_scored': 0, 'cross_all': 1002, 'pending_all': 153, 'context_kept': 1820035, 'canonical_kept': 1820010}, 'minute_mid': {'scored': {'train': 200815, 'val': 222088, 'test': 280401}, 'cross_scored': 1434, 'pending_scored': 0, 'cross_all': 1695, 'pending_all': 287, 'context_kept': 1819208, 'canonical_kept': 1819183}, 'minute_end': {'scored': {'train': 193808, 'val': 216627, 'test': 280401}, 'cross_scored': 13902, 'pending_scored': 0, 'cross_all': 14276, 'pending_all': 2201, 'context_kept': 1804713, 'canonical_kept': 1804688}}
+[PASS] time_strict_analysis_counts: strict_<variant>/strict_analysis.json sample/exclusion counts match independent recomputation (all 3 variants)
+       expected={'all_equal': True}
+       actual  ={'minute_start': True, 'minute_mid': True, 'minute_end': True}
+[PASS] time_fit_diffs_vs_comparison_csv: strict_variant_comparison.csv fit rows/n/max|delta| vs minute_start all match independent full-fit recomputation (temporal, flow76, host, service)
+       expected={'mismatches': 0, 'tolerance': 1e-06}
+       actual  ={'n_mismatch': 0, 'first': []}
+[PASS] time_fit_counts: independently rebuilt host/service node n for all three variants (27,418/31,733; 24,942/31,725; 27,806/30,718)
+       expected={'start': [201051, 27418, 31733], 'mid': [200815, 24942, 31725], 'end': [193808, 27806, 30718]}
+       actual  ={'minute_start': [201051, 27418, 31733], 'minute_mid': [200815, 24942, 31725], 'minute_end': [193808, 27806, 30718]}
+[PASS] history_changes_recomputed: history changes recomputed from saved raw 23-dim payloads for minute_mid/minute_end match strict_variant_comparison.json (common/scored/split counts, rates, hashes, max diff)
+       expected={'mismatches': {}}
+       actual  ={'minute_mid': {'n_mismatch': 0, 'first': [], 'rates': {'all_common_kept': 0.750344105786694, 'scored_common_kept': 0.713259131186514}}, 'minute_end': {'n_mismatch': 0, 'first': [], 'rates': {'all_common_kept': 0.5100833207274509, 'scored_common_kept': 0.5188206752398543}}}
+[PASS] history_report_rates: time report history change rates match independent recomputation (mid all/scored 75.0344%/71.3259%; end 51.0083%/51.8821%)
+       expected={'mid': [75.0344, 71.3259], 'end': [51.0083, 51.8821]}
+       actual  ={'mid': [75.0344, 71.3259], 'end': [51.0083, 51.8821]}
+[PASS] fit_class_supports: strict train fit class supports for all three variants match report
+       expected={'minute_start': {'Normal': 165614, 'Scan': 16209, 'DoS/DDoS': 11286, 'BruteForce': 6703, 'WebAttack': 1239}, 'minute_mid': {'Normal': 165380, 'Scan': 16209, 'DoS/DDoS': 11286, 'BruteForce': 6703, 'WebAttack': 1237}, 'minute_end': {'Normal': 159653, 'Scan': 15227, 'DoS/DDoS': 11161, 'BruteForce': 6567, 'WebAttack': 1200}}
+       actual  ={'minute_start': {'Normal': 165614, 'Scan': 16209, 'DoS/DDoS': 11286, 'BruteForce': 6703, 'WebAttack': 1239}, 'minute_mid': {'Normal': 165380, 'Scan': 16209, 'DoS/DDoS': 11286, 'BruteForce': 6703, 'WebAttack': 1237}, 'minute_end': {'Normal': 159653, 'Scan': 15227, 'DoS/DDoS': 11161, 'BruteForce': 6567, 'WebAttack': 1200}}
+[PASS] time_report_claims: 1134 report explicitly states minute_start simulation, minute_end conditional-if-floor, public data cannot establish seconds, VM/P1 exact-timestamp latency evidence, and all headline numbers
+       expected={'missing_phrases': []}
+       actual  ={'missing_phrases': []}
+[PASS] time_report_no_wrong_offset: 1134 report does not format minute_end as +60s (only the process note mentions the old 1124 bug)
+       expected={'wrong_offset_rows': 0}
+       actual  ={'wrong_offset_rows': 0}
+[PASS] time_1124_superseded_consistent: 1124 superseded: CSV byte-identical and JSON values equal except run_id/generated_at/elapsed; 1124 report had minute_end +60s formatting bug, 1134 fixed
+       expected={'csv_equal': True, 'json_values_equal': True, '1124_report_wrong_offset': '| minute_end | +60s |', '1134_report_right_offset': '| minute_end | +59.999999s |'}
+       actual  ={'csv_equal': True, 'avail_json_values_equal': True, 'rawts_json_values_equal': True, '1124_wrong_offset_present': True}
+[PASS] time_1118_failed_attempt: 1118 preserved as failed/aborted attempt without manifest/checksums (process record only)
+       expected={'1118_manifest': False, '1118_checksums': False}
+       actual  =None
+
+== 6. Perturbation, label invariance, raw invariance ==
+[PASS] strict_check_table: strict 1127: 88/88 checks passed in check_table.csv, isolation_assertions.json and manifest
+       expected={'n_checks': 88, 'n_passed': 88}
+       actual  ={'check_table_rows': 88, 'check_table_passed': 88, 'iso': [88, 88], 'manifest': [88, 88]}
+[PASS] strict_isolation_assertions: all 88 isolation_assertions checks passed; fit_epochs=['train']; labels_in_stream=false; strict_fit_n=201051
+       expected={'fit_includes_val_or_test': False, 'labels_in_stream': False, 'strict_fit_n': 201051}
+       actual  ={'fit_includes_val_or_test': False, 'labels_in_stream': False, 'strict_fit_n': 201051}
+[PASS] perturbation_9of9: perturbation_check.json: passed=true, 9/9 assertions passed
+       expected={'assertions': 9, 'passed': 9}
+       actual  ={'assertions': 9, 'passed': 9, 'names': ['training_fingerprints_equal', 'training_fitted_params_equal', 'training_feature_matrix_equal', 'training_edges_degree_context_keys_equal', 'training_sample_keys_equal', 'isolation_decisions_identical', 'perturbation_applied_to_val_test_excluded', 'val_test_graphs_changed', 'excluded_rows_never_enter_stream']}
+[PASS] perturbation_training_invariants: training feature/edge/degree/fit/sample-key hashes unchanged under val/test/excluded perturbation (15 fingerprint entries incl. fit_rows_n, 12 params, 0 diffs, 0 graph mismatches)
+       expected={'fingerprints_equal': 15, 'fitted_params_equal': 12, 'max_diff': 0.0, 'graph_mismatches': 0}
+       actual  ={'fingerprints_equal': 15, 'fitted_params_equal': 12, 'feature_matrix_ok': True, 'training_graph_ok': True, 'isolation_decisions_identical': True, 'scored_mask_identical': True}
+[PASS] perturbation_applied_nontraining: perturbation actually changes non-training rows (val/test x76 1,304,841; labels 1,304,830; 149/149 aux graphs; history 939,118 rows; excluded 1,155 never enter stream)
+       expected={'val_test_x76_changed': 1304841, 'val_test_label_changed': 1304830, 'aux_graphs_changed': 149, 'excluded_x76_changed': 1155}
+       actual  ={'val_test_x76_changed': 1304841, 'val_test_label_changed': 1304830, 'aux_graphs_changed': 149, 'excluded_x76_changed': 1155}
+[PASS] perturbation_scope_counts: perturbation touches exactly 1,305,996 non-train rows (515,194 train context rows untouched); labels/scored mask preserved
+       expected={'perturbed': 1305996, 'untouched': 515194, 'labels_changed': 1305985}
+       actual  ={'perturbed': 1305996, 'untouched': 515194, 'labels_changed': 1305985}
+[PASS] label_invariance_8of8: label_invariance_strict.json: passed=true, 8/8 assertions passed
+       expected={'assertions': 8, 'passed': 8}
+       actual  ={'assertions': 8, 'passed': 8, 'names': ['observation_keys_unchanged', 'history_features_unchanged', 'reset_metadata_unchanged', 'graph_fingerprints_unchanged_fit_and_aux', 'fitted_params_unchanged', 'scored_sample_keys_unchanged', 'raw_layer_label_validity_conflict_unchanged', 'scoring_labels_changed']}
+[PASS] label_invariance_invariants: label permutation leaves observation keys/history/reset/fit+aux graph hashes/params/scored sample keys unchanged (20 fingerprints, 12 params, 0 diffs)
+       expected={'fingerprints_equal': 20, 'params_equal': 12, 'history_max_abs_diff': 0.0}
+       actual  ={'fingerprints_equal': 20, 'params_equal': 12, 'history_equal': True, 'reset_equal': True, 'obs_keys_equal': True, 'scored_keys_equal': True}
+[PASS] label_permutation_scored_labels: class+1 label permutation changes all 703,736 scored labels and 1,821,179 raw-layer valid labels, while keys/masks/fits stay fixed
+       expected={'scored_labels_changed': 703736, 'raw_rows_changed': 1821179, 'before': {'Normal': 347242, 'Scan': 36269, 'DoS/DDoS': 304275, 'BruteForce': 13833, 'WebAttack': 2117}}
+       actual  ={'scored_labels_changed': 703736, 'raw_rows_changed': 1821179, 'before': {'Normal': 347242, 'Scan': 36269, 'DoS/DDoS': 304275, 'BruteForce': 13833, 'WebAttack': 2117}, 'after': {'Scan': 347242, 'DoS/DDoS': 36269, 'BruteForce': 304275, 'WebAttack': 13833, 'Normal': 2117}}
+[PASS] invariance_base_hashes_consistent: perturbation and label-permutation JSONs share identical 14 common base entries (13 hashes + fit_rows_n; y_fit is label-specific) and these equal independently recomputed base hashes in section 4
+       expected={'common': 14, 'equal': True}
+       actual  ={'common': 14, 'equal': True}
+[PASS] strict_report_claims: strict 1127 report states 88/88, 9/9, 8/8 and key counts
+       expected={'missing': []}
+       actual  ={'missing': []}
+[PASS] raw_invariance_artifact: raw invariance_checks.json: 3/3 cases passed (missing label, duplicate label conflict, label permutation)
+       expected={'cases': 3, 'passed': 3}
+       actual  ={'cases': ['raw_label_missing', 'duplicate_label_conflict', 'label_permutation'], 'passed': {'raw_label_missing': True, 'duplicate_label_conflict': True, 'label_permutation': True}}
+[PASS] raw_invariance_rerun: standalone rerun of tests/p2/test_raw_labels.py --checks-out reproduces invariance_checks.json byte-for-value
+       expected={'exit_code': 0, 'json_equal': True}
+       actual  ={'exit_code': 0, 'json_equal': True}
+[PASS] raw_invariance_semantics: raw invariance semantics: missing label stays in context (masked, y=-1, in graph); conflict retained with canonical unscorable; permutation changes y only
+       expected={'missing_in_graph': True, 'conflict_rows': 2, 'permutation_y_only': True}
+       actual  ={'missing_in_graph': True, 'conflict_rows': 2, 'permutation_y_only': True}
+[PASS] raw_manifest_counts: raw_labels manifest counts and old-M2 preservation (34/34) match independent recomputation
+       expected={'raw_rows': 2109792, 'obs': 1821190, 'dups': 14, 'extras': 25, 'canonical': 1821165}
+       actual  ={'raw_rows': 2109792, 'obs': 1821190, 'dups': 14, 'extras': 25, 'canonical': 1821165}
+
+== 8. Report links / referenced artifacts ==
+[WARN] report_links: local markdown links in raw/strict/time(1134) reports resolve to existing files
+       expected={'broken': []}
+       actual  ={'raw': {'n_links': 2, 'broken': []}, 'strict': {'n_links': 1, 'broken': ['../docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md']}, 'time': {'n_links': 22, 'broken': ['../109-P2首轮独立复核与M3准入条件.md', '108-P2首轮M0-M2与G0-G2交付.md']}}
+[PASS] manifest_artifacts_exist: all artifacts listed in raw/strict/time manifests exist on disk
+       expected={'missing': {}}
+       actual  ={'raw': {'n_artifacts': 18, 'missing': []}, 'strict': {'n_artifacts': 22, 'missing': []}, 'time': {'n_artifacts': 23, 'missing': []}}
+[WARN] old_m2_report_links: old M2 report (preserved) local links: 1 pre-existing broken guide link, left untouched
+       expected={'broken': []}
+       actual  ={'n_links': 1, 'broken': ['../docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md']}
+
+== Summary ==
+checks: {'PASS': 153, 'FAIL': 0, 'INFO': 1, 'WARN': 2}; elapsed=376.5s
+all FAIL-able checks passed

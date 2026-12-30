@@ -1,0 +1,112 @@
+{
+  "created_at": "2026-12-29T23:54:41+08:00",
+  "test_status": "exploratory/regression: the corrected activity test set was already observed in prior activity-holdout experiments; test numbers are not an independent held-out estimate",
+  "aggregation": {
+    "mean": "arithmetic mean across seeds 42, 2027, 3407",
+    "std": "sample standard deviation across seeds (ddof=1)",
+    "worst": "minimum across seeds; all reported metrics are higher-is-better",
+    "worst_seed": "seed attaining the minimum"
+  },
+  "sources": {
+    "activity_holdout_metrics": {
+      "path": "results/activity_clock/activity/activity_holdout_metrics.json",
+      "sha256": "c6e175c53bc23894aa1b502a2a03ccbd709b14299bc13fd0924c1548a042863a",
+      "bytes": 7162
+    },
+    "activity_holdout_runs": {
+      "path": "results/activity_clock/activity/activity_holdout_runs.csv",
+      "sha256": "02a6487d5076d0fdcc15b2c686593b983326ab28766b53f2a91e73a45eb1ee36",
+      "bytes": 841
+    },
+    "baseline_replay": {
+      "path": "results/activity_repair/20261229_2325/baseline_replay.json",
+      "sha256": "a52b39485a2d9e2966f6333e11a546748012dcda83dda56e8bd7571beda6a316",
+      "bytes": 45092
+    },
+    "e2_baseline_metrics": {
+      "path": "results/activity_repair/20261229_2325/E2-baseline/metrics.json",
+      "sha256": "d390f7e2a4b1e0964805122dd73e11eff51ab9deb707f85ad824568f2a000e47",
+      "bytes": 19914
+    },
+    "xgb_metrics": {
+      "path": "results/p0_4_xgb/20261229_2345/metrics.json",
+      "sha256": "f3b6076a3c24453bc09c1b1cd79b7cca0da6a398039541602ea26e4652f0ef28",
+      "bytes": 33522
+    }
+  },
+  "baseline_policy": "assembled only from existing corrected-activity outputs; GAT was not rerun",
+  "baseline_selection": {
+    "static": "best epoch by val macro_f1_fixed5 (from activity_holdout_metrics.json)",
+    "temporal": "best epoch by val macro_f1_fixed5 (from activity_holdout_metrics.json / E2-baseline metrics.json)",
+    "xgb": "best iteration by val macro_f1_fixed5 (this run; early stopping on validation only)"
+  },
+  "cross_checks": {
+    "static": {
+      "42": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true
+      },
+      "2027": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true
+      },
+      "3407": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true
+      }
+    },
+    "temporal": {
+      "42": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true,
+        "e2_test_canonical_exact": true,
+        "e2_val_canonical_exact": true,
+        "e2_best_epoch_matches_holdout": true
+      },
+      "2027": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true,
+        "e2_test_canonical_exact": true,
+        "e2_val_canonical_exact": true,
+        "e2_best_epoch_matches_holdout": true
+      },
+      "3407": {
+        "holdout_test_accuracy_exact": true,
+        "holdout_test_macro_f1_fixed5_exact": true,
+        "holdout_test_per_class_exact": true,
+        "holdout_test_confusion_exact": true,
+        "holdout_best_val_matches_replay_val_macro_f1_fixed5": true,
+        "holdout_test_support_from_confusion": true,
+        "e2_test_canonical_exact": true,
+        "e2_val_canonical_exact": true,
+        "e2_best_epoch_matches_holdout": true
+      }
+    }
+  },
+  "notes": [
+    "All cross_checks are exact comparisons (tolerance 1e-12 for floats, exact for confusion/support) and all passed; otherwise the script raises.",
+    "Static GAT per-class support is derived from the logged 5x5 confusion row sums in activity_holdout_metrics.json and matches baseline_replay support.",
+    "Temporal GAT replay metrics exactly equal both activity_holdout_metrics.json and E2-baseline/metrics.json.",
+    "XGBoost test rows come from this run (models reloaded from JSON; test evaluated once after best iteration fixed)."
+  ]
+}

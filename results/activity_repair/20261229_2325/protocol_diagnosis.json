@@ -1,0 +1,89 @@
+{
+  "bf_protocol": {
+    "train": {
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "raw_time": "09:19-10:20",
+      "corrected_time": "09:19-10:20",
+      "windows": 52,
+      "bf_flows": 6703,
+      "service": "21|6 (FTP)"
+    },
+    "val": {
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "raw_time": "10:11-10:20",
+      "corrected_time": "10:11-10:20",
+      "windows": 10,
+      "bf_flows": 1233,
+      "service": "21|6 (FTP)"
+    },
+    "test": {
+      "file": "Tuesday-WorkingHours.pcap_ISCX.csv",
+      "raw_time": "02:09-03:11",
+      "corrected_time": "14:09-15:11",
+      "windows": 63,
+      "bf_flows": 5897,
+      "service": "22|6 (SSH)"
+    },
+    "independent_ssh_validation": false
+  },
+  "dos_subtypes": {
+    "train": {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "labels": {
+        "DoS Slowhttptest": {
+          "windows": 18,
+          "flows": 5498
+        },
+        "DoS slowloris": {
+          "windows": 23,
+          "flows": 5788
+        }
+      }
+    },
+    "val": {
+      "file": "Wednesday-workingHours.pcap_ISCX.csv",
+      "labels": {
+        "DoS GoldenEye": {
+          "windows": 8,
+          "flows": 10293
+        },
+        "DoS Hulk": {
+          "windows": 16,
+          "flows": 154669
+        }
+      }
+    },
+    "test": {
+      "file": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+      "labels": {
+        "DDoS": {
+          "windows": 21,
+          "flows": 128027
+        }
+      }
+    },
+    "note": "train has only slow DoS; val has GoldenEye/Hulk; test has Friday DDoS. Seed 3407 val/temporal DoS recall is already 0.0644 (val) and 0.0 (test)."
+  },
+  "model_input": {
+    "flow_features": 76,
+    "temporal_features": 23,
+    "host_features": 2,
+    "service_features": 3,
+    "flow_columns_include_port": false,
+    "service_columns": [
+      "log1p_port",
+      "protocol",
+      "log1p_degree"
+    ],
+    "labels_or_split_used_as_input_features": false,
+    "service_node_includes_port": true,
+    "history_policy": "reset at split/file/dominant change or gap>5min; first window of each of 14 segments has zero raw history (verified by inverse z-score)",
+    "edges": [
+      "flow-to-host",
+      "flow-to-service",
+      "host-rev_to-flow",
+      "service-rev_to-flow"
+    ],
+    "target": "flow.y only"
+  }
+}

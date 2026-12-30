@@ -1,0 +1,222 @@
+{
+  "run_id": "20261230_1135",
+  "stage": "M2-strict",
+  "started_at": "2026-12-30T11:33:17+08:00",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187
+  },
+  "reference_docs": {
+    "audit": "docs/109-P2首轮独立复核与M3准入条件.md",
+    "delivery": "docs/108-P2首轮M0-M2与G0-G2交付.md",
+    "audit_script": "results/audit_108/verify.py"
+  },
+  "config": "configs/p2/features_strict.yaml",
+  "config_sha256": "33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91",
+  "feature_version": "p2_history_fullgrid_strict_v1",
+  "code_sha256_at_start": {
+    "scripts/p2/strict_isolation.py": "64ce2b7894a90f2e0c90273a7b14bf6b750a9ee1da47083f8b76840c64036078",
+    "scripts/p2/build_strict.py": "095890483f515fcea7a8ab8447571825b709615eee032cd24d76642fcabf9018",
+    "configs/p2/features_strict.yaml": "33c8d22fa4e8e444d3a3e70d95112baaae64c7ab03a63409784c7993d2a21e91",
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "scripts/p2/build_stream.py": "9848c0d6dfff3eb8ff517fc52f7607b5444f4cd239744658144cef967861e632",
+    "scripts/p2/graph.py": "94cb28c27728e5904a790b7ef511081983d9a45c3473a903daf2fefde00270c0",
+    "configs/p2/features.yaml": "1fa94e37b4a903740d8cdd1432e7a1c2ea06c18242dd8b622540914287be8137",
+    "tests/p2/test_strict_isolation.py": "f7300b5e8d4ebfdbe7441d87a66322bab3db7f8b69a5bc5043a40a978c6ff109",
+    "tests/p2/test_refit.py": "cb3f30ce99d05722a1bf56ab01f1f4ff757cee7dff9bd62f94a63d3c606366dd"
+  },
+  "inputs_sha256": {
+    "results/activity_clock/activity/split_manifest.csv": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+    "results/activity_clock/activity/graphs.pt": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+    "results/activity_clock/activity/rows.csv.gz": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+    "results/activity_clock/activity/fit_scope.json": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+    "results/activity_clock/activity/preprocess_stats.npz": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+    "results/activity_clock/time_map.csv": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+    "results/p2/m2_history_20261230_1023/split_epochs.csv": "7841c32363dabea1704f97022bef4133195c8119674a38fe6ec22b526ab17de1",
+    "results/p2/m2_history_20261230_1023/fit_stats.npz": "8411f29b7d2f8d5e0f9ccd2e0510b9c391917a5d393cbe56c7bbee05fb281f5c",
+    "results/p2/m2_history_20261230_1023/fit_scope.json": "ad56041d2c84ff2c0a44e88658b08dd0d0e79477ea7b4fbb17fb346938723263",
+    "results/p2/m2_history_20261230_1023/checksums.txt": "d2bb6a3b55a2d5de1e43bac4b020aadeafc8d13f0fbeb918e2fe1a67ce45e8b4",
+    "datasets/CICIDS2017_clean/clean_summary.json": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+    "datasets/CICIDS2017_clean/label_mapping.csv": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+    "results/p2/m1_public_20261230_1035/cv_folds_batch.csv": "7ba7bd39762bacf19b5cc804b3d89913523f923d0718ce3ec2e841a5199a2504",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Tuesday-WorkingHours.pcap_ISCX.csv": "ae9c88e10c41a8eb1ff454ae98bc513454925097d0b0b57180f94e79de445815",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Wednesday-workingHours.pcap_ISCX.csv": "ed538e85b84181e8897dedb3d37d365982f44b27eccd67c477581a8b65f3d170",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv": "e3deaff483d18b53b100a441dff9b8919416df8876b4edcc0f0d1e4bf48397d0",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv": "7e2ddaa80a5849ba629463296b6128436c161b4a32e8034bb5beae06b0c45e08",
+    "datasets/raw/CICIDS2017/extracted/TrafficLabelling/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv": "1f779b4f0d78f9225554c4de53b5a2c07912b60dcd136ee4c5c1d0d2496b7cc4"
+  },
+  "scope": "docs/109 issue 1 strict online isolation + refit on the fixed old scoring protocol; perturbation/label invariance; per-fold refit API/demo; NO model training (M3/M4/M5 not run); no old M2/M1/P0/P1 writes; no git commit",
+  "no_training_statement": "This run trains NO model: training_runs=0, no optimizer/checkpoint/model forward; only FeatureStream history, graph node features, median/mean/std statistics and fingerprints are computed.",
+  "time_assumption": {
+    "baseline": "minute_start",
+    "offset_us": 0,
+    "rule": "flow_end = flow_start + duration; availability window via compute_availability semantics; flow_start_window is the recorded minute"
+  },
+  "strict_isolation_policy": {
+    "policy": "Before history update, graph/degree construction, imputation, standardization, training and scoring, exclude every observation that is not strictly online-isolated.",
+    "exclude_reasons": [
+      "invalid_observation",
+      "pending_online",
+      "unavailable_no_availability_split",
+      "cross_split_online"
+    ],
+    "reason_rules": {
+      "invalid_observation": "obs_valid is False",
+      "pending_online": "avail_window > session grid max (not yet complete when the session ends)",
+      "unavailable_no_availability_split": "avail_window is not a window of the session grid / has no availability epoch (e.g. NaT or before grid)",
+      "cross_split_online": "start epoch != availability epoch, both defined"
+    },
+    "strict_keep": "obs_valid and avail_window in session grid and start epoch == availability epoch",
+    "applies_before": [
+      "history_update",
+      "graph_edges",
+      "degree",
+      "imputation",
+      "standardization",
+      "training",
+      "scoring"
+    ],
+    "applies_to_context": true,
+    "context_included": "all strictly kept observation-valid rows: scored rows, unscored canonical rows, exact-duplicate context-only rows, out-of-scope-label rows",
+    "labels_in_stream": false,
+    "per_fold": "For a fold assignment session/window->fold, each fold is an isolated epoch: cross-fold and pending flows are excluded before stream/graph/fit, history resets at fold boundaries, and statistics are refit on the held-out fold's train partition only."
+  },
+  "scoring_definition": {
+    "keys_source": "results/activity_clock/activity/rows.csv.gz (704,738 frozen old scored rows, matched by (file, record)); raw['frozen_scoring'] cross-checked when present",
+    "masks": [
+      "frozen_scored",
+      "canonical",
+      "label_valid",
+      "not label_conflict",
+      "not context_only",
+      "obs_valid",
+      "strict_keep"
+    ],
+    "definition": "scored = frozen old scoring key AND canonical AND label_valid AND NOT label_conflict AND NOT context_only AND obs_valid AND strict_keep",
+    "split": "start split epoch of the observation (= availability split for every strictly kept row)",
+    "note": "Counts are computed from data, never hardcoded; audit expectations are used only as canonical assertions."
+  },
+  "fit_scope": {
+    "primary": "strict training scoring rows only (fit epochs = frozen train split; old scoring keys; strict_keep; canonical/label_valid/no_conflict)",
+    "temporal": {
+      "rows": "strict train scoring rows",
+      "space": "log1p(LOG columns) then z-score with population std (ddof=0); scale < 1e-6 -> 1; clip +-20"
+    },
+    "flow76": {
+      "rows": "same strict train scoring rows",
+      "imputation": "median over strict train rows ignoring NaN; all-NaN column -> 0; non-finite treated as missing",
+      "standardization": "mean/std (ddof=0) on median-imputed strict train rows; scale < 1e-6 -> 1; no clip"
+    },
+    "host": {
+      "rows": "host nodes of strict training window graphs: scored train windows, strictly kept context flows visible online at that window cutoff (includes context-only duplicates/unlabeled rows)",
+      "features": "[log1p(degree), degree]; degree = source+destination endpoint incidences in the window; z-score ddof=0, scale < 1e-6 -> 1"
+    },
+    "service": {
+      "rows": "service nodes of the same strict training window graphs",
+      "features": "[log1p(port), protocol, log1p(degree)]; degree = number of flows using the service in the window; z-score ddof=0, scale < 1e-6 -> 1"
+    },
+    "forbidden": [
+      "val",
+      "test",
+      "cross_split_online",
+      "pending_online",
+      "unavailable_no_availability_split",
+      "reused_old_fit_stats",
+      "reused_old_preprocess_stats"
+    ],
+    "per_fold": "Given a fold assignment, temporal/flow76/host/service statistics are recomputed from that fold's strict training partition only.",
+    "note": "Old M2 fit_stats/preprocess_stats are read only as before-reference and are never reused for strict fitting."
+  },
+  "fit_epochs_main": [
+    "train"
+  ],
+  "audit_expectations_used_only_for_assertions": {
+    "note": "docs/109 expectations, used ONLY as canonical assertions; counts are always computed from data.",
+    "observations_total": 1821190,
+    "canonical_total": 1821165,
+    "exact_duplicate_extra": 25,
+    "old_scored_rows": 704738,
+    "old_scored_by_split": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "scored_strict_by_split": {
+      "train": 201051,
+      "val": 222284,
+      "test": 280401
+    },
+    "scored_strict_total": 703736,
+    "scored_cross_split": 1002,
+    "scored_pending": 0,
+    "canonical_cross_split_all": 1002,
+    "canonical_pending_all": 153,
+    "old_online_fit_n": 201720,
+    "strict_temporal_fit_n": 201051,
+    "old_host_n": 27097,
+    "old_service_n": 31733,
+    "grid_windows": 1481,
+    "scored_windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "time_precision_crosscheck_canonical": {
+      "minute_start": {
+        "cross_all": 1002,
+        "pending_all": 153,
+        "cross_scored": 1002,
+        "pending_scored": 0
+      },
+      "minute_mid": {
+        "cross_all": 1695,
+        "pending_all": 287,
+        "cross_scored": 1434,
+        "pending_scored": 0
+      },
+      "minute_end": {
+        "cross_all": 14276,
+        "pending_all": 2201,
+        "cross_scored": 13902,
+        "pending_scored": 0
+      }
+    }
+  },
+  "planned_artifacts": [
+    "protocol.json",
+    "manifest.json",
+    "checksums.txt",
+    "report.md",
+    "reproduce.sh",
+    "strict_exclusions.csv",
+    "strict_exclusions.json",
+    "sample_counts.json",
+    "fit_before_after.json",
+    "fit_before_after.csv",
+    "fit_stats.npz",
+    "fold_isolation.json",
+    "fold_fit_stats.npz",
+    "perturbation_check.json",
+    "label_invariance_strict.json",
+    "isolation_assertions.json",
+    "check_table.csv",
+    "history_change_summary.json",
+    "strict_scored_keys.csv.gz",
+    "strict_split_epochs.csv",
+    "strict_stream_meta.csv",
+    "graph_fingerprints.csv",
+    "test_output.txt"
+  ],
+  "commands": [
+    ".venv/bin/python -B scripts/p2/build_strict.py --run-id 20261230_1135 --config configs/p2/features_strict.yaml",
+    ".venv/bin/python -B -m unittest tests.p2.test_strict_isolation tests.p2.test_refit -v"
+  ],
+  "notes": [
+    "frozen old scoring keys are read from rows.csv.gz (704,738 rows), matched by (file, record); raw['frozen_scoring'] is cross-checked when present",
+    "strict counts are computed from data; audit expectations are used only as canonical assertions",
+    "old M2 1023 diagnostics are preserved untouched; this run writes only under its own new directory",
+    "M1 leave-one-capture-batch-out folds are development folds for refit statistics/supports only; no M3 CV was executed",
+    "no independent final-evaluation data; this is a protocol repair, not an M3/M5 result"
+  ]
+}

@@ -25,7 +25,8 @@ def train():
                for b in range(0,len(raw),6)]
     mask = np.ones(sum(len(g["flow"].y) for g in batches),bool)
     saved = dict(stats={k:tuple(torch.from_numpy(a) for a in v) for k,v in scaler.stats.items()},
-                 edges=batches[0].edge_types, weights=[], config=CFG, seeds=vm.SEEDS_DEFAULT)
+                 edges=batches[0].edge_types, weights=[], config=CFG, seeds=vm.SEEDS_DEFAULT,
+                 history_protocol=lm.HISTORY_PROTOCOL, history_steps=lm.HISTORY_STEPS)
     for seed in vm.SEEDS_DEFAULT:
         model,_ = vm.train_gat(batches,mask,seed,CFG)
         saved["weights"].append(model.state_dict())
@@ -70,9 +71,8 @@ def process(pair, bundle, history):
         d["y"] = 0
         params = dict(mu=0.,sd=1.,log_cols=[j for j,c in enumerate(vm.TCOLS)
                       if any(k in c for k in ("count","windows","extra_sum","streak"))])
-        if not history.empty:
-            history = history[(history.slot<start)&(history.slot>=start-900)]
-        history, feat = lm.add_temporal_features(history,d,params)
+        # P0-3: use the shared bounded-history entry point (60 previous 15s steps).
+        history, feat = lm.add_temporal_features_bounded(history,d,params)
         for slot,sub in feat.groupby("slot"):
             graph = scaler.graph(vm.build_raw_graph(sub,str(slot),"shadow"))
             pred = np.mean([vm.predict_gat(m,[graph]) for m in models],0).argmax(1)
@@ -113,6 +113,7 @@ def watch(bundle):
                     rows = (rows+batch)[-60:]
                     now = time.time()
                     publish(dict(status="ok",updated=now,session=session,
+                                 feature_protocol=lm.HISTORY_PROTOCOL,history_steps=lm.HISTORY_STEPS,
                                  elapsed=round(time.monotonic()-tick,2),
                                  primary={k:cur[k] for k in ("i","window","pred_type","n_flows")},
                                  rows=rows))

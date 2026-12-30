@@ -1,0 +1,51 @@
+{
+  "check": "p1_1_continuous_public_five_class",
+  "generated_at": "2026-12-30T07:18:21.961+08:00",
+  "status": "blocked",
+  "blocked_conclusions": [
+    "continuous normal false-alarm rate per hour",
+    "low-intensity event recall",
+    "effective normal-hour coverage"
+  ],
+  "reason": "No independent continuous normal/event capture segment is frozen for public five-class. Existing 284 mixed windows (all contain attacks) and 1,934 pure-normal minutes are explicitly not eligible as an independent continuous test per docs/103.",
+  "audit": {
+    "frozen_test_windows_in_split_manifest": 106,
+    "test_dominant_counts": {
+      "BruteForce": 63,
+      "WebAttack": 20,
+      "Scan": 2,
+      "DoS/DDoS": 21
+    },
+    "pure_normal_test_windows": 0,
+    "existing_pure_normal_minutes": 1934,
+    "existing_mixed_windows": 284,
+    "why_not_eligible": [
+      "The 284 mixed windows were selected by attack/normal thresholds and all test windows contain attacks; they are not a continuous background grid.",
+      "The 1,934 pure-normal minutes were already analyzed/built for earlier studies and are not a fresh held-out continuous capture; using them directly would be retrospective, not independent.",
+      "No independent continuous capture start/end with independent labels/event truth is available for public five-class in this worktree."
+    ],
+    "what_is_needed": "Freeze a new capture segment with documented start/end, full time grid, independent labels/event truth, no overlap with training/validation/scaler/history fitting; then run the same coverage/false-alarm script.",
+    "recorded_minute_grid_audit": {
+      "rows": 2454,
+      "state_counts": {
+        "existing_pure_normal_not_independent": 1934,
+        "frozen_test_event": 106,
+        "attack_minute_outside_frozen_split": 236,
+        "frozen_train_window": 135,
+        "frozen_val_window": 43
+      },
+      "file": "data_eligibility_audit.csv"
+    }
+  },
+  "normal_denominator_windows": 0,
+  "effective_normal_hours": 0,
+  "false_alarm_window_rate": null,
+  "false_alarms_per_effective_normal_hour": null,
+  "metrics_are_na": true,
+  "files": {
+    "coverage.csv": "sha256:01dd97c0dd737ab92f73a65bb665f70735b253250771e459177ce4f8f9660c9b",
+    "window_predictions.csv": "sha256:1f284be177b3141dea5713f4bf1ac9cde716d1e195d29d827817971523e1e743",
+    "false_alarms.csv": "sha256:affd0c124f8950f6ebdb7839585aba639a07113302e78cea856fa548208bc5c1",
+    "data_eligibility_audit.csv": "sha256:bc0dbdf673888f44d86c26413db1824ddfd844cd3f957634acadd77c300d68b4"
+  }
+}

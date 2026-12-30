@@ -1,0 +1,34 @@
+{
+  "started_at": "2026-12-30T09:48:29+0800",
+  "kind": "normal_only_background",
+  "attacks": "none; lab-attacker not started",
+  "roles": {
+    "victim": "victim8",
+    "normal": "normal8"
+  },
+  "victim_commands": {
+    "http8080": "python3 -m http.server 8080 --directory /var/www/html",
+    "iperf3": "iperf3 -s -p 5201"
+  },
+  "normal_loop": "normal15_loop.sh on normal8 (/tmp/normal15_loop.sh, PID in /tmp/normal15_loop.pid)",
+  "normal_loop_sha256": "91a48531e8a42ed69a848c055562562dc083cba146020b25bf7ad58128584a89",
+  "victim_services": [
+    "LISTEN 0      5            0.0.0.0:8080      0.0.0.0:*          ",
+    "LISTEN 0      511                *:80              *:*          ",
+    "LISTEN 0      4096               *:5201            *:*"
+  ],
+  "normal_loop_pid": "7505",
+  "connectivity_check": "http80=200 http8080=200 [ ID] Interval           Transfer     Bitrate         Retr",
+  "normal_processes": [
+    "7505 bash /tmp/normal15_loop.sh",
+    "7509 iperf3 -c 192.168.64.17 -p 5201 -b 1M -t 1 -P 1",
+    "7530 bash -c pgrep -af 'normal15_loop|curl|iperf3' | head -12; echo '---'; cat /tmp/normal15_loop.log 2>/dev/null | tail -5",
+    "---"
+  ],
+  "returncodes": {
+    "victim": 0,
+    "scp": 0,
+    "normal": 0,
+    "check": 0
+  }
+}

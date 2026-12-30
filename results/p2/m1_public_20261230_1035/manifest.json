@@ -1,0 +1,3829 @@
+{
+  "run_id": "20261230_1035",
+  "milestone": "M1_public",
+  "description": "P2 M1 public CICIDS2017 five-class data audit and old-baseline cache recomputation (plus frozen-weight inference replay).",
+  "guide": {
+    "path": "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md",
+    "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+    "lines": 187,
+    "mtime": "2026-12-30T09:52:58+08:00",
+    "version_note": "2026-12-30 09:52 rewritten 187-line version"
+  },
+  "status": "completed",
+  "exit_code": 0,
+  "started_at": "2026-12-30T10:31:21+08:00",
+  "finished_at": "2026-12-30T10:35:44+08:00",
+  "duration_s": 262.23,
+  "command": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B scripts/p2/audit_data.py --run-id 20261230_1035",
+  "reproduce": "bash results/p2/m1_public_20261230_1035/reproduce.sh <NEW_RUN_ID>",
+  "script": {
+    "path": "scripts/p2/audit_data.py",
+    "sha256": "e60b4c6d1a148a03fb4136e5ef455dc5d518b9ad518638de6b6de05369198657",
+    "bytes": 261177
+  },
+  "protocol": {
+    "path": "protocol.json",
+    "sha256": "ba1ef1ccf7c482ada0ae2368f2ede52e2a3383afbf36ef6d3e3fce559acaf1a2"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "python_executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "packages": {
+      "numpy": "2.3.5",
+      "pandas": "3.0.1",
+      "sklearn": "1.7.2",
+      "torch": "2.15.0",
+      "torch_geometric": "2.8.1",
+      "xgboost": "3.1.1"
+    }
+  },
+  "device": "cpu (inference replay only; no training)",
+  "random_seeds": {
+    "training": "not applicable (no training)",
+    "seeds_audited": [
+      42,
+      2027,
+      3407
+    ],
+    "replay_deterministic": true
+  },
+  "class_order": [
+    "Normal",
+    "Scan",
+    "DoS/DDoS",
+    "BruteForce",
+    "WebAttack"
+  ],
+  "seeds": [
+    42,
+    2027,
+    3407
+  ],
+  "split": {
+    "windows": {
+      "train": 135,
+      "val": 43,
+      "test": 106
+    },
+    "flows": {
+      "train": 201720,
+      "val": 222617,
+      "test": 280401
+    },
+    "test_flows": 280401,
+    "test_support": {
+      "Normal": 136810,
+      "Scan": 9024,
+      "DoS/DDoS": 128027,
+      "BruteForce": 5897,
+      "WebAttack": 643
+    },
+    "protocol": "per-dominant-class chronological activity holdout; old protocol retained for reproduction"
+  },
+  "feature_schema": {
+    "flow_dim": 76,
+    "temporal_dim": 23,
+    "temporal_total_dim": 99,
+    "host_dim": 2,
+    "service_dim": 3,
+    "feature_version": "results/activity_clock/activity (frozen; does not include G000/G1/G2 architecture changes)",
+    "history": "selected only; reset on file/dominant_6/split change or gap>5min; train-only standardization; clip ±20; old protocol retained",
+    "fit_scope": "train only (135 windows / 201,720 flows)"
+  },
+  "retraining": {
+    "performed": false,
+    "training_runs": 0,
+    "note": "No model was trained or retrained. Only cache recomputation and (unless skipped) frozen-weight inference replay."
+  },
+  "inference_replay": {
+    "performed": true,
+    "n_weight_sets_attempted": 39,
+    "n_weight_sets_matched": 39,
+    "failures": [],
+    "note": "39 frozen weight sets incl. duplicated baseline comparison; not 39 independent trainings"
+  },
+  "workspace_start": {
+    "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "dirty_count": 80,
+    "status_sha256": "0e5d55574a6ec5a8f3b8f6186b7baf23da16ec55f9a4911bba48e4e068ff8216",
+    "dirty_paths": [
+      " M .gitignore",
+      " M \"docs/91-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\344\\274\\230\\345\\214\\226\\346\\200\\273\\350\\241\\250\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\241\\345\\210\\222.md\"",
+      " M lab/eval_vm_short_windows.py",
+      " M lab/live_monitor_multiclass.py",
+      " M lab/serve_dashboard.py",
+      " M lab/shadow15.py",
+      " M lab/victim8_realtime_service.py",
+      " M scripts/_eval_activity_holdout.py",
+      " M web/index.html",
+      " M web/multiclass.js",
+      " M web/shadow15.js",
+      " M web/topology.html",
+      "?? configs/",
+      "?? \"docs/100-P0-3\\345\\216\\206\\345\\217\\262\\347\\211\\271\\345\\276\\201\\347\\273\\237\\344\\270\\200\\344\\270\\216P0-4\\346\\240\\270\\345\\277\\203\\345\\257\\271\\347\\205\\247\\350\\241\\250.md\"",
+      "?? \"docs/101-DeepSeek\\344\\272\\244\\344\\273\\230\\345\\256\\241\\350\\256\\241\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\345\\256\\236\\351\\252\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/102-P0\\346\\224\\266\\345\\260\\276\\344\\270\\216\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/103-DeepSeek\\346\\211\\247\\350\\241\\214\\344\\273\\273\\345\\212\\241\\344\\271\\246-P1\\350\\277\\236\\347\\273\\255\\350\\257\\204\\344\\274\\260\\344\\270\\216\\345\\234\\250\\347\\272\\277\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/104-P1\\345\\256\\236\\346\\226\\275\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/105-P1\\344\\272\\244\\344\\273\\230\\347\\213\\254\\347\\253\\213\\345\\244\\215\\346\\240\\270\\344\\270\\216\\347\\237\\255\\346\\234\\237\\346\\224\\266\\345\\260\\276.md\"",
+      "?? \"docs/106-P1\\347\\237\\255\\346\\234\\237\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\232\\224\\347\\246\\273\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/107-\\344\\270\\213\\344\\270\\200\\351\\230\\266\\346\\256\\265\\344\\270\\212\\347\\272\\277\\351\\252\\214\\346\\224\\266\\344\\270\\216\\350\\256\\272\\346\\226\\207\\346\\224\\266\\345\\260\\276\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/107A-\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\250\\241\\345\\236\\213\\346\\260\\264\\345\\271\\263\\344\\270\\216\\346\\210\\220\\346\\236\\234\\345\\257\\271\\347\\205\\247.md\"",
+      "?? \"docs/92-15\\347\\247\\222\\345\\256\\236\\346\\227\\266\\344\\270\\212\\347\\272\\277\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/93-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\345\\205\\250\\350\\267\\257\\347\\272\\277\\345\\244\\215\\350\\257\\204\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/95-\\345\\256\\241\\350\\256\\241\\345\\244\\215\\346\\240\\270\\344\\270\\216\\346\\225\\264\\346\\224\\271\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/96-P0-1\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\351\\242\\204\\345\\244\\204\\347\\220\\206\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/97-P0-2\\346\\227\\266\\345\\272\\217\\344\\277\\256\\346\\255\\243\\345\\256\\236\\351\\252\\214\\344\\270\\216DeepSeek\\344\\277\\256\\345\\244\\215\\344\\272\\244\\346\\216\\245.md\"",
+      "?? \"docs/98-\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\344\\277\\256\\345\\244\\215\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/99-\\344\\277\\256\\346\\255\\243\\345\\220\\216\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\266\\210\\350\\236\\215.md\"",
+      "?? \"docs/P2-DeepSeek\\346\\236\\266\\346\\236\\204\\351\\207\\215\\345\\273\\272\\344\\270\\216\\347\\213\\254\\347\\253\\213\\346\\263\\233\\345\\214\\226\\351\\252\\214\\350\\257\\201\\345\\267\\245\\344\\275\\234\\346\\214\\207\\345\\215\\227.md\"",
+      "?? lab/check_cicflowmeter_patch.py",
+      "?? lab/check_live15.py",
+      "?? lab/fixtures/",
+      "?? lab/live15_service.py",
+      "?? lab/live15_source.py",
+      "?? lab/make_cicflowmeter_patch_fixture.py",
+      "?? lab/p1_1_continuous.py",
+      "?? lab/p1_background.py",
+      "?? lab/p1_check_run.py",
+      "?? lab/p1_display_test.py",
+      "?? lab/p1_fake_source.py",
+      "?? lab/p1_fault_tests.py",
+      "?? lab/p1_online.py",
+      "?? lab/p1_prepare_run.py",
+      "?? lab/p1_runtime.py",
+      "?? outputs/",
+      "?? patches/",
+      "?? requirements-lab.txt",
+      "?? results/activity_clock/",
+      "?? results/activity_repair/",
+      "?? results/activity_v2/",
+      "?? results/audit_101/",
+      "?? results/audit_102/",
+      "?? results/audit_105/",
+      "?? results/audit_106/",
+      "?? results/live15_dec29_2159.csv",
+      "?? results/p0_3_extraction_env/",
+      "?? results/p0_3_history_align/",
+      "?? results/p0_4_xgb/",
+      "?? results/p1/",
+      "?? results/p2/",
+      "?? scripts/_activity_clock.py",
+      "?? scripts/_activity_hetero_ablation.py",
+      "?? scripts/_activity_repair_audit.py",
+      "?? scripts/_activity_repair_lib.py",
+      "?? scripts/_activity_repair_train.py",
+      "?? scripts/_audit_activity_clock.py",
+      "?? scripts/_build_activity_v2.py",
+      "?? scripts/_p0_3_history_align.py",
+      "?? scripts/_p0_4_xgb.py",
+      "?? scripts/_p1_3_events.py",
+      "?? scripts/_p1_4_paired.py",
+      "?? scripts/_p1_audit.py",
+      "?? scripts/_p1_online_regression.py",
+      "?? scripts/_p1_receipt_test.cjs",
+      "?? scripts/_p1_service_parity.py",
+      "?? scripts/_p1_verify_106.py",
+      "?? scripts/p2/",
+      "?? tests/",
+      "?? web/live-source.js"
+    ],
+    "error": null
+  },
+  "workspace_end": {
+    "head": "9f877fef4a39b259485d3ffc67479cfde6d7f1b5",
+    "dirty_count": 80,
+    "status_sha256": "0e5d55574a6ec5a8f3b8f6186b7baf23da16ec55f9a4911bba48e4e068ff8216",
+    "dirty_paths": [
+      " M .gitignore",
+      " M \"docs/91-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\344\\274\\230\\345\\214\\226\\346\\200\\273\\350\\241\\250\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\241\\345\\210\\222.md\"",
+      " M lab/eval_vm_short_windows.py",
+      " M lab/live_monitor_multiclass.py",
+      " M lab/serve_dashboard.py",
+      " M lab/shadow15.py",
+      " M lab/victim8_realtime_service.py",
+      " M scripts/_eval_activity_holdout.py",
+      " M web/index.html",
+      " M web/multiclass.js",
+      " M web/shadow15.js",
+      " M web/topology.html",
+      "?? configs/",
+      "?? \"docs/100-P0-3\\345\\216\\206\\345\\217\\262\\347\\211\\271\\345\\276\\201\\347\\273\\237\\344\\270\\200\\344\\270\\216P0-4\\346\\240\\270\\345\\277\\203\\345\\257\\271\\347\\205\\247\\350\\241\\250.md\"",
+      "?? \"docs/101-DeepSeek\\344\\272\\244\\344\\273\\230\\345\\256\\241\\350\\256\\241\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\345\\256\\236\\351\\252\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/102-P0\\346\\224\\266\\345\\260\\276\\344\\270\\216\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/103-DeepSeek\\346\\211\\247\\350\\241\\214\\344\\273\\273\\345\\212\\241\\344\\271\\246-P1\\350\\277\\236\\347\\273\\255\\350\\257\\204\\344\\274\\260\\344\\270\\216\\345\\234\\250\\347\\272\\277\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/104-P1\\345\\256\\236\\346\\226\\275\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/105-P1\\344\\272\\244\\344\\273\\230\\347\\213\\254\\347\\253\\213\\345\\244\\215\\346\\240\\270\\344\\270\\216\\347\\237\\255\\346\\234\\237\\346\\224\\266\\345\\260\\276.md\"",
+      "?? \"docs/106-P1\\347\\237\\255\\346\\234\\237\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\232\\224\\347\\246\\273\\345\\233\\236\\345\\275\\222\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/107-\\344\\270\\213\\344\\270\\200\\351\\230\\266\\346\\256\\265\\344\\270\\212\\347\\272\\277\\351\\252\\214\\346\\224\\266\\344\\270\\216\\350\\256\\272\\346\\226\\207\\346\\224\\266\\345\\260\\276\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/107A-\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\250\\241\\345\\236\\213\\346\\260\\264\\345\\271\\263\\344\\270\\216\\346\\210\\220\\346\\236\\234\\345\\257\\271\\347\\205\\247.md\"",
+      "?? \"docs/92-15\\347\\247\\222\\345\\256\\236\\346\\227\\266\\344\\270\\212\\347\\272\\277\\344\\270\\216\\351\\252\\214\\346\\224\\266\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/93-\\346\\257\\225\\344\\270\\232\\350\\256\\276\\350\\256\\241\\345\\205\\250\\350\\267\\257\\347\\272\\277\\345\\244\\215\\350\\257\\204\\344\\270\\216\\344\\270\\213\\344\\270\\200\\346\\255\\245\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/95-\\345\\256\\241\\350\\256\\241\\345\\244\\215\\346\\240\\270\\344\\270\\216\\346\\225\\264\\346\\224\\271\\346\\211\\247\\350\\241\\214\\346\\226\\271\\346\\241\\210.md\"",
+      "?? \"docs/96-P0-1\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\351\\242\\204\\345\\244\\204\\347\\220\\206\\344\\277\\256\\345\\244\\215\\344\\270\\216\\351\\252\\214\\346\\224\\266.md\"",
+      "?? \"docs/97-P0-2\\346\\227\\266\\345\\272\\217\\344\\277\\256\\346\\255\\243\\345\\256\\236\\351\\252\\214\\344\\270\\216DeepSeek\\344\\277\\256\\345\\244\\215\\344\\272\\244\\346\\216\\245.md\"",
+      "?? \"docs/98-\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\344\\277\\256\\345\\244\\215\\350\\256\\260\\345\\275\\225.md\"",
+      "?? \"docs/99-\\344\\277\\256\\346\\255\\243\\345\\220\\216\\346\\264\\273\\345\\212\\250\\347\\225\\231\\345\\207\\272\\345\\274\\202\\346\\236\\204\\345\\233\\276\\346\\266\\210\\350\\236\\215.md\"",
+      "?? \"docs/P2-DeepSeek\\346\\236\\266\\346\\236\\204\\351\\207\\215\\345\\273\\272\\344\\270\\216\\347\\213\\254\\347\\253\\213\\346\\263\\233\\345\\214\\226\\351\\252\\214\\350\\257\\201\\345\\267\\245\\344\\275\\234\\346\\214\\207\\345\\215\\227.md\"",
+      "?? lab/check_cicflowmeter_patch.py",
+      "?? lab/check_live15.py",
+      "?? lab/fixtures/",
+      "?? lab/live15_service.py",
+      "?? lab/live15_source.py",
+      "?? lab/make_cicflowmeter_patch_fixture.py",
+      "?? lab/p1_1_continuous.py",
+      "?? lab/p1_background.py",
+      "?? lab/p1_check_run.py",
+      "?? lab/p1_display_test.py",
+      "?? lab/p1_fake_source.py",
+      "?? lab/p1_fault_tests.py",
+      "?? lab/p1_online.py",
+      "?? lab/p1_prepare_run.py",
+      "?? lab/p1_runtime.py",
+      "?? outputs/",
+      "?? patches/",
+      "?? requirements-lab.txt",
+      "?? results/activity_clock/",
+      "?? results/activity_repair/",
+      "?? results/activity_v2/",
+      "?? results/audit_101/",
+      "?? results/audit_102/",
+      "?? results/audit_105/",
+      "?? results/audit_106/",
+      "?? results/live15_dec29_2159.csv",
+      "?? results/p0_3_extraction_env/",
+      "?? results/p0_3_history_align/",
+      "?? results/p0_4_xgb/",
+      "?? results/p1/",
+      "?? results/p2/",
+      "?? scripts/_activity_clock.py",
+      "?? scripts/_activity_hetero_ablation.py",
+      "?? scripts/_activity_repair_audit.py",
+      "?? scripts/_activity_repair_lib.py",
+      "?? scripts/_activity_repair_train.py",
+      "?? scripts/_audit_activity_clock.py",
+      "?? scripts/_build_activity_v2.py",
+      "?? scripts/_p0_3_history_align.py",
+      "?? scripts/_p0_4_xgb.py",
+      "?? scripts/_p1_3_events.py",
+      "?? scripts/_p1_4_paired.py",
+      "?? scripts/_p1_audit.py",
+      "?? scripts/_p1_online_regression.py",
+      "?? scripts/_p1_receipt_test.cjs",
+      "?? scripts/_p1_service_parity.py",
+      "?? scripts/_p1_verify_106.py",
+      "?? scripts/p2/",
+      "?? tests/",
+      "?? web/live-source.js"
+    ],
+    "error": null
+  },
+  "workspace_note": "Existing uncommitted modifications were not cleaned or reverted. Only scripts/p2/audit_data.py and results/p2/m1_public_<run_id>/ were created by this task. Other agents may have concurrent edits; core input artifacts are byte-verified unchanged (see core_inputs_unchanged).",
+  "inputs": {
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": {
+      "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+      "bytes": 24322
+    },
+    "docs/98-活动留出修复记录.md": {
+      "sha256": "30e2d89cda7b7af0e91df8a7f4202c1357c03e923eedf8440ce060a5fc1bbab5",
+      "bytes": 21284
+    },
+    "docs/99-修正后活动留出异构图消融.md": {
+      "sha256": "b03894c1fa820ab246315a48d6a8e554280ec49cfe58786b9e9fea0b1571af6d",
+      "bytes": 10509
+    },
+    "docs/101-DeepSeek交付审计与下一步实验方案.md": {
+      "sha256": "5a3487b12376a0355a933b31e3cf3ade60e35811bc79297da2f6f327e0973acb",
+      "bytes": 8421
+    },
+    "docs/106-P1短期修复与隔离回归验收.md": {
+      "sha256": "7d226646fa9cc3c67a954cd5570f85f9d7abecbf9d703eda3dbf04dc34fadc98",
+      "bytes": 7076
+    },
+    "docs/107A-异构图模型水平与成果对照.md": {
+      "sha256": "e7e9a3b0e09c4cd918758b184cd6a61123578a62f08788047bbb7c24dea298f7",
+      "bytes": 3972
+    },
+    "docs/94-审计核查结果-20261229.md": {
+      "sha256": "7641aafa217cd5f4a49c5d8f452600ab7c69ab439727c0323aec965a21fcdcfe",
+      "bytes": 18337
+    },
+    "docs/96-P0-1活动留出预处理修复与验收.md": {
+      "sha256": "78345aee7e9673b4b48406d66a2e928ccdabbab342582dfe21a4ad949b389936",
+      "bytes": 4321
+    },
+    "docs/97-P0-2时序修正实验与DeepSeek修复交接.md": {
+      "sha256": "7bfef5db83405d2ab5b8b6fca78a88bebe31fcb2dfd76be55f6ca13a4e3b8f7a",
+      "bytes": 11933
+    },
+    "configs/p2/protocol.yaml": {
+      "sha256": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+      "bytes": 7741
+    },
+    "configs/p2/experiments.yaml": {
+      "sha256": "3a253ca90afb16266b2783b98e1e69299790ecbced9648b74974895e0f71c539",
+      "bytes": 4872
+    },
+    "results/p2/start_status_20261230_0950.json": {
+      "sha256": "0b2b27f989da99ec32932c36806059750e22d978be28277149a72c04b1ce47bd",
+      "bytes": 1017
+    },
+    "results/activity_clock/baseline_sha256.json": {
+      "sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+      "bytes": 6124
+    },
+    "results/activity_holdout_split.csv": {
+      "sha256": "3b5586b68e92768d2ba3d96a590d39e2faacf61aed8191dc0ab86afa23e958eb",
+      "bytes": 10026
+    },
+    "results/activity_clock/time_map.csv": {
+      "sha256": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+      "bytes": 49680
+    },
+    "results/activity_clock/activity/split_manifest.csv": {
+      "sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+      "bytes": 49679
+    },
+    "results/activity_clock/activity/rows.csv.gz": {
+      "sha256": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+      "bytes": 4705435
+    },
+    "results/activity_clock/activity/fit_scope.json": {
+      "sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+      "bytes": 11924
+    },
+    "results/activity_clock/activity/isolation_test.json": {
+      "sha256": "3884de484b9a2ef56e94234f8b40d504fee92015323a5e03bd624da998650c55",
+      "bytes": 1890
+    },
+    "results/activity_clock/activity/preprocess_stats.npz": {
+      "sha256": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+      "bytes": 5920
+    },
+    "results/activity_clock/activity/activity_holdout_metrics.json": {
+      "sha256": "c6e175c53bc23894aa1b502a2a03ccbd709b14299bc13fd0924c1548a042863a",
+      "bytes": 7162
+    },
+    "results/activity_clock/activity/activity_holdout_runs.csv": {
+      "sha256": "02a6487d5076d0fdcc15b2c686593b983326ab28766b53f2a91e73a45eb1ee36",
+      "bytes": 841
+    },
+    "results/activity_clock/activity/graphs.pt": {
+      "sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+      "bytes": 357561819
+    },
+    "results/activity_clock/activity/static_42.pt": {
+      "sha256": "12a140fdf6a00a1ac3cc013aa89ed2311baa0a8ac5a6bf7e484ec2c93d243816",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_2027.pt": {
+      "sha256": "f7260051a65b95916d2d9be4b15bf68fbc6153cc3475753331e30fa47fd0bb0b",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_3407.pt": {
+      "sha256": "e820bf19b1deb5f3a3a5c8dad783395e14d43efa1cb71b6e100a09cf644a4b91",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/temporal_42.pt": {
+      "sha256": "ec2074d2fa6d03f80a2084d3aeb1c52478b99238a72e10cc5d25f26049f00a7d",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_2027.pt": {
+      "sha256": "3bd0eec3dcc00712056057008e7fcb4d0342f02b4d0c5f0c2a3ff22de19ea554",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_3407.pt": {
+      "sha256": "c8dc56f38e3d195227d8b456a77a68a3c624a4ad2797acd4a3e20ef5723b4d71",
+      "bytes": 362853
+    },
+    "results/activity_clock/global/split_manifest.csv": {
+      "sha256": "3a2dac4a0e086e0565bf578be3ddd004b43f724255a4e04f438f0c0f1a57d5e7",
+      "bytes": 49714
+    },
+    "results/activity_clock/global/activity_holdout_metrics.json": {
+      "sha256": "8ad8f538fb05eb12befa176d5c80033595163bc595087b9b969b441d6c5f7175",
+      "bytes": 6782
+    },
+    "results/audit_101/static.json": {
+      "sha256": "eccb8b32a8645b0d16c50f3f3710492755d3d2bb4fdd433af0951e78654a2deb",
+      "bytes": 422
+    },
+    "results/audit_101/replay.json": {
+      "sha256": "3452dc65d875704e8ca83dce2d5342888bdefe2e29bd89ad604b0ddb0cd87a3e",
+      "bytes": 14983
+    },
+    "results/audit_101/replay.py": {
+      "sha256": "cb6acb24ea4df11db793913e1e74dea50d7aff56df7348b3d8f0c74872bb9d3f",
+      "bytes": 2872
+    },
+    "results/audit_101/static_check.py": {
+      "sha256": "eb8e422ceecdc52d67795cf543d7153678fab76529292d52ad5a3bebd0a517e2",
+      "bytes": 624
+    },
+    "results/audit_20261229/window_selection_audit.json": {
+      "sha256": "da6755f14af26075c68ff75989504ee0e1b676d18c4d4ba84ea17d0d7baca896",
+      "bytes": 1079
+    },
+    "results/audit_20261229/selected_windows.csv": {
+      "sha256": "3eef04f0964a8631e3aa2afb1139a5efbb0bc4cf8cdc432f237c09a77345f5f1",
+      "bytes": 11693
+    },
+    "results/audit_106/code_sha256.json": {
+      "sha256": "c7139df120717780da6d15f46b8433cb3df5b1cec5a8a23f365d2047d84e949d",
+      "bytes": 1356
+    },
+    "results/activity_repair/20261229_2325/candidate_weights.csv": {
+      "sha256": "7c398d4bbfd0304099ac3e5136f1d8c9e703fb02c5b5ce4ea98a93afc61bdef5",
+      "bytes": 2481
+    },
+    "results/activity_repair/20261229_2325/per_seed_comparison.csv": {
+      "sha256": "d04aee62666642b95494bf3ffff87b4255efa22e5af7187a422c9c47c458cf65",
+      "bytes": 5833
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/metrics.json": {
+      "sha256": "d390f7e2a4b1e0964805122dd73e11eff51ab9deb707f85ad824568f2a000e47",
+      "bytes": 19914
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/aggregate_comparison.csv": {
+      "exists": false
+    },
+    "results/activity_repair/20261229_2325/protocol.json": {
+      "sha256": "034e5a3e5ae53820a5d87727fab6d51cb47b0cc2f429c9650af29602d88df87b",
+      "bytes": 5858
+    },
+    "results/activity_repair/20261229_2325/audit_integrity.json": {
+      "sha256": "684c9433d423f980e381d777502be910401826213d76e85f381d9c7f875f7f13",
+      "bytes": 878
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/candidate_weights.csv": {
+      "sha256": "49ad805ad12a2beb88256d1bcca023d36c98c5bf23f3f7f268bd82b6cd5c3018",
+      "bytes": 3224
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/per_seed_comparison.csv": {
+      "sha256": "36ae456d1009bb1500b6b435711b09c22602a241689bc5fe74d94f5d06766b8e",
+      "bytes": 4425
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/full_hetero/metrics.json": {
+      "sha256": "7d56007cb7890ce2ffa96c364bb2eb8a182fcab28d42e74c1607011d870d0ac4",
+      "bytes": 17905
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/hetero_ablation_metrics.json": {
+      "sha256": "c7200e12a42aaba38bbc0fc575fe13a2af60e2114899bcbd69139699ee424a56",
+      "bytes": 125973
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/protocol.json": {
+      "sha256": "a7f5a6ec265e6996e1ef4f776ba0e8215b26bfd5287ceb893934623b0527622e",
+      "bytes": 3197
+    },
+    "results/p0_4_xgb/20261229_2345/per_seed_comparison.csv": {
+      "sha256": "fcb884f15ecb62ff69f4c6c326e06bd409c2f24aa316449bb3de662e7e130780",
+      "bytes": 6048
+    },
+    "results/p0_4_xgb/20261229_2345/metrics.json": {
+      "sha256": "f3b6076a3c24453bc09c1b1cd79b7cca0da6a398039541602ea26e4652f0ef28",
+      "bytes": 33522
+    },
+    "datasets/CICIDS2017_clean/clean_summary.json": {
+      "sha256": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+      "bytes": 6679
+    },
+    "datasets/CICIDS2017_clean/label_mapping.csv": {
+      "sha256": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+      "bytes": 317
+    },
+    "datasets/CICIDS2017_clean/windows_1min.csv": {
+      "sha256": "b5a04d81a8029822a6f252126e80b2ad2beee2f39dd4c5b40706217d71c7371d",
+      "bytes": 132352
+    },
+    "datasets/CICIDS2017_clean/windows_5min.csv": {
+      "sha256": "f5471fa7b97996c0bc7c88401988a0e949b876380b4dd1c0df7e82e0253c8061",
+      "bytes": 28955
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/summary.json": {
+      "sha256": "81945577d90d206b8c1b6b29255f5457cbe5d5c379bab2d839be124dbff91161",
+      "bytes": 19316
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/window_split_normal.csv": {
+      "sha256": "20a8b6120ceba78933b1070d4dd96e16ea57fb57d7ab19a227e9d6e26525eb8d",
+      "bytes": 93272
+    },
+    "datasets/experiments/cicddos2019/summary.json": {
+      "sha256": "be29634bc405f1dc27d92513a797d9152ef3659cd86dfb4d30aa3fda9f9c7b3e",
+      "bytes": 3335
+    },
+    "datasets/experiments/cicddos2019_crossday/summary.json": {
+      "sha256": "06493c8b52eb3a75131f5b049b04c4a73b5c3b1aaa0170b75bc21e9f2139895d",
+      "bytes": 414
+    },
+    "datasets/experiments/cicids2018_improved/scan_summary.json": {
+      "sha256": "e1240a50a7acbc6902652f0ee06c5276933928e9f49e23270c7a1dbf02ccc8dd",
+      "bytes": 4284
+    },
+    "datasets/experiments/cicids2018_improved/day_label_summary.csv": {
+      "sha256": "d03f128b7f212d5054af82925b49da4960f393b6d92f8f2619b6a21e7f6a81b5",
+      "bytes": 2394
+    },
+    "datasets/experiments/cicids2018_improved_botnet/prepare_summary.json": {
+      "sha256": "7a0066a3f69d16aaed527ce7c6c4bef110419ba464ac0e628383e7e3d10f972d",
+      "bytes": 218
+    },
+    "datasets/experiments/cicids2018_improved_botnet/graph_summary.json": {
+      "sha256": "82cce2703ad2a86155ace8c4563c34300d493424c08706f9c1ae3a8b8951ecd1",
+      "bytes": 1926
+    }
+  },
+  "inputs_end": {
+    "docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md": {
+      "sha256": "a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9",
+      "bytes": 24322
+    },
+    "docs/98-活动留出修复记录.md": {
+      "sha256": "30e2d89cda7b7af0e91df8a7f4202c1357c03e923eedf8440ce060a5fc1bbab5",
+      "bytes": 21284
+    },
+    "docs/99-修正后活动留出异构图消融.md": {
+      "sha256": "b03894c1fa820ab246315a48d6a8e554280ec49cfe58786b9e9fea0b1571af6d",
+      "bytes": 10509
+    },
+    "docs/101-DeepSeek交付审计与下一步实验方案.md": {
+      "sha256": "5a3487b12376a0355a933b31e3cf3ade60e35811bc79297da2f6f327e0973acb",
+      "bytes": 8421
+    },
+    "docs/106-P1短期修复与隔离回归验收.md": {
+      "sha256": "7d226646fa9cc3c67a954cd5570f85f9d7abecbf9d703eda3dbf04dc34fadc98",
+      "bytes": 7076
+    },
+    "docs/107A-异构图模型水平与成果对照.md": {
+      "sha256": "e7e9a3b0e09c4cd918758b184cd6a61123578a62f08788047bbb7c24dea298f7",
+      "bytes": 3972
+    },
+    "docs/94-审计核查结果-20261229.md": {
+      "sha256": "7641aafa217cd5f4a49c5d8f452600ab7c69ab439727c0323aec965a21fcdcfe",
+      "bytes": 18337
+    },
+    "docs/96-P0-1活动留出预处理修复与验收.md": {
+      "sha256": "78345aee7e9673b4b48406d66a2e928ccdabbab342582dfe21a4ad949b389936",
+      "bytes": 4321
+    },
+    "docs/97-P0-2时序修正实验与DeepSeek修复交接.md": {
+      "sha256": "7bfef5db83405d2ab5b8b6fca78a88bebe31fcb2dfd76be55f6ca13a4e3b8f7a",
+      "bytes": 11933
+    },
+    "configs/p2/protocol.yaml": {
+      "sha256": "eab8abcfa0724390e776807cb706d9b2f0190f9ec088da87f75a3fda12eba80c",
+      "bytes": 7741
+    },
+    "configs/p2/experiments.yaml": {
+      "sha256": "3a253ca90afb16266b2783b98e1e69299790ecbced9648b74974895e0f71c539",
+      "bytes": 4872
+    },
+    "results/p2/start_status_20261230_0950.json": {
+      "sha256": "0b2b27f989da99ec32932c36806059750e22d978be28277149a72c04b1ce47bd",
+      "bytes": 1017
+    },
+    "results/activity_clock/baseline_sha256.json": {
+      "sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+      "bytes": 6124
+    },
+    "results/activity_holdout_split.csv": {
+      "sha256": "3b5586b68e92768d2ba3d96a590d39e2faacf61aed8191dc0ab86afa23e958eb",
+      "bytes": 10026
+    },
+    "results/activity_clock/time_map.csv": {
+      "sha256": "8f3aa743260d3b5724eaa0093134940019c2c4a133a3f7d6881d23883bd03473",
+      "bytes": 49680
+    },
+    "results/activity_clock/activity/split_manifest.csv": {
+      "sha256": "bdb9e874716e6ff33f9e3b29f9f84b2b0a7ab08e7715d912ce2bc4baaf7edd73",
+      "bytes": 49679
+    },
+    "results/activity_clock/activity/rows.csv.gz": {
+      "sha256": "7546e93b19a7f7f8f3404c5817bafb9bec12299b09936aaaeb26307f149c915a",
+      "bytes": 4705435
+    },
+    "results/activity_clock/activity/fit_scope.json": {
+      "sha256": "85b4e8dddd928edc9caa11f0838db109ea452591ba705a97040915ccdf651913",
+      "bytes": 11924
+    },
+    "results/activity_clock/activity/isolation_test.json": {
+      "sha256": "3884de484b9a2ef56e94234f8b40d504fee92015323a5e03bd624da998650c55",
+      "bytes": 1890
+    },
+    "results/activity_clock/activity/preprocess_stats.npz": {
+      "sha256": "edbd8481621745787f4fe2223a89d2e46964bac03376425d9f278f4f4f597906",
+      "bytes": 5920
+    },
+    "results/activity_clock/activity/activity_holdout_metrics.json": {
+      "sha256": "c6e175c53bc23894aa1b502a2a03ccbd709b14299bc13fd0924c1548a042863a",
+      "bytes": 7162
+    },
+    "results/activity_clock/activity/activity_holdout_runs.csv": {
+      "sha256": "02a6487d5076d0fdcc15b2c686593b983326ab28766b53f2a91e73a45eb1ee36",
+      "bytes": 841
+    },
+    "results/activity_clock/activity/graphs.pt": {
+      "sha256": "4c507fae5a3f044f21861de763024d151d3b4026fec015fed5dfdc7a6b12a96c",
+      "bytes": 357561819
+    },
+    "results/activity_clock/activity/static_42.pt": {
+      "sha256": "12a140fdf6a00a1ac3cc013aa89ed2311baa0a8ac5a6bf7e484ec2c93d243816",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_2027.pt": {
+      "sha256": "f7260051a65b95916d2d9be4b15bf68fbc6153cc3475753331e30fa47fd0bb0b",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/static_3407.pt": {
+      "sha256": "e820bf19b1deb5f3a3a5c8dad783395e14d43efa1cb71b6e100a09cf644a4b91",
+      "bytes": 315749
+    },
+    "results/activity_clock/activity/temporal_42.pt": {
+      "sha256": "ec2074d2fa6d03f80a2084d3aeb1c52478b99238a72e10cc5d25f26049f00a7d",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_2027.pt": {
+      "sha256": "3bd0eec3dcc00712056057008e7fcb4d0342f02b4d0c5f0c2a3ff22de19ea554",
+      "bytes": 362853
+    },
+    "results/activity_clock/activity/temporal_3407.pt": {
+      "sha256": "c8dc56f38e3d195227d8b456a77a68a3c624a4ad2797acd4a3e20ef5723b4d71",
+      "bytes": 362853
+    },
+    "results/activity_clock/global/split_manifest.csv": {
+      "sha256": "3a2dac4a0e086e0565bf578be3ddd004b43f724255a4e04f438f0c0f1a57d5e7",
+      "bytes": 49714
+    },
+    "results/activity_clock/global/activity_holdout_metrics.json": {
+      "sha256": "8ad8f538fb05eb12befa176d5c80033595163bc595087b9b969b441d6c5f7175",
+      "bytes": 6782
+    },
+    "results/audit_101/static.json": {
+      "sha256": "eccb8b32a8645b0d16c50f3f3710492755d3d2bb4fdd433af0951e78654a2deb",
+      "bytes": 422
+    },
+    "results/audit_101/replay.json": {
+      "sha256": "3452dc65d875704e8ca83dce2d5342888bdefe2e29bd89ad604b0ddb0cd87a3e",
+      "bytes": 14983
+    },
+    "results/audit_101/replay.py": {
+      "sha256": "cb6acb24ea4df11db793913e1e74dea50d7aff56df7348b3d8f0c74872bb9d3f",
+      "bytes": 2872
+    },
+    "results/audit_101/static_check.py": {
+      "sha256": "eb8e422ceecdc52d67795cf543d7153678fab76529292d52ad5a3bebd0a517e2",
+      "bytes": 624
+    },
+    "results/audit_20261229/window_selection_audit.json": {
+      "sha256": "da6755f14af26075c68ff75989504ee0e1b676d18c4d4ba84ea17d0d7baca896",
+      "bytes": 1079
+    },
+    "results/audit_20261229/selected_windows.csv": {
+      "sha256": "3eef04f0964a8631e3aa2afb1139a5efbb0bc4cf8cdc432f237c09a77345f5f1",
+      "bytes": 11693
+    },
+    "results/audit_106/code_sha256.json": {
+      "sha256": "c7139df120717780da6d15f46b8433cb3df5b1cec5a8a23f365d2047d84e949d",
+      "bytes": 1356
+    },
+    "results/activity_repair/20261229_2325/candidate_weights.csv": {
+      "sha256": "7c398d4bbfd0304099ac3e5136f1d8c9e703fb02c5b5ce4ea98a93afc61bdef5",
+      "bytes": 2481
+    },
+    "results/activity_repair/20261229_2325/per_seed_comparison.csv": {
+      "sha256": "d04aee62666642b95494bf3ffff87b4255efa22e5af7187a422c9c47c458cf65",
+      "bytes": 5833
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/metrics.json": {
+      "sha256": "d390f7e2a4b1e0964805122dd73e11eff51ab9deb707f85ad824568f2a000e47",
+      "bytes": 19914
+    },
+    "results/activity_repair/20261229_2325/E2-baseline/aggregate_comparison.csv": {
+      "exists": false
+    },
+    "results/activity_repair/20261229_2325/protocol.json": {
+      "sha256": "034e5a3e5ae53820a5d87727fab6d51cb47b0cc2f429c9650af29602d88df87b",
+      "bytes": 5858
+    },
+    "results/activity_repair/20261229_2325/audit_integrity.json": {
+      "sha256": "684c9433d423f980e381d777502be910401826213d76e85f381d9c7f875f7f13",
+      "bytes": 878
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/candidate_weights.csv": {
+      "sha256": "49ad805ad12a2beb88256d1bcca023d36c98c5bf23f3f7f268bd82b6cd5c3018",
+      "bytes": 3224
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/per_seed_comparison.csv": {
+      "sha256": "36ae456d1009bb1500b6b435711b09c22602a241689bc5fe74d94f5d06766b8e",
+      "bytes": 4425
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/full_hetero/metrics.json": {
+      "sha256": "7d56007cb7890ce2ffa96c364bb2eb8a182fcab28d42e74c1607011d870d0ac4",
+      "bytes": 17905
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/hetero_ablation_metrics.json": {
+      "sha256": "c7200e12a42aaba38bbc0fc575fe13a2af60e2114899bcbd69139699ee424a56",
+      "bytes": 125973
+    },
+    "results/activity_repair/20261229_2335_hetero_ablation/protocol.json": {
+      "sha256": "a7f5a6ec265e6996e1ef4f776ba0e8215b26bfd5287ceb893934623b0527622e",
+      "bytes": 3197
+    },
+    "results/p0_4_xgb/20261229_2345/per_seed_comparison.csv": {
+      "sha256": "fcb884f15ecb62ff69f4c6c326e06bd409c2f24aa316449bb3de662e7e130780",
+      "bytes": 6048
+    },
+    "results/p0_4_xgb/20261229_2345/metrics.json": {
+      "sha256": "f3b6076a3c24453bc09c1b1cd79b7cca0da6a398039541602ea26e4652f0ef28",
+      "bytes": 33522
+    },
+    "datasets/CICIDS2017_clean/clean_summary.json": {
+      "sha256": "c767ec6dd704efb89ab69fee579bcd72f6209ef144598327c6d9a6609c3862b3",
+      "bytes": 6679
+    },
+    "datasets/CICIDS2017_clean/label_mapping.csv": {
+      "sha256": "b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06",
+      "bytes": 317
+    },
+    "datasets/CICIDS2017_clean/windows_1min.csv": {
+      "sha256": "b5a04d81a8029822a6f252126e80b2ad2beee2f39dd4c5b40706217d71c7371d",
+      "bytes": 132352
+    },
+    "datasets/CICIDS2017_clean/windows_5min.csv": {
+      "sha256": "f5471fa7b97996c0bc7c88401988a0e949b876380b4dd1c0df7e82e0253c8061",
+      "bytes": 28955
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/summary.json": {
+      "sha256": "81945577d90d206b8c1b6b29255f5457cbe5d5c379bab2d839be124dbff91161",
+      "bytes": 19316
+    },
+    "datasets/experiments/cicids2017_normal_only_graphs/window_split_normal.csv": {
+      "sha256": "20a8b6120ceba78933b1070d4dd96e16ea57fb57d7ab19a227e9d6e26525eb8d",
+      "bytes": 93272
+    },
+    "datasets/experiments/cicddos2019/summary.json": {
+      "sha256": "be29634bc405f1dc27d92513a797d9152ef3659cd86dfb4d30aa3fda9f9c7b3e",
+      "bytes": 3335
+    },
+    "datasets/experiments/cicddos2019_crossday/summary.json": {
+      "sha256": "06493c8b52eb3a75131f5b049b04c4a73b5c3b1aaa0170b75bc21e9f2139895d",
+      "bytes": 414
+    },
+    "datasets/experiments/cicids2018_improved/scan_summary.json": {
+      "sha256": "e1240a50a7acbc6902652f0ee06c5276933928e9f49e23270c7a1dbf02ccc8dd",
+      "bytes": 4284
+    },
+    "datasets/experiments/cicids2018_improved/day_label_summary.csv": {
+      "sha256": "d03f128b7f212d5054af82925b49da4960f393b6d92f8f2619b6a21e7f6a81b5",
+      "bytes": 2394
+    },
+    "datasets/experiments/cicids2018_improved_botnet/prepare_summary.json": {
+      "sha256": "7a0066a3f69d16aaed527ce7c6c4bef110419ba464ac0e628383e7e3d10f972d",
+      "bytes": 218
+    },
+    "datasets/experiments/cicids2018_improved_botnet/graph_summary.json": {
+      "sha256": "82cce2703ad2a86155ace8c4563c34300d493424c08706f9c1ae3a8b8951ecd1",
+      "bytes": 1926
+    }
+  },
+  "inputs_changed_since_protocol": [],
+  "core_inputs_changed": [],
+  "noncore_inputs_changed": [],
+  "baseline_manifest_verification_start": {
+    "manifest": "results/activity_clock/baseline_sha256.json",
+    "manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "manifest_sha256_expected": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "manifest_sha256_match": true,
+    "n_files_checked": 53,
+    "n_bad": 0,
+    "bad": [],
+    "checked_utc": "2026-12-30T10:31:23+08:00"
+  },
+  "baseline_manifest_verification_end": {
+    "manifest": "results/activity_clock/baseline_sha256.json",
+    "manifest_sha256": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "manifest_sha256_expected": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+    "manifest_sha256_match": true,
+    "n_files_checked": 53,
+    "n_bad": 0,
+    "bad": [],
+    "checked_utc": "2026-12-30T10:35:43+08:00"
+  },
+  "raw_hash_verification": {
+    "n_files_checked": 8,
+    "n_bad": 0,
+    "bad": []
+  },
+  "checks_summary": {
+    "total": 217,
+    "passed": 217,
+    "failed": 0,
+    "failed_error": 0,
+    "groups": [
+      "baseline",
+      "data",
+      "grouping",
+      "inference",
+      "integrity",
+      "leakage",
+      "preprocessing",
+      "selection",
+      "split",
+      "weight"
+    ]
+  },
+  "failed_checks": [],
+  "checks": [
+    {
+      "id": "baseline_manifest_sha256",
+      "group": "integrity",
+      "description": "baseline_sha256.json manifest SHA matches frozen 74597791...",
+      "passed": true,
+      "severity": "info",
+      "actual": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e",
+      "expected": "74597791a11c7d60dd9c63352974b09a44967b3d69f73079c14a06298daf9e8e"
+    },
+    {
+      "id": "baseline_53_files",
+      "group": "integrity",
+      "description": "all 53 baseline files match baseline_sha256.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_checked": 53,
+        "n_bad": 0
+      },
+      "expected": {
+        "n_checked": 53,
+        "n_bad": 0
+      }
+    },
+    {
+      "id": "raw_8_files",
+      "group": "integrity",
+      "description": "all 8 raw CICIDS2017 CSV files match fit_scope.raw_sha256",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_files_checked": 8,
+        "n_bad": 0,
+        "bad": []
+      },
+      "expected": {
+        "n_files_checked": 8,
+        "n_bad": 0
+      }
+    },
+    {
+      "id": "static_seed42_support",
+      "group": "baseline",
+      "description": "static seed 42 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "static_seed42_total",
+      "group": "baseline",
+      "description": "static seed 42 test flows = 280401",
+      "passed": true,
+      "severity": "info",
+      "actual": 280401,
+      "expected": 280401
+    },
+    {
+      "id": "static_seed42_confusion_cache",
+      "group": "baseline",
+      "description": "static seed 42 static.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "static_seed42_accuracy",
+      "group": "baseline",
+      "description": "static seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed42_macro",
+      "group": "baseline",
+      "description": "static seed 42 recomputed fixed5 Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed42_per_class",
+      "group": "baseline",
+      "description": "static seed 42 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed2027_support",
+      "group": "baseline",
+      "description": "static seed 2027 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "static_seed2027_total",
+      "group": "baseline",
+      "description": "static seed 2027 test flows = 280401",
+      "passed": true,
+      "severity": "info",
+      "actual": 280401,
+      "expected": 280401
+    },
+    {
+      "id": "static_seed2027_confusion_cache",
+      "group": "baseline",
+      "description": "static seed 2027 static.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "static_seed2027_accuracy",
+      "group": "baseline",
+      "description": "static seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed2027_macro",
+      "group": "baseline",
+      "description": "static seed 2027 recomputed fixed5 Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed2027_per_class",
+      "group": "baseline",
+      "description": "static seed 2027 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed3407_support",
+      "group": "baseline",
+      "description": "static seed 3407 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "static_seed3407_total",
+      "group": "baseline",
+      "description": "static seed 3407 test flows = 280401",
+      "passed": true,
+      "severity": "info",
+      "actual": 280401,
+      "expected": 280401
+    },
+    {
+      "id": "static_seed3407_confusion_cache",
+      "group": "baseline",
+      "description": "static seed 3407 static.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "static_seed3407_accuracy",
+      "group": "baseline",
+      "description": "static seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed3407_macro",
+      "group": "baseline",
+      "description": "static seed 3407 recomputed fixed5 Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "static_seed3407_per_class",
+      "group": "baseline",
+      "description": "static seed 3407 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "temporal_seed42_support",
+      "group": "baseline",
+      "description": "temporal seed 42 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "temporal_seed42_confusion_cache",
+      "group": "baseline",
+      "description": "temporal seed 42 replay.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "temporal_seed42_per_class",
+      "group": "baseline",
+      "description": "temporal seed 42 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed42_macro",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed42_support",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "temporal_seed2027_support",
+      "group": "baseline",
+      "description": "temporal seed 2027 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "temporal_seed2027_confusion_cache",
+      "group": "baseline",
+      "description": "temporal seed 2027 replay.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "temporal_seed2027_per_class",
+      "group": "baseline",
+      "description": "temporal seed 2027 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed2027_macro",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed2027_support",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "temporal_seed3407_support",
+      "group": "baseline",
+      "description": "temporal seed 3407 test confusion row sums equal expected supports",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "temporal_seed3407_confusion_cache",
+      "group": "baseline",
+      "description": "temporal seed 3407 replay.json confusion equals metrics.json confusion",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "temporal_seed3407_per_class",
+      "group": "baseline",
+      "description": "temporal seed 3407 per-class precision/recall/F1/support equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed3407_macro",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-baseline_seed3407_support",
+      "group": "baseline",
+      "description": "replay E2-baseline seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E2-shuffle_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed42_macro",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed42_support",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E2-shuffle_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed2027_macro",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed2027_support",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E2-shuffle_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed3407_macro",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E2-shuffle_seed3407_support",
+      "group": "baseline",
+      "description": "replay E2-shuffle seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-service-zero_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed42_macro",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed42_support",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-service-zero_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed2027_macro",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed2027_support",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-service-zero_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed3407_macro",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-service-zero_seed3407_support",
+      "group": "baseline",
+      "description": "replay E3-service-zero seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed42_macro",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed42_support",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed2027_macro",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed2027_support",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed3407_macro",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-no-service-edge_seed3407_support",
+      "group": "baseline",
+      "description": "replay E3-no-service-edge seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed42_macro",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed42_support",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed2027_macro",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed2027_support",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed3407_macro",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_E3-flow-mlp_seed3407_support",
+      "group": "baseline",
+      "description": "replay E3-flow-mlp seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_full_hetero_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay full_hetero seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed42_macro",
+      "group": "baseline",
+      "description": "replay full_hetero seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed42_support",
+      "group": "baseline",
+      "description": "replay full_hetero seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_full_hetero_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay full_hetero seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed2027_macro",
+      "group": "baseline",
+      "description": "replay full_hetero seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed2027_support",
+      "group": "baseline",
+      "description": "replay full_hetero seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_full_hetero_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay full_hetero seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed3407_macro",
+      "group": "baseline",
+      "description": "replay full_hetero seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_full_hetero_seed3407_support",
+      "group": "baseline",
+      "description": "replay full_hetero seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_shared_params_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay shared_params seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed42_macro",
+      "group": "baseline",
+      "description": "replay shared_params seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed42_support",
+      "group": "baseline",
+      "description": "replay shared_params seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_shared_params_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay shared_params seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed2027_macro",
+      "group": "baseline",
+      "description": "replay shared_params seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed2027_support",
+      "group": "baseline",
+      "description": "replay shared_params seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_shared_params_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay shared_params seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed3407_macro",
+      "group": "baseline",
+      "description": "replay shared_params seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_shared_params_seed3407_support",
+      "group": "baseline",
+      "description": "replay shared_params seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_homogeneous_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay homogeneous seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed42_macro",
+      "group": "baseline",
+      "description": "replay homogeneous seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed42_support",
+      "group": "baseline",
+      "description": "replay homogeneous seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_homogeneous_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay homogeneous seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed2027_macro",
+      "group": "baseline",
+      "description": "replay homogeneous seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed2027_support",
+      "group": "baseline",
+      "description": "replay homogeneous seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_homogeneous_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay homogeneous seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed3407_macro",
+      "group": "baseline",
+      "description": "replay homogeneous seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_homogeneous_seed3407_support",
+      "group": "baseline",
+      "description": "replay homogeneous seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_host_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay no_host seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed42_macro",
+      "group": "baseline",
+      "description": "replay no_host seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed42_support",
+      "group": "baseline",
+      "description": "replay no_host seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_host_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay no_host seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed2027_macro",
+      "group": "baseline",
+      "description": "replay no_host seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed2027_support",
+      "group": "baseline",
+      "description": "replay no_host seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_host_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay no_host seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed3407_macro",
+      "group": "baseline",
+      "description": "replay no_host seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_host_seed3407_support",
+      "group": "baseline",
+      "description": "replay no_host seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_service_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay no_service seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed42_macro",
+      "group": "baseline",
+      "description": "replay no_service seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed42_support",
+      "group": "baseline",
+      "description": "replay no_service seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_service_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay no_service seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed2027_macro",
+      "group": "baseline",
+      "description": "replay no_service seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed2027_support",
+      "group": "baseline",
+      "description": "replay no_service seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_no_service_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay no_service seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed3407_macro",
+      "group": "baseline",
+      "description": "replay no_service seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_no_service_seed3407_support",
+      "group": "baseline",
+      "description": "replay no_service seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_mlp_flow_only_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed42_macro",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed42_support",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_mlp_flow_only_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed2027_macro",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed2027_support",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_mlp_flow_only_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed3407_macro",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 5.551115123125783e-17,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_mlp_flow_only_seed3407_support",
+      "group": "baseline",
+      "description": "replay mlp_flow_only seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_XGB_seed42_accuracy",
+      "group": "baseline",
+      "description": "replay XGB seed 42 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed42_macro",
+      "group": "baseline",
+      "description": "replay XGB seed 42 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed42_support",
+      "group": "baseline",
+      "description": "replay XGB seed 42 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_XGB_seed2027_accuracy",
+      "group": "baseline",
+      "description": "replay XGB seed 2027 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed2027_macro",
+      "group": "baseline",
+      "description": "replay XGB seed 2027 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 1.1102230246251565e-16,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed2027_support",
+      "group": "baseline",
+      "description": "replay XGB seed 2027 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "replay_XGB_seed3407_accuracy",
+      "group": "baseline",
+      "description": "replay XGB seed 3407 recomputed accuracy equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed3407_macro",
+      "group": "baseline",
+      "description": "replay XGB seed 3407 recomputed Macro-F1 equals cached",
+      "passed": true,
+      "severity": "info",
+      "actual": 0.0,
+      "expected": "<=1e-9"
+    },
+    {
+      "id": "replay_XGB_seed3407_support",
+      "group": "baseline",
+      "description": "replay XGB seed 3407 support equals expected",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "e2_seed42_val_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 42 val recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed42_test_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 42 test recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed42_test_vs_replay",
+      "group": "baseline",
+      "description": "E2-baseline seed 42 metrics.json test confusion equals replay.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "e2_seed42_test_vs_per_seed_csv",
+      "group": "baseline",
+      "description": "E2-baseline seed 42 test accuracy/Macro-F1/per-class recall matches per_seed_comparison.csv",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "csv_acc": 0.9685593132692109,
+        "recomputed_acc": 0.9685593132692109,
+        "csv_macro": 0.7566327250666534,
+        "recomputed_macro": 0.7566327250666534
+      },
+      "expected": "match within 1e-9"
+    },
+    {
+      "id": "e2_seed2027_val_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 2027 val recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed2027_test_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 2027 test recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed2027_test_vs_replay",
+      "group": "baseline",
+      "description": "E2-baseline seed 2027 metrics.json test confusion equals replay.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "e2_seed2027_test_vs_per_seed_csv",
+      "group": "baseline",
+      "description": "E2-baseline seed 2027 test accuracy/Macro-F1/per-class recall matches per_seed_comparison.csv",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "csv_acc": 0.9202249635343668,
+        "recomputed_acc": 0.9202249635343669,
+        "csv_macro": 0.601863412443839,
+        "recomputed_macro": 0.601863412443839
+      },
+      "expected": "match within 1e-9"
+    },
+    {
+      "id": "e2_seed3407_val_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 3407 val recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed3407_test_metrics_json",
+      "group": "baseline",
+      "description": "E2-baseline seed 3407 test recompute from confusion matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "per_class_max_abs_diff": 1.1102230246251565e-16,
+        "acc_diff": 0.0,
+        "macro_diff": 0.0
+      },
+      "expected": "all <=1e-9"
+    },
+    {
+      "id": "e2_seed3407_test_vs_replay",
+      "group": "baseline",
+      "description": "E2-baseline seed 3407 metrics.json test confusion equals replay.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "e2_seed3407_test_vs_per_seed_csv",
+      "group": "baseline",
+      "description": "E2-baseline seed 3407 test accuracy/Macro-F1/per-class recall matches per_seed_comparison.csv",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "csv_acc": 0.522348351111444,
+        "recomputed_acc": 0.522348351111444,
+        "csv_macro": 0.538243133530926,
+        "recomputed_macro": 0.538243133530926
+      },
+      "expected": "match within 1e-9"
+    },
+    {
+      "id": "runs_csv_static_42",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv static seed 42 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "runs_csv_static_2027",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv static seed 2027 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "runs_csv_static_3407",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv static seed 3407 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "runs_csv_temporal_42",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv temporal seed 42 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "runs_csv_temporal_2027",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv temporal seed 2027 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "runs_csv_temporal_3407",
+      "group": "baseline",
+      "description": "activity_holdout_runs.csv temporal seed 3407 matches metrics.json",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": null
+    },
+    {
+      "id": "e2_vs_full_hetero_confusion",
+      "group": "baseline",
+      "description": "E2-baseline and ablation full_hetero retrain produce identical test confusions (duplicate baseline comparison)",
+      "passed": true,
+      "severity": "info",
+      "actual": "identical",
+      "expected": null
+    },
+    {
+      "id": "documented_reference_rounding",
+      "group": "baseline",
+      "description": "all documented reference numbers match recomputed values at reported rounding tolerance",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_refs": 55,
+        "n_mismatch": 0,
+        "mismatches": []
+      },
+      "expected": "0 mismatches"
+    },
+    {
+      "id": "split_windows",
+      "group": "split",
+      "description": "window counts equal 135/43/106",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "train": 135,
+        "test": 106,
+        "val": 43
+      },
+      "expected": {
+        "train": 135,
+        "val": 43,
+        "test": 106
+      }
+    },
+    {
+      "id": "split_flows",
+      "group": "split",
+      "description": "flow totals per split equal 201720/222617/280401",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "test": 280401,
+        "train": 201720,
+        "val": 222617
+      },
+      "expected": {
+        "train": 201720,
+        "val": 222617,
+        "test": 280401
+      }
+    },
+    {
+      "id": "split_windows_unique",
+      "group": "split",
+      "description": "284 window timestamps are unique",
+      "passed": true,
+      "severity": "info",
+      "actual": 284,
+      "expected": 284
+    },
+    {
+      "id": "split_test_flows",
+      "group": "split",
+      "description": "test flows equal 280401",
+      "passed": true,
+      "severity": "info",
+      "actual": 280401,
+      "expected": 280401
+    },
+    {
+      "id": "rows_count",
+      "group": "split",
+      "description": "rows.csv.gz has 704,738 selected flows",
+      "passed": true,
+      "severity": "info",
+      "actual": 704738,
+      "expected": 704738
+    },
+    {
+      "id": "rows_unique_file_record",
+      "group": "leakage",
+      "description": "original record IDs (file,record) are unique",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "rows_unique_window_flowindex",
+      "group": "split",
+      "description": "(window,flow_index) is unique",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "rows_window_counts_match_manifest",
+      "group": "split",
+      "description": "rows per window equal split_manifest.flows",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "rows_windows_subset",
+      "group": "split",
+      "description": "all rows windows belong to frozen 284 windows",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "class_support_train",
+      "group": "split",
+      "description": "train class supports equal rows-derived counts",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "0": 166283,
+        "1": 16209,
+        "2": 11286,
+        "3": 6703,
+        "4": 1239
+      },
+      "expected": null
+    },
+    {
+      "id": "class_support_val",
+      "group": "split",
+      "description": "val class supports equal rows-derived counts",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "0": 45151,
+        "1": 11036,
+        "2": 164962,
+        "3": 1233,
+        "4": 235
+      },
+      "expected": null
+    },
+    {
+      "id": "class_support_test",
+      "group": "split",
+      "description": "test class supports equal rows-derived counts",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "0": 136810,
+        "1": 9024,
+        "2": 128027,
+        "3": 5897,
+        "4": 643
+      },
+      "expected": null
+    },
+    {
+      "id": "test_support_expected",
+      "group": "baseline",
+      "description": "test class supports equal [136810,9024,128027,5897,643]",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "segments_cross_split",
+      "group": "leakage",
+      "description": "no frozen history segment crosses train/val/test",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "fit_scope_windows",
+      "group": "preprocessing",
+      "description": "fit_scope windows/flows match manifest",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "windows": {
+          "train": 135,
+          "test": 106,
+          "val": 43
+        },
+        "flows": {
+          "test": 280401,
+          "train": 201720,
+          "val": 222617
+        }
+      },
+      "expected": {
+        "windows": {
+          "train": 135,
+          "val": 43,
+          "test": 106
+        },
+        "flows": {
+          "train": 201720,
+          "val": 222617,
+          "test": 280401
+        }
+      }
+    },
+    {
+      "id": "fit_scope_fit_train",
+      "group": "preprocessing",
+      "description": "fit_scope fit scope is train only",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "fit": "train",
+        "fit_counts": {
+          "flow_n": 201720,
+          "temporal_n": 201720,
+          "host_n": 27097,
+          "service_n": 31733
+        }
+      },
+      "expected": "fit=train, flow_n=201720"
+    },
+    {
+      "id": "isolation_test_passed",
+      "group": "preprocessing",
+      "description": "frozen isolation_test.json passed",
+      "passed": true,
+      "severity": "info",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "fit_scope_artifacts",
+      "group": "preprocessing",
+      "description": "fit_scope artifact SHA-256 values match current files",
+      "passed": true,
+      "severity": "info",
+      "actual": [],
+      "expected": []
+    },
+    {
+      "id": "fit_scope_split_hash",
+      "group": "split",
+      "description": "fit_scope split_sha256 matches results/activity_holdout_split.csv",
+      "passed": true,
+      "severity": "info",
+      "actual": "3b5586b68e92768d2ba3d96a590d39e2faacf61aed8191dc0ab86afa23e958eb",
+      "expected": "3b5586b68e92768d2ba3d96a590d39e2faacf61aed8191dc0ab86afa23e958eb"
+    },
+    {
+      "id": "full_raw_label_counts_total",
+      "group": "data",
+      "description": "full raw label counts over all 8 CSVs sum to 3,119,345 raw rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 3119345,
+      "expected": 3119345
+    },
+    {
+      "id": "raw_timestamp_match",
+      "group": "data",
+      "description": "raw Timestamp matches rows.csv.gz Timestamp for all selected rows",
+      "passed": true,
+      "severity": "info",
+      "actual": true,
+      "expected": true
+    },
+    {
+      "id": "raw_label_mapping",
+      "group": "data",
+      "description": "raw Label -> five-class mapping agrees with rows.csv.gz y for all selected rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "raw_missing_label",
+      "group": "data",
+      "description": "no missing Label among selected raw rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "raw_unknown_label",
+      "group": "data",
+      "description": "no unknown raw Label after mapping",
+      "passed": true,
+      "severity": "info",
+      "actual": [],
+      "expected": []
+    },
+    {
+      "id": "flow_start_raw_minute",
+      "group": "data",
+      "description": "raw timestamp floor-minute equals frozen raw_window",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "topology_key_missing",
+      "group": "data",
+      "description": "no missing src/dst/port/protocol topology keys",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "host_hash_unique",
+      "group": "data",
+      "description": "hashed host IDs are collision-free for unique IPs",
+      "passed": true,
+      "severity": "info",
+      "actual": 7978,
+      "expected": 7978
+    },
+    {
+      "id": "flow_duration_nonfinite",
+      "group": "data",
+      "description": "Flow Duration finite for all selected rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "missing_counts_match_fit_scope",
+      "group": "preprocessing",
+      "description": "non-finite counts per feature/split equal fit_scope.missing nonzero entries",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "train": {
+          "Flow Bytes/s": 156,
+          "Flow Packets/s": 156
+        },
+        "val": {
+          "Flow Bytes/s": 737,
+          "Flow Packets/s": 737
+        },
+        "test": {
+          "Flow Bytes/s": 60,
+          "Flow Packets/s": 60
+        }
+      },
+      "expected": {
+        "train": {
+          "Flow Bytes/s": 156,
+          "Flow Packets/s": 156
+        },
+        "val": {
+          "Flow Bytes/s": 737,
+          "Flow Packets/s": 737
+        },
+        "test": {
+          "Flow Bytes/s": 60,
+          "Flow Packets/s": 60
+        }
+      }
+    },
+    {
+      "id": "median_matches_stats",
+      "group": "preprocessing",
+      "description": "train median imputation values (incl. fallback) equal preprocess_stats.npz",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "median_max_abs_diff": 0.0,
+        "fallback_equal": true
+      },
+      "expected": "diff<=1e-9, fallback equal"
+    },
+    {
+      "id": "flow_scaler_matches_stats",
+      "group": "preprocessing",
+      "description": "train-only flow mean/scale recomputed from raw equal preprocess_stats.npz",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "mean_max_abs_diff": 0.0,
+        "scale_max_abs_diff": 0.0
+      },
+      "expected": "<=1e-6"
+    },
+    {
+      "id": "fit_counts_match",
+      "group": "preprocessing",
+      "description": "fit counts (flow/temporal/host/service) equal fit_scope",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "flow_n": 201720,
+        "temporal_n": 201720,
+        "host_n": 27097,
+        "service_n": 31733
+      },
+      "expected": {
+        "flow_n": 201720,
+        "temporal_n": 201720,
+        "host_n": 27097,
+        "service_n": 31733
+      }
+    },
+    {
+      "id": "batch_assignment_complete",
+      "group": "grouping",
+      "description": "every selected window belongs to exactly one capture batch",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "history_sources_same_split",
+      "group": "leakage",
+      "description": "all history source windows are in the same split as the target window",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "groups_sample_id_unique",
+      "group": "grouping",
+      "description": "sample_id (file_short:raw_record) is unique in groups.csv",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "groups_rows",
+      "group": "grouping",
+      "description": "groups.csv has 704,738 flow rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 704738,
+      "expected": 704738
+    },
+    {
+      "id": "split_csv_rows",
+      "group": "split",
+      "description": "split.csv has 284 rows",
+      "passed": true,
+      "severity": "info",
+      "actual": 284,
+      "expected": 284
+    },
+    {
+      "id": "window_selection_284",
+      "group": "selection",
+      "description": "selected 5-class windows = 284, flows = 704,738",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        284,
+        704738
+      ],
+      "expected": [
+        284,
+        704738
+      ]
+    },
+    {
+      "id": "window_selection_307",
+      "group": "selection",
+      "description": "prior 7-class selection = 307 windows / 731,174 flows; 5-class excludes 23 Botnet windows / 26,436 flows",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "selected_7class_windows": 307,
+        "selected_7class_flows": 731174,
+        "botnet_dominant_windows_excluded_by_5class_mapping": 23,
+        "botnet_flows_excluded_by_5class_mapping": 26436
+      },
+      "expected": "307 / 731174 / 23 / 26436"
+    },
+    {
+      "id": "selection_rule_thresholds",
+      "group": "selection",
+      "description": "all 284 selected windows satisfy Normal>=20, attack>=20, total<=15000",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "selected_min_normal_flows": 150,
+        "selected_min_attack_flows": 20,
+        "selected_max_flows": 14895
+      },
+      "expected": "min_normal>=20, min_attack>=20, max_flows<=15000"
+    },
+    {
+      "id": "test_all_attack_containing",
+      "group": "selection",
+      "description": "all 106 test windows contain attack flows (no pure-normal test window)",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "test_windows": 106,
+        "test_windows_with_attack": 106,
+        "test_windows_pure_normal": 0
+      },
+      "expected": {
+        "test_windows": 106,
+        "test_windows_with_attack": 106,
+        "test_windows_pure_normal": 0
+      }
+    },
+    {
+      "id": "test_batches_independent_of_train_val",
+      "group": "grouping",
+      "description": "test capture batches are disjoint from train/val capture batches for every attack class",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "BruteForce": [],
+        "DoS/DDoS": [],
+        "Scan": [],
+        "WebAttack": []
+      },
+      "expected": {
+        "BruteForce": [],
+        "DoS/DDoS": [],
+        "Scan": [],
+        "WebAttack": []
+      }
+    },
+    {
+      "id": "dominant6_is_argmax_attack",
+      "group": "data",
+      "description": "dominant_6 equals argmax over four attack classes in every selected window",
+      "passed": true,
+      "severity": "info",
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "id": "graph_order_matches_manifest",
+      "group": "data",
+      "description": "graphs.pt window order matches sorted split_manifest",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_graphs": 284,
+        "first": [
+          "2017-07-04 09:19:00",
+          "2017-07-04 09:20:00"
+        ]
+      },
+      "expected": {
+        "n_plan": 284,
+        "first": [
+          "2017-07-04 09:19:00",
+          "2017-07-04 09:20:00"
+        ]
+      }
+    },
+    {
+      "id": "graph_count",
+      "group": "data",
+      "description": "graphs.pt has 284 graphs",
+      "passed": true,
+      "severity": "info",
+      "actual": 284,
+      "expected": 284
+    },
+    {
+      "id": "graph_labels_train",
+      "group": "data",
+      "description": "graph flow labels/order for train equal rows.csv.gz",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "graph_n": 201720,
+        "rows_n": 201720,
+        "equal": true
+      },
+      "expected": "equal"
+    },
+    {
+      "id": "graph_labels_val",
+      "group": "data",
+      "description": "graph flow labels/order for val equal rows.csv.gz",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "graph_n": 222617,
+        "rows_n": 222617,
+        "equal": true
+      },
+      "expected": "equal"
+    },
+    {
+      "id": "graph_labels_test",
+      "group": "data",
+      "description": "graph flow labels/order for test equal rows.csv.gz",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "graph_n": 280401,
+        "rows_n": 280401,
+        "equal": true
+      },
+      "expected": "equal"
+    },
+    {
+      "id": "rows_test_y_from_rows",
+      "group": "data",
+      "description": "rows.csv.gz test labels match expected support",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ],
+      "expected": [
+        136810,
+        9024,
+        128027,
+        5897,
+        643
+      ]
+    },
+    {
+      "id": "history_first_window_zero",
+      "group": "leakage",
+      "description": "first window of every segment has zero raw history counts, last_gap=61 and gap_cv=0 after inverse standardization",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_first_windows": 14,
+        "n_rows": 48873,
+        "max_abs_log_dev": 1.7732966917094473e-07,
+        "last_gap_range": [
+          60.99999927225515,
+          60.99999969831657
+        ],
+        "max_abs_gap_cv": 4.947368209551328e-09
+      },
+      "expected": {
+        "max_abs_log_dev<=1e-2": true,
+        "last_gap_range": [
+          60.5,
+          61.5
+        ],
+        "max_abs_gap_cv<=1e-2": true
+      }
+    },
+    {
+      "id": "train_features_zero_mean",
+      "group": "preprocessing",
+      "description": "stored train graph features have ~zero mean per dimension (train-only standardization)",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "flow": 1.641107461245883e-08,
+        "temporal": 1.4546841247058591e-08,
+        "host": 6.414034415924422e-09,
+        "service": 1.0336380430434393e-08
+      },
+      "expected": "<=1e-3"
+    },
+    {
+      "id": "temporal_dim_99",
+      "group": "inference",
+      "description": "temporal test graphs have 99 flow features",
+      "passed": true,
+      "severity": "info",
+      "actual": [
+        99
+      ],
+      "expected": [
+        99
+      ]
+    },
+    {
+      "id": "e2_frozen_vs_retrained_seed42",
+      "group": "weight",
+      "description": "E2-baseline seed 42 retrained state_dict tensor-equal to frozen activity_clock temporal weight",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "same_keys": true,
+        "max_abs_tensor_diff": 0.0
+      },
+      "expected": "0.0"
+    },
+    {
+      "id": "e2_frozen_vs_retrained_seed2027",
+      "group": "weight",
+      "description": "E2-baseline seed 2027 retrained state_dict tensor-equal to frozen activity_clock temporal weight",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "same_keys": true,
+        "max_abs_tensor_diff": 0.0
+      },
+      "expected": "0.0"
+    },
+    {
+      "id": "e2_frozen_vs_retrained_seed3407",
+      "group": "weight",
+      "description": "E2-baseline seed 3407 retrained state_dict tensor-equal to frozen activity_clock temporal weight",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "same_keys": true,
+        "max_abs_tensor_diff": 0.0
+      },
+      "expected": "0.0"
+    },
+    {
+      "id": "weight_replay_all_matched",
+      "group": "inference",
+      "description": "all attempted frozen-weight inference replays match cached confusion matrices and weight hashes",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "attempted": 39,
+        "matched": 39,
+        "expected_total": 39,
+        "failures": []
+      },
+      "expected": {
+        "attempted": 39,
+        "matched": 39,
+        "failures": []
+      }
+    },
+    {
+      "id": "core_inputs_unchanged",
+      "group": "integrity",
+      "description": "core input artifacts are byte-identical before/after audit",
+      "passed": true,
+      "severity": "info",
+      "actual": [],
+      "expected": []
+    },
+    {
+      "id": "baseline_53_files_end",
+      "group": "integrity",
+      "description": "all 53 baseline files still match baseline_sha256.json at end",
+      "passed": true,
+      "severity": "info",
+      "actual": {
+        "n_bad": 0,
+        "n_checked": 53
+      },
+      "expected": {
+        "n_bad": 0
+      }
+    },
+    {
+      "id": "baseline_manifest_same_start_end",
+      "group": "integrity",
+      "description": "baseline manifest verification n_bad identical start/end",
+      "passed": true,
+      "severity": "info",
+      "actual": "match",
+      "expected": "match"
+    }
+  ],
+  "blocked": [
+    "缺少独立终评数据 / missing independent final evaluation data: no fresh untouched same-task five-class dataset or capture batch; existing test set repeatedly observed.",
+    "FTP->SSH independent SSH activity for validation/adaptation/testing: none (single SSH-Patator activity cluster).",
+    "Clean 5-class unseen-host holdout from current data: attack hosts concentrated / existing split seen-host.",
+    "Normal-only false positive rate: 0 pure-normal selected test windows."
+  ],
+  "warnings": [
+    "timestamps: 99/284 windows shifted +12h by schedule-supported evidence, not packet-verified",
+    "history is selected-only and label-reset (dominant_6/split); M2 must rebuild label-free continuous history",
+    "train/val share capture batches for BruteForce and WebAttack",
+    "cross-split behavioural duplicates / sessions / boundary-overlapping flows exist; see leakage_checks.json",
+    "test set observed repeatedly; all test metrics are development regression/historical references only"
+  ],
+  "violations": [
+    {
+      "id": "V-DUP-RAW",
+      "severity": "warning",
+      "finding": "5965 exact 76-dim raw-feature duplicate groups (64843 rows) span splits",
+      "implication": "Not proof of shared raw records; behavioural duplicates / repeated benign patterns across splits. Report sensitivity analysis; do not delete benign flows without evidence."
+    },
+    {
+      "id": "V-DUP-FILLED",
+      "severity": "warning",
+      "finding": "5965 exact duplicate groups after train-median imputation span splits; imputation can create extra collisions in Flow Bytes/s and Flow Packets/s",
+      "implication": "Same caveat as V-DUP-RAW; imputation-induced duplicates should be reported separately and not treated as shared observations."
+    },
+    {
+      "id": "V-SESSION",
+      "severity": "warning",
+      "finding": "18462 Flow-ID session groups span splits (158251 rows; test rows 15179, val rows 103741)",
+      "implication": "Same bidirectional 5-tuple appears in more than one split; could be repeated flows on the same tuple over time. Must be grouped or isolated for group-held-out/streaming protocols; for random splits it is direct session overlap."
+    },
+    {
+      "id": "V-ENDPOINT-SERVICE",
+      "severity": "warning",
+      "finding": "3614 (file,src,dst,dst_port,protocol) endpoint-service groups span splits (387164 rows)",
+      "implication": "Repeated communication on the same endpoint/service across splits; treat as near-duplicate grouping / sensitivity analysis."
+    },
+    {
+      "id": "V-BOUNDARY",
+      "severity": "info",
+      "finding": "Some flows starting in an earlier split overlap later-split window time spans in the same capture file (see cross_boundary_flows)",
+      "implication": "Temporal continuity across split boundaries; the start-time assignment keeps rows disjoint, but streaming protocols should isolate/reset cross-boundary flows and history."
+    },
+    {
+      "id": "V-BATCH-TRAINVAL",
+      "severity": "warning",
+      "finding": "train and val share a capture batch for classes: ['BruteForce', 'WebAttack']",
+      "implication": "Validation is temporally forward within the same contiguous capture batch; it is not batch-independent. Grouped CV must merge these windows into one fold; current val is not an independent-activity estimate for these classes."
+    },
+    {
+      "id": "V-NOT-GLOBAL-FORWARD",
+      "severity": "warning",
+      "finding": "83 test windows (87966 flows) start before the global last train window (2017-07-07 14:56:00)",
+      "implication": "Split is per-dominant-class chronological holdout, not a global future-time holdout. Cross-class time leakage is not claimed; global future-time table is not directly supported by this split."
+    },
+    {
+      "id": "V-NO-PURE-NORMAL",
+      "severity": "warning",
+      "finding": "0/106 test windows are pure-normal; every selected window requires attack>=20 and Normal>=20",
+      "implication": "Normal-class flows only appear as mixed-window background. Cannot estimate normal-only false positive rate / daily false alarms from this split; test normal composition is conditional on attacks."
+    },
+    {
+      "id": "V-HISTORY-LABEL-DRIVEN",
+      "severity": "warning",
+      "finding": "history is selected-only and resets on file/dominant_6/split/gap: reset reasons={'first_segment': 1, 'split_change': 2, 'split_change+gap_gt_5min': 5, 'file_change+dominant_change+split_change+gap_gt_5min': 3, 'gap_gt_5min': 2, 'file_change+dominant_change+gap_gt_5min': 1}; within-segment omitted minutes=23 (174424.0 flows, 150432.0 attack flows)",
+      "implication": "Label-derived dominant_6 and split boundaries affect model-visible history; M2 must rebuild label-free continuous history. Current temporal gains cannot be attributed solely to architecture."
+    },
+    {
+      "id": "V-NO-INDEPENDENT-SSH",
+      "severity": "warning",
+      "finding": "only one SSH-Patator activity cluster exists in raw data (1 cluster; SSH total=5897, selected=5897); test is the only SSH activity",
+      "implication": "No independent SSH activity for validation, adaptation or threshold tuning; zero-shot FTP->SSH can only be reported as a single held-out activity with confounding by service/daypart, not as independently validated transfer."
+    },
+    {
+      "id": "V-SSH-SERVICE-IN-TRAIN",
+      "severity": "warning",
+      "finding": "target service 22|6 appears in train/val window traffic (background flows), so port 22 participates in service-node features/scaler/history keys even though SSH-Patator labels are absent",
+      "implication": "Strict zero-shot target-service exclusion is not satisfied at the service-feature/scaler level; target service participates in normalization and graph construction through background SSH traffic."
+    },
+    {
+      "id": "V-NEGATIVE-DURATION",
+      "severity": "info",
+      "finding": "21 selected flows have negative raw Flow Duration (retained by the frozen build)",
+      "implication": "Data-quality caveat for flow_end / boundary analysis; these rows cannot cross a later boundary after start+negative duration. They remain in the frozen inputs and must not be silently dropped when comparing to cached metrics."
+    },
+    {
+      "id": "V-TEST-OBSERVED",
+      "severity": "info",
+      "finding": "The 106-window test set has been observed repeatedly (docs/98, 99, 100, 101, 107A); model selection and feature hypotheses were informed by it",
+      "implication": "Treat test as a development regression set. It is not independent final-evaluation data; no independent success may be claimed."
+    }
+  ],
+  "deliverables": {
+    "baseline_recompute": [
+      "baseline_recompute.json",
+      "baseline_recompute.csv",
+      "baseline_recompute_models.csv",
+      "weight_replay.json",
+      "weight_replay.csv"
+    ],
+    "split_groups": [
+      "split.csv",
+      "groups.csv",
+      "split_diagram.md",
+      "capture_batches.csv",
+      "cv_folds_batch.csv"
+    ],
+    "inventory": [
+      "data_inventory.json",
+      "data_inventory.csv",
+      "activity_selection.csv",
+      "window_selection.csv",
+      "window_selection.json",
+      "segments.json"
+    ],
+    "leakage": [
+      "leakage_checks.json",
+      "leakage_duplicate_examples.csv",
+      "leakage_cross_split_sessions_top100.csv"
+    ],
+    "feasibility": [
+      "feasibility.json",
+      "experiment_tables.csv"
+    ],
+    "report": [
+      "report.md",
+      "reproduce.sh",
+      "manifest.json",
+      "checksums.txt"
+    ]
+  },
+  "caveats": [
+    "No retraining; old 0.6322 etc. are historical cache values recomputed and inference-replayed only.",
+    "Static-vs-temporal difference is input-protocol + separate training; not architecture-only.",
+    "The activity split is not global future-time; test windows include 83 earlier than the global last train window.",
+    "VM four-class M1 audit is out of scope for this task.",
+    "External assets were inventoried but not loaded/hashed in full (CICIDS2018 improved ~40GB); decisions are based on existing summaries/metadata and documented prior use."
+  ],
+  "outputs": {
+    "activity_selection.csv": {
+      "sha256": "2d2aa3b63959941a8b9556b1b23de8bd45ff18acaa4a226b023a94799998f814",
+      "bytes": 2264
+    },
+    "baseline_recompute.csv": {
+      "sha256": "eeaf9bf7026018e1e4601c1028bb160387e87dd8513336032e2a50baa34b0fa0",
+      "bytes": 27401
+    },
+    "baseline_recompute.json": {
+      "sha256": "e84906be5bd6d3b8c42cb64ebf31ad483f0958647dbfd763f8e6c52333ac3a71",
+      "bytes": 164358
+    },
+    "baseline_recompute_models.csv": {
+      "sha256": "319645acd96277df7ec229943aa00db4322b83373af7b4635938f8ffe48b35bc",
+      "bytes": 2928
+    },
+    "baseline_static_vs_temporal.csv": {
+      "sha256": "b75456ea2fdbfd4464c5a339d5118fcc315f15391800f6c3c323be598dd7a3b0",
+      "bytes": 786
+    },
+    "capture_batches.csv": {
+      "sha256": "5812632c9f3d6bdeb40b0ab32455ce8e6799497344244ff4cea4b3c5b4997935",
+      "bytes": 5276
+    },
+    "cv_folds_batch.csv": {
+      "sha256": "7ba7bd39762bacf19b5cc804b3d89913523f923d0718ce3ec2e841a5199a2504",
+      "bytes": 5695
+    },
+    "data_inventory.csv": {
+      "sha256": "8bb1b9fc1366adf06b9fd7927dfa7f6f95295fbc154612f3fa0ff31df236fda9",
+      "bytes": 5210
+    },
+    "data_inventory.json": {
+      "sha256": "0b925ee0c44706201c171a8011f48ce10cccfaaa2b7ec8a0d4f729b72e9b072a",
+      "bytes": 811933
+    },
+    "experiment_tables.csv": {
+      "sha256": "9f2337a148153e3d74f36e0278dd394f59cab7a0611fe26bdb3cd8209dda9180",
+      "bytes": 19408
+    },
+    "feasibility.json": {
+      "sha256": "1e90e0a5e1fe631118555be843eb4663d27cb9d51bfb62b8deba9103a726ad1c",
+      "bytes": 2256734
+    },
+    "groups.csv": {
+      "sha256": "a4e9b5cb804549057a1fb27fa129c127dd1c40c23b12bdcd4acd2548cf03e52a",
+      "bytes": 208290185
+    },
+    "leakage_checks.json": {
+      "sha256": "d4dae10c88376f3e35ebf57197d7b5121d0c88a2426cb7701c52f856d1bd1a8e",
+      "bytes": 3048540
+    },
+    "leakage_cross_split_sessions_top100.csv": {
+      "sha256": "5991ae14085c8f8c7b06c65d806a87bb004febf24841df7343827fdaad60be92",
+      "bytes": 4669
+    },
+    "leakage_duplicate_examples.csv": {
+      "sha256": "773f5bef4d5d603b0f1bd926861d676b0ed620424b66c8e17c9222247833226a",
+      "bytes": 10060
+    },
+    "protocol.json": {
+      "sha256": "ba1ef1ccf7c482ada0ae2368f2ede52e2a3383afbf36ef6d3e3fce559acaf1a2",
+      "bytes": 23805
+    },
+    "report.md": {
+      "sha256": "360b331657c40b1a9dba28febde6b90da5663fbc184005d31494afebcf680d7d",
+      "bytes": 67853
+    },
+    "reproduce.sh": {
+      "sha256": "7744b98e499524f765063a69106e980e2fdbe03a760ab09231ea55d3fc780aef",
+      "bytes": 805
+    },
+    "segments.json": {
+      "sha256": "6fd1d74a80f29c259eb372ea536311cf3e1a04200126f24224513b13f147313b",
+      "bytes": 9942
+    },
+    "split.csv": {
+      "sha256": "416dbeb93da93b56e3ea64e881751b70ad9f325e98b832c1f05fc3e4697bc4ea",
+      "bytes": 106205
+    },
+    "split_diagram.md": {
+      "sha256": "608be983d4225a06ac8560f5721ac128f9f895139d987c562d8581954ea683a6",
+      "bytes": 4542
+    },
+    "weight_replay.csv": {
+      "sha256": "81e0904fcebb4967f84793d4694523c677058bcedbd433e540b6bfb995ec56e9",
+      "bytes": 13340
+    },
+    "weight_replay.json": {
+      "sha256": "030d9baa38aa054df78f964cd8f1204231e94c452ef7c2c6380bf87f039e7be1",
+      "bytes": 35161
+    },
+    "window_selection.csv": {
+      "sha256": "c5fad23ca8c3787771a246ef163dd6fc837e81e456f883a7ffd3b6abc633fe9f",
+      "bytes": 198665
+    },
+    "window_selection.json": {
+      "sha256": "488c88609b9fd991f4bca54c821d451e61849ac155d6e4913799ab8e34d88539",
+      "bytes": 1526
+    }
+  }
+}
