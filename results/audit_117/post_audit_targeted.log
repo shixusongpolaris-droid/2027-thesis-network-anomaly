@@ -1,0 +1,39 @@
+Final-state addendum targeted verification (audit_117; frozen PASS verify.py imported read-only; docs/118 40868190…)
+started=2026-12-30T20:25:42+08:00 root=/Users/polaris/项目/2027-thesis-network-anomaly
+docs/118 sha256=40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd (old 89f1a73b2d2b6975cb1d6917fc472e01f204807a70b05d20f278409226bdb47c)
+original 5 preserved=True; checksums 4/4=True; dropped/replaced audit-state records: [('docs118_hash_links', 'FAIL'), ('docs118_numbers_consistency', 'FAIL'), ('docs118_limitations_no_overclaim', 'FAIL'), ('docs118_timing_precision', 'WARN'), ('docs118_audit_pending_expected', 'FAIL')]
+
+[PASS] original_pass_artifacts_preserved: original 5 PASS audit artifacts preserved byte-identical (verify.py 44eb9423…, check.txt 3f290a39…, report.md 0ef165f7…, manifest.json 09dcbcd4…, checksums.txt a59db656…; original checksums 4/4 OK); addendum files are separate
+       expected={'original': 5, 'checksums': '4/4'}
+       actual  ={'bad': [], 'ck_bad': []}
+[PASS] docs118_v2_hash_links: docs/118 new SHA 40868190…, 265 lines, 36,636 B, 54 links / 0 broken (previous 89f1a73b…)
+       expected={'sha': '40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd', 'lines': 265, 'bytes': 36636, 'links': 54, 'broken': []}
+       actual  ={'sha': '40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd', 'lines': 265, 'bytes': 36636, 'links': 54, 'broken': []}
+[PASS] frozen_and_run_artifacts_unchanged: only docs/118 changed: docs/116B 09576789…, docs/116 80ad2d75…, m3_train 52af8e41…, M4-B 139/139 (1ec1f2c1…), run_manifest 04ee6599…, config 6870d107…, TV 5b4fa152…, IR 53ccde37…, M3 449/449 (8863527d…), prepared 11/11 (947d3886…), M4-A 60/60 (5dd41d91…), 116B 13/13 (97355825…) and 116B verification a64b428e… all byte-identical; no run artifact changed during the docs update
+       expected={'bad': []}
+       actual  ={'bad_frozen': [], 'run': {'results/p2/m4b_20261230_1930': {'n': 139, 'sha_ok': True, 'n_ok': True}, 'results/p2/m3_20261230_1400': {'n': 449, 'sha_ok': True, 'n_ok': True}, 'results/p2/m3_20261230_1400/prepared': {'n': 11, 'sha_ok': True, 'n_ok': True}, 'results/p2/m4a_20261230_1640': {'n': 60, 'sha_ok': True, 'n_ok': True}, 'results/p2/116b_m4a_diag_20261230_1930': {'n': 13, 'sha_ok': True, 'n_ok': True}}}
+[PASS] rerun_checks_identical: full frozen-verifier rerun against docs/118 40868190…: all 33 non-doc checks (technical, replay, scoring, structure, temporal, 116B) identical to original PASS; docs first-screen and unique-run/recoverable still PASS; 5 docs-state records (old-hash check, timing WARN, pending INFO, numeric tokens containing the old mixed range, limitations tokens containing the old pending phrase) replaced by final-state checks; 0 real mismatches
+       expected={'rerun_records': 35, 'non_doc': 33, 'mismatches': []}
+       actual  ={'kept': 35, 'mismatches': [], 'docs_kept': ['docs118_first_screen', 'docs118_unique_run_recoverable']}
+[PASS] docs118_v2_erratum_and_wording: docs/118 now contains the explicit n_replay=7 erratum (§7.1 + §9.2 item 8: hardcoded label typo at m4b_verify.py line 842; same JSON n_c4=6, g0 n_checkpoints=6, 6 actual G0/C4 + 12 new = 18, 6,337,728 rows; run dir not rewritten to preserve checksums); failure wording changed to '官方运行无失败归档（0 失败）' / '`arch/failures/` 无归档（0 失败）'; old pending/mixed wording absent
+       expected={'tokens': 13, 'missing': [], 'old_absent': []}
+       actual  ={'missing': [], 'old_present': []}
+[PASS] docs118_v2_audit_pass_status: docs/118 §9.1 now records external audit PASS (37 PASS / 0 FAIL / 1 INFO / 2 non-blocking WARN, exit 0, 63.5 s), full replay 6,337,728 rows (12 new + 6 G0) with 0.0/0/0, all table recomputations, M4-B 139/139, M3 449/449, prepared 11/11, M4-A 60/60, 116B 13/13 and 30/30, structure 90/90, temporal 48/48 and 10/10, both WARNs annotated, final binding in addendum; no pending wording remains
+       expected={'tokens': 26, 'missing': [], 'old_pending': []}
+       actual  ={'missing': [], 'old_pending': []}
+[WARN] docs118_v2_timing_separation: WARN: the timer separation is now correct in §0/§3.3/§8 (internal 20.2–59.8 s, G1 30.0–54.9 s mean 42.9 s, pilot internal 217.5 s, 12-task internal 502.9 s; outer scheduler wall 23.7–63.3 s, pilot 230.6 + remaining 312.1 = 542.7 s; 6-run 2.0–6.5 min conservative = internal 2.0–6.0 / outer 2.4–6.3; mean ~4.3 from G1 internal; 15–25 min unchanged; old '20.2–63.3' absent). BUT §4.6 now says '表中“平均墙钟秒”为调度器外层任务墙钟（含重载/校验/恢复检查）', while the table's 平均墙钟秒 values 40.90/42.91/58.41 are the INTERNAL elapsed_wall_s means (G1a internal 40.904 vs outer 44.196; G1 internal 42.915 vs outer 46.250; G0 58.412 is frozen M3 internal; cost_table timing_scope says run_one_task, and m4b_task_status is the outer source). Please fix that one sentence to '表中“平均墙钟秒”为内部 elapsed_wall_s（run_one_task）；调度器外层任务墙钟另计（23.7–63.3 s，12 次合计 542.7 s）'. No table/value/result change; only the column attribution sentence.
+       expected={'internal_range': [20.2, 59.8], 'outer_range': [23.7, 63.3], 'table_means': {'G0': 58.411833, 'G1a': 40.904333, 'G1': 42.915}, 'outer_means': {'G1a': 44.196, 'G1': 46.249667}, 'table_is_internal': True, 'doc_sentence': 'table mean wall = outer scheduler wall (inaccurate)'}
+       actual  ={'missing_tokens': [], 'old_range_present': False, 'mislabel_sentence': True, 'table_means': {'G0': 58.41183333333333, 'G1a': 40.904333333333334, 'G1': 42.91499999999999}, 'wrapper_means': {'G1a': 44.196, 'G1': 46.24966666666666}, 'internal_means': {'G1a': 40.904333333333334, 'G1': 42.915}}
+[PASS] docs118_v2_numbers_consistency: docs/118 numeric claims still pass: original ~186-token list re-checked with the obsolete '20.2–63.3 s' token replaced by the new separated ranges/totals ('20.2–59.8 s', '23.7–63.3 s', '502.9 s', '6,337,728') — all tokens present; full scoring/structure/temporal/116B recomputation rerun gives 0 mismatches; main means 0.844029 / 0.694179 / 0.820873 unchanged; no numeric/table/result changed
+       expected={'tokens_checked': 189, 'missing': [], 'core_values': 'match'}
+       actual  ={'missing': [], 'core_ok': True}
+[PASS] docs118_v2_limitations_no_overclaim: docs/118 limitations/no-overclaim still pass: all 29 prior limitation tokens present (old pending phrase replaced by the §9.1 PASS status), no positive overclaim tokens, next batch still exactly ONE combination (G1_no_graph 6 runs, not the 30-run matrix) with 2.0–6.5 min / 15–25 min and all 6 retained; §9.2 item 8 repeats the n_replay erratum
+       expected={'missing': [], 'overclaim_bad': [], 'next_batch_one': True}
+       actual  ={'missing': [], 'overclaim_bad': False, 'next_ok': True}
+[PASS] docs118_v2_only_stated_changes: changes confined to stated docs/118 regions (§0/§3.3/§4.6/§7.1/§8/§9.1/§9.2 + failure wording): all new erratum/timing/PASS/failure tokens present, old pending/mixed/failure wording absent, other docs hashes and all run/frozen artifacts byte-identical, and full rerun gives 0 numeric/table mismatch; docs/118 89f1a73b→40868190 (265 lines/36,636 B/54 links). Caveat: byte-diff against the old docs copy is unavailable (only old hash retained); the check rests on the new/old token tests, unchanged artifacts and the full rerun
+       expected={'new_docs': '40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd', 'old_docs': '89f1a73b2d2b6975cb1d6917fc472e01f204807a70b05d20f278409226bdb47c', 'other_docs_unchanged': True, 'run_artifacts_unchanged': True}
+       actual  ={'stated': {'erratum': True, 'audit_status': True, 'timing_tokens': True, 'numbers_v2': True, 'limitations_v2': True, 'failure_wording': True}, 'bad_frozen': [], 'orig_bad': []}
+
+== Addendum summary ==
+checks: {'PASS': 43, 'FAIL': 0, 'INFO': 0, 'WARN': 2}; elapsed=66.2s
+all FAIL-able addendum checks passed

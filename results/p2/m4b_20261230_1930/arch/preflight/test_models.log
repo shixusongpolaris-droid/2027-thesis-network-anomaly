@@ -1,0 +1,73 @@
+$ /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/tests/p2/test_models.py -v
+[G0 compat] seed=42 graph=micro n_flows=3 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[G0 compat] seed=42 graph=multi_neighbor n_flows=7 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[G0 compat] seed=2027 graph=micro n_flows=3 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[G0 compat] seed=2027 graph=multi_neighbor n_flows=7 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[G0 compat] seed=3407 graph=micro n_flows=3 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[G0 compat] seed=3407 graph=multi_neighbor n_flows=7 max_abs=0.000e+00 max_rel=0.000e+00 class_flips=0 atol=1e-06 rtol=1e-05 ok=True
+[grad] G0 graph_path_grad_ok=True flow_path=None
+[grad] G1a graph_path_grad_ok=True flow_path=None
+[grad] G1 flow_grad_norm=2.5996 graph_grad_norm=0.9243
+[grad] G1_no_graph flow_grad_norm=3.4757 graph_grad=None_or_zero
+[grad] G2a flow_grad_norm=1.7222 graph_grad_norm=1.6582
+[grad] G2b flow_grad_norm=1.3736 graph_grad_norm=1.1006
+[G2 observation] layer-1 reverse relations and layer-2 target outputs receive zero/None gradient on multi-neighbour graph (single incoming edge per flow per relation makes attention softmax constant 1); flow->host layer-1 target attention remains trainable.
+[batch split] G0 n1=7 n2=4 max_abs_w1=1.192e-07 max_abs_w2=5.960e-08
+[batch split] G1a n1=7 n2=4 max_abs_w1=1.788e-07 max_abs_w2=1.639e-07
+[batch split] G1 n1=7 n2=4 max_abs_w1=2.384e-07 max_abs_w2=3.576e-07
+[batch split] G1_no_graph n1=7 n2=4 max_abs_w1=2.384e-07 max_abs_w2=3.576e-07
+[batch split] G2a n1=7 n2=4 max_abs_w1=1.788e-07 max_abs_w2=2.384e-07
+[batch split] G2b n1=7 n2=4 max_abs_w1=2.384e-07 max_abs_w2=1.937e-07
+[permutation] G0 random n=7 max_abs=1.490e-08 atol=1e-05 rtol=1e-05
+[permutation] G0 reversed n=7 max_abs=1.118e-07 atol=1e-05 rtol=1e-05
+[permutation] G1a random n=7 max_abs=3.576e-07 atol=1e-05 rtol=1e-05
+[permutation] G1a reversed n=7 max_abs=2.682e-07 atol=1e-05 rtol=1e-05
+[permutation] G1 random n=7 max_abs=1.192e-07 atol=1e-05 rtol=1e-05
+[permutation] G1 reversed n=7 max_abs=2.384e-07 atol=1e-05 rtol=1e-05
+[permutation] G1_no_graph random n=7 max_abs=0.000e+00 atol=1e-05 rtol=1e-05
+[permutation] G1_no_graph reversed n=7 max_abs=1.192e-07 atol=1e-05 rtol=1e-05
+[permutation] G2a random n=7 max_abs=1.192e-07 atol=1e-05 rtol=1e-05
+[permutation] G2a reversed n=7 max_abs=1.788e-07 atol=1e-05 rtol=1e-05
+[permutation] G2b random n=7 max_abs=2.384e-07 atol=1e-05 rtol=1e-05
+[permutation] G2b reversed n=7 max_abs=2.384e-07 atol=1e-05 rtol=1e-05
+
+[stderr]
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+test_build_model_variants_path_flat_and_debug (__main__.TestConfigAndClassOrder.test_build_model_variants_path_flat_and_debug) ... ok
+test_g3_g4_gated_not_active_and_tolerances (__main__.TestConfigAndClassOrder.test_g3_g4_gated_not_active_and_tolerances) ... ok
+test_metadata_edge_types_assertion (__main__.TestConfigAndClassOrder.test_metadata_edge_types_assertion) ... ok
+test_public_class_order_read_from_label_mapping_and_asserted (__main__.TestConfigAndClassOrder.test_public_class_order_read_from_label_mapping_and_asserted) ... ok
+test_vm_class_order_configured_separately (__main__.TestConfigAndClassOrder.test_vm_class_order_configured_separately) ... ok
+test_empty_relations_and_all_isolated (__main__.TestEdgeCases.test_empty_relations_and_all_isolated) ... ok
+test_empty_window_returns_empty_and_skips_loss (__main__.TestEdgeCases.test_empty_window_returns_empty_and_skips_loss) ... ok
+test_single_flow_and_A_to_A_single_flow (__main__.TestEdgeCases.test_single_flow_and_A_to_A_single_flow) ... ok
+test_g0_matches_old_implementation_on_same_synthetic_inputs (__main__.TestG0Compatibility.test_g0_matches_old_implementation_on_same_synthetic_inputs) ... ok
+test_state_dict_keys_and_parameter_count_match_old (__main__.TestG0Compatibility.test_state_dict_keys_and_parameter_count_match_old) ... ok
+test_both_paths_receive_effective_gradients (__main__.TestGradientsAndParameters.test_both_paths_receive_effective_gradients) ... ok
+test_g2_role_split_single_incoming_softmax_observation (__main__.TestGradientsAndParameters.test_g2_role_split_single_incoming_softmax_observation)
+Document a structural observation (not a pass/fail of the guide design). ... ok
+test_parameter_counts_and_optimizer_no_duplicates (__main__.TestGradientsAndParameters.test_parameter_counts_and_optimizer_no_duplicates) ... ok
+test_parameter_shapes_by_layer (__main__.TestGradientsAndParameters.test_parameter_shapes_by_layer) ... ok
+test_graph_py_empty_window (__main__.TestGraphPyIntegration.test_graph_py_empty_window) ... ok
+test_micro_graph_from_graph_py_end_to_end (__main__.TestGraphPyIntegration.test_micro_graph_from_graph_py_end_to_end) ... ok
+test_relation_names_match_graph_py (__main__.TestGraphPyIntegration.test_relation_names_match_graph_py) ... ok
+test_batch_split_invariance (__main__.TestInvariance.test_batch_split_invariance) ... ok
+test_node_permutation_invariance (__main__.TestInvariance.test_node_permutation_invariance) ... ok
+test_edge_validation_rejects_bad_edges_and_never_adds_reverse (__main__.TestMicroGraphAndForward.test_edge_validation_rejects_bad_edges_and_never_adds_reverse) ... ok
+test_forward_all_variants_shapes_and_debug_branches (__main__.TestMicroGraphAndForward.test_forward_all_variants_shapes_and_debug_branches) ... ok
+test_g1_residual_manual_and_no_graph_control (__main__.TestMicroGraphAndForward.test_g1_residual_manual_and_no_graph_control) ... ok
+test_g1a_is_hgraph_projection_layer_norm_control (__main__.TestMicroGraphAndForward.test_g1a_is_hgraph_projection_layer_norm_control) ... ok
+test_g2_message_direction_relation_outputs (__main__.TestMicroGraphAndForward.test_g2_message_direction_relation_outputs) ... ok
+test_g2_role_cross_check_against_legacy_edges (__main__.TestMicroGraphAndForward.test_g2_role_cross_check_against_legacy_edges) ... ok
+test_g2_shared_and_unshared_parameter_sets (__main__.TestMicroGraphAndForward.test_g2_shared_and_unshared_parameter_sets) ... ok
+test_isolated_flow_zeroes_graph_branch_preserves_flow_path (__main__.TestMicroGraphAndForward.test_isolated_flow_zeroes_graph_branch_preserves_flow_path) ... ok
+test_micro_graph_counts_roles_and_A_to_A (__main__.TestMicroGraphAndForward.test_micro_graph_counts_roles_and_A_to_A) ... ok
+test_nonfinite_inputs_are_rejected (__main__.TestMicroGraphAndForward.test_nonfinite_inputs_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 2.376s
+
+OK
+
+[rc=0]

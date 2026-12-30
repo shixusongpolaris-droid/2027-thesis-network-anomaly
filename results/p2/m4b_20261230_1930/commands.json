@@ -1,0 +1,65 @@
+{
+  "preflight": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_preflight.py",
+    "--config",
+    "configs/p2/m4b_protocol.yaml"
+  ],
+  "existing_checks": [
+    "(cd results/p2/m3_20261230_1400 && shasum -a 256 -c checksums.txt)",
+    "(cd results/p2/m3_20261230_1400/prepared && shasum -a 256 -c prepared_checksums.txt)",
+    "(cd results/p2/m4a_20261230_1640 && shasum -a 256 -c checksums.txt)",
+    ".venv/bin/python -B tests/p2/test_models.py -v",
+    ".venv/bin/python -B tests/p2/test_m4b_arch.py -v"
+  ],
+  "pilot_then_remaining_all": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_train.py",
+    "--config",
+    "configs/p2/m4b_protocol.yaml"
+  ],
+  "resume": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_train.py",
+    "--config",
+    "configs/p2/m4b_protocol.yaml",
+    "--resume"
+  ],
+  "g0_replay": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_verify.py",
+    "--mode",
+    "g0",
+    "--run-dir",
+    "results/p2/m4b_20261230_1930"
+  ],
+  "report": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_report.py",
+    "--run-dir",
+    "results/p2/m4b_20261230_1930"
+  ],
+  "independent_review": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_verify.py",
+    "--mode",
+    "review",
+    "--run-dir",
+    "results/p2/m4b_20261230_1930"
+  ],
+  "checksums": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4a_checksums.py",
+    "--run-dir",
+    "results/p2/m4b_20261230_1930",
+    "--write-info"
+  ],
+  "note": "pilot (seed 42, 4 runs) is followed automatically by the remaining 8 only if pilot_verification.json all_passed; no score approval gate."
+}

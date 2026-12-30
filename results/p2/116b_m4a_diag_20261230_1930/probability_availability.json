@@ -1,0 +1,137 @@
+{
+  "question": "Are per-epoch per-row probabilities (and hence a per-epoch probability trajectory or per-epoch 5x5 confusion matrices) available?",
+  "answer": "No. Only final selected-best-epoch per-row probabilities and OOF probabilities exist; logs contain per-epoch aggregate metrics only.",
+  "evidence": {
+    "parquet_files_under_run": [
+      "results/p2/m4a_20261230_1640/extended_predictions.parquet",
+      "results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_2027_oof.parquet",
+      "results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_3407_oof.parquet",
+      "results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_42_oof.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_42.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.parquet",
+      "results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_42.parquet"
+    ],
+    "per_epoch_row_level_parquet_files": [],
+    "prediction_parquet_counts": {
+      "per_run": 6,
+      "oof": 3,
+      "extended_final_class_only": 1
+    },
+    "per_run_prediction_columns": [
+      "activity",
+      "candidate",
+      "capture_batch",
+      "fold",
+      "oof_order",
+      "p_BruteForce",
+      "p_DoS/DDoS",
+      "p_Normal",
+      "p_Scan",
+      "p_WebAttack",
+      "pred",
+      "record",
+      "seed",
+      "session",
+      "window_key",
+      "y"
+    ],
+    "epoch_column_in_predictions": [],
+    "extended_predictions_columns": [
+      "record",
+      "y",
+      "av",
+      "session",
+      "old",
+      "fold",
+      "42",
+      "2027",
+      "3407"
+    ],
+    "extended_predictions_note": "1,820,455 rows x 3 seeds of final predicted class only (columns 42/2027/3407); no probabilities, no epoch, outside the 704,192 OOF main scope",
+    "checkpoint_files": [
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.pt",
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.pt",
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_42.pt",
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.pt",
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.pt",
+      "results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_42.pt"
+    ],
+    "checkpoint_note": "6 best-state state_dict files only (torch.save(best_state) in m3_models.train_torch_candidate); no optimizer/epoch snapshots, no probabilities",
+    "log_files": [
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.jsonl",
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.jsonl",
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_42.jsonl",
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.jsonl",
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.jsonl",
+      "results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_42.jsonl"
+    ],
+    "per_epoch_log_keys": [
+      "bad_epochs",
+      "best_epoch_so_far",
+      "best_so_far",
+      "elapsed_s",
+      "epoch",
+      "epoch_seconds",
+      "gradient",
+      "improved",
+      "n_sup_train",
+      "n_train_graphs",
+      "selector_name",
+      "selector_value",
+      "train_loss_graph_mean",
+      "train_loss_sup_weighted",
+      "val",
+      "val.pooled.accuracy",
+      "val.pooled.macro_f1_fixed5",
+      "val.pooled.macro_f1_present",
+      "val.pooled.macro_present_classes",
+      "val.pooled.macro_recall_present",
+      "val.pooled.missing_true_classes",
+      "val.pooled.per_class_f1",
+      "val.pooled.per_class_precision",
+      "val.pooled.per_class_recall",
+      "val.pooled.pred_counts",
+      "val.pooled.pred_share",
+      "val.pooled.support",
+      "val.pooled.worst_class_recall"
+    ],
+    "per_epoch_probability_like_keys": [],
+    "per_epoch_fields_available": [
+      "per-class recall",
+      "per-class precision",
+      "per-class F1",
+      "support",
+      "pred_counts",
+      "pred_share",
+      "accuracy",
+      "macro_f1_fixed5",
+      "worst_class_recall",
+      "train losses",
+      "selector_value",
+      "improved",
+      "best_epoch_so_far",
+      "bad_epochs",
+      "gradient aggregate summaries",
+      "dos_collapse trajectories"
+    ],
+    "per_epoch_fields_missing": [
+      "per-row p_Normal/p_Scan/p_DoS-DDoS/p_BruteForce/p_WebAttack for epochs 1..7",
+      "per-epoch p_Scan medians/p90/per-class probability quantiles",
+      "per-epoch full 5x5 confusion matrix (logs give margins/diagonal, not off-diagonal cells)",
+      "per-epoch per-row predictions"
+    ],
+    "source_code_evidence": {
+      "scripts/p2/m3_models.py": "train_torch_candidate appends only aggregate blocks to logs (per-class recall/precision/F1/support/pred_counts/pred_share and gradient summaries); after reloading best_state it builds final per-row predictions once (final_val -> _build_predictions).",
+      "scripts/p2/m3_train.py": "run_one_task writes logs, one per-run prediction parquet, one best checkpoint and one result JSON per task; no per-epoch prediction artifacts."
+    }
+  },
+  "consequences": [
+    "The saved 3407/B per-row probabilities are epoch-1 probabilities because best_epoch=1.",
+    "A per-epoch probability trajectory for 3407/B (or any run) cannot be reconstructed from saved artifacts.",
+    "Per-epoch aggregate trajectories (pred_share, recall, precision, Macro-F1) are available and reproducible from logs.",
+    "This diagnostic does not retrain or re-run inference to obtain missing per-epoch probabilities."
+  ]
+}

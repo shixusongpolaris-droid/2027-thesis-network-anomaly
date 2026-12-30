@@ -1,0 +1,338 @@
+[
+  {
+    "check": "grid_minutes",
+    "expected": 1481,
+    "actual": 1481,
+    "pass": true,
+    "note": "configs/p2/m3_folds.csv"
+  },
+  {
+    "check": "sessions",
+    "expected": 5,
+    "actual": 5,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "continuous_segments",
+    "expected": 12,
+    "actual": 12,
+    "pass": true,
+    "note": "6 per fold"
+  },
+  {
+    "check": "target_windows",
+    "expected": 301,
+    "actual": 301,
+    "pass": true,
+    "note": "all target windows with >=1 supervised flow"
+  },
+  {
+    "check": "target_windows_fold_a",
+    "expected": 159,
+    "actual": 159,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "target_windows_fold_b",
+    "expected": 142,
+    "actual": 142,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "raw_rows_total",
+    "expected": 2109792,
+    "actual": 2109792,
+    "pass": true,
+    "note": "five TrafficLabelling CSVs"
+  },
+  {
+    "check": "raw_nonblank_timestamp_rows",
+    "expected": 1821190,
+    "actual": 1821190,
+    "pass": true,
+    "note": "matches raw_labels audit"
+  },
+  {
+    "check": "available_same_segment_observations",
+    "expected": 1820491,
+    "actual": 1820491,
+    "pass": true,
+    "note": "start and avail in same continuous segment"
+  },
+  {
+    "check": "avail_outside_grid_rows",
+    "expected": 153,
+    "actual": 153,
+    "pass": true,
+    "note": "flow ends after session grid end"
+  },
+  {
+    "check": "cross_segment_rows",
+    "expected": 546,
+    "actual": 546,
+    "pass": true,
+    "note": "start and end in different fold segments"
+  },
+  {
+    "check": "available_five_class_canonical",
+    "expected": 1820455,
+    "actual": 1820455,
+    "pass": true,
+    "note": "1,820,491 - 11 out-of-scope - 25 noncanonical duplicates"
+  },
+  {
+    "check": "out_of_scope_rows",
+    "expected": 11,
+    "actual": 11,
+    "pass": true,
+    "note": "Heartbleed; label audit"
+  },
+  {
+    "check": "noncanonical_duplicate_rows",
+    "expected": 25,
+    "actual": 25,
+    "pass": true,
+    "note": "duplicate_groups.csv"
+  },
+  {
+    "check": "excluded_rows_in_target_windows",
+    "expected": 6,
+    "actual": 6,
+    "pass": true,
+    "note": "elapsed before target graphs; included as target-window nodes"
+  },
+  {
+    "check": "excluded_rows_in_non_target_windows",
+    "expected": 30,
+    "actual": 30,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "target_window_nodes_raw",
+    "expected": 837374,
+    "actual": 837374,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "prepared_target_nodes",
+    "expected": 837374,
+    "actual": 837374,
+    "pass": true,
+    "note": "all raw target-window observations are in prepared graphs"
+  },
+  {
+    "check": "oof_supervised_flows",
+    "expected": 704192,
+    "actual": 704192,
+    "pass": true,
+    "note": "prepared OOF manifest"
+  },
+  {
+    "check": "oof_fold_a",
+    "expected": 227699,
+    "actual": 227699,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_fold_b",
+    "expected": 476493,
+    "actual": 476493,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "target_window_context_nodes_raw",
+    "expected": 133182,
+    "actual": 133182,
+    "pass": true,
+    "note": "context nodes in target graphs"
+  },
+  {
+    "check": "observed_windows",
+    "expected": 1480,
+    "actual": 1480,
+    "pass": true,
+    "note": "one empty grid minute"
+  },
+  {
+    "check": "empty_windows",
+    "expected": 1,
+    "actual": 1,
+    "pass": true,
+    "note": "Tue 2017-07-04 08:53, fold_a, first minute of segment 8"
+  },
+  {
+    "check": "non_target_observed_windows",
+    "expected": 1179,
+    "actual": 1179,
+    "pass": true,
+    "note": "unsupervised context windows with observations"
+  },
+  {
+    "check": "context_windows_before_first_target",
+    "expected": 517,
+    "actual": 517,
+    "pass": true,
+    "note": "sum over 12 segments"
+  },
+  {
+    "check": "context_windows_between_targets",
+    "expected": 11,
+    "actual": 11,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "context_windows_after_last_target",
+    "expected": 651,
+    "actual": 651,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "context_before_plus_between",
+    "expected": 528,
+    "actual": 528,
+    "pass": true,
+    "note": "usable causal context windows for targets"
+  },
+  {
+    "check": "target_windows_with_prior_observed_history",
+    "expected": 301,
+    "actual": 301,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "target_prior_windows_min",
+    "expected": 8,
+    "actual": 8,
+    "pass": true,
+    "note": "Wed fold_b first target"
+  },
+  {
+    "check": "target_prior_windows_max",
+    "expected": 291,
+    "actual": 291,
+    "pass": true,
+    "note": "Tue fold_b last target"
+  },
+  {
+    "check": "host_window_pairs",
+    "expected": 111910,
+    "actual": 111910,
+    "pass": true,
+    "note": "distinct (segment,window,source host)"
+  },
+  {
+    "check": "recurrent_host_window_pairs",
+    "expected": 80728,
+    "actual": 80728,
+    "pass": true,
+    "note": "host appeared in an earlier observed window of same segment"
+  },
+  {
+    "check": "cold_host_window_pairs",
+    "expected": 31182,
+    "actual": 31182,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "flows_on_recurrent_hosts",
+    "expected": 1751289,
+    "actual": 1751289,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "flows_on_cold_hosts",
+    "expected": 69202,
+    "actual": 69202,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_history_present_flows",
+    "expected": 687562,
+    "actual": 687562,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_cold_start_flows",
+    "expected": 16630,
+    "actual": 16630,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_fold_a_cold_start",
+    "expected": 8366,
+    "actual": 8366,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_fold_b_cold_start",
+    "expected": 8264,
+    "actual": 8264,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "raw_source_host_sets_equal_prepared",
+    "expected": 301,
+    "actual": 301,
+    "pass": true,
+    "note": "raw Source IP vs prepared source host_keys, 301 target windows"
+  },
+  {
+    "check": "hosts_with_multiple_local_indices_within_window",
+    "expected": 0,
+    "actual": 0,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "repeat_host_windows_changed_local_index",
+    "expected": 16495,
+    "actual": 16495,
+    "pass": true,
+    "note": "same-segment repeated target windows"
+  },
+  {
+    "check": "repeat_host_windows_total",
+    "expected": 16896,
+    "actual": 16896,
+    "pass": true,
+    "note": "unique target windows, same segment"
+  },
+  {
+    "check": "gap_gt60_pairs",
+    "expected": 6109,
+    "actual": 6109,
+    "pass": true,
+    "note": "host-window pairs"
+  },
+  {
+    "check": "oof_history_flows_gap_le60",
+    "expected": 686052,
+    "actual": 686052,
+    "pass": true,
+    "note": ""
+  },
+  {
+    "check": "oof_targets_with_zero_history",
+    "expected": 0,
+    "actual": 0,
+    "pass": true,
+    "note": ""
+  }
+]

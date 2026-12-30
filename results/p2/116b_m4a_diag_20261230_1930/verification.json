@@ -1,0 +1,767 @@
+{
+  "candidate": "M4A-zero-service-attrs-shuffle",
+  "generated_at": "2026-12-30T19:30:59+08:00",
+  "n_checks": 30,
+  "n_passed": 30,
+  "n_failed": 0,
+  "all_passed": true,
+  "checks": [
+    {
+      "id": "A1_m4a_checksums_identity",
+      "description": "M4-A checksums.txt SHA-256 equals docs/117 preflight value",
+      "expected": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+      "actual": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+      "passed": true
+    },
+    {
+      "id": "A2_m4a_checksums_revalidated",
+      "description": "M4-A run directory re-hashed read-only against its checksums.txt",
+      "expected": {
+        "listed": 60,
+        "ok": 60,
+        "failed": 0
+      },
+      "actual": {
+        "listed": 60,
+        "ok": 60,
+        "failed": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "A3_m3_checksums_identity",
+      "description": "M3 checksums.txt SHA-256 equals docs/117 preflight value",
+      "expected": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+      "actual": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+      "passed": true
+    },
+    {
+      "id": "A4_m3_checksums_revalidated",
+      "description": "M3 run directory re-hashed read-only against its checksums.txt",
+      "expected": {
+        "listed": 449,
+        "ok": 449,
+        "failed": 0
+      },
+      "actual": {
+        "listed": 449,
+        "ok": 449,
+        "failed": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "A5_docs116_unchanged",
+      "description": "docs/116 SHA-256 equals the value captured before 116B was written",
+      "expected": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+      "actual": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+      "passed": true
+    },
+    {
+      "id": "A6_m4a_protocol_identity",
+      "description": "m4a_protocol.yaml == config_snapshot.yaml == run_manifest.config_sha256",
+      "expected": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+      "actual": [
+        "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+        "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+        "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4"
+      ],
+      "passed": true
+    },
+    {
+      "id": "A7_m3_reference_hashes",
+      "description": "M3 protocol/folds/prepared list/m3_train hashes equal docs/113 & 116 documented values",
+      "expected": {
+        "m3_protocol_sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+        "m3_folds_sha256": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+        "prepared_checksums_sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+        "m3_train_sha256": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+      },
+      "actual": {
+        "m3_protocol": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+        "m3_folds": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+        "prepared_checksums": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+        "m3_train": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+      },
+      "passed": true
+    },
+    {
+      "id": "B1_prediction_files_rows",
+      "description": "6 per-run + 3 OOF prediction files; per-run fold row counts 227,699 / 476,493; each seed OOF 704,192; 9 files / 4,225,152 rows total",
+      "expected": {
+        "files": 9,
+        "fold_a_per_seed": 227699,
+        "fold_b_per_seed": 476493,
+        "OOF_per_seed": 704192,
+        "total_rows": 4225152
+      },
+      "actual": {
+        "files": 9,
+        "fold_a_per_seed": [
+          227699
+        ],
+        "fold_b_per_seed": [
+          476493
+        ],
+        "OOF_per_seed": [
+          704192
+        ],
+        "total_rows": 4225152
+      },
+      "passed": true
+    },
+    {
+      "id": "B2_probability_validity",
+      "description": "finite, [0,1], row sums within 1e-5 of 1, argmax == pred, across 6 per-run + 3 OOF files (6,337,728 rows)",
+      "expected": {
+        "max_abs_rowsum_deviation": "<=1e-5",
+        "pred_flips": 0
+      },
+      "actual": {
+        "max_abs_rowsum_deviation": 1.9312574295327067e-07,
+        "pred_flips": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "B3_oof_equals_per_run_concat",
+      "description": "OOF is the per-run fold_a+fold_b concatenation: same keys, y, pred and probabilities (3 seeds, 2,112,576 rows)",
+      "expected": {
+        "42": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        },
+        "2027": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        },
+        "3407": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        }
+      },
+      "actual": {
+        "42": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        },
+        "2027": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        },
+        "3407": {
+          "rows": 704192,
+          "same_keys": true,
+          "value_mismatches": 0
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "B4_confusion_vs_result_json",
+      "description": "6 per-run confusions equal result JSON final_pooled.confusion; 3 OOF matrices equal sum of folds",
+      "expected": {
+        "per_run_cell_mismatches": 0,
+        "oof_sum_cell_mismatches": 0
+      },
+      "actual": {
+        "per_run_cell_mismatches": 0,
+        "oof_sum_cell_mismatches": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "B5_main_table_matches_recomputation",
+      "description": "M4-A m4a_main_table.csv per-seed rows (9) and mean_of_3_seeds rows (3) match recomputed confusion metrics",
+      "expected": {
+        "per_seed_rows": 9,
+        "mean_rows": 3,
+        "max_abs_diff": "<=1e-9"
+      },
+      "actual": {
+        "per_seed_rows": 9,
+        "mean_rows": 3,
+        "max_abs_diff_per_seed": 1.1102230246251565e-16,
+        "max_abs_diff_means": 3.3306690738754696e-16
+      },
+      "passed": true
+    },
+    {
+      "id": "B6_per_fold_class_recall_matches",
+      "description": "M4-A m4a_per_fold_class_recall.csv (30 rows) matches recomputed per-class P/R/F1/support/accuracy/Macro-F1",
+      "expected": {
+        "rows": 30,
+        "max_abs_diff": "<=1e-9"
+      },
+      "actual": {
+        "rows": 30,
+        "max_abs_diff": 1.1102230246251565e-16
+      },
+      "passed": true
+    },
+    {
+      "id": "B7_expected_diagnostics_117",
+      "description": "All docs/117 section-1 expected 3407/B and 2027/A counts, normal->Scan, 3407/B normal FP and Scan precision match actual saved predictions exactly",
+      "expected": {
+        "3407_fold_b": {
+          "DoS_support": {
+            "expected": 292989,
+            "actual": 292989
+          },
+          "DoS_pred_DoS_correct": {
+            "expected": 347,
+            "actual": 347
+          },
+          "DoS_pred_Scan": {
+            "expected": 292642,
+            "actual": 292642
+          },
+          "DoS_pred_Normal": {
+            "expected": 0,
+            "actual": 0
+          }
+        },
+        "2027_fold_a": {
+          "DoS_support": {
+            "expected": 11286,
+            "actual": 11286
+          },
+          "DoS_pred_Normal": {
+            "expected": 11093,
+            "actual": 11093
+          },
+          "DoS_pred_BruteForce": {
+            "expected": 193,
+            "actual": 193
+          },
+          "DoS_pred_DoS_correct": {
+            "expected": 0,
+            "actual": 0
+          }
+        },
+        "3407_fold_b_extra": {
+          "Normal_support": {
+            "expected": 165794,
+            "actual": 165794
+          },
+          "Normal_to_Scan": {
+            "expected": 37211,
+            "actual": 37211
+          },
+          "Normal_FP_total": {
+            "expected": 37760,
+            "actual": 37760
+          },
+          "Scan_precision": {
+            "expected": 0.03266769612316043,
+            "actual": 0.03266769612316043
+          },
+          "Scan_pred_count": {
+            "expected": 341928,
+            "actual": 341928
+          },
+          "Scan_true_support": {
+            "expected": 11170,
+            "actual": 11170
+          }
+        },
+        "2027_fold_a_extra": {
+          "DoS_to_Scan": {
+            "expected": 0,
+            "actual": 0
+          },
+          "DoS_to_Web": {
+            "expected": 0,
+            "actual": 0
+          },
+          "Normal_to_attack": {
+            "expected": 0,
+            "actual": 0
+          }
+        }
+      },
+      "actual": {
+        "3407_fold_b": {
+          "DoS_support": {
+            "expected": 292989,
+            "actual": 292989
+          },
+          "DoS_pred_DoS_correct": {
+            "expected": 347,
+            "actual": 347
+          },
+          "DoS_pred_Scan": {
+            "expected": 292642,
+            "actual": 292642
+          },
+          "DoS_pred_Normal": {
+            "expected": 0,
+            "actual": 0
+          }
+        },
+        "2027_fold_a": {
+          "DoS_support": {
+            "expected": 11286,
+            "actual": 11286
+          },
+          "DoS_pred_Normal": {
+            "expected": 11093,
+            "actual": 11093
+          },
+          "DoS_pred_BruteForce": {
+            "expected": 193,
+            "actual": 193
+          },
+          "DoS_pred_DoS_correct": {
+            "expected": 0,
+            "actual": 0
+          }
+        },
+        "3407_fold_b_extra": {
+          "Normal_support": {
+            "expected": 165794,
+            "actual": 165794
+          },
+          "Normal_to_Scan": {
+            "expected": 37211,
+            "actual": 37211
+          },
+          "Normal_FP_total": {
+            "expected": 37760,
+            "actual": 37760
+          },
+          "Scan_precision": {
+            "expected": 0.03266769612316043,
+            "actual": 0.03266769612316043
+          },
+          "Scan_pred_count": {
+            "expected": 341928,
+            "actual": 341928
+          },
+          "Scan_true_support": {
+            "expected": 11170,
+            "actual": 11170
+          }
+        },
+        "2027_fold_a_extra": {
+          "DoS_to_Scan": {
+            "expected": 0,
+            "actual": 0
+          },
+          "DoS_to_Web": {
+            "expected": 0,
+            "actual": 0
+          },
+          "Normal_to_attack": {
+            "expected": 0,
+            "actual": 0
+          }
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_a_42",
+      "description": "fold_a seed 42: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 4,
+        "epochs_run": 10,
+        "best_selector": 0.7846592155221171,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 4,
+        "epochs_run": 10,
+        "best_selector": 0.7846592155221171,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_b_42",
+      "description": "fold_b seed 42: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 9,
+        "epochs_run": 15,
+        "best_selector": 0.7771554333914624,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 9,
+        "epochs_run": 15,
+        "best_selector": 0.7771554333914624,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_a_2027",
+      "description": "fold_a seed 2027: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 14,
+        "epochs_run": 20,
+        "best_selector": 0.7729988915389611,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 14,
+        "epochs_run": 20,
+        "best_selector": 0.7729988915389611,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_b_2027",
+      "description": "fold_b seed 2027: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 4,
+        "epochs_run": 10,
+        "best_selector": 0.6171669380980677,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 4,
+        "epochs_run": 10,
+        "best_selector": 0.6171669380980677,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_a_3407",
+      "description": "fold_a seed 3407: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 9,
+        "epochs_run": 15,
+        "best_selector": 0.8019953889272111,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 9,
+        "epochs_run": 15,
+        "best_selector": 0.8019953889272111,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B8_epoch_rule_fold_b_3407",
+      "description": "fold_b seed 3407: recomputed best epoch from logs, epochs_run, final_pooled == log at best epoch, hashes",
+      "expected": {
+        "best_epoch": 1,
+        "epochs_run": 7,
+        "best_selector": 0.5033157150854385,
+        "final_equals_log_at_best": true,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "actual": {
+        "best_epoch": 1,
+        "epochs_run": 7,
+        "best_selector": 0.5033157150854385,
+        "final_equals_log_at_best": true,
+        "fp_max_abs_diff": 0.0,
+        "log_sha_match": true,
+        "pred_sha_match": true
+      },
+      "passed": true
+    },
+    {
+      "id": "B9_3407_fold_b_best_epoch_1",
+      "description": "3407/fold_b: best_epoch=1, epochs_run=7, early_stop, only epoch 1 improved; epochs 2-7 non-improving; final predictions are epoch-1 state",
+      "expected": {
+        "best_epoch": 1,
+        "epochs_run": 7,
+        "improved_epochs": [
+          1
+        ],
+        "non_improving_epochs": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "actual": {
+        "best_epoch": 1,
+        "epochs_run": 7,
+        "stop_reason": "early_stop",
+        "improved_epochs": [
+          1
+        ],
+        "non_improving_epochs": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "B10_no_per_epoch_probabilities",
+      "description": "No per-epoch per-row probabilities, per-epoch parquet or per-epoch off-diagonal confusion are present in the M4-A run",
+      "expected": {
+        "per_epoch_row_level_parquet_files": [],
+        "per_epoch_probability_like_log_keys": []
+      },
+      "actual": {
+        "per_epoch_row_level_parquet_files": [],
+        "per_epoch_probability_like_log_keys": [],
+        "n_parquet_files": 10
+      },
+      "passed": true
+    },
+    {
+      "id": "B11_116a_binary_csv_matches",
+      "description": "116A binary.csv M4A rows (9) match recomputed anomaly recall, normal FP rate, DoS destination counts and Scan precision",
+      "expected": {
+        "rows": 9,
+        "max_abs_diff": "<=1e-9"
+      },
+      "actual": {
+        "rows_compared": 9,
+        "expected_rows": 9,
+        "max_abs_diff": 1.1102230246251565e-16
+      },
+      "passed": true
+    },
+    {
+      "id": "B12_116a_recomputed_csv_matches",
+      "description": "116A recomputed.csv flow-level M4A rows (9) match recomputed Macro-F1, accuracy, DoS/BF recall and normal FP rate",
+      "expected": {
+        "rows": 9,
+        "max_abs_diff": "<=1e-9"
+      },
+      "actual": {
+        "rows_compared": 9,
+        "expected_rows": 9,
+        "max_abs_diff": 1.1102230246251565e-16
+      },
+      "passed": true
+    },
+    {
+      "id": "B13_interaction_summary_rows_22",
+      "description": "m4a_interaction_summary.csv has 22 data rows + 1 header = 23 lines (not 21, not 24); 42 cell rows",
+      "expected": {
+        "data_rows": 22,
+        "header_rows": 1,
+        "total_lines": 23,
+        "cells_rows": 42
+      },
+      "actual": {
+        "data_rows": 22,
+        "header_rows": 1,
+        "total_lines": 23,
+        "cells_rows": 42
+      },
+      "passed": true
+    },
+    {
+      "id": "B14_macro_interaction_2pos_4neg",
+      "description": "Macro-F1 interaction: 2 positive (42/fold_b +0.1534, 3407/fold_a +0.0033), 4 negative; only 42/fold_b also has positive DoS interaction",
+      "expected": {
+        "positive": [
+          {
+            "seed": 42,
+            "fold": "fold_b"
+          },
+          {
+            "seed": 3407,
+            "fold": "fold_a"
+          }
+        ],
+        "n_positive": 2,
+        "n_negative": 4,
+        "both_macro_and_DoS_positive": [
+          "42_fold_b"
+        ]
+      },
+      "actual": {
+        "positive": [
+          {
+            "seed": 42,
+            "fold": "fold_b",
+            "interaction": 0.1534247460081327
+          },
+          {
+            "seed": 3407,
+            "fold": "fold_a",
+            "interaction": 0.0033236509331595
+          }
+        ],
+        "n_positive": 2,
+        "n_negative": 4,
+        "DoS_positive": [
+          {
+            "seed": 42,
+            "fold": "fold_b",
+            "interaction": 0.7427241295748305
+          }
+        ],
+        "both": [
+          "42_fold_b"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "B15_SSH_recall_ordering",
+      "description": "SSH recall: M4A 0.31875 > C4 0.05794 and < C1 0.81335; interaction -0.49155 is distinct from direct differences",
+      "expected": {
+        "M4A": 0.3187496467130179,
+        "C4": 0.05793906506133062,
+        "C1": 0.813351421626816,
+        "order": "C4 < M4A < C1",
+        "M4A_minus_C4": 0.2608105816516873,
+        "M4A_minus_C1": -0.49460177491379803
+      },
+      "actual": {
+        "M4A": 0.3187496467130179,
+        "C4": 0.0579390650613306,
+        "C1": 0.813351421626816,
+        "order": "C4 < M4A < C1",
+        "M4A_minus_C4": 0.2608105816516873,
+        "M4A_minus_C1": -0.49460177491379803
+      },
+      "passed": true
+    },
+    {
+      "id": "B16_three_seeds_two_folds_six_runs",
+      "description": "Run counts: 3 seeds x 2 folds = 6 training runs, 6 result JSON, 6 logs, 6 per-run predictions, 6 checkpoints; 6 interaction cells",
+      "expected": {
+        "seeds": 3,
+        "folds": 2,
+        "runs": 6,
+        "result_jsons": 6,
+        "logs": 6,
+        "per_run_predictions": 6,
+        "checkpoints": 6,
+        "cells": 6
+      },
+      "actual": {
+        "seeds": 3,
+        "folds": 2,
+        "training_runs": 6,
+        "result_jsons": 6,
+        "logs": 6,
+        "per_run_predictions": 6,
+        "checkpoints": 6,
+        "interaction_cells": 6
+      },
+      "passed": true
+    },
+    {
+      "id": "B17_recognition_vs_anomaly_miss",
+      "description": "Separate DoS type recognition from anomaly miss: 3407/B is 94.48% attack type confusion with 99.96% anomaly recall; 2027/A is 25.81% attack miss (DoS->Normal 11,093) with 0.42% type confusion",
+      "expected": {
+        "3407_fold_b": {
+          "DoS_correct": 347,
+          "DoS_to_Scan": 292642,
+          "DoS_to_Normal": 0,
+          "anomaly_recall": 0.9995815886114857,
+          "attack_to_normal": 130,
+          "type_confusion": 293547,
+          "type_confusion_rate": 0.944795,
+          "normal_to_attack": 37760,
+          "normal_fp_rate": 0.22775251215363643
+        },
+        "2027_fold_a": {
+          "DoS_to_Normal": 11093,
+          "DoS_to_BruteForce": 193,
+          "DoS_correct": 0,
+          "attack_to_normal": 11819,
+          "attack_miss_rate": 0.258085,
+          "anomaly_recall": 0.741915,
+          "type_confusion": 193,
+          "type_confusion_rate": 0.004214,
+          "normal_to_attack": 0
+        }
+      },
+      "actual": {
+        "3407_fold_b": {
+          "DoS_correct": 347,
+          "DoS_to_Scan": 292642,
+          "DoS_to_Normal": 0,
+          "anomaly_recall": 0.9995815886114857,
+          "attack_to_normal": 130,
+          "type_confusion": 293547,
+          "type_confusion_rate": 0.9447954451092536,
+          "normal_to_attack": 37760,
+          "normal_fp_rate": 0.22775251215363643
+        },
+        "2027_fold_a": {
+          "DoS_to_Normal": 11093,
+          "DoS_to_BruteForce": 193,
+          "DoS_correct": 0,
+          "attack_to_normal": 11819,
+          "attack_miss_rate": 0.25808494377115404,
+          "anomaly_recall": 0.7419150562288459,
+          "type_confusion": 193,
+          "type_confusion_rate": 0.0042144338901626815,
+          "normal_to_attack": 0
+        }
+      },
+      "passed": true
+    },
+    {
+      "id": "B18_binary_identities",
+      "description": "Binary identities hold for all 9 seed x scope rows: miss + anomaly recall = 1; anomaly recall = correct rate + type-confusion rate; normal correct + FP = 1",
+      "expected": {
+        "max_abs_diff": "<=1e-12"
+      },
+      "actual": {
+        "max_abs_diff": 6.765421556309548e-17
+      },
+      "passed": true
+    }
+  ],
+  "sibling_116a_cross_check": {
+    "sibling_present": true,
+    "binary_csv": {
+      "rows_compared": 9,
+      "expected_rows": 9,
+      "max_abs_diff": 1.1102230246251565e-16
+    },
+    "recomputed_csv": {
+      "rows_compared": 9,
+      "expected_rows": 9,
+      "max_abs_diff": 1.1102230246251565e-16
+    }
+  }
+}

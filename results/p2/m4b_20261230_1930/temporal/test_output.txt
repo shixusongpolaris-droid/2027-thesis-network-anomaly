@@ -1,0 +1,25 @@
+test_empty_window_creates_no_fabricated_observations (__main__.M4BTemporalStateTests.test_empty_window_creates_no_fabricated_observations)
+Empty windows advance the clock but write nothing and create no hosts. ... ok
+test_future_windows_do_not_change_current_output (__main__.M4BTemporalStateTests.test_future_windows_do_not_change_current_output)
+Changing later windows must not alter read state or outputs at an earlier target. ... ok
+test_gap_logging_counts_empty_windows (__main__.M4BTemporalStateTests.test_gap_logging_counts_empty_windows)
+Gaps are recorded in grid windows and include empty minutes. ... ok
+test_labels_and_errors_do_not_affect_state (__main__.M4BTemporalStateTests.test_labels_and_errors_do_not_affect_state)
+Changing labels/predictions/errors (with same observations) leaves memory identical. ... ok
+test_local_index_renumbering_does_not_cross_hosts (__main__.M4BTemporalStateTests.test_local_index_renumbering_does_not_cross_hosts)
+Memory is keyed by stable source host, not per-window local node index. ... ok
+test_offline_sequential_replay_equals_per_window_execution (__main__.M4BTemporalStateTests.test_offline_sequential_replay_equals_per_window_execution)
+Chronological offline replay and one-window-at-a-time execution agree. ... ok
+test_one_update_per_host_using_mean_and_order_invariance (__main__.M4BTemporalStateTests.test_one_update_per_host_using_mean_and_order_invariance)
+Each host gets exactly one update per window with the mean of its flows. ... ok
+test_read_before_update_and_zero_init (__main__.M4BTemporalStateTests.test_read_before_update_and_zero_init)
+Fresh state reads zero; same-window flows cannot read a same-window write. ... ok
+test_same_host_across_fold_and_segment_cold_starts (__main__.M4BTemporalStateTests.test_same_host_across_fold_and_segment_cold_starts)
+The same host name must read zero at a fold or continuous-segment boundary. ... ok
+test_state_expiry_boundary_and_restart_from_zero (__main__.M4BTemporalStateTests.test_state_expiry_boundary_and_restart_from_zero)
+Gap == expiry is readable; gap > expiry reads zero and restarts from zero. ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.032s
+
+OK

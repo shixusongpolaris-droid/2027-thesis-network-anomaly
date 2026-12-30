@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1680" height="1240" viewBox="0 0 1680 1240" role="img" aria-labelledby="title desc">
+  <title id="title">M4-B 结构对照：G1 残差异构 GAT（公开集五分类，C4 输入）</title>
+  <desc id="desc">展示 flow/host/service 节点、G1/G2 有向关系、C4 服务属性置零位置、23 维历史入口、五分类输出，以及已完成、仅接口、未实现和待训练验证的模块状态。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.2" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+  <style>
+    text { font-family: 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 26px; font-weight: 700; }
+    .subtitle { font-size: 13.5px; fill: #475569; }
+    .sec { font-size: 17px; font-weight: 700; }
+    .secnote { font-size: 12.5px; fill: #64748b; }
+    .box-title { font-size: 15.5px; font-weight: 700; }
+    .body { font-size: 12.6px; fill: #334155; }
+    .body-strong { font-size: 12.8px; font-weight: 600; fill: #1e293b; }
+    .small { font-size: 11.4px; fill: #64748b; }
+    .mono { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12.8px; fill: #1e293b; }
+    .pill { font-size: 11.2px; font-weight: 600; }
+    .card-title { font-size: 14px; font-weight: 700; }
+    .card-body { font-size: 12.1px; fill: #334155; }
+    .foot { font-size: 11.8px; fill: #475569; }
+  </style>
+
+  <rect x="0" y="0" width="1680" height="1240" fill="#ffffff"/>
+  <rect x="0" y="0" width="1680" height="88" fill="#f1f5f9"/>
+  <line x1="0" y1="88" x2="1680" y2="88" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="36" y="39" class="title">M4-B 结构对照：G1 残差异构 GAT（公开集五分类 · C4 输入）</text>
+  <text x="36" y="65" class="subtitle">117 §6.1 结构对照方案｜状态截至 2026-12-30 19:30（Asia/Shanghai）｜仅接口与合成图检查，未训练，不作性能结论</text>
+
+  <!-- Top status pills -->
+  <rect x="1188" y="27" width="132" height="24" rx="12" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1254" y="43" class="pill" text-anchor="middle" fill="#166534">已完成·合成检查</text>
+  <rect x="1332" y="27" width="90" height="24" rx="12" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="1377" y="43" class="pill" text-anchor="middle" fill="#92400e">仅接口</text>
+  <rect x="1434" y="27" width="90" height="24" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="1479" y="43" class="pill" text-anchor="middle" fill="#475569">未实现</text>
+  <rect x="1536" y="27" width="108" height="24" rx="12" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="1590" y="43" class="pill" text-anchor="middle" fill="#991b1b">待训练验证</text>
+
+  <!-- Section 1: inputs -->
+  <text x="36" y="120" class="sec">① C4 输入视图（同一评分键：704,192 条监督流；2 折 × 3 种子；host/service 按训练折标准化）</text>
+  <text x="1340" y="120" class="secnote">节点类型：flow=蓝 · host=绿 · service=橙</text>
+
+  <!-- flow input -->
+  <rect x="36" y="136" width="520" height="132" rx="12" fill="#eff6ff" stroke="#60a5fa" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="56" y="162" class="box-title" fill="#1d4ed8">flow 节点 [N, 99]</text>
+  <text x="300" y="162" class="small">99 维 = 76 + 23，只拼接一次</text>
+  <rect x="56" y="176" width="180" height="42" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="146" y="202" class="body" text-anchor="middle" fill="#1e3a8a">76 维基础流特征</text>
+  <text x="252" y="202" class="box-title" text-anchor="middle" fill="#1d4ed8">+</text>
+  <rect x="272" y="176" width="264" height="42" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+  <text x="404" y="195" class="body-strong" text-anchor="middle" fill="#92400e">23 维历史统计（历史信息入口）</text>
+  <text x="404" y="212" class="small" text-anchor="middle" fill="#92400e">预计算；窗口间无可学习状态</text>
+  <text x="56" y="244" class="small">G1 无跨窗口记忆；23 维历史已在流特征内（时序设计另见 temporal_plan）</text>
+
+  <!-- host input -->
+  <rect x="580" y="136" width="330" height="132" rx="12" fill="#ecfdf5" stroke="#34d399" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="600" y="162" class="box-title" fill="#047857">host 节点 [H, 2]</text>
+  <text x="600" y="194" class="mono">[log1p(degree), degree]</text>
+  <text x="600" y="220" class="body">degree = 源出现 + 目的出现</text>
+  <text x="600" y="246" class="small">原始/标准化属性参与第一层目标端注意力</text>
+
+  <!-- service input with C4 zeroing -->
+  <rect x="940" y="136" width="704" height="132" rx="12" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="960" y="162" class="box-title" fill="#b45309">service 节点 [S, 3]</text>
+  <text x="960" y="194" class="mono">[log1p(port), protocol, log1p(degree)]</text>
+  <text x="960" y="222" class="body" fill="#92400e">C4 仅删属性，不删节点/边</text>
+  <text x="960" y="246" class="small" fill="#b45309">属性零化 ≠ 删除服务节点/边（见对照③）</text>
+  <rect x="1318" y="170" width="306" height="80" rx="8" fill="#fef2f2" stroke="#f87171" stroke-width="1.4"/>
+  <text x="1332" y="192" class="body-strong" fill="#b91c1c">C4：服务属性置零位置</text>
+  <text x="1332" y="213" class="body" fill="#7f1d1d">标准化后 → 0；服务节点与边保留</text>
+  <text x="1332" y="234" class="small" fill="#991b1b">拓扑消息仍沿 service 边进入图路径</text>
+
+  <!-- arrows inputs -> graph relations / flow branch -->
+  <path d="M 256 268 L 256 330" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 530 268 L 530 280 L 570 280 L 570 292" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 745 268 L 745 292" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 1290 268 L 1290 282 L 960 282 L 960 292" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- flow branch -->
+  <rect x="36" y="330" width="440" height="190" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="52" y="358" class="box-title">流路径 f（flow branch）</text>
+  <rect x="318" y="342" width="142" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <text x="389" y="357" class="pill" text-anchor="middle" fill="#166534">已实现·合成检查</text>
+  <text x="52" y="386" class="body-strong">G1 / G1_no_graph / G2a / G2b</text>
+  <text x="52" y="412" class="mono">h_flow = ELU(Linear(99, 32)(x_flow))</text>
+  <text x="52" y="438" class="body">输出 h_flow [N, 32]；C4 的 99 维只做一次线性 + ELU</text>
+  <text x="52" y="464" class="small">G0 / G1a 无流路径（G0 纯图；G1a 投影/归一化对照）</text>
+  <text x="52" y="490" class="small">无入边流仍走流路径；其图分支 g 被显式置零</text>
+
+  <!-- directed relations -->
+  <rect x="520" y="292" width="490" height="126" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <text x="536" y="316" class="box-title" style="font-size:14px">有向关系（每对反向边恰好 1 次）</text>
+  <text x="536" y="340" class="body" style="font-size:11.8px">G0/G1：flow→host、host→flow、flow→service、service→flow</text>
+  <text x="536" y="360" class="body" style="font-size:11.8px">G2：flow→src_host、dst_host、service；反向 rev_to_*→flow</text>
+  <text x="536" y="380" class="body" style="font-size:11.8px">A→A 保留源/目的两角色；角色来自原始端点，不按边序猜</text>
+  <text x="536" y="400" class="small">模型校验反向对称，从不添加/去重边；G2 角色语义见检查 JSON</text>
+
+  <!-- arrows relations -> graph encoder -->
+  <path d="M 650 418 L 650 448" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 900 418 L 900 448" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- graph encoder -->
+  <rect x="520" y="448" width="490" height="192" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="536" y="474" class="box-title">图路径 g：2 层异构图 GAT</text>
+  <rect x="846" y="458" width="148" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <text x="920" y="473" class="pill" text-anchor="middle" fill="#166534">已实现·合成检查</text>
+  <text x="536" y="504" class="body">第1层：4 头 × 32 拼接 = 128；ELU；dropout 0.3</text>
+  <text x="536" y="527" class="body">第2层：1 头 × 32；ELU → h_graph [N, 32]</text>
+  <text x="536" y="550" class="body">注意力 dropout 0.2；add_self_loops=False；关系输出求和</text>
+  <text x="536" y="573" class="body">每关系独立 softmax；G2 拆分后每流每角色仅 1 入边</text>
+  <text x="536" y="596" class="small">G0 使用懒初始化并保留旧权重键；G1/G2 显式输入维度</text>
+  <text x="536" y="618" class="small">G3 门控未启用；G4（关系均值/重连）延后正式实验</text>
+
+  <!-- arrow graph encoder -> projection -->
+  <path d="M 1010 544 L 1060 544" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- projection / zeroing -->
+  <rect x="1060" y="448" width="584" height="192" rx="12" fill="#f8fafc" stroke="#64748b" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1076" y="474" class="box-title">投影、残差与无入边置零</text>
+  <rect x="1470" y="458" width="158" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1549" y="473" class="pill" text-anchor="middle" fill="#166534">已实现·合成检查</text>
+  <text x="1076" y="504" class="mono">g_raw = W_g · h_graph，W_g ∈ R^(32×32)（无偏置）</text>
+  <text x="1076" y="527" class="body">无入边流：g = 0；fused = h_flow（保留流路径）</text>
+  <text x="1076" y="550" class="body">G1_no_graph：所有流 g ≡ 0；图编码器不执行（87,680 参数无梯度）</text>
+  <text x="1076" y="573" class="body">G1a：无流路径，仅 h_graph → 投影 → LayerNorm → 分类头</text>
+  <text x="1076" y="596" class="body">G0：h_graph 直接进 Linear(32, 5)</text>
+  <text x="1076" y="618" class="small">合成检查：G1_no_graph 活跃参数 3,429 / 注册 91,109；G1 活跃 57,445</text>
+
+  <!-- arrows to fusion -->
+  <path d="M 256 520 L 256 672" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 1352 640 L 1352 658 L 900 658 L 900 672" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- fusion & classifier -->
+  <rect x="36" y="672" width="964" height="140" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="52" y="700" class="box-title" fill="#0f766e">融合与分类（同一分类头控制）</text>
+  <text x="52" y="728" class="body">G1 / G2：fused = h_flow + g → LayerNorm(32, eps=1e-5)</text>
+  <text x="52" y="754" class="body">G1a：fused = W_g h_graph → LayerNorm；G0：h_graph → Linear(32, 5)</text>
+  <text x="52" y="780" class="body">Linear(32 → 5) → logits [N, 5]（原始 logits，未 softmax；空窗返回 [0, 5] 并跳过损失）</text>
+  <text x="52" y="800" class="small">孤立流：g = 0，logits = classifier(LayerNorm(h_flow))；G1_no_graph 全部流如此</text>
+
+  <!-- arrow fusion -> output -->
+  <path d="M 1000 742 L 1060 742" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- five-class output -->
+  <rect x="1060" y="672" width="584" height="140" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="1076" y="700" class="box-title" fill="#0f766e">五分类输出顺序（固定）</text>
+  <rect x="1534" y="682" width="94" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1581" y="697" class="pill" text-anchor="middle" fill="#166534">已实现·断言</text>
+  <rect x="1076" y="716" width="78" height="32" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1115" y="737" class="body-strong" text-anchor="middle">Normal</text>
+  <rect x="1162" y="716" width="70" height="32" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1197" y="737" class="body-strong" text-anchor="middle">Scan</text>
+  <rect x="1240" y="716" width="96" height="32" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1288" y="737" class="body-strong" text-anchor="middle">DoS/DDoS</text>
+  <rect x="1344" y="716" width="100" height="32" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1394" y="737" class="body-strong" text-anchor="middle">BruteForce</text>
+  <rect x="1452" y="716" width="96" height="32" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="1500" y="737" class="body-strong" text-anchor="middle">WebAttack</text>
+  <text x="1076" y="780" class="small">公开集顺序从 datasets/CICIDS2017_clean/label_mapping.csv 推导并断言</text>
+  <text x="1076" y="799" class="small">VM 四分类头独立配置，不复用公开集五分类头</text>
+
+  <!-- Section 2: control cards -->
+  <text x="36" y="842" class="sec">② 对照矩阵与状态（相同 C4 输入、相同评分键、相同训练预算；本轮不新增训练）</text>
+  <text x="1140" y="842" class="secnote">额外运行 = 若下批执行，每个新对照 2 折 × 3 种子 = 6 次</text>
+
+  <!-- card 1 -->
+  <rect x="36" y="856" width="307" height="242" rx="10" fill="#f8fafc" stroke="#86efac" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="50" y="881" class="card-title">① G1 vs G1_no_graph</text>
+  <rect x="50" y="891" width="126" height="21" rx="10.5" fill="#dcfce7" stroke="#86efac"/>
+  <text x="113" y="905" class="pill" text-anchor="middle" fill="#166534">已实现·接口检查</text>
+  <text x="50" y="934" class="card-body">同分类头；g ≡ 0；图编码器不执行</text>
+  <text x="50" y="954" class="card-body">注册 91,109（47 张量）</text>
+  <text x="50" y="974" class="card-body">活跃 3,429（仅流路 + 头）</text>
+  <text x="50" y="994" class="card-body">图分支 87,680 参数无梯度</text>
+  <text x="50" y="1014" class="card-body">G1 活跃 57,445；流/图两路均有梯度</text>
+  <text x="50" y="1034" class="card-body">额外运行：+6 次（若下批执行）</text>
+  <text x="50" y="1060" class="small">合成检查通过；训练贡献待验证</text>
+
+  <!-- card 2 -->
+  <rect x="361" y="856" width="307" height="242" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 3" filter="url(#shadow)"/>
+  <text x="375" y="881" class="card-title">② 异构图 vs 同构图</text>
+  <rect x="375" y="891" width="126" height="21" rx="10.5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="438" y="905" class="pill" text-anchor="middle" fill="#475569">未实现（仅设计）</text>
+  <text x="375" y="934" class="card-body">待实现：相同节点、邻接、有向边</text>
+  <text x="375" y="954" class="card-body">维度对齐：host 2→99、service 3→99</text>
+  <text x="375" y="974" class="card-body">保留类型标识（类型嵌入/投影）</text>
+  <text x="375" y="994" class="card-body">共享注意力：单套注意力跨全部关系</text>
+  <text x="375" y="1014" class="card-body">参数/容量差须实现后实测</text>
+  <text x="375" y="1034" class="card-body">无实测参数量；本图不作估算</text>
+  <text x="375" y="1060" class="small">额外运行：+6 次（实现后）</text>
+
+  <!-- card 3 -->
+  <rect x="686" y="856" width="307" height="242" rx="10" fill="#fffdf5" stroke="#fcd34d" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="700" y="881" class="card-title">③ G1 vs 去服务节点/边</text>
+  <rect x="700" y="891" width="150" height="21" rx="10.5" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="775" y="905" class="pill" text-anchor="middle" fill="#92400e">仅接口·未实现对照</text>
+  <text x="700" y="934" class="card-body">无命名变体、无建图模式、无入口</text>
+  <text x="700" y="954" class="card-body">仅模型输入可吃：service [0,3]、空服务边</text>
+  <text x="700" y="974" class="card-body">flow 仍 99 维；C4 置零不等价</text>
+  <text x="700" y="994" class="card-body">合成：C4 置零 vs 删除 logits 差 0.874</text>
+  <text x="700" y="1014" class="card-body">活跃参数：C4 56,549 → 删除 39,525</text>
+  <text x="700" y="1034" class="card-body">需补：去服务建图/缓存与变体入口</text>
+  <text x="700" y="1060" class="small">额外运行：+6 次（实现后）</text>
+
+  <!-- card 4 -->
+  <rect x="1011" y="856" width="307" height="242" rx="10" fill="#f8fafc" stroke="#86efac" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1025" y="881" class="card-title">④ G1 / G2a / G2b</text>
+  <rect x="1025" y="891" width="126" height="21" rx="10.5" fill="#dcfce7" stroke="#86efac"/>
+  <text x="1088" y="905" class="pill" text-anchor="middle" fill="#166534">已实现·接口检查</text>
+  <text x="1025" y="934" class="card-body">G2 角色来自原始端点（非边存储顺序）</text>
+  <text x="1025" y="954" class="card-body">G2a：拆源/目的，方向共享参数</text>
+  <text x="1025" y="974" class="card-body">注册：91,109 / 91,109 / 134,309</text>
+  <text x="1025" y="994" class="card-body">G2a→G2b：+43,200（容量变化）</text>
+  <text x="1025" y="1014" class="card-body">活跃：57,445 / 39,461 / 56,901</text>
+  <text x="1025" y="1034" class="card-body">G2 单入边 softmax=1，部分参数无梯度</text>
+  <text x="1025" y="1060" class="small">额外运行：G2a +6、G2b +6</text>
+
+  <!-- card 5 -->
+  <rect x="1336" y="856" width="307" height="242" rx="10" fill="#fff7f7" stroke="#fca5a5" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1350" y="881" class="card-title">⑤ 统一预算与证据边界</text>
+  <rect x="1350" y="891" width="104" height="21" rx="10.5" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="1402" y="905" class="pill" text-anchor="middle" fill="#991b1b">待训练验证</text>
+  <text x="1350" y="934" class="card-body">参照：G0 86,821｜G1a 87,909｜G1 91,109</text>
+  <text x="1350" y="954" class="card-body">同 C4 输入、同评分键、同预算</text>
+  <text x="1350" y="974" class="card-body">下批新增：5 对照 × 6 = 30 次</text>
+  <text x="1350" y="994" class="card-body">本轮新增训练：0 次（117 限定）</text>
+  <text x="1350" y="1014" class="card-body">图分支/分关系/方向/去服务/同构收益：待训练</text>
+  <text x="1350" y="1034" class="card-body">接口/合成检查仅证明语义，不证明收益</text>
+  <text x="1350" y="1060" class="small">未训练；不可引用为性能证据</text>
+
+  <!-- Footer legend -->
+  <line x1="36" y1="1116" x2="1644" y2="1116" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="36" y="1128" width="72" height="22" rx="11" fill="#dcfce7" stroke="#86efac"/>
+  <text x="72" y="1143" class="pill" text-anchor="middle" fill="#166534">已完成</text>
+  <text x="116" y="1143" class="foot">代码 + 接口/合成检查（G0/G1a/G1/G1_no_graph/G2a/G2b 模型、关系契约、参数与梯度记录）</text>
+  <rect x="640" y="1128" width="70" height="22" rx="11" fill="#fef3c7" stroke="#fcd34d"/>
+  <text x="675" y="1143" class="pill" text-anchor="middle" fill="#92400e">仅接口</text>
+  <text x="718" y="1143" class="foot">去服务节点对照仅模型输入能力（无变体/入口）</text>
+  <rect x="1080" y="1128" width="70" height="22" rx="11" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/>
+  <text x="1115" y="1143" class="pill" text-anchor="middle" fill="#475569">未实现</text>
+  <text x="1158" y="1143" class="foot">同构 GAT；去服务节点对照变体/建图入口</text>
+
+  <rect x="36" y="1160" width="100" height="22" rx="11" fill="#fee2e2" stroke="#fca5a5"/>
+  <text x="86" y="1175" class="pill" text-anchor="middle" fill="#991b1b">待训练验证</text>
+  <text x="144" y="1175" class="foot">图分支增量、分关系收益、方向拆分/容量、去服务拓扑、同构图比较——本轮均未训练，不得写成已有收益结论。</text>
+
+  <text x="36" y="1208" class="small">注：G3 门控未启用；G4 延后正式实验；历史仅 23 维预计算统计（窗口间无可学习状态）；五分类顺序 Normal, Scan, DoS/DDoS, BruteForce, WebAttack。数据来源：results/p2/m4b_20261230_1930/structure/structure_checks.json；配置：configs/p2/architecture.yaml。</text>
+</svg>

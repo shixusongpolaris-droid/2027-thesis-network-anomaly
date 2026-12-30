@@ -1,0 +1,456 @@
+{
+  "report": "116B-M4A勘误与分类诊断",
+  "run_id": "116b_m4a_diag_20261230_1930",
+  "candidate": "M4A-zero-service-attrs-shuffle",
+  "created_at": "2026-12-30T19:30:59+08:00",
+  "scope_note": "Offline flow-level diagnostics only. No training, no model/checkpoint loading, no edits to M3/M4-A artifacts, docs/116 or frozen lists. Writes only this directory.",
+  "inputs": [
+    {
+      "role": "document_116_audited",
+      "path": "2027-thesis-network-anomaly/docs/116-M4A实验报告.md",
+      "sha256": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+      "bytes": 24558
+    },
+    {
+      "role": "task_book_117",
+      "path": "2027-thesis-network-anomaly/docs/117-DeepSeek任务书-M4B架构实验与跨窗口时序设计.md",
+      "sha256": "e740be9e904da461b785d527bbe6100fbd15ef7119bf62badd4166f75c716fa5",
+      "bytes": 16515
+    },
+    {
+      "role": "document_115",
+      "path": "2027-thesis-network-anomaly/docs/115-M4开跑核验.md",
+      "sha256": "5bdea8f0bd9307921a03cec39878c95b6174058c56b0d93fb234afcc88e47b0d",
+      "bytes": 22611
+    },
+    {
+      "role": "document_113",
+      "path": "2027-thesis-network-anomaly/docs/113-M3稳定性训练报告.md",
+      "sha256": "8e99c76d126975c3b286c7b577f1ce40ee996df4fc3232f963f34072d6638bf7",
+      "bytes": 56341
+    },
+    {
+      "role": "m4a_protocol",
+      "path": "2027-thesis-network-anomaly/configs/p2/m4a_protocol.yaml",
+      "sha256": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+      "bytes": 4749
+    },
+    {
+      "role": "m3_protocol",
+      "path": "2027-thesis-network-anomaly/configs/p2/m3_protocol.yaml",
+      "sha256": "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791",
+      "bytes": 32798
+    },
+    {
+      "role": "m3_folds",
+      "path": "2027-thesis-network-anomaly/configs/p2/m3_folds.csv",
+      "sha256": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+      "bytes": 50706
+    },
+    {
+      "role": "m4a_train_entry",
+      "path": "2027-thesis-network-anomaly/scripts/p2/m4a_train.py",
+      "sha256": "a7a3b1ba1e6bacaf9976188da2bec4ea902d4fe036a8acdc2ee544b5d38bc1c2",
+      "bytes": 24495
+    },
+    {
+      "role": "m3_train_entry",
+      "path": "2027-thesis-network-anomaly/scripts/p2/m3_train.py",
+      "sha256": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+      "bytes": 63267
+    },
+    {
+      "role": "m3_model_and_loop",
+      "path": "2027-thesis-network-anomaly/scripts/p2/m3_models.py",
+      "sha256": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+      "bytes": 31359
+    },
+    {
+      "role": "m3_checksums",
+      "path": "2027-thesis-network-anomaly/results/p2/m3_20261230_1400/checksums.txt",
+      "sha256": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+      "bytes": 50030
+    },
+    {
+      "role": "m3_prepared_checksums",
+      "path": "2027-thesis-network-anomaly/results/p2/m3_20261230_1400/prepared/prepared_checksums.txt",
+      "sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+      "bytes": 962
+    },
+    {
+      "role": "m4a_checksums",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checksums.txt",
+      "sha256": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+      "bytes": 6700
+    },
+    {
+      "role": "m4a_run_manifest",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/run_manifest.json",
+      "sha256": "aa0e2c1f310f4e41502488bf0513574c3f433ccfe0be21653dbead39b26e607a",
+      "bytes": 11818
+    },
+    {
+      "role": "m4a_config_snapshot",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/config_snapshot.yaml",
+      "sha256": "3af05e9fb4bd0f0fd2060d848ebb161af09a322a4a95cf4ad500ecab2bc9b7b4",
+      "bytes": 4749
+    },
+    {
+      "role": "m4a_main_table",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/m4a_main_table.csv",
+      "sha256": "6d067c93b85cd6cc4dca50755e9179de9f2ac79d4fc886c8a02fc994c96339fb",
+      "bytes": 24003
+    },
+    {
+      "role": "m4a_per_fold_class_recall",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/m4a_per_fold_class_recall.csv",
+      "sha256": "fb5668d894d91b0c6b526f96eea969b6bf2c8762e7b81e4cbd398f6306e2d747",
+      "bytes": 19734
+    },
+    {
+      "role": "m4a_interaction_summary",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/m4a_interaction_summary.csv",
+      "sha256": "15134388df8e5dd392931c67092b03a8965e77a94d03ace702602477ef703374",
+      "bytes": 5391
+    },
+    {
+      "role": "m4a_interaction_cells",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/m4a_interaction_cells.csv",
+      "sha256": "814665dc1dcd50477fe5230d1363405e74c4da56cc03765430b28b14c18415d8",
+      "bytes": 9375
+    },
+    {
+      "role": "m4a_summary_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/m4a_summary.json",
+      "sha256": "0ee81796bd85dc8a0b0c5e5581d0426ba756d9ed078fcb54a39271b57b12472b",
+      "bytes": 40010
+    },
+    {
+      "role": "m4a_extended_final_predictions",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/extended_predictions.parquet",
+      "sha256": "d21d72e505ff25fd064e2d156668ab5f5a1d5d32cd19afbe6b36ef2eec9a531f",
+      "bytes": 9418402
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_42.parquet",
+      "sha256": "d9522574b892ba136380df0d4f3834c9b7c2d1ed475b712e87e38b4080de20c2",
+      "bytes": 3574964
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_a_seed_42.json",
+      "sha256": "29eb5db3735138361c06b591bac7c173fa49e85831a7b2f15e09aa742f84b8c5",
+      "bytes": 26727
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_42.jsonl",
+      "sha256": "a0acea1b09758609b47b6faa5253eeb50106aab40a05cd0374bd9e171394f5da",
+      "bytes": 40461
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_42.pt",
+      "sha256": "71a6ecc6ff712f009a652d1d60a4d488b98a43eb8f3cbacee4d4b310b5674ab7",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_a_seed_42.json",
+      "sha256": "7f75505f4d7be77ab26e15a2eb3df74d74d27fd58c9b0047bd3b0bcd58190662",
+      "bytes": 49659
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_42.parquet",
+      "sha256": "d14e588ef9dbc1ba6d4d5c03364fa00b494726bda979eef4471904a7fd5782d0",
+      "bytes": 4888816
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_b_seed_42.json",
+      "sha256": "8176757cf453736edc0f8ce4db143cb4abb2c49ac28136ec68f0e9662428f04c",
+      "bytes": 27778
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_42.jsonl",
+      "sha256": "80e451e16c3e24dc6fad2272dc1746220603bfbfbc6280185412034a012f9f8d",
+      "bytes": 60811
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_42.pt",
+      "sha256": "25e7d300066ad9313cf39b1bcf2ede193090a492ee8b81d70d6cd7910e156533",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_b_seed_42.json",
+      "sha256": "4d7e67d3ba951c087b19ba35bce6b3214d11e0ccd29efdec9f107695950d4429",
+      "bytes": 79835
+    },
+    {
+      "role": "m4a_oof_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_42_oof.parquet",
+      "sha256": "c0c1f71e903b9e2e65ba1059e9450ee91acf48c96a86d8c77869e06c924eeca0",
+      "bytes": 12750885
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.parquet",
+      "sha256": "97e4f6dd1285dbf0adef5000db9e65c34f62579f5d19103ffc745a20faa2ca59",
+      "bytes": 3450353
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.json",
+      "sha256": "220f6e7bad42e4f38ed31b40de577c57ad9b522a5797f38fae7b2f1b322ea849",
+      "bytes": 26229
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.jsonl",
+      "sha256": "7904efef2b011e64f3331b026f1fc2901309dd293332222ae055761bf2176c98",
+      "bytes": 80153
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.pt",
+      "sha256": "22c194527fae0fad43c4753d96e026d4dbbbfc1b62487aa918a77780546950f9",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_a_seed_2027.json",
+      "sha256": "1e542d3a2a983c77e4a4651a4ca6d6fe40ca613fc9fc976d5d2f290bad98a7a8",
+      "bytes": 98817
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.parquet",
+      "sha256": "f3bfc0932833d7109ba5e0b34f9927af63d08a8843daaedb202f1e0d5591c663",
+      "bytes": 4900122
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.json",
+      "sha256": "5eb2900b63924f81dee9b372aefa17cc69d2547e5f2ce218a133b7b3c4bc5e4a",
+      "bytes": 27782
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.jsonl",
+      "sha256": "50ad1cd67df2a85b7290cc5ba8a44f59b51104743d9afcf0a084dcf13c73771d",
+      "bytes": 40803
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.pt",
+      "sha256": "38965d7ef1ec44568303c2363e08cf7a0a538b1375f7a3248bb72813d574e589",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_b_seed_2027.json",
+      "sha256": "3595526c2d5cd795ef53e4c009c3527a1f4b29274c1a8a04533e93ce6a4a2b29",
+      "bytes": 53369
+    },
+    {
+      "role": "m4a_oof_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_2027_oof.parquet",
+      "sha256": "64604c4abc1e9048b701d232f51ea111e8872175d06023df0b6d998040c9627a",
+      "bytes": 12654167
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.parquet",
+      "sha256": "458aeac57cd1b79bb73aa2836b20019e43740591ebe8feeb3b476edbefd5cadc",
+      "bytes": 3586285
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.json",
+      "sha256": "b5ec4fb915a1d83ac4bb49554911b2184d2d1d5bec68f7d4c2bed474de81401e",
+      "bytes": 27153
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.jsonl",
+      "sha256": "ca0f2edc1d94aae166361c19cf5e659f30e7ee4102477609279bf68ee94d56e9",
+      "bytes": 61155
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.pt",
+      "sha256": "8967340adfd8aeaee84e5e442e0b6188f909dfbbda71f5a42aa310a66b5f0bae",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_a_seed_3407.json",
+      "sha256": "2e295b99772bb2a3e416a1f22dd247837b9047ff34c2fea8ddbc8c03b0d4fb9c",
+      "bytes": 74131
+    },
+    {
+      "role": "m4a_per_run_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/per_run/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.parquet",
+      "sha256": "6306fe175ae8ef7d2cfab30b55ac07a3a00cc638e1a18aa9aab0b2b2f36f2583",
+      "bytes": 5158611
+    },
+    {
+      "role": "m4a_result_json",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/results/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.json",
+      "sha256": "b81988fc0307c8a87c896300cbe07b6f160bba4c1e23667872c96190226049b0",
+      "bytes": 27381
+    },
+    {
+      "role": "m4a_epoch_log",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/logs/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.jsonl",
+      "sha256": "f0fe0c124365749f28b7793f83108ddc54c65c84f65cf0a94b2de2e876e759ba",
+      "bytes": 28627
+    },
+    {
+      "role": "m4a_best_checkpoint",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checkpoints/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.pt",
+      "sha256": "ffe118f01a09fd0d73218db631001e6e686dc5098c455a0b32eb3946e5abd767",
+      "bytes": 362853
+    },
+    {
+      "role": "m4a_order_trace",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/order_traces/M4A-zero-service-attrs-shuffle/fold_b_seed_3407.json",
+      "sha256": "9d215aea893b8da0800383f5495f1e677cbc1150bdc46397a011dfa53a2762a2",
+      "bytes": 37458
+    },
+    {
+      "role": "m4a_oof_prediction",
+      "path": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/predictions/M4A-zero-service-attrs-shuffle_seed_3407_oof.parquet",
+      "sha256": "cd503d19a2fb2d9e5ad34c25ef1f4e7c114a559ed8da03c2c9c32be708f276a0",
+      "bytes": 13045909
+    },
+    {
+      "role": "sibling_audit_116a_md",
+      "path": "毕设复核-116A/116A-M4A独立复核与M4B建议.md",
+      "sha256": "8c32731b124c1a556585c4be1e1a6243d8c65d7a5dd36a30b7bfdf2d2e52bce0",
+      "bytes": 6718
+    },
+    {
+      "role": "sibling_audit_binary",
+      "path": "毕设复核-116A/binary.csv",
+      "sha256": "18e2f6c3f64671a301b574b56ef599fa26f1e5f7da17de536567c4f1465df7ff",
+      "bytes": 3915
+    },
+    {
+      "role": "sibling_audit_recomputed",
+      "path": "毕设复核-116A/recomputed.csv",
+      "sha256": "d2b4e83ee31c38d7e1612003e7f44cc8d48135ec2b8eb8990b17f17128301fed",
+      "bytes": 9356
+    },
+    {
+      "role": "sibling_audit_log",
+      "path": "毕设复核-116A/audit.txt",
+      "sha256": "43278f44a983fe34f1b8717b64ee0cf218d2732650870b05c2adbafcae46c2e6",
+      "bytes": 2201
+    }
+  ],
+  "frozen_integrity": {
+    "m4a_checksums": {
+      "checksum_file": "2027-thesis-network-anomaly/results/p2/m4a_20261230_1640/checksums.txt",
+      "listed": 60,
+      "ok": 60,
+      "failed": []
+    },
+    "m3_checksums": {
+      "checksum_file": "2027-thesis-network-anomaly/results/p2/m3_20261230_1400/checksums.txt",
+      "listed": 449,
+      "ok": 449,
+      "failed": []
+    },
+    "docs116_sha256_at_116b": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf"
+  },
+  "outputs": {
+    "confusion_matrices.csv": {
+      "sha256": "8cc5749a0b738e0feda6c3519ddac69358b5bb8d8eb2ca3a8baf164377b75abb",
+      "bytes": 19266
+    },
+    "confusion_matrices.json": {
+      "sha256": "f43c7ee71bd09c3a926fb343cf3de4cd3cb99fda7f14d1f442134c74846e48b3",
+      "bytes": 17536
+    },
+    "binary_anomaly_table.csv": {
+      "sha256": "b7f2342b65e61d860704f7cca3cbabfff8f3cc3154a2ba07271122887a5abf33",
+      "bytes": 4473
+    },
+    "binary_anomaly_table.json": {
+      "sha256": "859c92e124dc8c8abc7ce98e583a2f0491a308e4a6d797b776e6ff171daa40a1",
+      "bytes": 13770
+    },
+    "scan_probability_fold_b.csv": {
+      "sha256": "ec816ff425379f75678403177e91944df9b747a2dd2ad82be6f92a4e1a42fee3",
+      "bytes": 4571
+    },
+    "scan_probability_fold_b.json": {
+      "sha256": "41bf26f9510a98ded3a3dbf1027e7672865aafda6fd8b68ce6695869bc0290d2",
+      "bytes": 15600
+    },
+    "dos_activity_breakdown.csv": {
+      "sha256": "042be810f0314cc877b5dd0cc6a3f4fd218fa4fd0c251254f7c09bdbc9b777e4",
+      "bytes": 1552
+    },
+    "epoch_log_summary.csv": {
+      "sha256": "35cb8ab4d158402674570ab35c011e9eaa4c75b8097e117a001655d994d6c256",
+      "bytes": 40301
+    },
+    "run_epoch_verification.csv": {
+      "sha256": "af47c52bcdc41de77cf169ce082daa25df872481c981ac3705e071951fcab211",
+      "bytes": 1179
+    },
+    "probability_availability.json": {
+      "sha256": "2aa1a77c78bb45691b784aa62dcfeceb8216e19f6739bce315f0984b4a0359df",
+      "bytes": 6279
+    },
+    "correction_evidence.json": {
+      "sha256": "6a9f24d76a753d07fcde3945c0a6f7a9a90c044291195fa9a1c287d676b421b9",
+      "bytes": 7103
+    },
+    "verification.json": {
+      "sha256": "a64b428e8a5e476ceecf40bee9ad2aac1442ac3689d0859e96eb4fc284e957a5",
+      "bytes": 22657
+    },
+    "RUN_COMMANDS.md": {
+      "sha256": "276fb9c718ec770537e5d011e676b699ea927c6cadfac2e807cfb74cc49fdf6a",
+      "bytes": 1492
+    },
+    "checksums.txt": {
+      "sha256": "973558250b57270b7cc19a7748dc6e10286528e1bcd11bcd8e3212db61e46d20",
+      "bytes": 1178
+    },
+    "diagnose.py": {
+      "sha256": "7c41465483ffa18325656d91a5c1e26e086170c3fbb08886ddfd2d6990c612b3",
+      "bytes": 76575
+    }
+  },
+  "manifest_policy": "manifest.json lists all outputs except itself; checksums.txt lists all outputs except manifest.json and checksums.txt. Analysis outputs are deterministic given inputs; manifest.json records timestamps/runtime and is excluded from checksums.",
+  "script": {
+    "path": "results/p2/116b_m4a_diag_20261230_1930/diagnose.py",
+    "sha256": "7c41465483ffa18325656d91a5c1e26e086170c3fbb08886ddfd2d6990c612b3"
+  },
+  "reproduce_command": ".venv/bin/python -B results/p2/116b_m4a_diag_20261230_1930/diagnose.py",
+  "environment": {
+    "python": "3.12.16",
+    "python_executable": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "pyarrow": "26.0.1"
+  },
+  "runtime_seconds": 1.752,
+  "runtime_note": "Includes read-only re-hashing of the 449-file M3 run directory and 60-file M4-A run directory; varies with filesystem cache.",
+  "verification_summary": {
+    "n_checks": 30,
+    "n_passed": 30,
+    "n_failed": 0,
+    "all_passed": true
+  }
+}

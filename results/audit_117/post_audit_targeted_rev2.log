@@ -1,0 +1,27 @@
+Rev 2 final-state binding for audit_117 (docs/118 table-column sentence fix; docs/sentence/hash checks only; no full re-run)
+started=2026-12-30T20:27:06+08:00 root=/Users/polaris/项目/2027-thesis-network-anomaly
+docs/118 sha256=d0d586da56dc3bf253b838e848cf7c066d8494b6bf3bb8512814efbf5df1d447 (rev1 40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd; PASS audit 89f1a73b2d2b6975cb1d6917fc472e01f204807a70b05d20f278409226bdb47c)
+original 5 preserved=True; rev1 5 preserved=True; orig checksums 4/4=True; rev1 checksums 9/9=True
+
+[PASS] original_and_rev1_artifacts_preserved: original 5 PASS artifacts and all 5 rev 1 addendum artifacts preserved byte-identical; original checksums 4/4 OK, rev 1 checksums 9/9 OK; rev 2 files are separate
+       expected={'original': 5, 'rev1': 5, 'orig_ck': '4/4', 'rev1_ck': '9/9'}
+       actual  ={'bad_orig': [], 'bad_rev1': [], 'ck_orig': [], 'ck_rev1': []}
+[PASS] docs118_rev2_hash_links: docs/118 rev 2 SHA d0d586da…, 265 lines, 36,695 B, 54 links / 0 broken (previous 40868190…; at PASS audit 89f1a73b…)
+       expected={'sha': 'd0d586da56dc3bf253b838e848cf7c066d8494b6bf3bb8512814efbf5df1d447', 'lines': 265, 'bytes': 36695, 'links': 54, 'broken': []}
+       actual  ={'sha': 'd0d586da56dc3bf253b838e848cf7c066d8494b6bf3bb8512814efbf5df1d447', 'lines': 265, 'bytes': 36695, 'links': 54, 'broken': []}
+[PASS] docs118_rev2_table_sentence_fixed: §4.6 clause now exactly: “表中‘平均墙钟秒’为内部 `elapsed_wall_s`（`run_one_task`）；调度器外层任务墙钟另计（23.7–63.3 s，12 次合计 542.7 s）。”; old outer-attribution clause absent; table values remain internal means (G1a 40.904, G1 42.915, G0 58.412) vs outer means (G1a 44.196, G1 46.250) — sentence now matches the table
+       expected={'sentence': '表中“平均墙钟秒”为内部 `elapsed_wall_s`（`run_one_task`）；调度器外层任务墙钟另计（23.7–63.3 s，12 次合计 542.7 s）。', 'old_clause_present': False, 'table_means_internal': {'G1a': 40.904333, 'G1': 42.915, 'G0': 58.411833}, 'outer_means': {'G1a': 44.196, 'G1': 46.249667}}
+       actual  ={'sentence_present': True, 'old_clause_present': False, 'table_means': {'G0': 58.41183333333333, 'G1a': 40.904333333333334, 'G1': 42.91499999999999}, 'outer_means': {'G1a': 44.196, 'G1': 46.24966666666666}, 'internal_means': {'G1a': 40.904333333333334, 'G1': 42.915}}
+[PASS] docs118_rev2_only_sentence_changed: docs/118 changed only by the §4.6 sentence fix: hash 40868190→d0d586da, 36,636→36,695 B (+59 B; net of the clause rewrite); old outer-attribution and all old pending/mixed/failure phrases absent; all rev 1 erratum/PASS/timing/failure tokens and the full updated numeric token list (~186) still present; docs/116B 09576789…, docs/116 80ad2d75…, m3_train 52af8e41…, M4-B 139/139, run_manifest 04ee6599…, config 6870d107…, TV 5b4fa152…, IR 53ccde37…, M3 449/449, prepared 11/11, M4-A 60/60, 116B 13/13 all byte-identical. Caveat: no old docs copy retained (only rev 1 hash), so byte-diff is unavailable; +59 B and token tests support that only the sentence changed
+       expected={'hash': ['40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd', 'd0d586da56dc3bf253b838e848cf7c066d8494b6bf3bb8512814efbf5df1d447'], 'byte_delta': 59, 'other_docs_and_run_unchanged': True, 'missing_tokens': [], 'old_present': []}
+       actual  ={'bad_frozen': [], 'missing_num': [], 'missing_rev1_tokens': [], 'old_present': [], 'byte_delta': 59}
+[PASS] rev1_evidence_carried_forward: rev 1 verification reused (no full rerun needed): bound docs 40868190…, original 5 preserved, all run/frozen artifacts unchanged, 35 kept records / 33 non-doc identical to original PASS, 0 mismatches, summary 43 PASS / 0 FAIL / 2 WARN (internal n_replay annotated + §4.6 clause WARN); rev 2 changes only docs/118 §4.6, all run/frozen artifacts and all other docs remain byte-identical, so the full-readiness/recomputation evidence carries forward; only the §4.6 WARN is now resolved
+       expected={'rev1_summary': {'PASS': 43, 'FAIL': 0, 'INFO': 0, 'WARN': 2}, 'rev1_non_doc': 33, 'rev1_mismatches': 0}
+       actual  ={'bound': '40868190e87c7c44f51d22939a2f03f30cb0f83f2e19e54fa2c1de58240f27dd', 'preserved': True, 'frozen': True, 'rerun': 35, 'non_doc': 33, 'mismatches': 0, 'summary': {'PASS': 43, 'FAIL': 0, 'INFO': 0, 'WARN': 2}}
+[PASS] n_replay_erratum_disclosed_no_open_warn: no open descriptive WARN remains: n_replay=7 is a frozen-run JSON metadata erratum, explicitly disclosed in docs/118 §7.1 and §9.2 item 8 (hardcoded m4b_verify.py line 842; actual 6 G0/C4 checkpoints confirmed by n_c4_replay_checkpoints=6 and g0_replay.n_checkpoints=6; independent replay 6/6, 18 total incl 12 new, 6,337,728 rows); no result/table/claim depends on 7; docs §4.6 table-column WARN from rev 1 is resolved; new docs 265 lines/36,695 B/54 links/0 broken
+       expected={'n_replay': 'annotated typo in frozen run JSON', 'actual_g0_checkpoints': 6, 'open_descriptive_warns': 0}
+       actual  ={'docs_erratum': True, 'tv_n_replay': 7, 'tv_n_c4': 6, 'g0_n': 6}
+
+== Rev 2 summary ==
+checks: {'PASS': 6, 'FAIL': 0, 'INFO': 0, 'WARN': 0}; elapsed=0.0s
+all FAIL-able rev 2 checks passed

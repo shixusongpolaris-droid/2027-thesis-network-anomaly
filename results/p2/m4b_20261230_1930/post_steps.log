@@ -1,0 +1,283 @@
+
+=== post step g0_replay: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_verify.py --mode g0 --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+{
+  "mode": "g0",
+  "all_passed": true,
+  "total_rows": 2112576,
+  "total_flips": 0,
+  "max_abs_prob_diff": 0.0
+}
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step report: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_report.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+=== M4-B MAIN MEAN OOF (704,192; mean over 3 seeds)
+architecture  macro_f1  macro_f1_sample_std  macro_f1_worst_seed  accuracy  recall_DoS_DDoS  FTP_Patator_recall  SSH_Patator_recall  normal_fp_count  normal_misclassification_rate  n_seeds_zero_recall_DoS_DDoS  n_seeds_zero_recall_BruteForce
+          G0  0.844029             0.077508                 42.0  0.891696         0.782222            0.894027            0.057939      2967.000000                       0.008533                           0.0                             0.0
+         G1a  0.694179             0.114774               2027.0  0.621981         0.154319            0.904024            0.064609      1378.666667                       0.003965                           0.0                             0.0
+          G1  0.820873             0.068430               2027.0  0.944424         0.903622            0.617356            0.157877      1312.333333                       0.003774                           0.0                             0.0
+
+=== PAIRED DELTAS (cell-equal all_6_cells + per-seed OOF mean)
+comparison            metric             scope  mean_delta  sample_std  worst_seed  worst_delta  direction_consistent
+    G1a-G0          macro_f1       all_6_cells   -0.071127    0.205155        2027    -0.325511                 False
+    G1a-G0          macro_f1 oof_mean_of_seeds   -0.149850    0.191544        2027    -0.298641                 False
+    G1a-G0          accuracy       all_6_cells   -0.195645    0.319904        3407    -0.613751                 False
+    G1a-G0          accuracy oof_mean_of_seeds   -0.269715    0.241496        2027    -0.410945                 False
+    G1a-G0        DoS_recall       all_6_cells   -0.284713    0.567639        3407    -0.986252                 False
+    G1a-G0        DoS_recall oof_mean_of_seeds   -0.627903    0.553988        3407    -0.955935                 False
+    G1a-G0 BruteForce_recall       all_6_cells    0.008333    0.140656        2027    -0.198211                 False
+    G1a-G0 BruteForce_recall oof_mean_of_seeds    0.008579    0.157162        2027    -0.159185                 False
+    G1a-G0    normal_fp_rate       all_6_cells   -0.004072    0.020818        3407    -0.042995                 False
+    G1a-G0    normal_fp_rate oof_mean_of_seeds   -0.004568    0.007120        3407    -0.012770                 False
+    G1-G1a          macro_f1       all_6_cells    0.067137    0.191710        2027    -0.167774                 False
+    G1-G1a          macro_f1 oof_mean_of_seeds    0.126694    0.048357          42     0.071032                  True
+    G1-G1a          accuracy       all_6_cells    0.234559    0.290103        2027    -0.031120                 False
+    G1-G1a          accuracy oof_mean_of_seeds    0.322443    0.105891          42     0.202172                  True
+    G1-G1a        DoS_recall       all_6_cells    0.361978    0.502663          42    -0.276006                 False
+    G1-G1a        DoS_recall oof_mean_of_seeds    0.749304    0.246631          42     0.473204                  True
+    G1-G1a BruteForce_recall       all_6_cells   -0.096700    0.296833        2027    -0.635837                 False
+    G1-G1a BruteForce_recall oof_mean_of_seeds   -0.124702    0.144135        2027    -0.272681                 False
+    G1-G1a    normal_fp_rate       all_6_cells   -0.000478    0.011430        3407    -0.020441                 False
+    G1-G1a    normal_fp_rate oof_mean_of_seeds   -0.000191    0.008527        3407    -0.009031                 False
+     G1-G0          macro_f1       all_6_cells   -0.003990    0.141959        2027    -0.210989                 False
+     G1-G0          macro_f1 oof_mean_of_seeds   -0.023156    0.145929        2027    -0.147947                 False
+     G1-G0          accuracy       all_6_cells    0.038913    0.138448        3407    -0.080811                 False
+     G1-G0          accuracy oof_mean_of_seeds    0.052728    0.138414        3407    -0.043837                 False
+     G1-G0        DoS_recall       all_6_cells    0.077265    0.219928        3407    -0.132985                 False
+     G1-G0        DoS_recall oof_mean_of_seeds    0.121400    0.322219        3407    -0.129025                 False
+     G1-G0 BruteForce_recall       all_6_cells   -0.088367    0.369567        2027    -0.834047                 False
+     G1-G0 BruteForce_recall oof_mean_of_seeds   -0.116123    0.273508        2027    -0.431866                 False
+     G1-G0    normal_fp_rate       all_6_cells   -0.004551    0.019189        3407    -0.041626                 False
+     G1-G0    normal_fp_rate oof_mean_of_seeds   -0.004759    0.015358        3407    -0.021801                 False
+
+=== ANOMALY OOF MEAN
+              attack_to_normal_rate  anomaly_recall  normal_fp_rate  type_confusion_rate  attack_to_normal_count  normal_fp_count
+architecture                                                                                                                     
+G0                         0.201503        0.798497        0.008533             0.004110            71834.666667      2967.000000
+G1                         0.065038        0.934962        0.003774             0.041062            23185.666667      1312.333333
+G1a                        0.738201        0.261799        0.003965             0.004642           263164.333333      1378.666667
+
+wrote tables under /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+
+[rc=0]
+
+=== post step independent_review: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_verify.py --mode review --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+{
+  "mode": "review",
+  "all_passed": false,
+  "elapsed_s": 55.9,
+  "tasks_passed": 12,
+  "g0_replay": {
+    "all_passed": true,
+    "total_rows": 2112576,
+    "total_flips": 0,
+    "max_abs_prob_diff": 0.0
+  },
+  "oof_passed": 6,
+  "tables": {
+    "main": {
+      "compared": 774,
+      "mismatches": 0
+    },
+    "paired": {
+      "compared": 732,
+      "mismatches": 0
+    },
+    "per_fold": {
+      "compared": 1062,
+      "mismatches": 72
+    },
+    "anomaly": {
+      "compared": 351,
+      "mismatches": 0
+    },
+    "cost": {
+      "compared": 204,
+      "mismatches": 0
+    },
+    "fold_equal": {
+      "compared": 60,
+      "mismatches": 0
+    },
+    "group_equal": {
+      "compared": 72,
+      "mismatches": 0
+    }
+  },
+  "failures": 1,
+  "first_difference": {
+    "scope": "table",
+    "table": "per_fold",
+    "first_mismatches": [
+      {
+        "architecture": "G0",
+        "seed": 42,
+        "fold": "fold_a",
+        "field": "B_DoS_recall",
+        "saved": null,
+        "recomputed": null
+      },
+      {
+        "architecture": "G0",
+        "seed": 42,
+        "fold": "fold_a",
+        "field": "B_DoS_denominator",
+        "saved": null,
+        "recomputed": null
+      },
+      {
+        "architecture": "G0",
+        "seed": 42,
+        "fold": "fold_a",
+        "field": "B_SSH_recall",
+        "saved": null,
+        "recomputed": null
+      },
+      {
+        "architecture": "G0",
+        "seed": 42,
+        "fold": "fold_a",
+        "field": "B_SSH_denominator",
+        "saved": null,
+        "recomputed": null
+      },
+      {
+        "architecture": "G0",
+        "seed": 42,
+        "fold": "fold_b",
+        "field": "A_DoS_recall",
+        "saved": null,
+        "recomputed": null
+      }
+    ]
+  }
+}
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=1]
+
+=== post step g0_replay: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_verify.py --mode g0 --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+{
+  "mode": "g0",
+  "all_passed": true,
+  "total_rows": 2112576,
+  "total_flips": 0,
+  "max_abs_prob_diff": 0.0
+}
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step report: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_report.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+=== M4-B MAIN MEAN OOF (704,192; mean over 3 seeds)
+architecture  macro_f1  macro_f1_sample_std  macro_f1_worst_seed  accuracy  recall_DoS_DDoS  FTP_Patator_recall  SSH_Patator_recall  normal_fp_count  normal_misclassification_rate  n_seeds_zero_recall_DoS_DDoS  n_seeds_zero_recall_BruteForce
+          G0  0.844029             0.077508                 42.0  0.891696         0.782222            0.894027            0.057939      2967.000000                       0.008533                           0.0                             0.0
+         G1a  0.694179             0.114774               2027.0  0.621981         0.154319            0.904024            0.064609      1378.666667                       0.003965                           0.0                             0.0
+          G1  0.820873             0.068430               2027.0  0.944424         0.903622            0.617356            0.157877      1312.333333                       0.003774                           0.0                             0.0
+
+=== PAIRED DELTAS (cell-equal all_6_cells + per-seed OOF mean)
+comparison            metric             scope  mean_delta  sample_std  worst_seed  worst_delta  direction_consistent
+    G1a-G0          macro_f1       all_6_cells   -0.071127    0.205155        2027    -0.325511                 False
+    G1a-G0          macro_f1 oof_mean_of_seeds   -0.149850    0.191544        2027    -0.298641                 False
+    G1a-G0          accuracy       all_6_cells   -0.195645    0.319904        3407    -0.613751                 False
+    G1a-G0          accuracy oof_mean_of_seeds   -0.269715    0.241496        2027    -0.410945                 False
+    G1a-G0        DoS_recall       all_6_cells   -0.284713    0.567639        3407    -0.986252                 False
+    G1a-G0        DoS_recall oof_mean_of_seeds   -0.627903    0.553988        3407    -0.955935                 False
+    G1a-G0 BruteForce_recall       all_6_cells    0.008333    0.140656        2027    -0.198211                 False
+    G1a-G0 BruteForce_recall oof_mean_of_seeds    0.008579    0.157162        2027    -0.159185                 False
+    G1a-G0    normal_fp_rate       all_6_cells   -0.004072    0.020818        3407    -0.042995                 False
+    G1a-G0    normal_fp_rate oof_mean_of_seeds   -0.004568    0.007120        3407    -0.012770                 False
+    G1-G1a          macro_f1       all_6_cells    0.067137    0.191710        2027    -0.167774                 False
+    G1-G1a          macro_f1 oof_mean_of_seeds    0.126694    0.048357          42     0.071032                  True
+    G1-G1a          accuracy       all_6_cells    0.234559    0.290103        2027    -0.031120                 False
+    G1-G1a          accuracy oof_mean_of_seeds    0.322443    0.105891          42     0.202172                  True
+    G1-G1a        DoS_recall       all_6_cells    0.361978    0.502663          42    -0.276006                 False
+    G1-G1a        DoS_recall oof_mean_of_seeds    0.749304    0.246631          42     0.473204                  True
+    G1-G1a BruteForce_recall       all_6_cells   -0.096700    0.296833        2027    -0.635837                 False
+    G1-G1a BruteForce_recall oof_mean_of_seeds   -0.124702    0.144135        2027    -0.272681                 False
+    G1-G1a    normal_fp_rate       all_6_cells   -0.000478    0.011430        3407    -0.020441                 False
+    G1-G1a    normal_fp_rate oof_mean_of_seeds   -0.000191    0.008527        3407    -0.009031                 False
+     G1-G0          macro_f1       all_6_cells   -0.003990    0.141959        2027    -0.210989                 False
+     G1-G0          macro_f1 oof_mean_of_seeds   -0.023156    0.145929        2027    -0.147947                 False
+     G1-G0          accuracy       all_6_cells    0.038913    0.138448        3407    -0.080811                 False
+     G1-G0          accuracy oof_mean_of_seeds    0.052728    0.138414        3407    -0.043837                 False
+     G1-G0        DoS_recall       all_6_cells    0.077265    0.219928        3407    -0.132985                 False
+     G1-G0        DoS_recall oof_mean_of_seeds    0.121400    0.322219        3407    -0.129025                 False
+     G1-G0 BruteForce_recall       all_6_cells   -0.088367    0.369567        2027    -0.834047                 False
+     G1-G0 BruteForce_recall oof_mean_of_seeds   -0.116123    0.273508        2027    -0.431866                 False
+     G1-G0    normal_fp_rate       all_6_cells   -0.004551    0.019189        3407    -0.041626                 False
+     G1-G0    normal_fp_rate oof_mean_of_seeds   -0.004759    0.015358        3407    -0.021801                 False
+
+=== ANOMALY OOF MEAN
+              attack_to_normal_rate  anomaly_recall  normal_fp_rate  type_confusion_rate  attack_to_normal_count  normal_fp_count
+architecture                                                                                                                     
+G0                         0.201503        0.798497        0.008533             0.004110            71834.666667      2967.000000
+G1                         0.065038        0.934962        0.003774             0.041062            23185.666667      1312.333333
+G1a                        0.738201        0.261799        0.003965             0.004642           263164.333333      1378.666667
+
+wrote tables under /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+
+[rc=0]
+
+=== post step independent_review: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_verify.py --mode review --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_20261230_1930
+{
+  "mode": "review",
+  "all_passed": true,
+  "elapsed_s": 54.9,
+  "tasks_passed": 12,
+  "g0_replay": {
+    "all_passed": true,
+    "total_rows": 2112576,
+    "total_flips": 0,
+    "max_abs_prob_diff": 0.0
+  },
+  "oof_passed": 6,
+  "tables": {
+    "main": {
+      "compared": 774,
+      "mismatches": 0
+    },
+    "paired": {
+      "compared": 732,
+      "mismatches": 0
+    },
+    "per_fold": {
+      "compared": 1062,
+      "mismatches": 0
+    },
+    "anomaly": {
+      "compared": 351,
+      "mismatches": 0
+    },
+    "cost": {
+      "compared": 204,
+      "mismatches": 0
+    },
+    "fold_equal": {
+      "compared": 60,
+      "mismatches": 0
+    },
+    "group_equal": {
+      "compared": 72,
+      "mismatches": 0
+    }
+  },
+  "failures": 0,
+  "first_difference": null
+}
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]

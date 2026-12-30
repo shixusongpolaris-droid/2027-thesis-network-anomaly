@@ -1,0 +1,51 @@
+%% M4-B §6.1 structure overview (source for architecture_diagram.svg / .png)
+%% Status: interface + synthetic checks only; NOT trained; no performance claim.
+flowchart TB
+  subgraph IN["① C4 输入视图（同一评分键：704,192 监督流；2 折 × 3 种子）"]
+    direction LR
+    F["flow 节点 [N,99]<br/>76 基础流特征 + 23 维历史统计<br/>历史预计算、窗口间无可学习状态；只拼接一次"]
+    H["host 节点 [H,2]<br/>[log1p(degree), degree]"]
+    S["service 节点 [S,3]<br/>[log1p(port), protocol, log1p(degree)]"]
+    C4["C4 置零位置：标准化后服务属性→0<br/>服务节点与边保留；拓扑消息仍进入图路径"]
+    S --- C4
+  end
+
+  subgraph REL["有向关系（每对反向边恰好 1 次；模型只校验、不添加/去重）"]
+    R1["G0/G1（legacy）：flow→host、host→flow、flow→service、service→flow"]
+    R2["G2（roles）：flow→src_host、dst_host、service；src_host、dst_host、service→flow<br/>角色来自原始流端点；A→A 保留源/目的两角色"]
+  end
+
+  FB["流路径 f（G1 / G1_no_graph / G2a / G2b）<br/>h_flow = ELU(Linear(99,32)(x_flow)) → [N,32]"]
+  GE["图路径 g：2 层异构图 GAT（逐关系 GATConv，关系输出求和）<br/>第1层 4 头×32=128，ELU，dropout 0.3；第2层 1 头×32，ELU<br/>attention dropout 0.2；add_self_loops=False"]
+  P["g_raw = W_g h_graph（32×32，无偏置）<br/>无入边流 g=0；G1_no_graph 全部 g≡0（图编码器不执行）<br/>G1a 无流路径；G0 仅 h_graph"]
+  FUSE["融合：G1/G2 fused = h_flow + g → LayerNorm(32)<br/>G1a：W_g h_graph → LayerNorm；G0：h_graph → Linear"]
+  CLS["分类头 Linear(32→5) → logits [N,5]<br/>Normal, Scan, DoS/DDoS, BruteForce, WebAttack"]
+
+  F --> FB
+  F --> R1
+  H --> R1
+  S --> R1
+  R1 --> GE
+  R2 --> GE
+  GE --> P
+  FB --> FUSE
+  P --> FUSE
+  FUSE --> CLS
+
+  subgraph CTRL["② 对照矩阵与状态（同 C4 输入、同评分键、同训练预算；本轮不新增训练）"]
+    direction LR
+    C1["① G1 vs G1_no_graph<br/>已完成·合成检查<br/>注册 91,109（47 张量）；活跃 3,429（仅流路+头）<br/>图分支 87,680 参数无梯度；G1 活跃 57,445<br/>额外运行 +6 次（若下批执行）"]
+    C2["② 异构图 vs 同构图<br/>未实现（仅设计）<br/>相同节点/邻接/有向边；host 2→99、service 3→99<br/>保留类型标识（类型嵌入/投影）；共享注意力<br/>无实测参数量；额外运行 +6 次（实现后）"]
+    C3["③ G1 vs 去服务节点/边<br/>无命名变体/建图模式/运行入口<br/>仅模型输入可吃 service [0,3] 与空服务边；flow 仍 99 维<br/>合成：C4 置零 vs 删除 logits 差 0.874；C4 不是替代<br/>额外运行 +6 次（实现后）"]
+    C4C["④ G1 / G2a / G2b<br/>已完成·合成检查<br/>G2 角色来自原始端点，不按边存储顺序<br/>注册 91,109 / 91,109 / 134,309；G2a→G2b +43,200<br/>活跃 57,445 / 39,461 / 56,901；G2 单入边 softmax=1<br/>额外运行 G2a +6、G2b +6"]
+    C5["⑤ 统一预算与证据边界<br/>参照 G0 86,821｜G1a 87,909｜G1 91,109<br/>下批 5 对照 × 6 = 30 次；本轮新增 0 次（117 限定）<br/>所有结构收益（图分支/分关系/方向/去服务/同构）待训练验证<br/>接口/合成检查仅证明语义，不证明收益"]
+  end
+
+  classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+  classDef gap fill:#f1f5f9,stroke:#94a3b8,color:#334155,stroke-dasharray:4 3;
+  classDef iface fill:#fef3c7,stroke:#d97706,color:#78350f;
+  classDef unverified fill:#fee2e2,stroke:#dc2626,color:#7f1d1d;
+  class FB,GE,P,FUSE,CLS,C1,C4C done;
+  class C2 gap;
+  class C3 iface;
+  class C5 unverified;

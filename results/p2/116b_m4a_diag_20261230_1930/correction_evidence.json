@@ -1,0 +1,234 @@
+{
+  "scope_note": "Evidence for docs/116B errata. All numbers recomputed from frozen M4-A artifacts; no values in docs/116 were altered.",
+  "interaction_summary_rows": {
+    "csv_data_rows": 22,
+    "csv_header_rows": 1,
+    "csv_total_lines": 23,
+    "expected_117": 22,
+    "note": "22 data rows + 1 header = 23 lines; not 24 (docs/116 line 146) and not 21.",
+    "csv_columns": [
+      "scope",
+      "metric",
+      "n_cells",
+      "C0",
+      "C1",
+      "C4",
+      "M4A",
+      "interaction",
+      "shuffle_effect_baseline",
+      "shuffle_effect_zero",
+      "zero_effect_fixed",
+      "zero_effect_shuffle",
+      "main_effect_shuffle",
+      "main_effect_zero_attrs"
+    ],
+    "cells_rows": 42
+  },
+  "macro_f1_interaction_cells": {
+    "values": {
+      "42_fold_a": -0.049291493597379,
+      "42_fold_b": 0.1534247460081327,
+      "2027_fold_a": -0.0183453497194566,
+      "2027_fold_b": -0.1878370437778784,
+      "3407_fold_a": 0.0033236509331595,
+      "3407_fold_b": -0.4956672620220899
+    },
+    "positive": [
+      {
+        "seed": 42,
+        "fold": "fold_b",
+        "interaction": 0.1534247460081327
+      },
+      {
+        "seed": 3407,
+        "fold": "fold_a",
+        "interaction": 0.0033236509331595
+      }
+    ],
+    "negative": [
+      {
+        "seed": 42,
+        "fold": "fold_a",
+        "interaction": -0.049291493597379
+      },
+      {
+        "seed": 2027,
+        "fold": "fold_a",
+        "interaction": -0.0183453497194566
+      },
+      {
+        "seed": 2027,
+        "fold": "fold_b",
+        "interaction": -0.1878370437778784
+      },
+      {
+        "seed": 3407,
+        "fold": "fold_b",
+        "interaction": -0.4956672620220899
+      }
+    ],
+    "n_positive": 2,
+    "n_negative": 4
+  },
+  "DoS_interaction_cells": {
+    "values": {
+      "42_fold_a": -0.1659578238525607,
+      "42_fold_b": 0.7427241295748305,
+      "2027_fold_a": -0.1830586567428672,
+      "2027_fold_b": -0.2625968893030114,
+      "3407_fold_a": -0.2180577706893496,
+      "3407_fold_b": -1.161951472580882
+    },
+    "positive": [
+      {
+        "seed": 42,
+        "fold": "fold_b",
+        "interaction": 0.7427241295748305
+      }
+    ],
+    "n_positive": 1
+  },
+  "both_macro_and_DoS_interaction_positive": [
+    "42_fold_b"
+  ],
+  "SSH_recall_fold_b": {
+    "values": {
+      "C0": 0.0609914645865129,
+      "C1": 0.813351421626816,
+      "C4": 0.0579390650613306,
+      "M4A": 0.3187496467130179,
+      "interaction": -0.4915493753886157
+    },
+    "M4A_gt_C4": true,
+    "M4A_lt_C1": true,
+    "M4A_minus_C4": 0.2608105816516873,
+    "M4A_minus_C1": -0.49460177491379803,
+    "C1_minus_C4": 0.7554123565654853,
+    "note": "SSH recall compares direct model values; interaction is (M4A-C4)-(C1-C0), a different quantity."
+  },
+  "direct_model_differences_oof_seed_mean": {
+    "macro_f1": {
+      "C0": 0.7920891267872007,
+      "C1": 0.7910046416171362,
+      "C4": 0.8440293360423089,
+      "M4A": 0.7526388804143599,
+      "M4A_minus_C0": -0.03945024637284078,
+      "M4A_minus_C1": -0.03836576120277635,
+      "M4A_minus_C4": -0.09139045562794901,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": -0.09030597045788458
+    },
+    "accuracy": {
+      "C0": 0.7781182783483293,
+      "C1": 0.713686513526614,
+      "C4": 0.8916957307098065,
+      "M4A": 0.7129717463419066,
+      "M4A_minus_C0": -0.06514653200642262,
+      "M4A_minus_C1": -0.0007147671847074211,
+      "M4A_minus_C4": -0.17872398436789982,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": -0.11429221954618463
+    },
+    "DoS_recall": {
+      "C0": 0.518278969134281,
+      "C1": 0.3553682250157478,
+      "C4": 0.7822222222222223,
+      "M4A": 0.3934554816092898,
+      "M4A_minus_C0": -0.12482348752499117,
+      "M4A_minus_C1": 0.03808725659354201,
+      "M4A_minus_C4": -0.3887667406129325,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": -0.22585599649439925
+    },
+    "BF_recall": {
+      "C0": 0.5081327260897853,
+      "C1": 0.7905973637918987,
+      "C4": 0.537603315742548,
+      "M4A": 0.6926190992554037,
+      "M4A_minus_C0": 0.18448637316561833,
+      "M4A_minus_C1": -0.09797826453649505,
+      "M4A_minus_C4": 0.1550157835128556,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": -0.12744885418925778
+    },
+    "FTP_recall": {
+      "C0": 0.8403897849462365,
+      "C1": 0.7736895161290321,
+      "C4": 0.8940272177419355,
+      "M4A": 0.9704301075268816,
+      "M4A_minus_C0": 0.13004032258064513,
+      "M4A_minus_C1": 0.1967405913978495,
+      "M4A_minus_C4": 0.07640288978494614,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": 0.1431031586021505
+    },
+    "SSH_recall": {
+      "C0": 0.0609914645865129,
+      "C1": 0.813351421626816,
+      "C4": 0.0579390650613306,
+      "M4A": 0.3187496467130179,
+      "M4A_minus_C0": 0.25775818212650503,
+      "M4A_minus_C1": -0.49460177491379803,
+      "M4A_minus_C4": 0.2608105816516873,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": -0.4915493753886157
+    },
+    "normal_FP_rate": {
+      "C0": 0.0012232838075954,
+      "C1": 0.0040494912251436,
+      "C4": 0.0085332673757111,
+      "M4A": 0.0365652568224915,
+      "M4A_minus_C0": 0.035341973014896104,
+      "M4A_minus_C1": 0.0325157655973479,
+      "M4A_minus_C4": 0.028031989446780405,
+      "interaction_M4A_minus_C4_minus_C1_plus_C0": 0.025205782029232203
+    }
+  },
+  "interaction_all_6_cells": {
+    "macro_f1": -0.0990654586959186,
+    "DoS_recall": -0.20814974726564,
+    "note": "docs/116's -0.09907 is the equal-weight 6 seed x fold cell interaction; pooling folds first per seed gives -0.090306 (116A). Both are negative; direct M4A-C4 = -0.091390 is a different quantity."
+  },
+  "run_counts_wording": {
+    "seeds": 3,
+    "folds": 2,
+    "training_runs": 6,
+    "result_jsons": 6,
+    "logs": 6,
+    "per_run_predictions": 6,
+    "checkpoints": 6,
+    "interaction_cells": 6,
+    "correct_wording": "三个种子、两折、共六次训练（3 seeds x 2 folds = 6 runs）",
+    "not": "六个种子 / 六个 seed"
+  },
+  "DoSed_recognition_vs_anomaly_miss": {
+    "3407_fold_b": {
+      "DoS_support": 292989,
+      "DoS_correct": 347,
+      "DoS_correct_rate": 0.001184344804753762,
+      "DoS_to_Normal": 0,
+      "DoS_to_Scan": 292642,
+      "DoS_to_BruteForce": 0,
+      "attacks_total": 310699,
+      "attack_to_normal": 130,
+      "attack_miss_rate": 0.0004184113885142855,
+      "anomaly_recall": 0.9995815886114857,
+      "type_confusion": 293547,
+      "type_confusion_rate": 0.9447954451092536,
+      "normal_total": 165794,
+      "normal_to_attack": 37760,
+      "normal_fp_rate": 0.22775251215363643
+    },
+    "2027_fold_a": {
+      "DoS_support": 11286,
+      "DoS_correct": 0,
+      "DoS_correct_rate": 0.0,
+      "DoS_to_Normal": 11093,
+      "DoS_to_Scan": 0,
+      "DoS_to_BruteForce": 193,
+      "attacks_total": 45795,
+      "attack_to_normal": 11819,
+      "attack_miss_rate": 0.25808494377115404,
+      "anomaly_recall": 0.7419150562288459,
+      "type_confusion": 193,
+      "type_confusion_rate": 0.0042144338901626815,
+      "normal_total": 181904,
+      "normal_to_attack": 0,
+      "normal_fp_rate": 0.0
+    }
+  }
+}
