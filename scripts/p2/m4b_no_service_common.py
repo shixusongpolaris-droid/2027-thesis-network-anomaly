@@ -590,13 +590,13 @@ def run_post_steps(run_dir: Path, cfg: Optional[Mapping[str, Any]] = None, *,
         cfg, _ = load_run_config(run_dir)
     if review_log_dir is None:
         review_log_dir = run_dir.parent / f"{run_dir.name}_review_logs"
-    data, man = load_manifest_and_data(cfg)
     steps: List[Dict[str, Any]] = []
     log_path = run_dir / log_name
     with open(log_path, "a", encoding="utf-8") as lf:
         lf.write(f"\n=== shared postprocess start {now_iso()} run_dir={run_dir}\n")
         lf.write("=== step build_no_service_oof (OOF merge + alignment validation)\n"); lf.flush()
         try:
+            data, man = load_manifest_and_data(cfg)
             oof = build_no_service_oof(run_dir, man, cfg)
             st = {"name": "build_no_service_oof", "command": ["internal", "build_no_service_oof"],
                   "returncode": 0 if oof["all_passed"] else 1, "total_rows": oof["total_rows"],
@@ -641,3 +641,24 @@ __all__ = [
     "load_manifest_and_data", "g1_views_for_folds", "no_service_views_for_folds", "verify_manifest_checksums", "stats",
     "anomaly_stats", "replay_g1_baseline", "reuse_g1_no_graph", "build_no_service_oof", "run_post_steps",
 ]
+
+def record_post_result(run_dir, manifest, steps):
+    """Keep training history separate from the latest verified deliverables."""
+    manifest.setdefault("training_history", {k: manifest.get(k) for k in
+                        ("completed_tasks", "all_six_complete", "status")})
+    pred = run_dir / "arch/predictions/per_run" / ARCH
+    available = sum((pred / f"{fold}_seed_{seed}.parquet").is_file()
+                    for fold in FOLDS for seed in SEEDS)
+    verified = 0
+    if len(steps) >= 2 and all(s["returncode"] == 0 for s in steps[:2]):
+        check = json.loads((run_dir / "technical_verification.json").read_text())
+        verified = sum(t.get("passed") is True for t in check["tasks"])
+    ok = len(steps) == 5 and all(s["returncode"] == 0 for s in steps)
+    ready = (ok and verified == available == 6 and
+             manifest.get("frozen_unchanged_after_training") is True and
+             not manifest.get("test_mode"))
+    manifest.update(post_steps=steps, post_steps_all_passed=ok, reports_valid=ready,
+                    available_fold_predictions=available, verified_tasks=verified,
+                    status="complete" if ready else "failed_post_steps")
+    write_json(run_dir / "run_manifest.json", manifest)
+    return ready

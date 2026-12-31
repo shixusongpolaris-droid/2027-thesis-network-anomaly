@@ -122,6 +122,45 @@ def verify_epoch_order_evidence(trace: Mapping[str, Any], plan: Mapping[str, Any
             "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"}
 
 
+def frozen_121_task(paths, run_dir, fold, seed):
+    """Only an exact copy of a pinned task may use aggregate evidence."""
+    if fold not in FOLDS or seed not in SEEDS:
+        return False
+    index = nsc.RUN_DIR / "checksums.txt"
+    if not index.is_file() or nsc.sha(index) != "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6":
+        return False
+    known = {name: h for h, name in (line.split(maxsplit=1) for line in index.read_text().splitlines())}
+    return paths == task_paths(run_dir, fold, seed) and all(
+        known.get(str(p.relative_to(run_dir))) == nsc.sha(p) for p in paths.values())
+
+
+def check_new_order(trace, audit, inputs, plan, epochs, fold, seed, task_key):
+    """Require v2 in all three independent records, including task identity."""
+    errors = []
+    for name, doc in (("trace", trace), ("audit", audit), ("input_adapter", inputs)):
+        identity = doc.get("task", {}) if name == "input_adapter" else doc
+        if identity.get("fold") != fold or identity.get("seed") != seed:
+            errors.append(name + ".fold/seed")
+        if name != "input_adapter" and doc.get("task_key") != task_key:
+            errors.append(name + ".task_key")
+        if doc.get("order_evidence_version") != 2:
+            errors.append(name + ".order_evidence_version")
+        if doc.get("order_epoch_evidence_passed") is not True:
+            errors.append(name + ".order_epoch_evidence_passed")
+        if not doc.get("actual_epochs_sha256") or doc["actual_epochs_sha256"] != trace.get("actual_epochs_sha256"):
+            errors.append(name + ".actual_epochs_sha256")
+    if inputs.get("actual_epochs") != trace.get("actual_epochs"):
+        errors.append("input_adapter.actual_epochs")
+    if epochs <= 0 or trace.get("epochs_run") != epochs or audit.get("epochs_run") != epochs:
+        errors.append("epochs_run")
+    if not errors:
+        try:
+            return verify_epoch_order_evidence(trace, plan, epochs)
+        except (ValueError, TypeError, OverflowError) as exc:
+            errors.append(str(exc))
+    return {"passed": False, "legacy": False, "issues": errors}
+
+
 def _reload_log(path: Path) -> Dict[str, Any]:
     recs = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     return {"n": len(recs), "records": recs}
@@ -257,24 +296,18 @@ def verify_task(fold: str, seed: int, run_dir: Path, data: Mapping[str, Any], cf
         failed.append("forward_order")
     if not trace.get("all_epochs_match"):
         failed.append("order_trace")
-    # 122A P2: per-epoch actual order evidence for new runs; legacy 121 traces
-    # keep the old evidence boundary and pass only the old checks.
-    trace_ver = int(trace.get("order_evidence_version", 1) or 1)
-    if trace_ver >= 2:
-        plan = adapter.expected_forward_plan(v["views_fit"])
-        ev = verify_epoch_order_evidence(trace, plan, rj.get("epochs_run"))
-        if not ev.get("passed"):
-            failed.append("order_epoch_evidence")
-            first_diff = first_diff or {"key": "order_epoch_evidence", "issues": ev.get("issues", [])[:3]}
-        if int(audit.get("order_evidence_version", 1) or 1) != trace_ver:
-            failed.append("order_evidence_version_mismatch")
-        if audit.get("actual_epochs_sha256") and audit.get("actual_epochs_sha256") != trace.get("actual_epochs_sha256"):
-            failed.append("order_epoch_evidence_audit_mismatch")
-        if trace.get("order_epoch_evidence_passed") is not True or audit.get("order_epoch_evidence_passed") is not True:
-            failed.append("order_epoch_flag")
-        summary["order_epoch_evidence"] = ev
+    # A missing version cannot grant the historical exception.
+    key = ns.task_key(fold, int(seed), protocol_sha, run_id)
+    plan = adapter.expected_forward_plan(v["views_fit"])
+    if frozen_121_task(paths, run_dir, fold, seed):
+        ev = {"passed": None, "legacy": True, "version": 1,
+              "note": "Frozen 121 artifacts. No per-epoch sequence available."}
     else:
-        summary["order_epoch_evidence"] = verify_epoch_order_evidence(trace, {}, rj.get("epochs_run"))
+        ev = check_new_order(trace, audit, input_audit, plan, log["n"], fold, seed, key)
+        if not ev["passed"]:
+            failed.append("order_epoch_evidence")
+            first_diff = first_diff or {"key": "order_epoch_evidence", "issues": ev["issues"][:4]}
+    summary["order_epoch_evidence"] = ev
     summary["forward_order_all_epochs_match"] = bool(audit.get("actual_forward_order_all_epochs_match"))
     summary["first_real_training_batch_ok"] = bool(audit.get("first_real_training_batch_ok"))
     summary["no_service_gat_modules"] = bool(audit.get("no_service_gat_modules"))

@@ -30,7 +30,7 @@ from scripts.p2 import m4b_no_service_arch as ns  # noqa: E402
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--run-dir", default=str(nsc.RUN_DIR))
-    ap.add_argument("--log-dir", default=str(ROOT / "results/p2/m4b_no_service_20261231_1250_review_logs"))
+    ap.add_argument("--log-dir", default=None)
     args = ap.parse_args(argv)
     run_dir = Path(args.run_dir).resolve()
     cfg, protocol_sha = nsc.load_run_config(run_dir)
@@ -41,7 +41,7 @@ def main(argv=None) -> int:
     # entry used at training end (OOF merge+alignment -> verify -> report ->
     # review -> supplement).  No training/weight/log changes.
     steps = nsc.run_post_steps(run_dir, cfg, log_name="post_steps_recovery.log",
-                               review_log_dir=Path(args.log_dir))
+                               review_log_dir=Path(args.log_dir) if args.log_dir else None)
     log_path = run_dir / "post_steps_recovery.log"
     all_ok = bool(len(steps) == 5 and all(s["returncode"] == 0 for s in steps))
     # 4) manifest status + transparent recovery record
@@ -49,9 +49,8 @@ def main(argv=None) -> int:
     manifest = json.loads(man_path.read_text(encoding="utf-8"))
     prior_status = manifest.get("status")
     manifest["post_step_recovery"] = {
-        "reason": "first post-step run failed at report: merged G1_no_service OOF tables had not been built; "
-                  "the training entry's post-step list omitted the OOF merge. All 6 runs and technical_verification "
-                  "had already passed; no weight/prediction/log was changed.",
+        "reason": "explicit post-processing recovery",
+        "failed_steps": [s for s in steps if s["returncode"] != 0],
         "original_status": prior_status,
         "original_post_steps": manifest.get("post_steps"),
         "recovered_steps": steps,
@@ -60,12 +59,8 @@ def main(argv=None) -> int:
         "script": "scripts/p2/m4b_no_service_finalize.py",
         "all_recovery_steps_passed": all_ok,
     }
-    if all_ok and manifest.get("all_six_complete") and manifest.get("frozen_unchanged_after_training") is not False:
-        manifest["status"] = "complete"
-    manifest["completed_tasks"] = 6
-    manifest["all_six_complete"] = True
-    manifest["last_invocation"]["finalized_at"] = nsc.now_iso()
-    nsc.write_json(man_path, manifest)
+    manifest.setdefault("last_invocation", {})["finalized_at"] = nsc.now_iso()
+    all_ok = nsc.record_post_result(run_dir, manifest, steps)
     # 5) update failures.json recovery note (keep original post-step failure record)
     fpath = run_dir / "failures.json"
     fj = json.loads(fpath.read_text(encoding="utf-8")) if fpath.exists() else {"failures": []}

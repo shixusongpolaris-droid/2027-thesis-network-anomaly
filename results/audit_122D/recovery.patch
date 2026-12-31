@@ -1,0 +1,224 @@
+diff --git a/scripts/p2/m4b_no_service_common.py b/scripts/p2/m4b_no_service_common.py
+index be67bff..63494de 100644
+--- a/scripts/p2/m4b_no_service_common.py
++++ b/scripts/p2/m4b_no_service_common.py
+@@ -590,13 +590,13 @@ def run_post_steps(run_dir: Path, cfg: Optional[Mapping[str, Any]] = None, *,
+         cfg, _ = load_run_config(run_dir)
+     if review_log_dir is None:
+         review_log_dir = run_dir.parent / f"{run_dir.name}_review_logs"
+-    data, man = load_manifest_and_data(cfg)
+     steps: List[Dict[str, Any]] = []
+     log_path = run_dir / log_name
+     with open(log_path, "a", encoding="utf-8") as lf:
+         lf.write(f"\n=== shared postprocess start {now_iso()} run_dir={run_dir}\n")
+         lf.write("=== step build_no_service_oof (OOF merge + alignment validation)\n"); lf.flush()
+         try:
++            data, man = load_manifest_and_data(cfg)
+             oof = build_no_service_oof(run_dir, man, cfg)
+             st = {"name": "build_no_service_oof", "command": ["internal", "build_no_service_oof"],
+                   "returncode": 0 if oof["all_passed"] else 1, "total_rows": oof["total_rows"],
+@@ -641,3 +641,24 @@ __all__ = [
+     "load_manifest_and_data", "g1_views_for_folds", "no_service_views_for_folds", "verify_manifest_checksums", "stats",
+     "anomaly_stats", "replay_g1_baseline", "reuse_g1_no_graph", "build_no_service_oof", "run_post_steps",
+ ]
++
++def record_post_result(run_dir, manifest, steps):
++    """Keep training history separate from the latest verified deliverables."""
++    manifest.setdefault("training_history", {k: manifest.get(k) for k in
++                        ("completed_tasks", "all_six_complete", "status")})
++    pred = run_dir / "arch/predictions/per_run" / ARCH
++    available = sum((pred / f"{fold}_seed_{seed}.parquet").is_file()
++                    for fold in FOLDS for seed in SEEDS)
++    verified = 0
++    if len(steps) >= 2 and all(s["returncode"] == 0 for s in steps[:2]):
++        check = json.loads((run_dir / "technical_verification.json").read_text())
++        verified = sum(t.get("passed") is True for t in check["tasks"])
++    ok = len(steps) == 5 and all(s["returncode"] == 0 for s in steps)
++    ready = (ok and verified == available == 6 and
++             manifest.get("frozen_unchanged_after_training") is True and
++             not manifest.get("test_mode"))
++    manifest.update(post_steps=steps, post_steps_all_passed=ok, reports_valid=ready,
++                    available_fold_predictions=available, verified_tasks=verified,
++                    status="complete" if ready else "failed_post_steps")
++    write_json(run_dir / "run_manifest.json", manifest)
++    return ready
+diff --git a/scripts/p2/m4b_no_service_finalize.py b/scripts/p2/m4b_no_service_finalize.py
+index 5809367..295406b 100644
+--- a/scripts/p2/m4b_no_service_finalize.py
++++ b/scripts/p2/m4b_no_service_finalize.py
+@@ -30,7 +30,7 @@ from scripts.p2 import m4b_no_service_arch as ns  # noqa: E402
+ def main(argv=None) -> int:
+     ap = argparse.ArgumentParser(description=__doc__)
+     ap.add_argument("--run-dir", default=str(nsc.RUN_DIR))
+-    ap.add_argument("--log-dir", default=str(ROOT / "results/p2/m4b_no_service_20261231_1250_review_logs"))
++    ap.add_argument("--log-dir", default=None)
+     args = ap.parse_args(argv)
+     run_dir = Path(args.run_dir).resolve()
+     cfg, protocol_sha = nsc.load_run_config(run_dir)
+@@ -41,7 +41,7 @@ def main(argv=None) -> int:
+     # entry used at training end (OOF merge+alignment -> verify -> report ->
+     # review -> supplement).  No training/weight/log changes.
+     steps = nsc.run_post_steps(run_dir, cfg, log_name="post_steps_recovery.log",
+-                               review_log_dir=Path(args.log_dir))
++                               review_log_dir=Path(args.log_dir) if args.log_dir else None)
+     log_path = run_dir / "post_steps_recovery.log"
+     all_ok = bool(len(steps) == 5 and all(s["returncode"] == 0 for s in steps))
+     # 4) manifest status + transparent recovery record
+@@ -49,9 +49,8 @@ def main(argv=None) -> int:
+     manifest = json.loads(man_path.read_text(encoding="utf-8"))
+     prior_status = manifest.get("status")
+     manifest["post_step_recovery"] = {
+-        "reason": "first post-step run failed at report: merged G1_no_service OOF tables had not been built; "
+-                  "the training entry's post-step list omitted the OOF merge. All 6 runs and technical_verification "
+-                  "had already passed; no weight/prediction/log was changed.",
++        "reason": "explicit post-processing recovery",
++        "failed_steps": [s for s in steps if s["returncode"] != 0],
+         "original_status": prior_status,
+         "original_post_steps": manifest.get("post_steps"),
+         "recovered_steps": steps,
+@@ -60,12 +59,8 @@ def main(argv=None) -> int:
+         "script": "scripts/p2/m4b_no_service_finalize.py",
+         "all_recovery_steps_passed": all_ok,
+     }
+-    if all_ok and manifest.get("all_six_complete") and manifest.get("frozen_unchanged_after_training") is not False:
+-        manifest["status"] = "complete"
+-    manifest["completed_tasks"] = 6
+-    manifest["all_six_complete"] = True
+-    manifest["last_invocation"]["finalized_at"] = nsc.now_iso()
+-    nsc.write_json(man_path, manifest)
++    manifest.setdefault("last_invocation", {})["finalized_at"] = nsc.now_iso()
++    all_ok = nsc.record_post_result(run_dir, manifest, steps)
+     # 5) update failures.json recovery note (keep original post-step failure record)
+     fpath = run_dir / "failures.json"
+     fj = json.loads(fpath.read_text(encoding="utf-8")) if fpath.exists() else {"failures": []}
+diff --git a/scripts/p2/m4b_no_service_train.py b/scripts/p2/m4b_no_service_train.py
+index 82e47d6..45fb414 100644
+--- a/scripts/p2/m4b_no_service_train.py
++++ b/scripts/p2/m4b_no_service_train.py
+@@ -521,7 +521,9 @@ def main(argv=None) -> int:
+     args = ap.parse_args(argv)
+     cfg_path = Path(args.config).resolve()
+     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+-    run_id = args.run_id or str(cfg["output"]["run_id"])
++    run_id = str(cfg["output"]["run_id"])
++    if args.run_id is not None and args.run_id != run_id:
++        raise SystemExit("REFUSE: run-id conflicts with protocol")
+     official_dir = ROOT / "results/p2" / f"m4b_no_service_{run_id}"
+     run_dir = Path(args.run_dir).resolve() if args.run_dir else official_dir
+     arch_dir = run_dir / "arch"
+@@ -537,7 +539,14 @@ def main(argv=None) -> int:
+         test_only_flags.append("--skip-post")
+     if args.no_snapshots:
+         test_only_flags.append("--no-snapshots")
+-    if run_dir == official_dir and test_only_flags:
++    meta = run_dir / "run_manifest.json"
++    existing = json.loads(meta.read_text()) if meta.is_file() else {}
++    if existing and existing.get("run_id") != run_id:
++        raise SystemExit("REFUSE: run directory belongs to a different protocol ID")
++    protected = (not args.run_dir or run_dir == official_dir.resolve() or
++                 run_dir.is_relative_to((ROOT / "results/p2").resolve()) or
++                 (existing and existing.get("test_mode") is not True))
++    if protected and test_only_flags:
+         raise SystemExit("REFUSE: test-only options are not allowed on the official run directory: "
+                          + ", ".join(test_only_flags))
+     if args.post_only:
+@@ -557,10 +566,9 @@ def main(argv=None) -> int:
+             mn["last_invocation"] = dict(mn.get("last_invocation", {}))
+             mn["last_invocation"]["post_only_finished_at"] = nsc.now_iso()
+             mn["last_invocation"]["post_only_elapsed_s"] = round(time.perf_counter() - t_post, 3)
+-            if all_ok and mn.get("status") in ("failed_post_steps", "partial", "complete", "pilot_complete", None):
+-                if mn.get("all_six_complete"):
+-                    mn["status"] = "complete"
+-            nsc.write_json(mp, mn)
++            all_ok = nsc.record_post_result(run_dir, mn, steps)
++        else:
++            raise SystemExit("REFUSE: missing run manifest")
+         print(f"[no_service] post-only all_ok={all_ok} steps={[(s['name'], s['returncode']) for s in steps]} "
+               f"elapsed={round(time.perf_counter()-t_post,2)}s", flush=True)
+         return 0 if all_ok else 1
+diff --git a/scripts/p2/m4b_no_service_verify.py b/scripts/p2/m4b_no_service_verify.py
+index ee5af98..4adbea4 100644
+--- a/scripts/p2/m4b_no_service_verify.py
++++ b/scripts/p2/m4b_no_service_verify.py
+@@ -122,6 +122,45 @@ def verify_epoch_order_evidence(trace: Mapping[str, Any], plan: Mapping[str, Any
+             "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"}
+ 
+ 
++def frozen_121_task(paths, run_dir, fold, seed):
++    """Only an exact copy of a pinned task may use aggregate evidence."""
++    if fold not in FOLDS or seed not in SEEDS:
++        return False
++    index = nsc.RUN_DIR / "checksums.txt"
++    if not index.is_file() or nsc.sha(index) != "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6":
++        return False
++    known = {name: h for h, name in (line.split(maxsplit=1) for line in index.read_text().splitlines())}
++    return paths == task_paths(run_dir, fold, seed) and all(
++        known.get(str(p.relative_to(run_dir))) == nsc.sha(p) for p in paths.values())
++
++
++def check_new_order(trace, audit, inputs, plan, epochs, fold, seed, task_key):
++    """Require v2 in all three independent records, including task identity."""
++    errors = []
++    for name, doc in (("trace", trace), ("audit", audit), ("input_adapter", inputs)):
++        identity = doc.get("task", {}) if name == "input_adapter" else doc
++        if identity.get("fold") != fold or identity.get("seed") != seed:
++            errors.append(name + ".fold/seed")
++        if name != "input_adapter" and doc.get("task_key") != task_key:
++            errors.append(name + ".task_key")
++        if doc.get("order_evidence_version") != 2:
++            errors.append(name + ".order_evidence_version")
++        if doc.get("order_epoch_evidence_passed") is not True:
++            errors.append(name + ".order_epoch_evidence_passed")
++        if not doc.get("actual_epochs_sha256") or doc["actual_epochs_sha256"] != trace.get("actual_epochs_sha256"):
++            errors.append(name + ".actual_epochs_sha256")
++    if inputs.get("actual_epochs") != trace.get("actual_epochs"):
++        errors.append("input_adapter.actual_epochs")
++    if epochs <= 0 or trace.get("epochs_run") != epochs or audit.get("epochs_run") != epochs:
++        errors.append("epochs_run")
++    if not errors:
++        try:
++            return verify_epoch_order_evidence(trace, plan, epochs)
++        except (ValueError, TypeError, OverflowError) as exc:
++            errors.append(str(exc))
++    return {"passed": False, "legacy": False, "issues": errors}
++
++
+ def _reload_log(path: Path) -> Dict[str, Any]:
+     recs = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+     return {"n": len(recs), "records": recs}
+@@ -257,24 +296,18 @@ def verify_task(fold: str, seed: int, run_dir: Path, data: Mapping[str, Any], cf
+         failed.append("forward_order")
+     if not trace.get("all_epochs_match"):
+         failed.append("order_trace")
+-    # 122A P2: per-epoch actual order evidence for new runs; legacy 121 traces
+-    # keep the old evidence boundary and pass only the old checks.
+-    trace_ver = int(trace.get("order_evidence_version", 1) or 1)
+-    if trace_ver >= 2:
+-        plan = adapter.expected_forward_plan(v["views_fit"])
+-        ev = verify_epoch_order_evidence(trace, plan, rj.get("epochs_run"))
+-        if not ev.get("passed"):
+-            failed.append("order_epoch_evidence")
+-            first_diff = first_diff or {"key": "order_epoch_evidence", "issues": ev.get("issues", [])[:3]}
+-        if int(audit.get("order_evidence_version", 1) or 1) != trace_ver:
+-            failed.append("order_evidence_version_mismatch")
+-        if audit.get("actual_epochs_sha256") and audit.get("actual_epochs_sha256") != trace.get("actual_epochs_sha256"):
+-            failed.append("order_epoch_evidence_audit_mismatch")
+-        if trace.get("order_epoch_evidence_passed") is not True or audit.get("order_epoch_evidence_passed") is not True:
+-            failed.append("order_epoch_flag")
+-        summary["order_epoch_evidence"] = ev
++    # A missing version cannot grant the historical exception.
++    key = ns.task_key(fold, int(seed), protocol_sha, run_id)
++    plan = adapter.expected_forward_plan(v["views_fit"])
++    if frozen_121_task(paths, run_dir, fold, seed):
++        ev = {"passed": None, "legacy": True, "version": 1,
++              "note": "Frozen 121 artifacts. No per-epoch sequence available."}
+     else:
+-        summary["order_epoch_evidence"] = verify_epoch_order_evidence(trace, {}, rj.get("epochs_run"))
++        ev = check_new_order(trace, audit, input_audit, plan, log["n"], fold, seed, key)
++        if not ev["passed"]:
++            failed.append("order_epoch_evidence")
++            first_diff = first_diff or {"key": "order_epoch_evidence", "issues": ev["issues"][:4]}
++    summary["order_epoch_evidence"] = ev
+     summary["forward_order_all_epochs_match"] = bool(audit.get("actual_forward_order_all_epochs_match"))
+     summary["first_real_training_batch_ok"] = bool(audit.get("first_real_training_batch_ok"))
+     summary["no_service_gat_modules"] = bool(audit.get("no_service_gat_modules"))

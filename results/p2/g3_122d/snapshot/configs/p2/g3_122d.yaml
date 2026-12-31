@@ -1,0 +1,29 @@
+version: 122D
+scope: development only, no final holdout, no deployment
+policy: docs/122C-独立验收与G3门控实验修订意见.md
+frozen_recipe: configs/p2/m4b_protocol.yaml
+prepared: results/p2/m3_20261230_1400/prepared
+G1: results/p2/m4b_20261230_1930
+reference: results/p2/m4b_no_service_122b_20261231_1500
+groups: results/p2/m4_preflight_20261230_1608/scoring/group_assign.parquet
+output: results/p2/g3_122d
+seeds: [42, 2027, 3407]
+folds: [fold_a, fold_b]
+arms:
+  A: "f + sigmoid(Linear([f,g])) * g"
+  B: "Linear([f,g])"
+initialization: Same seed G1 factory directly as untrained backbone, then torch Linear(64,32,bias=True) default initialization in fork_rng with seed 100000+seed. Both restore post-G1 CPU RNG before training. No warm start.
+common: "full99 (76+23), zero_attrs, Flow ↔ Host and Flow ↔ Service, f only without incoming, G1 LayerNorm + classifier, 93189 parameters"
+recipe: {torch_threads: 4, max_epochs: 61, patience: 6, device: cpu, dtype: float32, dropout: 0.3, attention_dropout: 0.2, optimizer: Adam, lr: 0.005, weight_decay: 0.0001, improvement: 0.00001}
+candidate: {model: gat, loss: ce, selector: pooled, training_order: fixed, input: full99, service_view: zero_attrs}
+expected: {fold_a: 227699, fold_b: 476493, oof: 704192, groups: 148278}
+schedule: "42 x both folds x both arms first. Check replay, identities, actual v2 epochs, best selection, inputs before 2027 and 3407. Independent processes. Stop on technical failure, preserve artifacts, no performance stop or tuning."
+decision:
+  primary: [A-B, A-P]
+  secondary: [B-P, A-N, B-N]
+  macro: "For both primary pairs pooled mean >0, wins >=2, min >=-0.005, two-fold equal mean >0"
+  costs: "Both primary comparisons, means: normal FPR <=+0.005, anomaly recall >=-0.01, type confusion per attack <=+0.01, accuracy >=-0.005"
+  accuracy: "mean over N positive with >=2 paired wins AND mean over P positive"
+  metrics: "fixed five classes, argmax, N=independent no graph P=replayed G1. Individual seeds, fold equal, group equal (1/group_size). Unsupported recalls NA. OOF class F1 zero if both counts zero. Also 63-row paired errors, flips, class and activity counts."
+  diagnostics: "A weights on same keys, learned vs zero/one/train mean per dimension over supervised non-isolated flows. See 122C section 3.3. Strict > threshold on 1-p_Normal at 0.1%,0.5%,1.0% empirical normal FPR budgets. Descriptive only."
+  failure: "No substitutions. No claims of consistency from a single seed, no independent generalization claim."

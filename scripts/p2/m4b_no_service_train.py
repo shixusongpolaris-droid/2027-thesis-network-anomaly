@@ -521,7 +521,9 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     cfg_path = Path(args.config).resolve()
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
-    run_id = args.run_id or str(cfg["output"]["run_id"])
+    run_id = str(cfg["output"]["run_id"])
+    if args.run_id is not None and args.run_id != run_id:
+        raise SystemExit("REFUSE: run-id conflicts with protocol")
     official_dir = ROOT / "results/p2" / f"m4b_no_service_{run_id}"
     run_dir = Path(args.run_dir).resolve() if args.run_dir else official_dir
     arch_dir = run_dir / "arch"
@@ -537,7 +539,14 @@ def main(argv=None) -> int:
         test_only_flags.append("--skip-post")
     if args.no_snapshots:
         test_only_flags.append("--no-snapshots")
-    if run_dir == official_dir and test_only_flags:
+    meta = run_dir / "run_manifest.json"
+    existing = json.loads(meta.read_text()) if meta.is_file() else {}
+    if existing and existing.get("run_id") != run_id:
+        raise SystemExit("REFUSE: run directory belongs to a different protocol ID")
+    protected = (not args.run_dir or run_dir == official_dir.resolve() or
+                 run_dir.is_relative_to((ROOT / "results/p2").resolve()) or
+                 (existing and existing.get("test_mode") is not True))
+    if protected and test_only_flags:
         raise SystemExit("REFUSE: test-only options are not allowed on the official run directory: "
                          + ", ".join(test_only_flags))
     if args.post_only:
@@ -557,10 +566,9 @@ def main(argv=None) -> int:
             mn["last_invocation"] = dict(mn.get("last_invocation", {}))
             mn["last_invocation"]["post_only_finished_at"] = nsc.now_iso()
             mn["last_invocation"]["post_only_elapsed_s"] = round(time.perf_counter() - t_post, 3)
-            if all_ok and mn.get("status") in ("failed_post_steps", "partial", "complete", "pilot_complete", None):
-                if mn.get("all_six_complete"):
-                    mn["status"] = "complete"
-            nsc.write_json(mp, mn)
+            all_ok = nsc.record_post_result(run_dir, mn, steps)
+        else:
+            raise SystemExit("REFUSE: missing run manifest")
         print(f"[no_service] post-only all_ok={all_ok} steps={[(s['name'], s['returncode']) for s in steps]} "
               f"elapsed={round(time.perf_counter()-t_post,2)}s", flush=True)
         return 0 if all_ok else 1
