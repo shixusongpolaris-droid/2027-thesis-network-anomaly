@@ -1,0 +1,87 @@
+version: 125
+task: G3 relative-residual cap two-fold fixed-weight diagnosis
+scope: offline fixed-weight diagnostic only; inspected development failure; no training; no threshold search; no deployment
+policy: docs/125-DeepSeek任务书-G3相对残差约束双折诊断.md
+review_basis: docs/124A-G3集中漏检独立审查与残差缩放复核.md
+reference_report: docs/124-G3集中漏检诊断与下一轮建议.md
+base_protocol: configs/p2/g3_122d.yaml
+prepared: results/p2/m3_20261230_1400/prepared
+g3_run: results/p2/g3_122d
+output: results/p2/g3_cap_126_20261231_2340
+seeds: [42, 2027, 3407]
+folds: [fold_a, fold_b]
+arms:
+  A: "original G3 residual gate f + z⊙g"
+  C: "capped residual head(norm(f + r_cap)), r=z⊙g; cap only changes r for R>F"
+matrix: "6 fixed A best weights = 2 folds x 3 seeds; A and C share one forward per weight; no new training"
+kappa: 1.0
+formula:
+  residual: "r = z ⊙ g"
+  F: "||f||_2"
+  R: "||r||_2"
+  s: "1 if R <= F; F / R if R > F"
+  r_cap: "s * r"
+  A: "original head(norm(f + r)) = original saved A forward output"
+  C: "original head(norm(f + r_cap))"
+  execution_point: "after gate multiplication, before the original LayerNorm; head is original norm + classifier; no f/g/z/input/graph/head change"
+  numeric: "float32; divide only rows with R>F by boolean mask; R=0 or R=F untouched; F=0 and R>0 clears residual; no-incoming uses f only; reject non-finite inputs"
+  tolerance: "for every supervised row, ||r_cap||_2 <= F + 1e-6*max(1,F); untriggered residuals stay unchanged within 1e-7; nonzero residual direction must not reverse"
+  prohibition: "do not use binary label, activity, session, seed or window-list as cap condition; do not substitute R/(F+1e-8) into the cap; no threshold search; no kappa search"
+keys: [session, record]
+alignment_fields: [fold, window_key, avail_window, target_order, y, activity, capture_batch]
+expected:
+  fold_a: {rows: 227699, windows: 159, train_train_rows: 476493}
+  fold_b: {rows: 476493, windows: 142, train_train_rows: 227699}
+  oof: {rows: 704192, unique_keys: 704192}
+  predictions_total_rows: 2112576
+  hulk18: {windows: 18, hulk: 154669, normal: 18158, key2_hulk: 29622, key2_normal: 3004}
+  seed3407: {hulk18_A_miss: 56904, key2_A_miss: 29472}
+classes: [Normal, Scan, DoS/DDoS, BruteForce, WebAttack]
+metrics:
+  macro: "five-class Macro-F1 per seed using pooled two-fold OOF predictions, then arithmetic mean of three seeds; fixed five classes, per-class F1=0 if support+predicted=0; also report fold_a, fold_b and fold_equal; fold_equal is mean over the six fold x seed evaluations, equal weight per fold"
+  accuracy: "all rows correct / all rows"
+  anomaly_recall: "attack rows predicted non-Normal / all attack rows; type errors count as detected"
+  normal_fp_rate: "normal rows predicted non-Normal / all normal rows"
+  type_confusion_rate: "attack rows predicted a wrong attack class / all attack rows"
+  miss_rate: "attack rows predicted Normal / all attack rows"
+  class_metrics: "support, predicted, TP, precision, recall, F1; zero denominator rate is NA; fixed five-class Macro-F1 remains 122D convention"
+  trigger_rates: "by seed, fold and true class, both folds and pooled; trigger = R>F with R>0"
+  paired: "A->C; attack detection cells always_detected/new_miss/rescued_miss/always_miss; normal cells always_normal/new_fp/eliminated_fp/always_fp; separately five-class corrected/new_incorrect; all rows retained in main tables, never triggered-only"
+  windows: "fold_b all 142 windows per seed; Hulk windows=18, key2=two named windows, other16=16, non_hulk124=124; Hulk miss and same-window normal FP; flow-weighted and valid-window weighted; raw denominators; unsupported windows NA"
+  minority: "WebAttack and BruteForce pooled OOF F1 mean difference; and any fold/seed with support where A has positive recall and C recall becomes zero"
+  concentration: "seed3407 key2 Hulk misses C<A and seed3407 hulk18 Hulk misses C<A; three-seed mean hulk18 Hulk flow-weighted miss rate C<A; report same-window normal cost"
+decision:
+  unit: "percentage points (pp) for rates/F1 differences; counts for miss counts"
+  direction: "C minus A (new minus old)"
+  per_seed_first: "compute unrounded C-A per seed, then arithmetic mean; never round before difference"
+  macro:
+    mean_diff_gt: 0.0
+    positive_seeds_min: 2
+    worst_seed_ge: -0.50
+    fold_equal_mean_diff_gt: 0.0
+  accuracy_mean_diff_ge: -0.50
+  anomaly_recall_mean_diff_ge: -1.00
+  normal_fp_rate_mean_diff_le: 0.50
+  type_confusion_rate_mean_diff_le: 1.00
+  minority:
+    classes: [WebAttack, BruteForce]
+    combined_f1_mean_diff_ge: -1.00
+    positive_to_zero_recall_forbidden: true
+  concentration:
+    seed: 3407
+    key2_hulk_miss_C_lt_A: true
+    hulk18_hulk_miss_C_lt_A: true
+    mean_hulk18_hulk_flow_miss_rate_C_lt_A: true
+    report_same_window_normal_cost: true
+  trigger:
+    if_zero: "report intervention did not take effect; do not pass further-research condition"
+  missing_values: "fail; do not auto-pass"
+  all_rules_required: true
+  if_all_pass: "recommend further preregistration only; no automatic training"
+  if_any_fail: "stop; record tradeoff and failure; no kappa search, no best-seed selection, no G1 replacement"
+  training_authorization: false
+  training_note: "No new training is authorized or performed in 125; wait GPT review and user authorization"
+failure:
+  technical: "preserve first difference, exit code and failed version; do not rewrite frozen manifests; use a new timestamped result directory for a corrected version"
+  performance: "write decision with stop recommendation, not complete/adopted; preserve evidence"
+  trigger_zero: "report intervention did not take effect"

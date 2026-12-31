@@ -1,0 +1,22 @@
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/g3_cap_diagnosis.py", line 1608, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/g3_cap_diagnosis.py", line 1603, in main
+    run()
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/g3_cap_diagnosis.py", line 1476, in run
+    replay = replay_and_write()
+             ^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 158, in inference_mode
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/g3_cap_diagnosis.py", line 638, in replay_and_write
+    item_info = _item_metadata_check(items, fold_man, activity_vocab)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/g3_cap_diagnosis.py", line 591, in _item_metadata_check
+    act = np.asarray(activity_vocab, dtype=object)[it["activity"].detach().cpu().numpy().astype(int)]
+                                                   ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'numpy.ndarray' object has no attribute 'detach'
+EXIT=1

@@ -1,0 +1,1060 @@
+{
+  "generated_at": "2026-12-31T23:20:41",
+  "subject_dir": "results/p2/g3_cap_126_20261231_2340",
+  "summary": {
+    "PASS": 20,
+    "FAIL": 0,
+    "INFO": 0,
+    "WARN": 1
+  },
+  "elapsed_s": 39.8,
+  "checks": [
+    {
+      "id": "frozen_six_manifests_and_122d_verify",
+      "status": "PASS",
+      "desc": "six input manifests: g3_122d 198/198 (e1641a13…), audit_122D 47/47 (0c7dbf85…), g3_miss_124 14/14 (4f340171…), audit_124 5/5 (cded7e6b…), audit_124A 11/11 (4d7747d1…), audit_124 post_audit 10/10 (bb985a1a…); audit_122D/verify.py rc0 with primary=[false,false] cost=[true,false] accuracy_goal=false",
+      "expected": {
+        "all": "rc0 + exact counts + hashes",
+        "122d_verify": "rc0 + decision fingerprint"
+      },
+      "actual": {
+        "checks": {
+          "g3_122d": [
+            0,
+            198,
+            "e1641a13"
+          ],
+          "audit_122D": [
+            0,
+            47,
+            "0c7dbf85"
+          ],
+          "g3_miss_124": [
+            0,
+            14,
+            "4f340171"
+          ],
+          "audit_124": [
+            0,
+            5,
+            "cded7e6b"
+          ],
+          "audit_124A": [
+            0,
+            11,
+            "4d7747d1"
+          ],
+          "audit_124_post": [
+            0,
+            10,
+            "bb985a1a"
+          ]
+        },
+        "verify_rc": 0,
+        "dec": true
+      }
+    },
+    {
+      "id": "docs_and_old_artifacts",
+      "status": "PASS",
+      "desc": "docs 125 a2e2d495…, 124A 3fe5c6ce…, 124 4aaebdae… unchanged; 122D 198/198, audit_122D 47/47, 124 14/14, audit_124 5/5+10/10, audit_124A 11/11; 121 RUN 252/252 (0f6de3e2…), 122B REV 299/299 (6caac0d9…), audit_122B 4/4 (eab6245e…); docs 122/122A/122B/G3 draft/122C/122D/123 unchanged",
+      "expected": {
+        "docs_bad": [],
+        "old_bad": [],
+        "run": 252,
+        "rev": 299,
+        "a122b": 4
+      },
+      "actual": {
+        "docs_bad": [],
+        "old_bad": [],
+        "run": 252,
+        "rev": 299,
+        "a122b": 4
+      }
+    },
+    {
+      "id": "final_2340_dir_manifest_checksums",
+      "status": "PASS",
+      "desc": "final dir results/p2/g3_cap_126_20261231_2340: checksums 28/28 (e88ea4c2…), manifest 2404bdb0…, prereg 367d5243…; 29 files = 27 manifest outputs + manifest.json + checksums.txt; all output hashes/bytes match manifest",
+      "expected": {
+        "checksums": [
+          28,
+          "e88ea4c2"
+        ],
+        "files": 29,
+        "outputs": 27
+      },
+      "actual": {
+        "checksums": [
+          0,
+          28
+        ],
+        "files": 29,
+        "bad": [],
+        "outputs_ok": true,
+        "files_ok": true
+      }
+    },
+    {
+      "id": "prereg_freeze_before_replay_and_weights",
+      "status": "PASS",
+      "desc": "prereg created 23:14:25, first_replay_at 23:14:32 (freeze before replay); snapshot files equal current config/script/tests/docs and prereg hashes; manifest code equals config 52f6c6dc… / script a3b504f5… / tests ce6ba82b…; kappa=1.0; six fixed A weights with expected SHA-256 (fold_a 42 dd289041…, 2027 49ee9c98…, 3407 06cafad7…; fold_b 42 31f3add8…, 2027 a730b38b…, 3407 1184cc65…), all old files (mtime before prereg)",
+      "expected": {
+        "kappa": 1.0,
+        "first_replay": "23:14:32",
+        "prereg": "23:14:25",
+        "weights": "6/6"
+      },
+      "actual": {
+        "files_ok": true,
+        "code_ok": true,
+        "w_ok": true,
+        "wver_ok": true,
+        "order_ok": true,
+        "prereg": "2026-12-31T23:14:25+0800",
+        "first": "2026-12-31T23:14:32+0800",
+        "w_max_mtime": "19:58:55",
+        "snap_max": "23:14:25"
+      }
+    },
+    {
+      "id": "earlier_versions_preserved_not_deliverable",
+      "status": "PASS",
+      "desc": "seven earlier timestamped dirs preserved: 2255/2305/2310/2315 have failure.json (no manifest; forward_executed false/false/true/true; rule_change false); 2320/2325/2330 have superseded.json (2320: window_ranges mean rows summed; 2325: claims rule rows incomplete; 2330: bad_old/bad_new/bad_delta helper columns swapped; results/decision identical) and manifests; final 2340 only deliverable, 8 dirs total under results/p2/g3_cap_126_*",
+      "expected": {
+        "earlier": 7,
+        "final": "2340"
+      },
+      "actual": {
+        "dirs": [
+          "2255",
+          "2305",
+          "2310",
+          "2315",
+          "2320",
+          "2325",
+          "2330",
+          "2340"
+        ],
+        "records": {
+          "2255": "failure",
+          "2305": "failure",
+          "2310": "failure",
+          "2315": "failure",
+          "2320": "superseded",
+          "2325": "superseded",
+          "2330": "superseded"
+        },
+        "rule_change": {
+          "2255": false,
+          "2305": false,
+          "2310": false,
+          "2315": false,
+          "2320": false,
+          "2325": false,
+          "2330": false
+        }
+      }
+    },
+    {
+      "id": "input_checks_no_training_no_search_provenance",
+      "status": "PASS",
+      "desc": "input_checks before/after identical except timestamp, all_ok, six checks rc0 with 198/47/14/5/11/10 OK and exact manifest hashes; audit_122D verify rc0 in manifest; training_runs=0, replay_weights=6, new_formal_training=0, scope no training/no kappa search/no threshold search; script writes only under OUT; no optimizer/backward/train call/threshold/grid/search/alternate kappa tokens; 0 new checkpoints (only six old A weights; 122D 12 old checkpoints unchanged)",
+      "expected": {
+        "training_runs": 0,
+        "replay_weights": 6,
+        "checks": "6/6 rc0",
+        "kappa": 1.0
+      },
+      "actual": {
+        "ic_ok": true,
+        "av_ok": true,
+        "no_train": true,
+        "no_search": true,
+        "writes_out": true,
+        "training": 0,
+        "weights": 6,
+        "run_status": "technical_validation_passed"
+      }
+    },
+    {
+      "id": "git_state_expected",
+      "status": "PASS",
+      "desc": "HEAD 2a36e4e; no tracked modifications; untracked entries only the 124A/125/126 docs, config g3_cap_125.yaml, audit_124A, seven earlier+final g3_cap_126 dirs (2255…2340), cap script/tests, audit_126 dir; no other changes",
+      "expected": {
+        "head": "2a36e4e",
+        "extra_mod": [],
+        "extra_unt": []
+      },
+      "actual": {
+        "head": "2a36e4e",
+        "mod": [],
+        "extra_mod": [],
+        "extra_unt": []
+      }
+    },
+    {
+      "id": "replay_six_weights_A_and_C",
+      "status": "PASS",
+      "desc": "six fold×seed A weights replayed independently (CPU float32 eval/inference_mode): A and C five-class probabilities equal saved predictions (max abs diff 0.0); A equals 122D saved OOF and per-run predictions (0.0, flips 0); 2,112,576 rows (3×227,699 + 3×476,493); keys unique/exact, missing/extra/duplicate 0, field mismatches 0; probabilities finite/[0,1]/row-sum ≤1e-5/argmax=pred; train/val supervised-key intersection 0; alignment.json/replay.json agree",
+      "expected": {
+        "weights": 6,
+        "rows": 2112576,
+        "A_diff": 0.0,
+        "C_diff": 0.0,
+        "flips": 0,
+        "mismatches": 0
+      },
+      "actual": {
+        "replay": [
+          {
+            "fold": "fold_a",
+            "seed": 42,
+            "weight": "dd28904153f3e9e4f995e0aad98374918e3ce327dc74c855bfd71c2c1fc22ded",
+            "rows": 227699,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 78567,
+            "flips": 487,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              159,
+              227699,
+              86426
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 1.9676917872857302e-07,
+            "C_sum": 2.0157676772214472e-07
+          },
+          {
+            "fold": "fold_a",
+            "seed": 2027,
+            "weight": "49ee9c98edbb705d16357c701bdcede849c3cfc8baf989dbabe04c6e42ceeb62",
+            "rows": 227699,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 131490,
+            "flips": 1520,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              159,
+              227699,
+              86426
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 2.012820914387703e-07,
+            "C_sum": 2.012820914387703e-07
+          },
+          {
+            "fold": "fold_a",
+            "seed": 3407,
+            "weight": "06cafad79e5fe269ced0195cb1820174b94e15f14656badd768fc6561d380cdb",
+            "rows": 227699,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 157982,
+            "flips": 64,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              159,
+              227699,
+              86426
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 2.0015158952446654e-07,
+            "C_sum": 2.026899892371148e-07
+          },
+          {
+            "fold": "fold_b",
+            "seed": 42,
+            "weight": "31f3add85ca2e4fe8768199b00d3d459de465c6e2a78fdbb5b6e2cd6ff4d1201",
+            "rows": 476493,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 418949,
+            "flips": 7012,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              142,
+              476493,
+              46756
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 1.9865547074005008e-07,
+            "C_sum": 1.986281858989969e-07
+          },
+          {
+            "fold": "fold_b",
+            "seed": 2027,
+            "weight": "a730b38b449f4e2c92822f82b1ef7268cd60382994034bcaddc646f4e07c577e",
+            "rows": 476493,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 247004,
+            "flips": 1948,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              142,
+              476493,
+              46756
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 1.9922299543395638e-07,
+            "C_sum": 1.9674871509778313e-07
+          },
+          {
+            "fold": "fold_b",
+            "seed": 3407,
+            "weight": "1184cc6535bed5667e25d6f9983a20d414a18be2095b028074d26062919e0f9d",
+            "rows": 476493,
+            "dA": 0.0,
+            "dC": 0.0,
+            "flipsA": 0,
+            "flipsC": 0,
+            "dA_oof": 0.0,
+            "flips_oof": 0,
+            "dA_pr": 0.0,
+            "flips_pr": 0,
+            "trigger": 253375,
+            "flips": 28155,
+            "untrig_diff": 0.0,
+            "diag_d": {
+              "F": 0.0,
+              "R": 0.0,
+              "s": 0.0,
+              "R_cap": 0.0,
+              "ratio_before": 0.0,
+              "ratio_after": 0.0
+            },
+            "item_rows": [
+              142,
+              476493,
+              46756
+            ],
+            "tv_inter": 0,
+            "aj_ok": true,
+            "A_sum": 1.9553863239707425e-07,
+            "C_sum": 1.9808430806733668e-07
+          }
+        ],
+        "errors": [],
+        "overall_rows": 2112576,
+        "trigger": 1287367,
+        "flips": 39186,
+        "ow": {
+          "F": 0.0,
+          "R": 0.0,
+          "s": 0.0,
+          "R_cap": 0.0,
+          "ratio_before": 0.0,
+          "ratio_after": 0.0
+        },
+        "man_ok": true
+      }
+    },
+    {
+      "id": "cap_invariants_independent",
+      "status": "PASS",
+      "desc": "for all 2,112,576 rows: R_cap ≤ F + 1e-6·max(1,F) (max exceed negative; 0 violations); untriggered (R≤F) r_cap=r exactly, s=1, R_cap=R, A/C probabilities and predictions unchanged (diff 0.0, flips 0); triggered R_cap≈F (max |R_cap−F| ≤1.2e-5, relative ≤2.7e-7); residual direction never reversed (min cosine ≥0.999, 0 reversals); trigger = R>F strict; no F=0/R>0, R=0, or R=F rows in data (covered by unit tests); no-incoming rows 0; all F/R/s/R_cap/ratio values equal saved diagnostics",
+      "expected": {
+        "cap_viol": 0,
+        "dir_rev": 0,
+        "untrig_diff": 0.0,
+        "untrig_flips": 0,
+        "no_incoming": 0
+      },
+      "actual": {
+        "cap_viol": 0,
+        "dir_rev": 0,
+        "untrig_diff": 0.0,
+        "untrig_flips": 0,
+        "no_incoming": 0,
+        "F0_Rpos": 0,
+        "R0": 0,
+        "ReqF": 0,
+        "max_Rcap_exceed": -2.609853982704635e-06,
+        "max_trig_Rcap_minus_F": 1.1444091796875e-05,
+        "max_untrig_r_change": 0.0,
+        "min_cos": 0.9999997494127191
+      }
+    },
+    {
+      "id": "trigger_rates_and_summary",
+      "status": "PASS",
+      "desc": "trigger_rates.csv 54 rows (3 seeds × fold_a/fold_b/oof × {ALL,5 classes}) and trigger_summary.csv 12 rows (3 seeds + mean × 3 scopes) recomputed: all equal; overall trigger 1,287,367 / 2,112,576 = 0.6093825736920234; flips 39,186 (42 7,499; 2027 3,468; 3407 28,219); untriggered max prob diff 0.0 and flips 0; s/ratio distributions and before/after ratios match; 0 cap violations",
+      "expected": {
+        "trigger_n": 1287367,
+        "rate": 0.6093825736920234,
+        "flips": 39186,
+        "diffs": []
+      },
+      "actual": {
+        "tr_diffs": [],
+        "sm_diffs": [],
+        "trigger": 1287367,
+        "rate": 0.6093825736920234,
+        "flips": 39186
+      }
+    },
+    {
+      "id": "metrics_table_66_rows",
+      "status": "PASS",
+      "desc": "metrics.csv 66 rows (2 models × 3 seeds × 8 scopes + seed_mean × 8 + fold_equal) recomputed: all equal; OOF A/C Macro-F1 0.860422/0.867422 (+0.7000 pp), accuracy 93.8305/95.4517 (+1.6211), recall 88.8532/92.1864 (+3.3332), normal FP 0.2198/0.3031% (+0.0833), type confusion 0.8255/0.8752% (+0.0497); 2027 OOF Macro A 0.874292/C 0.867513 (−0.67795 pp); 42 +0.989242, 3407 +1.788712; fold_a A/C 80.53/79.70, fold_b 80.76/82.30; fold_equal +0.35916",
+      "expected": {
+        "rows": 66,
+        "diffs": [],
+        "acceptance_bad": []
+      },
+      "actual": {
+        "rows": 66,
+        "diffs": [],
+        "acc_bad": [],
+        "fold_a_A": 80.5255,
+        "fold_a_C": 79.7009,
+        "fold_b_A": 80.7565,
+        "fold_b_C": 82.2994
+      }
+    },
+    {
+      "id": "classes_and_confusions_tables",
+      "status": "PASS",
+      "desc": "classes.csv 330 rows and confusions.csv 1,650 rows recomputed: all equal; OOF mean F1 WebAttack A 0.647023→C 0.639834 (−0.7189 pp), BruteForce A 0.794915→C 0.802329 (+0.7413 pp); no positive→zero recall in any supported fold/seed",
+      "expected": {
+        "classes_rows": 330,
+        "conf_rows": 1650,
+        "minority_ok": true
+      },
+      "actual": {
+        "cls_rows": 330,
+        "conf_rows": 1650,
+        "cls_diffs": [],
+        "conf_diffs": [],
+        "wa_diff": -0.718913,
+        "bf_diff": 0.741325,
+        "minor_ok": true
+      }
+    },
+    {
+      "id": "paired_counts_108_and_fiveclass_156",
+      "status": "PASS",
+      "desc": "paired_counts.csv 108 rows (A→C: 8 scopes × 3 seeds + seed_mean, attack_all/Hulk/attack_other/normal groups) and paired_fiveclass.csv 156 rows (ALL_CLASSES + classes present per scope; 3 seeds + mean) recomputed: all equal; cells conserve support; new_bad−rescued=bad_new−bad_old; OOF 3407 attack old_miss 64,955/new 36,934, rescued 28,023, new_bad 2; normal old FP 767/new 960; 2027 normal old 925/new 1,999; type confusion separate from miss; all rows retained (not triggered-only)",
+      "expected": {
+        "pc_rows": 108,
+        "p5_rows": 156,
+        "diffs": [],
+        "acceptance_bad": []
+      },
+      "actual": {
+        "pc_rows": 108,
+        "p5_rows": 156,
+        "pc_diffs": [],
+        "p5_diffs": [],
+        "bad_rows": 0,
+        "acc_bad": []
+      }
+    },
+    {
+      "id": "windows_426_and_ranges_20",
+      "status": "PASS",
+      "desc": "windows.csv 426 rows (3 seeds × 142 fold_b windows) and window_ranges.csv 20 rows (5 ranges × 3 seeds + mean) recomputed: all equal; mean rows are strict three-seed averages (n_windows 142/18/2/16/124; supports 154,669/18,158 etc; not sums); 3407 key2 Hulk 29,472→9,626; 18-window 56,904→28,943; 18-window normal FP 50→51; key2 normal 0→0; mean 18-window Hulk flow miss 0.148537→0.085837; valid/unsupported windows and trigger counts match",
+      "expected": {
+        "windows": 426,
+        "ranges": 20,
+        "mean_rows_strict_average": true,
+        "diffs": []
+      },
+      "actual": {
+        "win_rows": 426,
+        "rng_rows": 20,
+        "win_diffs": [],
+        "rng_diffs": [],
+        "mean_ok": true,
+        "mean_notes": {},
+        "supp_ok": true,
+        "acc_bad": []
+      }
+    },
+    {
+      "id": "decision_rules_independent",
+      "status": "PASS",
+      "desc": "frozen rules re-evaluated independently (C−A, pp): only macro fails — mean +0.7000 pp >0, positive 2/3, worst seed 2027 −0.677955 < −0.50, fold_equal +0.359157 >0; all other rule groups pass (accuracy +1.6211 ≥−0.50, recall +3.3332 ≥−1.00, normal FP +0.0833 ≤+0.50, type confusion +0.0497 ≤+1.00, minority WebAttack −0.7189 / BruteForce +0.7413 ≥−1.00, no positive→zero recall, concentration 3407 key2 29,472→9,626, 18-win 56,904→28,943, mean hulk18 flow 0.148537→0.085837, normal cost reported, trigger 1,287,367); all_rules_pass=false, recommendation=stop, trigger effective, training_authorization=false; no complete/adopted wording; matches decision.json",
+      "expected": {
+        "all_rules_pass": false,
+        "recommendation": "stop",
+        "macro": {
+          "mean": 0.7,
+          "pos": 2,
+          "min": -0.677955,
+          "fold_equal": 0.359157
+        },
+        "others": "all pass"
+      },
+      "actual": {
+        "stats": {
+          "macro": {
+            "mean_diff_pp": 0.6999998524471899,
+            "positive_seeds": 2,
+            "min_seed_diff_pp": -0.6779549770695281,
+            "fold_equal_diff_pp": 0.35915685133696695
+          },
+          "accuracy": {
+            "mean_diff_pp": 1.6211487776061073
+          },
+          "anomaly_recall": {
+            "mean_diff_pp": 3.3332024288393804
+          },
+          "normal_fp_rate": {
+            "mean_diff_pp": 0.08330984551728
+          },
+          "type_confusion_rate": {
+            "mean_diff_pp": 0.04965020449152002
+          },
+          "minority": {
+            "WebAttack": {
+              "f1_mean_diff_pp": -0.7189132237218843
+            },
+            "BruteForce": {
+              "f1_mean_diff_pp": 0.7413249174688885
+            }
+          },
+          "minority_zero_recall": [],
+          "concentration": {
+            "seed3407_key2_hulk_miss_A": 29472.0,
+            "seed3407_key2_hulk_miss_C": 9626.0,
+            "seed3407_hulk18_hulk_miss_A": 56904.0,
+            "seed3407_hulk18_hulk_miss_C": 28943.0,
+            "mean_hulk18_hulk_flow_miss_rate_A": 0.1485365522502893,
+            "mean_hulk18_hulk_flow_miss_rate_C": 0.0858370671132116,
+            "normal_cost_reported": true
+          },
+          "trigger": {
+            "trigger_n": 1287367,
+            "trigger_rate": 0.6093825736920234,
+            "trigger_total_n": 2112576
+          }
+        },
+        "rules_pass": {
+          "macro": false,
+          "accuracy": true,
+          "anomaly_recall": true,
+          "normal_fp_rate": true,
+          "type_confusion_rate": true,
+          "minority": true,
+          "concentration": true,
+          "trigger": true
+        },
+        "rules": {
+          "pass": false,
+          "mean_diff_pp": 0.6999998524471899,
+          "positive_seeds": 2,
+          "min_seed_diff_pp": -0.6779549770695281,
+          "fold_equal_diff_pp": 0.35915685133696695
+        },
+        "dcmp": [],
+        "vcmp": [],
+        "no_over": true,
+        "authorized": false
+      }
+    },
+    {
+      "id": "claims_34_multifield_traceability",
+      "status": "PASS",
+      "desc": "claims.csv 34 rows × 16 cols: F01–F20 and R01–R14; each claim's A/C/diff/threshold/operator/pass equals independent recomputation from source tables (metrics/classes/window_ranges/trigger_summary/decision); rule rows carry unit + detail JSON (raw values, difference, threshold, pass, direction C−A); F18 = 2027 worst-seed macro −0.677955, F19 42 +0.989242, F20 3407 +1.788712; R01 detail min_seed_diff_pp = F18; F08–F15/R09–R13 front-page values traceable by source_table/filter/row_key; R14 reflects all_rules_pass=false",
+      "expected": {
+        "ids": "F01–F20 + R01–R14",
+        "cols": 16,
+        "bad": []
+      },
+      "actual": {
+        "ids_ok": true,
+        "n_rows": 34,
+        "cols": [
+          "claim_id",
+          "statement",
+          "metric",
+          "scope",
+          "filter",
+          "row_key",
+          "source_table",
+          "unit",
+          "A",
+          "C",
+          "diff_C_minus_A",
+          "threshold",
+          "operator",
+          "pass",
+          "rounding",
+          "detail"
+        ],
+        "cbad": [],
+        "rdetail_bad": [],
+        "worst_ok": true,
+        "trace_bad": [],
+        "f18_diff": -0.6779549770695281,
+        "r01_detail_keys": [
+          "pass",
+          "mean_diff_pp",
+          "positive_seeds",
+          "min_seed_diff_pp",
+          "fold_equal_diff_pp",
+          "checks"
+        ]
+      }
+    },
+    {
+      "id": "claims_R12_detail_observation",
+      "status": "WARN",
+      "desc": "Minor observation (non-blocking): R12 (normal_cost_reported boolean rule) has empty/null detail; the normal-cost raw values are still present in decision.json stats.concentration.normal_cost and in front-page claims F12 (3407 key2 normal FP 0→0) and F13 (3407 18-win normal FP 50→51), and R12 pass=true is consistent. Optionally include normal_cost JSON in R12 detail in a later version.",
+      "expected": {
+        "R12_detail": "can include normal_cost JSON"
+      },
+      "actual": {
+        "R12_detail": null,
+        "normal_cost": {
+          "seed3407_key2_normal_fp": {
+            "A": 0.0,
+            "C": 0.0
+          },
+          "seed3407_hulk18_normal_fp": {
+            "A": 50.0,
+            "C": 51.0
+          }
+        },
+        "F12": "0→0",
+        "F13": "50→51"
+      }
+    },
+    {
+      "id": "errata_124_checks_from_raw",
+      "status": "PASS",
+      "desc": "124 errata recomputed from raw 124 flow_diagnostics.parquet (3407, true DoS Hulk, same-key outcomes): 10:59 new_miss n=17,764 ratio median 2.066, always_detected n=97 ratio 1.057; 11:00 11,675/1.719 and 53/0.864; two-window row-pooled 29,439/1.720 and 150/0.946 (not average of medians); pooled norm medians f 8.51/16.91, r 15.83/17.89; 3407 Hulk Normal margin key2 −12.171→+1.761, 18-window −7.145→−0.824 (only key2 crosses zero); ratio = norm_r/(norm_f+1e-8) recompute dev ≤1e-6; matches preserved errata_checks.json (2255); recall direction: Δrecall=C−A ≥ −1.00 pp, −0.80 passes and −1.20 fails; 124A/125 state ≥ −1.00; 124 original 4aaebdae… and 124A 11/11 unchanged",
+      "expected": {
+        "10:59": [
+          17764,
+          2.066,
+          97,
+          1.057
+        ],
+        "11:00": [
+          11675,
+          1.719,
+          53,
+          0.864
+        ],
+        "pooled": [
+          29439,
+          1.72,
+          150,
+          0.946
+        ],
+        "key2_margin": [
+          -12.171,
+          1.761
+        ],
+        "hulk18_margin": [
+          -7.145,
+          -0.824
+        ]
+      },
+      "actual": {
+        "err": {
+          "10:59": {
+            "new_miss": [
+              17764,
+              2.0659412145614624
+            ],
+            "always_detected": [
+              97,
+              1.0571002960205078
+            ]
+          },
+          "11:00": {
+            "new_miss": [
+              11675,
+              1.719401240348816
+            ],
+            "always_detected": [
+              53,
+              0.8635404706001282
+            ]
+          },
+          "two_combined": {
+            "new_miss": [
+              29439,
+              1.7204554080963135
+            ],
+            "always_detected": [
+              150,
+              0.946074515581131
+            ],
+            "norm_f": {
+              "new_miss": [
+                29439,
+                8.51126480102539
+              ],
+              "always_detected": [
+                150,
+                16.91218662261963
+              ]
+            },
+            "norm_r": {
+              "new_miss": [
+                29439,
+                15.82796859741211
+              ],
+              "always_detected": [
+                150,
+                17.8931827545166
+              ]
+            }
+          },
+          "key2_margin": [
+            -12.170789241790771,
+            1.7607389688491821
+          ],
+          "hulk18_margin": [
+            -7.1446614265441895,
+            -0.8243906497955322
+          ],
+          "ratio_recompute_max_dev": 1.2235047641695473e-07
+        },
+        "ec_ok": true,
+        "ec_bad": [],
+        "dir_ok": true,
+        "dir_pass": true,
+        "dir_fail": true
+      }
+    },
+    {
+      "id": "124A_material_present_and_halving_fold_b_only",
+      "status": "PASS",
+      "desc": "audit_124A 11/11 OK; fixed_weights.csv d2c3a7c5… and class_scores.csv 8cf60a70… present; the 124A halving comparison is fold_b-only and is used only as the same-scope fixed-weight reference in 126 (not for inference-mode selection); 124A files not overwritten",
+      "expected": {
+        "124A": "11/11 OK",
+        "fixed_weights": "d2c3a7c5…"
+      },
+      "actual": {
+        "124A": [
+          0,
+          11
+        ],
+        "fw_rows": 45,
+        "cs_rows": 45,
+        "fw_cols": [
+          "seed",
+          "scope",
+          "mode",
+          "hulk_n",
+          "hulk_miss",
+          "normal_n",
+          "fp",
+          "attack_n",
+          "miss",
+          "wrong_type",
+          "acc",
+          "macro"
+        ]
+      }
+    },
+    {
+      "id": "tests_and_independent_negatives",
+      "status": "PASS",
+      "desc": "tests/p2/test_g3_cap_diagnosis.py rerun 25/25 OK; independent negatives: hand cap cases (F5/R10→s.5/Rcap5, F5/R2 unchanged, F=R, F=0/R>0 clears, R=0, both zero, no-incoming, nonfinite reject, idempotence/direction), shuffle restore, duplicate/missing/cross-fold/window/label/wrong-weight rejection, zero-denominator NA, valid paired table, single-cell tamper rejected, equal-opposite two-cell tamper structurally valid but raw recompute detects, rule boundary/pass/fail for every threshold (macro mean/positive-seeds/worst-seed/fold-equal, accuracy, recall, FP, type confusion, minority + positive→zero recall, concentration + normal cost, trigger zero, missing values), direction reversal, one-seed lead, failed-decision guard, single-vs-combined median — all reproduced; temp copies only",
+      "expected": {
+        "official": 25,
+        "negatives": "all pass",
+        "all_ok": true
+      },
+      "actual": {
+        "official_rc": 0,
+        "official_ran": 25,
+        "neg_total": 36,
+        "neg_failed": [],
+        "negative_checks": [
+          {
+            "name": "F5_R10_scales_to_5",
+            "ok": true,
+            "detail": "s=0.5, Rcap=5.0"
+          },
+          {
+            "name": "F5_R2_untriggered_unchanged",
+            "ok": true,
+            "detail": "s=1.0"
+          },
+          {
+            "name": "F_eq_R_boundary_untouched",
+            "ok": true,
+            "detail": "trig=False"
+          },
+          {
+            "name": "F0_Rpos_clears_residual",
+            "ok": true,
+            "detail": "s=0.0"
+          },
+          {
+            "name": "R0_untouched",
+            "ok": true,
+            "detail": "trig=False"
+          },
+          {
+            "name": "both_zero_untouched",
+            "ok": true,
+            "detail": "trig=False"
+          },
+          {
+            "name": "no_incoming_residual_zero",
+            "ok": true,
+            "detail": "z=g=0 for isolated flow -> R=0, cap inert, f-only"
+          },
+          {
+            "name": "nonfinite_rejected",
+            "ok": true,
+            "detail": "nan/inf inputs raise"
+          },
+          {
+            "name": "idempotent_and_direction_kept",
+            "ok": true,
+            "detail": "triggered 191/200; idempotent max diff 8.9e-16"
+          },
+          {
+            "name": "shuffle_restore_by_key",
+            "ok": true,
+            "detail": ""
+          },
+          {
+            "name": "duplicate_key_rejected",
+            "ok": true,
+            "detail": "duplicate keys"
+          },
+          {
+            "name": "missing_key_rejected",
+            "ok": true,
+            "detail": "key mismatch"
+          },
+          {
+            "name": "cross_fold_change_rejected",
+            "ok": true,
+            "detail": "field mismatch fold"
+          },
+          {
+            "name": "window_mismatch_rejected",
+            "ok": true,
+            "detail": "field mismatch window_key"
+          },
+          {
+            "name": "label_only_change_rejected",
+            "ok": true,
+            "detail": "field mismatch y"
+          },
+          {
+            "name": "wrong_weight_binding_rejected",
+            "ok": true,
+            "detail": "weight hash does not match expected binding"
+          },
+          {
+            "name": "valid_real_paired_table_passes_independent_validator",
+            "ok": true,
+            "detail": "108 rows"
+          },
+          {
+            "name": "single_cell_tamper_rejected",
+            "ok": true,
+            "detail": "sum4 mismatch row 0"
+          },
+          {
+            "name": "equal_opposite_two_cell_tamper_structurally_valid_but_raw_recompute_detects",
+            "ok": true,
+            "detail": "struct_ok=True; cells differing from raw recompute=['always_good', 'new_bad', 'rescued', 'always_bad', 'bad_old', 'bad_new', 'bad_delta', 'new_bad_minus_rescued']"
+          },
+          {
+            "name": "zero_denominator_na",
+            "ok": true,
+            "detail": "absent class -> precision/recall/f1 None; macro still averages fixed 5 classes"
+          },
+          {
+            "name": "base_all_rules_pass_and_direction",
+            "ok": true,
+            "detail": "base all pass"
+          },
+          {
+            "name": "macro_mean_boundary",
+            "ok": true,
+            "detail": "mean=0 fails, tiny positive passes"
+          },
+          {
+            "name": "macro_one_seed_lead_fails",
+            "ok": true,
+            "detail": "mean>0 but only 1/3 positive"
+          },
+          {
+            "name": "macro_worst_seed_boundary",
+            "ok": true,
+            "detail": "-0.50 passes, -0.5001 fails"
+          },
+          {
+            "name": "macro_fold_equal_boundary",
+            "ok": true,
+            "detail": "fold_equal=0 fails"
+          },
+          {
+            "name": "accuracy_boundaries",
+            "ok": true,
+            "detail": "-0.50 pass, -0.5001 fail"
+          },
+          {
+            "name": "recall_boundaries",
+            "ok": true,
+            "detail": "-1.00 pass, -1.0001 fail"
+          },
+          {
+            "name": "normal_fp_boundaries",
+            "ok": true,
+            "detail": "+0.50 pass, +0.5001 fail"
+          },
+          {
+            "name": "type_confusion_boundaries",
+            "ok": true,
+            "detail": "+1.00 pass, +1.0001 fail"
+          },
+          {
+            "name": "minority_boundaries",
+            "ok": true,
+            "detail": "each >= -1.00; -1.0001 fails"
+          },
+          {
+            "name": "minority_positive_to_zero_recall_fails",
+            "ok": true,
+            "detail": "any positive->zero recall fails"
+          },
+          {
+            "name": "concentration_each_inequality_required",
+            "ok": true,
+            "detail": "C<A each + normal cost reported"
+          },
+          {
+            "name": "trigger_zero_fails",
+            "ok": true,
+            "detail": "trigger_n=0 -> intervention ineffective, stop"
+          },
+          {
+            "name": "missing_values_fail",
+            "ok": true,
+            "detail": "None fails, no auto-pass"
+          },
+          {
+            "name": "failed_decision_no_complete_or_adopted",
+            "ok": true,
+            "detail": "guard rejects complete/adopted on failed decision"
+          },
+          {
+            "name": "single_vs_combined_median",
+            "ok": true,
+            "detail": "average of window medians 1.8927 != row-pooled 1.720455"
+          }
+        ]
+      }
+    },
+    {
+      "id": "manifest_decision_claims_consistency",
+      "status": "PASS",
+      "desc": "manifest: task/training_runs=0/replay_weights=6/new_formal_training=0/kappa=1.0/run_status technical_validation_passed; 27 outputs all hash-match; manifest experimental_performance and training_authorization equal decision.json (authorized=false); prereg hash equals file; code hashes match; input_checks_before equals prereg; audit_122D verify rc0; technical checks match independent replay (A diff 0.0, flips 0, C row-sum dev 2.03e-7, cap/direction/untriggered/no-incoming 0); earlier 2320/2325/2330 preserved as superseded_after_success with rule_change false (2320 window_ranges mean sums; 2325 claims rule rows incomplete; 2330 bad_old/bad_new/bad_delta helper columns swapped; results/decision unchanged); 0 training; final 2340 only used",
+      "expected": {
+        "manifest": "consistent",
+        "superseded": [
+          "2320",
+          "2325",
+          "2330"
+        ],
+        "technical_bad": []
+      },
+      "actual": {
+        "tchk_bad": [],
+        "m_ok": true,
+        "sup_ok": true,
+        "sup": {
+          "2320": "superseded_after_success",
+          "2325": "superseded_after_success",
+          "2330": "superseded_after_success"
+        },
+        "doc126_present_at_initial_audit": true,
+        "n_outputs": 27
+      }
+    }
+  ]
+}

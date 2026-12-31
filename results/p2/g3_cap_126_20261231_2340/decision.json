@@ -1,0 +1,165 @@
+{
+  "task": "125 G3 relative-residual cap two-fold fixed-weight diagnosis",
+  "protocol": "configs/p2/g3_cap_125.yaml",
+  "kappa": 1.0,
+  "comparison": "C minus A",
+  "direction": "C - A (new minus old)",
+  "unit": "pp for rate/F1 differences; counts for miss/fp/trigger counts",
+  "technical_validation": {
+    "status": "passed",
+    "checks": {
+      "six_weights": true,
+      "predictions_rows": true,
+      "alignment_key_mismatch_total": 0,
+      "field_mismatch_total": 0,
+      "A_max_abs_prob_diff_vs_saved": 0.0,
+      "A_class_flips_vs_saved": 0,
+      "C_prob_max_row_sum_dev": 2.026899892371148e-07,
+      "cap_violations": 0,
+      "direction_reversals": 0,
+      "untriggered_max_prob_diff": 0.0,
+      "untriggered_class_flips": 0,
+      "no_incoming_rows": 0
+    },
+    "external_audit_materials": "results/audit_126/",
+    "note": "self-checks only; independent audit is delivered separately"
+  },
+  "experimental_performance": {
+    "rules": {
+      "macro": {
+        "pass": false,
+        "mean_diff_pp": 0.6999998524471899,
+        "positive_seeds": 2,
+        "min_seed_diff_pp": -0.6779549770695281,
+        "fold_equal_diff_pp": 0.3591568513369503,
+        "checks": {
+          "mean_gt": 0.0,
+          "positive_seeds_min": 2,
+          "worst_seed_ge": -0.5,
+          "fold_equal_gt": 0.0
+        }
+      },
+      "accuracy": {
+        "pass": true,
+        "mean_diff_pp": 1.6211487776061109,
+        "threshold": -0.5,
+        "operator": "ge"
+      },
+      "anomaly_recall": {
+        "pass": true,
+        "mean_diff_pp": 3.333202428839384,
+        "threshold": -1.0,
+        "operator": "ge"
+      },
+      "normal_fp_rate": {
+        "pass": true,
+        "mean_diff_pp": 0.08330984551727842,
+        "threshold": 0.5,
+        "operator": "le"
+      },
+      "type_confusion_rate": {
+        "pass": true,
+        "mean_diff_pp": 0.049650204491520196,
+        "threshold": 1.0,
+        "operator": "le"
+      },
+      "minority": {
+        "pass": true,
+        "classes": {
+          "WebAttack": {
+            "pass": true,
+            "f1_mean_diff_pp": -0.7189132237218843,
+            "threshold": -1.0
+          },
+          "BruteForce": {
+            "pass": true,
+            "f1_mean_diff_pp": 0.7413249174688885,
+            "threshold": -1.0
+          },
+          "positive_to_zero_recall": {
+            "pass": true,
+            "failures": []
+          }
+        }
+      },
+      "concentration": {
+        "pass": true,
+        "seed3407_key2_hulk_miss_A": 29472.0,
+        "seed3407_key2_hulk_miss_C": 9626.0,
+        "seed3407_hulk18_hulk_miss_A": 56904.0,
+        "seed3407_hulk18_hulk_miss_C": 28943.0,
+        "mean_hulk18_hulk_flow_miss_rate_A": 0.1485365522502893,
+        "mean_hulk18_hulk_flow_miss_rate_C": 0.08583706711321165,
+        "normal_cost_reported": true
+      },
+      "trigger": {
+        "pass": true,
+        "trigger_n": 1287367,
+        "trigger_rate": 0.6093825736920234,
+        "effective": true
+      }
+    },
+    "all_rules_pass": false,
+    "recommendation": "stop",
+    "trigger_effective": true,
+    "stats": {
+      "macro": {
+        "mean_diff_pp": 0.6999998524471899,
+        "positive_seeds": 2,
+        "min_seed_diff_pp": -0.6779549770695281,
+        "fold_equal_diff_pp": 0.3591568513369503
+      },
+      "accuracy": {
+        "mean_diff_pp": 1.6211487776061109
+      },
+      "anomaly_recall": {
+        "mean_diff_pp": 3.333202428839384
+      },
+      "normal_fp_rate": {
+        "mean_diff_pp": 0.08330984551727842
+      },
+      "type_confusion_rate": {
+        "mean_diff_pp": 0.049650204491520196
+      },
+      "minority": {
+        "WebAttack": {
+          "f1_mean_diff_pp": -0.7189132237218843
+        },
+        "BruteForce": {
+          "f1_mean_diff_pp": 0.7413249174688885
+        }
+      },
+      "minority_zero_recall": [],
+      "concentration": {
+        "seed3407_key2_hulk_miss_A": 29472.0,
+        "seed3407_key2_hulk_miss_C": 9626.0,
+        "seed3407_hulk18_hulk_miss_A": 56904.0,
+        "seed3407_hulk18_hulk_miss_C": 28943.0,
+        "mean_hulk18_hulk_flow_miss_rate_A": 0.1485365522502893,
+        "mean_hulk18_hulk_flow_miss_rate_C": 0.08583706711321165,
+        "normal_cost_reported": true,
+        "normal_cost": {
+          "seed3407_key2_normal_fp": {
+            "A": 0.0,
+            "C": 0.0
+          },
+          "seed3407_hulk18_normal_fp": {
+            "A": 50.0,
+            "C": 51.0
+          }
+        }
+      },
+      "trigger": {
+        "trigger_n": 1287367,
+        "trigger_rate": 0.6093825736920234,
+        "trigger_total_n": 2112576
+      }
+    }
+  },
+  "training_authorization": {
+    "authorized": false,
+    "status": "not_authorized; wait GPT review and explicit user authorization",
+    "new_training_runs": 0
+  },
+  "run_status": "technical_validation_passed"
+}

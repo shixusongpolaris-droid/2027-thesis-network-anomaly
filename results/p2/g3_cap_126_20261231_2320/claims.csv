@@ -1,0 +1,26 @@
+claim_id,statement,metric,scope,filter,row_key,source_table,unit,A,C,diff_C_minus_A,threshold,operator,pass,rounding
+F01,五分类 Macro-F1（全体折外，三种子均值）,macro_f1,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean,model=A or C; scope=oof; seed=mean; aggregation=seed_mean,metrics.csv,比例；差值百分点,0.8604222786708667,0.8674222771953386,0.6999998524471862,,,False,percent/pp
+F02,五分类准确率（全体折外，三种子均值）,accuracy,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean,model=A or C; scope=oof; seed=mean; aggregation=seed_mean,metrics.csv,比例；差值百分点,0.9383051781332364,0.9545166659092974,1.6211487776060962,,,True,percent/pp
+F03,异常召回（全体折外，三种子均值）,anomaly_recall,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean,model=A or C; scope=oof; seed=mean; aggregation=seed_mean,metrics.csv,比例；差值百分点,0.8885320183041884,0.9218640425925821,3.333202428839377,,,True,percent/pp
+F04,正常误报率（全体折外，三种子均值）,normal_fp_rate,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean,model=A or C; scope=oof; seed=mean; aggregation=seed_mean,metrics.csv,比例；差值百分点,0.002198267845467427,0.003031366300640211,0.08330984551727841,,,True,percent/pp
+F05,异常类型互错率（全体折外，三种子均值）,type_confusion_rate,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean,model=A or C; scope=oof; seed=mean; aggregation=seed_mean,metrics.csv,比例；差值百分点,0.00825539840782734,0.008751900452742543,0.049650204491520286,,,True,percent/pp
+F06,WebAttack 类 F1（全体折外，三种子均值）,f1,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean; class=WebAttack,model=A/C; scope=oof; seed=mean; aggregation=seed_mean; class=WebAttack,classes.csv,比例；差值百分点,0.6470226985925641,0.6398335663553453,-0.7189132237218843,-1.0,>=,True,percent/pp
+F07,BruteForce 类 F1（全体折外，三种子均值）,f1,oof,model=A/C; scope=oof; seed=mean; aggregation=seed_mean; class=BruteForce,model=A/C; scope=oof; seed=mean; aggregation=seed_mean; class=BruteForce,classes.csv,比例；差值百分点,0.7949154036403968,0.8023286528150857,0.7413249174688885,-1.0,>=,True,percent/pp
+F08,三种子 OOF 合计触发率（R>F / 全部监督流）,trigger_rate,oof,scope=oof; seed=mean,scope=oof; seed=mean,trigger_summary.csv,比例,,0.6093825736920234,,,,True,percent
+F09,三种子 OOF 触发流数,triggered,oof,scope=oof; seed=mean,scope=oof; seed=mean,trigger_summary.csv,count,,1287367.0,,,,True,integer
+F15,A→C 预测翻转数（三种子 OOF 合计）,flips,oof,scope=oof; seed=mean,scope=oof; seed=mean,trigger_summary.csv,count,,39186.0,,,,,integer
+F10,3407 两重点窗 Hulk 漏检数,count_C_hulk_miss,key2,seed=3407; range=key2,seed=3407; range=key2,window_ranges.csv,count,29472.0,9626.0,-19846.0,,,,integer
+F11,3407 全部 18 个 Hulk 窗漏检数,count_C_hulk_miss,hulk18,seed=3407; range=hulk18,seed=3407; range=hulk18,window_ranges.csv,count,56904.0,28943.0,-27961.0,,,,integer
+F12,3407 两重点窗同窗正常流误报数,count_C_normal_fp,key2,seed=3407; range=key2,seed=3407; range=key2,window_ranges.csv,count,0.0,0.0,0.0,,,,integer
+F13,3407 全部 18 个 Hulk 窗同窗正常流误报数,count_C_normal_fp,hulk18,seed=3407; range=hulk18,seed=3407; range=hulk18,window_ranges.csv,count,50.0,51.0,1.0,,,,integer
+F14,三种子平均 18 窗 Hulk 流等权漏检率,hulk_flow_miss_rate,hulk18,seed=mean; range=hulk18,seed=mean; range=hulk18,window_ranges.csv,比例；差值百分点,0.14853655225028933,0.08583706711321165,-6.269948513707768,,,True,percent/pp
+F16,全部预登记规则是否通过,all_rules_pass,decision,rule=all,experimental_performance.all_rules_pass,decision.json,boolean,,False,,True,==,False,boolean
+F17,进一步研究建议,recommendation,decision,rule=all,experimental_performance.recommendation,decision.json,text,,stop,,,,stop,text
+R01,规则组 macro 是否通过,pass,decision,rule=macro,experimental_performance.rules.macro.pass,decision.json,boolean,,,,True,==,False,boolean
+R02,规则组 accuracy 是否通过,pass,decision,rule=accuracy,experimental_performance.rules.accuracy.pass,decision.json,boolean,,,,True,==,True,boolean
+R03,规则组 anomaly_recall 是否通过,pass,decision,rule=anomaly_recall,experimental_performance.rules.anomaly_recall.pass,decision.json,boolean,,,,True,==,True,boolean
+R04,规则组 normal_fp_rate 是否通过,pass,decision,rule=normal_fp_rate,experimental_performance.rules.normal_fp_rate.pass,decision.json,boolean,,,,True,==,True,boolean
+R05,规则组 type_confusion_rate 是否通过,pass,decision,rule=type_confusion_rate,experimental_performance.rules.type_confusion_rate.pass,decision.json,boolean,,,,True,==,True,boolean
+R06,规则组 minority 是否通过,pass,decision,rule=minority,experimental_performance.rules.minority.pass,decision.json,boolean,,,,True,==,True,boolean
+R07,规则组 concentration 是否通过,pass,decision,rule=concentration,experimental_performance.rules.concentration.pass,decision.json,boolean,,,,True,==,True,boolean
+R08,规则组 trigger 是否通过,pass,decision,rule=trigger,experimental_performance.rules.trigger.pass,decision.json,boolean,,,,True,==,True,boolean

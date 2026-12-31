@@ -1,0 +1,78 @@
+audit_126 — tests.log
+generated_at: 2026-12-31T23:20:41
+official: .venv/bin/python -B tests/p2/test_g3_cap_diagnosis.py
+
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+test_duplicate_missing_and_cross_fold_rejected (__main__.TestAlignment.test_duplicate_missing_and_cross_fold_rejected) ... ok
+test_shuffle_restore_by_key (__main__.TestAlignment.test_shuffle_restore_by_key) ... ok
+test_window_and_label_only_change_rejected (__main__.TestAlignment.test_window_and_label_only_change_rejected) ... ok
+test_wrong_weight_binding_rejected (__main__.TestAlignment.test_wrong_weight_binding_rejected) ... ok
+test_f5_r10_scales_to_five (__main__.TestCapMath.test_f5_r10_scales_to_five) ... ok
+test_f5_r2_untriggered_unchanged (__main__.TestCapMath.test_f5_r2_untriggered_unchanged) ... ok
+test_f_eq_r_boundary_untouched (__main__.TestCapMath.test_f_eq_r_boundary_untouched) ... ok
+test_f_zero_r_positive_clears_residual (__main__.TestCapMath.test_f_zero_r_positive_clears_residual) ... ok
+test_no_incoming_masks_not_used_and_residual_zero (__main__.TestCapMath.test_no_incoming_masks_not_used_and_residual_zero) ... ok
+test_nonfinite_rejected (__main__.TestCapMath.test_nonfinite_rejected) ... ok
+test_r_zero_and_both_zero (__main__.TestCapMath.test_r_zero_and_both_zero) ... ok
+test_repeated_cap_idempotent_and_direction_kept (__main__.TestCapMath.test_repeated_cap_idempotent_and_direction_kept) ... ok
+test_base_passes_and_direction (__main__.TestDecisionRules.test_base_passes_and_direction) ... ok
+test_concentration_and_trigger_boundaries (__main__.TestDecisionRules.test_concentration_and_trigger_boundaries) ... ok
+test_failed_decision_not_complete_or_adopted (__main__.TestDecisionRules.test_failed_decision_not_complete_or_adopted) ... ok
+test_macro_boundaries (__main__.TestDecisionRules.test_macro_boundaries) ... ok
+test_minority_boundaries_and_zero_recall (__main__.TestDecisionRules.test_minority_boundaries_and_zero_recall) ... ok
+test_missing_values_fail (__main__.TestDecisionRules.test_missing_values_fail) ... ok
+test_rate_boundaries (__main__.TestDecisionRules.test_rate_boundaries) ... ok
+test_equal_transfer_structural_pass_but_raw_recompute_detects (__main__.TestPairedAndErrors.test_equal_transfer_structural_pass_but_raw_recompute_detects) ... ok
+test_single_vs_combined_median (__main__.TestPairedAndErrors.test_single_vs_combined_median) ... ok
+test_swap_direction_changes_cells (__main__.TestPairedAndErrors.test_swap_direction_changes_cells) ... ok
+test_type_confusion_not_miss (__main__.TestPairedAndErrors.test_type_confusion_not_miss) ... ok
+test_valid_row_and_single_cell_tamper (__main__.TestPairedAndErrors.test_valid_row_and_single_cell_tamper) ... ok
+test_zero_denominator_is_none (__main__.TestPairedAndErrors.test_zero_denominator_is_none) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.030s
+
+OK
+
+
+== independent negative reproduction (own implementation; temp copies only) ==
+[PASS] F5_R10_scales_to_5: s=0.5, Rcap=5.0
+[PASS] F5_R2_untriggered_unchanged: s=1.0
+[PASS] F_eq_R_boundary_untouched: trig=False
+[PASS] F0_Rpos_clears_residual: s=0.0
+[PASS] R0_untouched: trig=False
+[PASS] both_zero_untouched: trig=False
+[PASS] no_incoming_residual_zero: z=g=0 for isolated flow -> R=0, cap inert, f-only
+[PASS] nonfinite_rejected: nan/inf inputs raise
+[PASS] idempotent_and_direction_kept: triggered 191/200; idempotent max diff 8.9e-16
+[PASS] shuffle_restore_by_key: 
+[PASS] duplicate_key_rejected: duplicate keys
+[PASS] missing_key_rejected: key mismatch
+[PASS] cross_fold_change_rejected: field mismatch fold
+[PASS] window_mismatch_rejected: field mismatch window_key
+[PASS] label_only_change_rejected: field mismatch y
+[PASS] wrong_weight_binding_rejected: weight hash does not match expected binding
+[PASS] valid_real_paired_table_passes_independent_validator: 108 rows
+[PASS] single_cell_tamper_rejected: sum4 mismatch row 0
+[PASS] equal_opposite_two_cell_tamper_structurally_valid_but_raw_recompute_detects: struct_ok=True; cells differing from raw recompute=['always_good', 'new_bad', 'rescued', 'always_bad', 'bad_old', 'bad_new', 'bad_delta', 'new_bad_minus_rescued']
+[PASS] zero_denominator_na: absent class -> precision/recall/f1 None; macro still averages fixed 5 classes
+[PASS] base_all_rules_pass_and_direction: base all pass
+[PASS] macro_mean_boundary: mean=0 fails, tiny positive passes
+[PASS] macro_one_seed_lead_fails: mean>0 but only 1/3 positive
+[PASS] macro_worst_seed_boundary: -0.50 passes, -0.5001 fails
+[PASS] macro_fold_equal_boundary: fold_equal=0 fails
+[PASS] accuracy_boundaries: -0.50 pass, -0.5001 fail
+[PASS] recall_boundaries: -1.00 pass, -1.0001 fail
+[PASS] normal_fp_boundaries: +0.50 pass, +0.5001 fail
+[PASS] type_confusion_boundaries: +1.00 pass, +1.0001 fail
+[PASS] minority_boundaries: each >= -1.00; -1.0001 fails
+[PASS] minority_positive_to_zero_recall_fails: any positive->zero recall fails
+[PASS] concentration_each_inequality_required: C<A each + normal cost reported
+[PASS] trigger_zero_fails: trigger_n=0 -> intervention ineffective, stop
+[PASS] missing_values_fail: None fails, no auto-pass
+[PASS] failed_decision_no_complete_or_adopted: guard rejects complete/adopted on failed decision
+[PASS] single_vs_combined_median: average of window medians 1.8927 != row-pooled 1.720455
+
+negative checks: 36 total, 0 failed
+official tests: 25 ran, rc=0
