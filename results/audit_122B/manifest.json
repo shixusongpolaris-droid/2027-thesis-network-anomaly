@@ -1,0 +1,858 @@
+{
+  "audit_id": "audit_122B",
+  "auditor": "p2-verifier",
+  "delegated_by": "lead",
+  "generated_at": "2026-12-31T19:32:03",
+  "audit_started_at": "2026-12-31T19:23:52+08:00",
+  "audit_directory": "results/audit_122B/",
+  "subject": "Task 122B — 122A P1/P2 prerequisite revisions for G1_no_service: 63-row ED + independent subcount review, unified postprocess/rebuild/guards, v2 per-epoch order evidence, corrected 122B conclusions, one G3 prereg draft; 0 new formal training, no G3 implementation/training.",
+  "verdict": "PASS — 13 PASS / 0 FAIL / 1 WARN / 1 INFO (exit 0, verifier 9.6 s). 122A P1/P2 revisions verified: 63-row ED + independent subcount review (7/7 negatives, independent temp rerun 7/7), unified postprocess (clean two-run rebuild, missing-fold localisation, 4 option guards; independent rerun), v2 per-epoch order evidence (temp 1-task/1-epoch v2 trace, clean verify, 4 tamper rejects, legacy pass; independent rerun), 86/86 tests, corrected 122B conclusions recomputed, one G3 prereg draft (two arms f+z*g / concat, parent G1, 12 runs) with no G3 implementation/training, 54 training artifacts byte-identical, original 121 252/252, REV 299/299. WARN = two minor non-blocking docs timing/history notes; INFO = expected audit-status placeholder.",
+  "summary": {
+    "PASS": 13,
+    "FAIL": 0,
+    "INFO": 1,
+    "WARN": 1
+  },
+  "exit_code": 0,
+  "verify_elapsed_s": 9.6,
+  "final_verify_command": ".venv/bin/python -B results/audit_122B/verify.py",
+  "docs": {
+    "122b": {
+      "sha256": "d2318c9ab86c222a85740195c6a6c5b62bded845d7593c421bd392130b92e939",
+      "lines": 147,
+      "bytes": 21497,
+      "links": 18
+    },
+    "g3_draft": {
+      "sha256": "6e1e1935ea42382f817b697d884f9605b33a3b57fadb1699ca2db219d888d2bb",
+      "lines": 120,
+      "bytes": 14510,
+      "links": 2
+    },
+    "frozen_122": "a8abfeb090cbdcc51f6e71f3259d6990268e5ebf2ee7da85b2dea3fb0c3714ee",
+    "frozen_122A": "3ef01ee18be052cc4680c6d50a6995059d74a54603e55aa0f8a31521b6718dee"
+  },
+  "state": {
+    "original_121_run": {
+      "checksums": "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6",
+      "entries": 252,
+      "ok": 252,
+      "files": 260
+    },
+    "revision_dir": {
+      "checksums": "6caac0d9d5d59a10a260f3673af3b869ecddd5efbd63b3649f189ef52f85e1e6",
+      "entries": 299,
+      "ok": 299,
+      "files": 308,
+      "checksums_basenames": 9,
+      "run_manifest": "19b69db74bc60a0cd66692e0dbe5a74fff3db261becb0cd5eacc048f4b0d8b9c"
+    },
+    "training_artifacts_identical": 54,
+    "old_order_traces_identical": 6,
+    "checkpoints": 6,
+    "g3_checkpoints": 0,
+    "git_head": "486ff3a",
+    "commits": [
+      "3eed771",
+      "145363a",
+      "e398e65",
+      "486ff3a"
+    ]
+  },
+  "evidence": {
+    "negative_results": "e5bf075f22ff",
+    "rebuild_evidence": "cd12249a53f0",
+    "official_option_guards": "90f3b3ff22e7",
+    "order_evidence": "8388e7fad8fc",
+    "g3_evidence_summary": "ac3af1674213",
+    "step_summaries": {
+      "step1": "79a84b066621",
+      "step2": "d76dd6c4e287",
+      "step3": "8207cd035009",
+      "step4": "f3ecc9728f7f"
+    }
+  },
+  "independent_reproductions": {
+    "tests": {
+      "test_m4b_no_service": 18,
+      "test_m4b_no_service_122b": 6,
+      "test_m4b_nograph": 16,
+      "test_m4b_nograph_120b": 21,
+      "test_m4b_nograph_temporal": 9,
+      "test_m4b_nograph_temporal_120b": 16,
+      "total": 86,
+      "all_ok": true
+    },
+    "negatives": {
+      "cases": 7,
+      "clean_rc": 0,
+      "reject_rc1": 6,
+      "all_ok": true
+    },
+    "rebuild": {
+      "clean_rc": [
+        0,
+        0
+      ],
+      "oof_hashes_equal_rev": true,
+      "tables_equal": true,
+      "ed_rows": 63,
+      "missing_fold": [
+        "fold_b|2027",
+        1,
+        true,
+        true
+      ]
+    },
+    "guards": {
+      "cases": 4,
+      "all_rc1": true,
+      "official_run_unchanged": true
+    },
+    "order_evidence": {
+      "trace_version": 2,
+      "clean_verify_rc": 0,
+      "tamper_rejected": 4,
+      "legacy_pass": true
+    },
+    "evidence_summary_matches_recomputation": true
+  },
+  "checks": [
+    {
+      "id": "docs122b_hash_links",
+      "status": "PASS",
+      "detail": "122B-G1服务拓扑消融勘误与G3前置修订报告.md: SHA d2318c9a…, 147 lines, 21,497 B, 18 links, 0 broken",
+      "expected": {
+        "sha": "d2318c9ab86c222a85740195c6a6c5b62bded845d7593c421bd392130b92e939",
+        "lines": 147,
+        "bytes": 21497,
+        "links": 18,
+        "broken": []
+      },
+      "actual": {
+        "sha": "d2318c9ab86c222a85740195c6a6c5b62bded845d7593c421bd392130b92e939",
+        "lines": 147,
+        "bytes": 21497,
+        "links": 18,
+        "broken": []
+      }
+    },
+    {
+      "id": "g3_draft_hash_links",
+      "status": "PASS",
+      "detail": "122B-G3正式实验预登记草案.md: SHA 6e1e1935…, 120 lines, 14,510 B, 2 links, 0 broken",
+      "expected": {
+        "sha": "6e1e1935ea42382f817b697d884f9605b33a3b57fadb1699ca2db219d888d2bb",
+        "lines": 120,
+        "bytes": 14510,
+        "links": 2,
+        "broken": []
+      },
+      "actual": {
+        "sha": "6e1e1935ea42382f817b697d884f9605b33a3b57fadb1699ca2db219d888d2bb",
+        "lines": 120,
+        "bytes": 14510,
+        "links": 2,
+        "broken": []
+      }
+    },
+    {
+      "id": "frozen_old_and_git",
+      "status": "PASS",
+      "detail": "original 121 RUN 252/252 (0f6de3e2…, 260 files); old baselines/audits unchanged: M3 449, prepared 11, M4-A 60, M4-B 139, 119 261, 120B 354, audit_118 15, audit_120 16, audit_120C 6, audit_120B 4+9, audit_119 4+9, audit_121 4+9, audit_122A 14; docs/122 a8abfeb0… and 122A 3ef01ee1… unchanged; M4-B G1 6 weights unchanged; HEAD 486ff3a clean tree",
+      "expected": {
+        "frozen": 16,
+        "git": "clean",
+        "head": "486ff3a"
+      },
+      "actual": {
+        "frs": [],
+        "docs_bad": [],
+        "orig": [
+          252,
+          260,
+          []
+        ],
+        "g1_bad": [],
+        "head": "486ff3a",
+        "git": ""
+      }
+    },
+    {
+      "id": "rev_checksums_clone",
+      "status": "PASS",
+      "detail": "REV root checksums 6caac0d9…: 299 entries / 299 OK; 308 regular files = 299 + 9 checksums.txt basenames; listed = regular minus 9, 0 unexpected; 7 nested manifests self-verify (g3 70, phase2 23, branch 21, independent_120b 20, source_before 12, source_after 32, g3_prereg_evidence 6); core-223 snapshot 3 files match 4b5201e5…/58db77e2…/be7db3d1…, historical 223-entry manifest has 14 changed vs revised REV (expected: derived tables/review changed; 0 missing); 54 training artifacts (6 ckpts, 6 logs, 6 per-run fold preds, 6 order traces, 6 identities, 6 results, 18 audits) byte-identical to original; 6 old order traces identical; only 6 checkpoints, none in g3; run_manifest 19b69db7…; evidence hashes match",
+      "expected": {
+        "root": [
+          299,
+          "6caac0d9"
+        ],
+        "regular": 308,
+        "basenames": 9,
+        "nested": 7,
+        "training_artifacts": 54,
+        "old_traces": 6,
+        "evidence": 9
+      },
+      "actual": {
+        "root_ok": true,
+        "bad": [],
+        "miss": [],
+        "unc": [
+          "checksums.txt",
+          "g3/branch_mask_g1/checksums.txt",
+          "g3/checksums.txt",
+          "g3/independent_120b/checksums.txt",
+          "g3/phase2_no_service/checksums.txt",
+          "revision_122b/g3_prereg_evidence/checksums.txt",
+          "source_after/checksums.txt",
+          "source_before/checksums.txt",
+          "source_before/finalization_core_223/checksums.txt"
+        ],
+        "unexp": [],
+        "nested": [
+          {
+            "manifest": "g3/checksums.txt",
+            "n": 70,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "g3/phase2_no_service/checksums.txt",
+            "n": 23,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "g3/branch_mask_g1/checksums.txt",
+            "n": 21,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "g3/independent_120b/checksums.txt",
+            "n": 20,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "source_before/checksums.txt",
+            "n": 12,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "source_after/checksums.txt",
+            "n": 32,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          },
+          {
+            "manifest": "revision_122b/g3_prereg_evidence/checksums.txt",
+            "n": 6,
+            "bad": [],
+            "miss": [],
+            "ok": true
+          }
+        ],
+        "core223_changed": [
+          "checksums_info.json",
+          "g3/README.md",
+          "independent_review.json",
+          "m4b_no_service_120c_before_after.json",
+          "m4b_no_service_alignment_supplement.json",
+          "m4b_no_service_error_decomposition.csv",
+          "m4b_no_service_error_decomposition_120b_convention.csv",
+          "m4b_no_service_oof.json",
+          "m4b_no_service_same_key_2x2.csv",
+          "m4b_no_service_summary.json",
+          "m4b_no_service_supplement.json",
+          "post_steps.log",
+          "run_manifest.json",
+          "technical_verification.json"
+        ],
+        "core223_missing": [],
+        "art_bad": [],
+        "ns_art": 54,
+        "ckpts": 6,
+        "g3_ck": 0,
+        "tr_bad": [],
+        "ev_bad": [],
+        "man_ok": true
+      }
+    },
+    {
+      "id": "p1_error_decomposition_63_rows",
+      "status": "PASS",
+      "detail": "63-row ED recomputed from REV OOF (G1 vs G1_no_service): exactly 63 unique (scope,seed,label) = 3 scopes × 3 seeds × 7 labels (5 classes + ALL_ATTACK + ALL_CLASSES); no NaN/empty labels; supports ALL_CLASSES 704,192 / ALL_ATTACK 356,494 (fold A 227,699/45,795; B 476,493/310,699); four attack-truth both-wrong subcounts and Normal-truth both-wrong recomputed; ALL_ATTACK both_wrong = 4 subcounts; ALL_CLASSES both_wrong = 4 attack subcounts + normal_truth; Normal row attack cats 0 and normal_truth=both_wrong; all conservation flags true; ED, same_key and 120B-convention (capitalized columns) 63/63 match",
+      "expected": {
+        "rows": 63,
+        "labels": 7,
+        "supports": [
+          704192,
+          356494
+        ],
+        "mismatches": []
+      },
+      "actual": {
+        "ed_bad": [],
+        "sk_bad": [],
+        "cv_bad": [],
+        "id_ok": true,
+        "labs": [
+          "ALL_ATTACK",
+          "ALL_CLASSES",
+          "BruteForce",
+          "DoS/DDoS",
+          "Normal",
+          "Scan",
+          "WebAttack"
+        ],
+        "keys_ok": true,
+        "y_ok": true,
+        "oof_values_equal_origin": true
+      }
+    },
+    {
+      "id": "conclusions_122b_recomputed",
+      "status": "PASS",
+      "detail": "122B corrected conclusions recomputed from 9 OOF files: G1 vs G1_no_graph Macro-F1 +0.018157 (+1.82 pp), 1/3 seeds (+0.111694/−0.029508/−0.027717), fold-equal −0.001049 (advantage gone), group-equal +0.096648; F1/5 decomposition WebAttack +7.0022 pp, Normal −0.1745, Scan −1.4499, DoS −0.3165, BF −3.2456, sum +1.8157 pp = Macro delta; accuracy G1 94.4424% / NS 87.7769% / NG 96.0024%; normal FP 0.3774/1.8337/1.0889%; anomaly recall 93.4962/91.1509/96.0332%; type confusion 4.1062/13.5072/2.8678%; WebAttack precision 72.60/51.43/29.27%, BF recall 42.15/53.95/62.76%, A-fold DoS recall 12.39/18.04/29.42%, B-fold SSH 15.79/38.48/31.58%; bidirectional G1 vs NG: overall/ALL_ATTACK 6/6, Normal 6/6, Scan 4/6, DoS 6/6, BF 4/6, WebAttack 5/6; 2027/A BF only-G1 0 / only-NG 6,091; four-way ALL_ATTACK means both-miss 11,571.33 (largest), only-G1-miss 3,775.33, reverse 770.00, both-wrong-type 1,918.33, total 18,035.00; all-class both-wrong 18,174.67 (= attack + 139.67 normal); evidence_summary ac3af167… matches all recomputed values",
+      "expected": {
+        "macro_delta": 0.018157,
+        "accuracy": [
+          0.944424,
+          0.877769,
+          0.960024
+        ],
+        "f1_decomp": {
+          "Normal": -0.1745307052952061,
+          "Scan": -1.4498698741745386,
+          "DoS/DDoS": -0.316522116369784,
+          "BruteForce": -3.24564610689114,
+          "WebAttack": 7.002219015770902
+        },
+        "bidir": {
+          "Normal": 6,
+          "Scan": 4,
+          "DoS/DDoS": 6,
+          "BruteForce": 4,
+          "WebAttack": 5,
+          "ALL_ATTACK": 6,
+          "ALL_CLASSES": 6
+        }
+      },
+      "actual": {
+        "nums_ok": true,
+        "ev_bad": [],
+        "macro_d": 0.01815650213040232,
+        "seed_d": [
+          0.11169407352534277,
+          -0.029507903301040583,
+          -0.027716663833095123
+        ],
+        "fold_equal_d": -0.0010492088545605571,
+        "group_d": 0.09664798730942403,
+        "comp": {
+          "Normal": -0.1745307052952061,
+          "Scan": -1.4498698741745386,
+          "DoS/DDoS": -0.316522116369784,
+          "BruteForce": -3.24564610689114,
+          "WebAttack": 7.002219015770902
+        },
+        "bd": {
+          "Normal": 6,
+          "Scan": 4,
+          "DoS/DDoS": 6,
+          "BruteForce": 4,
+          "WebAttack": 5,
+          "ALL_ATTACK": 6,
+          "ALL_CLASSES": 6
+        },
+        "bf": [
+          0,
+          6091
+        ],
+        "fw": {
+          "both_miss": 11571.333333333334,
+          "only_g1_miss": 3775.3333333333335,
+          "only_g1_no_service_miss": 770.0,
+          "both_wrong_type": 1918.3333333333333,
+          "both_wrong_total_components_sum": 18035.0,
+          "normal_both_wrong": 139.66666666666666,
+          "all_classes_both_wrong": 18174.666666666668
+        }
+      }
+    },
+    {
+      "id": "p1_review_independent_subcounts_negatives",
+      "status": "PASS",
+      "detail": "review code independently recomputes all 63 rows' outer counts + four attack both-wrong subcounts (both_miss / only_g1_miss / only_g1_no_service_miss / both_wrong_type) + Normal-truth both_wrong from per-flow OOF predictions; structure checks reject empty label, missing row, duplicate/extra row; negative evidence 7/7 (clean rc0 pass; subitem +1, equal transfer, empty label, missing row, duplicate row, 120B tamper → rc1/all_passed=false with first diff; equal-transfer keeps parent/sum unchanged and is still caught); AUDIT independent rerun of negative script on temp copies matches 7/7 (no official writes)",
+      "expected": {
+        "negatives": 7,
+        "reject": 6,
+        "independent_rerun": true
+      },
+      "actual": {
+        "rev_ok": true,
+        "evidence": {
+          "clean_positive": [
+            0,
+            true,
+            null
+          ],
+          "subitem_plus_one": [
+            1,
+            false,
+            "ed"
+          ],
+          "equal_transfer": [
+            1,
+            false,
+            "ed"
+          ],
+          "empty_label": [
+            1,
+            false,
+            "ed"
+          ],
+          "missing_row": [
+            1,
+            false,
+            "ed"
+          ],
+          "duplicate_row": [
+            1,
+            false,
+            "ed"
+          ],
+          "convention_tamper": [
+            1,
+            false,
+            "convention_120b"
+          ]
+        },
+        "rerun_ok": true,
+        "rerun": {
+          "clean_positive": [
+            0,
+            true,
+            null
+          ],
+          "subitem_plus_one": [
+            1,
+            false,
+            "ed"
+          ],
+          "equal_transfer": [
+            1,
+            false,
+            "ed"
+          ],
+          "empty_label": [
+            1,
+            false,
+            "ed"
+          ],
+          "missing_row": [
+            1,
+            false,
+            "ed"
+          ],
+          "duplicate_row": [
+            1,
+            false,
+            "ed"
+          ],
+          "convention_tamper": [
+            1,
+            false,
+            "convention_120b"
+          ]
+        }
+      }
+    },
+    {
+      "id": "p1_postprocess_shared_and_guards",
+      "status": "PASS",
+      "detail": "shared postprocess: build_no_service_oof (missing-fold localisation before any OOF write) + run_post_steps (OOF merge→verify→report→supplement→review) in common; train --post-only and finalize wrapper share it; official-run test-only options refused before writes. Evidence: clean rebuild two runs rc0, 3 OOF rebuilt with hashes equal REV, report tables equal, ED 63 rows, weights/logs/fold-preds unchanged run1/run2; missing fold_b_seed_2027 → rc1 with exact fold/path, no OOF written, weights/logs unchanged; 4 guards rc1 REFUSE, original 121 RUN unchanged 260/0f6de3e2…. AUDIT independent rerun on temp copies reproduces rebuild, missing-fold and guard outcomes",
+      "expected": {
+        "rebuild_two_runs": "rc0/rc0",
+        "oOF": 3,
+        "missing_fold": "fold_b|2027",
+        "guards": 4
+      },
+      "actual": {
+        "common_ok": true,
+        "train_ok": true,
+        "fin_ok": true,
+        "rb_ok": true,
+        "rerun_ok": true,
+        "rerun": {
+          "clean_rc": [
+            0,
+            0
+          ],
+          "oof_equal": true,
+          "hash_details_match": true,
+          "tables": true,
+          "ed_rows": 63,
+          "missing": [
+            1,
+            true,
+            true
+          ]
+        },
+        "og_ok": true,
+        "rog_ok": true
+      }
+    },
+    {
+      "id": "rev_postprocess_tv_ir",
+      "status": "PASS",
+      "detail": "REV unified postprocess results: manifest post_steps = build_no_service_oof → technical_verification → report → supplement → independent_review, all rc=0, post_steps_all_passed=true; technical_verification all_passed=true (exit 0, 6/6 new tasks); independent_review all_passed=true (exit 0, elapsed 22.05 s, main_table_ok, G1_no_graph reuse hash unchanged), full ED check 63/63 rows 0 mismatches (ED/same-key/120B), 0 structure issues",
+      "expected": {
+        "post_steps": 5,
+        "tv": true,
+        "ir": true,
+        "ed": [
+          63,
+          0
+        ]
+      },
+      "actual": {
+        "tv": [
+          true,
+          0,
+          6
+        ],
+        "ir": [
+          true,
+          0,
+          22.05
+        ],
+        "edc_ok": true
+      }
+    },
+    {
+      "id": "p2_per_epoch_order_evidence",
+      "status": "PASS",
+      "detail": "v2 per-epoch actual order evidence: adapter records compact per-epoch window_index_sequence + window_sequence_digest + fingerprint_digest + expected_fingerprint_digest + matches_plan from real forward hooks (not plan copied); train writes order_evidence_version=2 / actual_epochs / actual_epochs_sha256; verify recomputes each epoch and enforces for v2. Evidence: temp --test-budget 1 run (1 task/1 epoch, non-formal) writes v2 trace (n_train 142, fixed order), verify --mode task passes with order_epoch_evidence passed/legacy=false; permutation, truncation, fingerprint_digest and sequence_digest tampering → rc1 failed order_epoch_evidence; legacy 121 trace passes legacy=true/version 1. Old six 121 order traces byte-identical and contain no retrofitted actual_epochs/order_evidence_version. AUDIT independent temp rerun reproduces v2 trace, clean pass, 4 tamper rejections and legacy pass",
+      "expected": {
+        "v2": true,
+        "tamper_rejected": 4,
+        "legacy": true,
+        "old_traces": 6
+      },
+      "actual": {
+        "src_ok": true,
+        "ev_ok": true,
+        "old_bad": [],
+        "rerun_ok": true,
+        "rerun": {
+          "trace_version": 2,
+          "clean_rc": 0,
+          "tamper": {
+            "tamper_permutation": [
+              1,
+              false
+            ],
+            "tamper_truncation": [
+              1,
+              false
+            ],
+            "tamper_fingerprint_digest": [
+              1,
+              false
+            ],
+            "tamper_sequence_digest": [
+              1,
+              false
+            ]
+          },
+          "legacy": true
+        }
+      }
+    },
+    {
+      "id": "tests_86_independent",
+      "status": "PASS",
+      "detail": "AUDIT independently reran all six suites (python -B) in this audit on the current tree: test_m4b_no_service 18/18, test_m4b_no_service_122b 6/6, test_m4b_nograph 16/16, test_m4b_nograph_120b 21/21, test_m4b_nograph_temporal 9/9, test_m4b_nograph_temporal_120b 16/16 = 86/86 OK, all exit 0; stored REV logs show 18/18 (step1/2/3) and 6/6; frozen RUN and REV checksum files unchanged after tests",
+      "expected": {
+        "tests": [
+          18,
+          6,
+          16,
+          21,
+          9,
+          16
+        ],
+        "total": 86
+      },
+      "actual": {
+        "suites": [
+          {
+            "file": "test_18.log",
+            "rel": "tests/p2/test_m4b_no_service.py",
+            "ran": 18,
+            "rc": "0",
+            "ok": true
+          },
+          {
+            "file": "test_6.log",
+            "rel": "tests/p2/test_m4b_no_service_122b.py",
+            "ran": 6,
+            "rc": "0",
+            "ok": true
+          },
+          {
+            "file": "test_16.log",
+            "rel": "tests/p2/test_m4b_nograph.py",
+            "ran": 16,
+            "rc": "0",
+            "ok": true
+          },
+          {
+            "file": "test_21.log",
+            "rel": "tests/p2/test_m4b_nograph_120b.py",
+            "ran": 21,
+            "rc": "0",
+            "ok": true
+          },
+          {
+            "file": "test_9.log",
+            "rel": "tests/p2/test_m4b_nograph_temporal.py",
+            "ran": 9,
+            "rc": "0",
+            "ok": true
+          },
+          {
+            "file": "test_16b.log",
+            "rel": "tests/p2/test_m4b_nograph_temporal_120b.py",
+            "ran": 16,
+            "rc": "0",
+            "ok": true
+          }
+        ],
+        "stored_bad": [],
+        "checksums_unchanged": true
+      }
+    },
+    {
+      "id": "g3_prereg_draft_and_no_g3_impl",
+      "status": "PASS",
+      "detail": "one G3 prereg draft only (docs/122B-G3正式实验预登记草案.md; 120 lines; DRAFT status, not authorization): two arms — residual gating f+z*g (z=sigmoid(Linear(64,32)([f,g]))) and concat projection Linear(64,32)([f,g]) — parent G1 (f+g), no-neighbor f, same LayerNorm(32)/head, +2,080 params each (91,109→93,189), 12 future runs (2 folds × 3 seeds × 2 arms); original guide weighted fusion z*f+(1-z)*g described as alternative only, not a third group; comparison objects = other arm + G1 parent + independent G1_no_graph; accuracy must be compared with G1_no_graph 96.0024%; prewritten success criteria (mean >0, ≥2/3 seeds, worst ≥−0.005, fold-equal >0) and cost thresholds (FP +0.50 pp, recall −1.00 pp, type +1.00 pp, accuracy −0.50 pp); gate diagnostics descriptive; oracle/same-weight not gains; dev-sharing/early-stop/no independent test/no significance; requires GPT final formula/control/threshold approval + user authorization; no G3 code/implementation in scripts or commits; no G3 checkpoints",
+      "expected": {
+        "drafts": 1,
+        "arms": 2,
+        "params": 93189,
+        "runs": 12,
+        "g3_impl": 0
+      },
+      "actual": {
+        "missing": [],
+        "g3_docs": [
+          "122B-G3正式实验预登记草案.md"
+        ],
+        "script_hits": [],
+        "g3_impl_files": [],
+        "commits": [
+          "486ff3a Add 122B errata report, corrected conclusions, G3 preregistration draft, and read-only evidence (step 4)",
+          "e398e65 Fix 122A P2: per-epoch actual order evidence and verifier recomputation (step 3)",
+          "145363a Fix 122A P1: unified formal postprocess, clean rebuild evidence, and official option guards (step 2)",
+          "3eed771 Fix 122A P1: 63-row error decomposition and independent subcount review (step 1)"
+        ]
+      }
+    },
+    {
+      "id": "docs122b_content_claims",
+      "status": "PASS",
+      "detail": "docs/122B (147 lines, 21,497 B, 18 links/0 broken) documents: 63-row ED fix (63 unique combos, supports 356,494/704,192 and folds, 9 empty rows cause, 120B semantics), review independent subcounts + 7/7 negatives (incl equal transfer & 120B tamper), unified postprocess (two clean rebuilds, missing fold_b|2027 localisation, 4 official option refusals), v2 per-epoch order evidence (permutation/truncation/digest tamper; legacy), 54 artifacts unchanged, 18/18 & 6/6 tests, corrected conclusions (Macro +0.018157 1/3; F1/5 WebAttack +7.0022 pp, Normal −0.1745, Scan −1.4499, DoS −0.3165, BF −3.2456; accuracy 94.4424/87.7769/96.0024%; FP 0.3774/1.8337/1.0889%; recall 93.4962/91.1509/96.0332%; subgroups; bidirectional 6/6,4/6,6/6,4/6,5/6; 2027/A BF 0 vs 6,091; four-way 11,571.33 largest, 18,035.00, 18,174.67), G3 formula corrections (f+z*g, z*f+(1-z)*g alternative, f+g father, concat static), G3 not implemented/trained, 0 new formal training, frozen 122/122A/original 252/252; all 8 cited hashes resolve; no overclaim",
+      "expected": {
+        "missing": [],
+        "old_wrong_unnegated": [],
+        "links": [
+          18,
+          0
+        ],
+        "hash_tokens_bad": []
+      },
+      "actual": {
+        "missing": [],
+        "links": 18,
+        "bad": [],
+        "tok_bad": [],
+        "neg_ok": true
+      }
+    },
+    {
+      "id": "docs122b_minor_timing_notes",
+      "status": "WARN",
+      "detail": "minor non-blocking documentation notes: (1) §1.1 23.49 s is the Step-1 review; final independent_review.json after Step-3 is 22.05 s (still all_passed, 0 mismatches); (2) Step-3 root checksum 9dfd1ae0… is not preserved/recoverable in REV (current root 6caac0d9… 299/299 verified). Neither affects results, evidence, fixes or G3 draft; optional clarification when adding audit status.",
+      "expected": {
+        "notes": 0
+      },
+      "actual": {
+        "notes": [
+          "122B §1.1 cites independent_review.json rerun 23.49 s (Step-1 review; step1_summary); after Step-3 unified postprocess the current final independent_review.json reports elapsed_s 22.05 s (all_passed=true, 0 mismatches unchanged). Clarify Step-1 23.49 s vs final 22.05 s.",
+          "122B §1.4 cites Step-3 root checksums hash 9dfd1ae0… (291/291); that file was overwritten by Step 4 and the hash is not recoverable from current REV evidence; current root 6caac0d9… 299/299 verified. Suggest noting it as a Step-3 recorded value not preserved, or dropping the hash."
+        ]
+      }
+    },
+    {
+      "id": "docs122b_audit_status_pending",
+      "status": "INFO",
+      "detail": "docs/122B says final root checksums are in step4_summary.json and the audit addendum; external audit results/audit_122B/ PASS status is pending (expected at audit time; lead will add status and bind final docs hashes via addendum)",
+      "expected": {
+        "pending_expected": true
+      },
+      "actual": {
+        "pending": true
+      }
+    }
+  ],
+  "warn_notes": [
+    "122B §1.1 cites independent_review.json rerun 23.49 s (Step-1 review); final current independent_review.json after Step-3 reports 22.05 s (all_passed=true, 0 mismatches unchanged). Optional clarification Step-1 vs final.",
+    "122B §1.4 cites Step-3 root checksums hash 9dfd1ae0… (291/291); that file was overwritten by Step 4 and the hash is not recoverable from current REV evidence; current root 6caac0d9… 299/299 verified. Optional note/drop."
+  ],
+  "checker_corrections_during_audit": [
+    "own audit dir results/audit_122B/ excluded from git clean check",
+    "f1_decomposition.sum_delta_over_5 is a delta (0.018157), not pp sum",
+    "evidence fields report_table_hashes_equal_revision/weights_unchanged are booleans (not dicts)",
+    "train token list: build_no_service_oof lives in common; train uses nsc.run_post_steps"
+  ],
+  "limits": [
+    "No formal training; only temp 1-task/1-epoch runs and temp copies for reproductions; RUN/REV verified unchanged (252/252, 299/299).",
+    "Six existing checkpoints not re-replayed independently; 54 training artifacts byte-identical and OOF values equal frozen 121 OOF; TV/IR all_passed verified.",
+    "Core-223 historical snapshot: 14 entries intentionally changed vs revised REV (derived tables/review/evidence); snapshot files match recorded hashes.",
+    "Legacy 121 order traces stay v1 with no retrofitted actual_epochs; v2 applies to new runs only.",
+    "G3 is a draft only: no implementation/training; formula/control/thresholds need GPT review and user authorization."
+  ],
+  "policy": "Auditor wrote only results/audit_122B/; read-only on RUN, REV, docs, scripts, old audits; evidence scripts were copied to results/audit_122B/_repro/, ROOT patched, and run on temp copies only; no training; official RUN/REV unchanged.",
+  "artifacts": {
+    "verify.py": {
+      "sha256": "82c9fac44705e8f30dd71f6996a1123b10bfbb7308d94ad80aeddcd0cc2b9ad2",
+      "bytes": 67151
+    },
+    "check.txt": {
+      "sha256": "8fed4707c9c147f577389bca40cd90de1d419f76d22dbc5258fd33de991a3bb5",
+      "bytes": 17313
+    },
+    "report.md": {
+      "sha256": "b81c548746c5c9e7c312d336890fe6c137fd84c0f5d77c01adb1c4ca1c08dd1e",
+      "bytes": 13055
+    }
+  },
+  "targeted_logs": {
+    "_run/test_16.log": {
+      "sha256": "030a05f1af930a590c3768c6c7af0282000292789408045e366edcf0f7a543ba",
+      "bytes": 2318
+    },
+    "_run/test_16b.log": {
+      "sha256": "fc45c913efbff728c2aae82d29294987071a2c350030708cebf3333dca543ccd",
+      "bytes": 2498
+    },
+    "_run/test_18.log": {
+      "sha256": "b3949350aff973d34d96e5e1094b724c06c0bd437a71ce460b006e3c902902fa",
+      "bytes": 2610
+    },
+    "_run/test_21.log": {
+      "sha256": "83c03b0e347a3389dca2fef7d87ddc24b4cdfb81c2e93ac4a7a4589f8091c4e5",
+      "bytes": 3335
+    },
+    "_run/test_6.log": {
+      "sha256": "d7639efbcd4eecd46c6c4e162167a83c48161b1c47d3b37f182aefe27bd23127",
+      "bytes": 1087
+    },
+    "_run/test_9.log": {
+      "sha256": "fa9954d8de12a3a769aa8b645d947c08fb54779a9c8f7476ed99c5abf412fc67",
+      "bytes": 2211
+    },
+    "_repro/bidirectional_cells.csv": {
+      "sha256": "ea134e679af3876e8ce00345b04e9b06e29166f9e97aad1347a19a69e2daf7ca",
+      "bytes": 569
+    },
+    "_repro/evidence.log": {
+      "sha256": "92cb867ec0e8f6dc5c3fce44eb1eba65a6e0d992b3c52a5cc3427b464dcc1aa7",
+      "bytes": 864
+    },
+    "_repro/evidence.py": {
+      "sha256": "201a768218abf3666144d3df5ecc7acbeae481ad1916d7bbe97f03e634d0ea5c",
+      "bytes": 6645
+    },
+    "_repro/evidence_summary.json": {
+      "sha256": "cd08ea0038763f46a729e7b356661b73ddbd4b9ccfbed694a3b415aee49fef07",
+      "bytes": 6036
+    },
+    "_repro/five_class_means.csv": {
+      "sha256": "eed7b7b30b6d37d1668ebd04321aee3016d35e241cb4397edd9f89ed1b735ab5",
+      "bytes": 1157
+    },
+    "_repro/guards.log": {
+      "sha256": "9f5315c4be4a5fd423d1815a6b4eea452b680aa04f5ef29ea96eb39e45a1283f",
+      "bytes": 174
+    },
+    "_repro/guards.py": {
+      "sha256": "a2256743167026ae26d64989799cf2dfcb187af04e8dbb62ffe638752bcbf509",
+      "bytes": 2371
+    },
+    "_repro/neg.log": {
+      "sha256": "de2e109c54bd8d5ae19ca32b6c3fb2a776fdc3e06c4d3efe44a38d7480a1369f",
+      "bytes": 1286
+    },
+    "_repro/neg.py": {
+      "sha256": "99490375f19f25da5d9170da9ae14d231bd3f5fc4bb8a39545f485fa8e8cf1ff",
+      "bytes": 7020
+    },
+    "_repro/negative_results.json": {
+      "sha256": "d3dfb25761cdc63ddf167e89ca0bf7e3692cb4841cf8c8eccbed211c3e3bf86d",
+      "bytes": 7440
+    },
+    "_repro/negative_review_122b.log": {
+      "sha256": "170bec43ea44e86dd5529e82f5d78dbcc4b17e04b4784fd6a49ff4c7ecece0cf",
+      "bytes": 5503
+    },
+    "_repro/official_option_guards.json": {
+      "sha256": "77090f9adf966457078b362df4108e77b5e32279b6e23ff76ce8d084ef7b2e04",
+      "bytes": 2761
+    },
+    "_repro/order.log": {
+      "sha256": "b1fa1caa0185ec168db0358db760959c1c7e2e9ca478181dab196b7889df3633",
+      "bytes": 1673
+    },
+    "_repro/order.py": {
+      "sha256": "6e7f7d123d935f619b1f00e8bbb5a449d874fa496897e6ed7228101ae87325a2",
+      "bytes": 9008
+    },
+    "_repro/order_evidence.json": {
+      "sha256": "facbaecd7d511c4e7649cd71bad7f550f5b937f904fc222517e477d6cf80558d",
+      "bytes": 5735
+    },
+    "_repro/rebuild.log": {
+      "sha256": "dcd3437f068870beb6c2eca5cb706445ac5b76ab54faf0f06379a56255b69ff8",
+      "bytes": 1397
+    },
+    "_repro/rebuild.py": {
+      "sha256": "ec482446b9f0b01a129fc165916b8c3561e8f2503cdae1df9078a0edc1ce8836",
+      "bytes": 10000
+    },
+    "_repro/rebuild_evidence.json": {
+      "sha256": "416179d27e22019d00f4542572dcd581505c96dfd6e9512d0bc4d61d94073a1d",
+      "bytes": 4769
+    }
+  },
+  "reproduce": ".venv/bin/python -B results/audit_122B/verify.py",
+  "audit_files": [
+    "verify.py",
+    "check.txt",
+    "report.md",
+    "manifest.json",
+    "checksums.txt"
+  ],
+  "note_for_lead": "PASS with 1 minor WARN (two optional docs timing/history clarifications) and 1 expected INFO (audit status placeholder). After adding audit PASS status to 122B (and optionally clarifying WARN notes), send new docs hashes; targeted addendum will bind them."
+}
