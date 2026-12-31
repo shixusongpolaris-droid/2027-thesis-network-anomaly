@@ -1,0 +1,375 @@
+{
+  "task": "123 G3 concentrated-miss offline diagnosis",
+  "generated_at": "2026-12-31T21:02:19+0800",
+  "out_dir": "results/p2/g3_miss_124_20261231_2130",
+  "elapsed_s": 100.39,
+  "git_head": "54286f840079aa60553666f1d5833bbdd66612bf",
+  "git_status_short": [
+    "M scripts/p2/m4b_no_service_common.py",
+    " M scripts/p2/m4b_no_service_finalize.py",
+    " M scripts/p2/m4b_no_service_train.py",
+    " M scripts/p2/m4b_no_service_verify.py",
+    "?? configs/p2/g3_122d.yaml",
+    "?? \"docs/122C-\\347\\213\\254\\347\\253\\213\\351\\252\\214\\346\\224\\266\\344\\270\\216G3\\351\\227\\250\\346\\216\\247\\345\\256\\236\\351\\252\\214\\344\\277\\256\\350\\256\\242\\346\\204\\217\\350\\247\\201.md\"",
+    "?? \"docs/122D-G3\\346\\256\\213\\345\\267\\256\\351\\227\\250\\346\\216\\247\\345\\256\\236\\351\\252\\214\\344\\270\\216\\347\\213\\254\\347\\253\\213\\345\\244\\215\\346\\240\\270.md\"",
+    "?? \"docs/123-DeepSeek\\344\\273\\273\\345\\212\\241\\344\\271\\246-G3\\351\\233\\206\\344\\270\\255\\346\\274\\217\\346\\243\\200\\350\\257\\212\\346\\226\\255.md\"",
+    "?? results/audit_122C/",
+    "?? results/audit_122D/",
+    "?? results/p2/g3_122d/",
+    "?? results/p2/g3_miss_124_20261231_2050_partial_failed/",
+    "?? results/p2/g3_miss_124_20261231_2100_tie_bug_archive/",
+    "?? results/p2/g3_miss_124_20261231_2110/",
+    "?? results/p2/g3_miss_124_20261231_2130/",
+    "?? scripts/p2/g3_122d.py",
+    "?? scripts/p2/g3_diagnostics.py",
+    "?? scripts/p2/g3_miss_diagnosis.py",
+    "?? scripts/p2/g3_report.py",
+    "?? tests/p2/test_122d_recovery.py",
+    "?? tests/p2/test_g3_122d.py",
+    "?? tests/p2/test_g3_miss_diagnosis.py",
+    "?? tests/p2/test_g3_report.py"
+  ],
+  "scope": "offline diagnosis only; no new training; no G3/A/B/P/N model training; no threshold search",
+  "training_runs": 0,
+  "replay_weights": 3,
+  "new_formal_training": 0,
+  "inputs": {
+    "g3_122d_checksums": {
+      "sha256": "e1641a13ed87edfc6d7a97ceba95d17cef8d3ca195e60d704201f3c32c13b7f9",
+      "lines": 198,
+      "before_rc": 0,
+      "after_rc": 0
+    },
+    "audit_122D_checksums": {
+      "sha256": "0c7dbf8568b3aeba57e7779eae554eba09b1240335bcabbf00112a59d3bcc677",
+      "lines": 47,
+      "before_rc": 0,
+      "after_rc": 0
+    },
+    "freeze": {
+      "path": "results/p2/g3_122d/freeze.json",
+      "sha256": "c9d46f53fd8376fb56a2b5b3e2b4e05d01a767bbf51100619e09906189efde4b",
+      "sha256_expected": "c9d46f53fd8376fb56a2b5b3e2b4e05d01a767bbf51100619e09906189efde4b"
+    },
+    "bound": {
+      "path": "results/p2/g3_122d/bound.json",
+      "sha256": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90"
+    },
+    "prepared_manifest": {
+      "path": "results/p2/m3_20261230_1400/prepared/oof_manifest.csv.gz",
+      "sha256": "972bef62d6ebe6ab2f817333c290d5e25d264177e664097121ab22a9cc476f52"
+    },
+    "prepared_checksums": {
+      "path": "results/p2/m3_20261230_1400/prepared/prepared_checksums.txt",
+      "sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482"
+    }
+  },
+  "audit_122D_verify_before": {
+    "cmd": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "results/audit_122D/verify.py"
+    ],
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "returncode": 0,
+    "ok_lines": 0,
+    "stdout_tail": [
+      "PASS 12 tasks. Total epochs 173 forwards 26028",
+      "PASS 42 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS 2027 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS 3407 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS decisions {'primary': [False, False], 'cost': [True, False], 'effective': False, 'net': False, 'accuracy_goal': False}"
+    ],
+    "stderr_tail": []
+  },
+  "audit_122D_verify_after": {
+    "cmd": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "results/audit_122D/verify.py"
+    ],
+    "cwd": "/Users/polaris/项目/2027-thesis-network-anomaly",
+    "returncode": 0,
+    "ok_lines": 0,
+    "stdout_tail": [
+      "PASS 12 tasks. Total epochs 173 forwards 26028",
+      "PASS 42 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS 2027 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS 3407 7 aligned predictions, 35 metric rows, 189 paired rows, 301 windows",
+      "PASS decisions {'primary': [False, False], 'cost': [True, False], 'effective': False, 'net': False, 'accuracy_goal': False}"
+    ],
+    "stderr_tail": []
+  },
+  "input_checks_before_after_ok": true,
+  "known_acceptance_checks": {
+    "all_ok": true,
+    "checks": [
+      {
+        "check": "42_18win_hulk",
+        "values": [
+          154669,
+          422,
+          2162,
+          1746,
+          6
+        ],
+        "expected": [
+          154669,
+          422,
+          2162,
+          1746,
+          6
+        ],
+        "ok": true
+      },
+      {
+        "check": "42_key2_hulk",
+        "values": [
+          29622,
+          116,
+          689
+        ],
+        "expected": [
+          29622,
+          116,
+          689
+        ],
+        "ok": true
+      },
+      {
+        "check": "42_key2_normal",
+        "values": [
+          3004,
+          583,
+          0
+        ],
+        "expected": [
+          3004,
+          583,
+          0
+        ],
+        "ok": true
+      },
+      {
+        "check": "2027_18win_hulk",
+        "values": [
+          154669,
+          330,
+          9856,
+          9532,
+          6
+        ],
+        "expected": [
+          154669,
+          330,
+          9856,
+          9532,
+          6
+        ],
+        "ok": true
+      },
+      {
+        "check": "2027_key2_hulk",
+        "values": [
+          29622,
+          216,
+          2524
+        ],
+        "expected": [
+          29622,
+          216,
+          2524
+        ],
+        "ok": true
+      },
+      {
+        "check": "2027_key2_normal",
+        "values": [
+          3004,
+          330,
+          0
+        ],
+        "expected": [
+          3004,
+          330,
+          0
+        ],
+        "ok": true
+      },
+      {
+        "check": "3407_18win_hulk",
+        "values": [
+          154669,
+          34,
+          56904,
+          56870,
+          0
+        ],
+        "expected": [
+          154669,
+          34,
+          56904,
+          56870,
+          0
+        ],
+        "ok": true
+      },
+      {
+        "check": "3407_key2_hulk",
+        "values": [
+          29622,
+          33,
+          29472
+        ],
+        "expected": [
+          29622,
+          33,
+          29472
+        ],
+        "ok": true
+      },
+      {
+        "check": "3407_key2_normal",
+        "values": [
+          3004,
+          198,
+          0
+        ],
+        "expected": [
+          3004,
+          198,
+          0
+        ],
+        "ok": true
+      },
+      {
+        "check": "18win_support_hulk_normal",
+        "values": [
+          154669,
+          18158
+        ],
+        "expected": [
+          154669,
+          18158
+        ],
+        "ok": true
+      },
+      {
+        "check": "3407_key2_hulk_A1_miss",
+        "values": 29622,
+        "expected": 29622,
+        "ok": true
+      },
+      {
+        "check": "3407_key2_hulk_Amu_miss",
+        "values": 29417,
+        "expected": 29417,
+        "ok": true
+      },
+      {
+        "check": "3407_hulk18_flow_window_rate",
+        "values": [
+          0.367908242763579,
+          0.2505760867778462
+        ],
+        "expected_approx": [
+          0.3679082428,
+          0.2505760868
+        ],
+        "ok": true
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "path": "alignment.json",
+      "bytes": 25308,
+      "sha256": "811788a2025f32258903a8811af1b231ecfd437361e07dec3688029041905164"
+    },
+    {
+      "path": "cross_seed_summary.csv",
+      "bytes": 2330,
+      "sha256": "1fffd2d3a22eaf2b57d94fadc2248975cb0e43026dc6177330701009be518d70"
+    },
+    {
+      "path": "flow_diagnostics.parquet",
+      "bytes": 110920062,
+      "sha256": "3d111186d651048d674f8f0a31857ffb4fcf395ff38f20dde83d1acf883ff11f"
+    },
+    {
+      "path": "group_summary.csv",
+      "bytes": 703660,
+      "sha256": "c1f704507ce19a7fefbba44ed5c603c6c0d0bee1f2e15dd1268ba38dad1da05f"
+    },
+    {
+      "path": "input_checks_after.json",
+      "bytes": 2060,
+      "sha256": "9f2ffa94e2164b7a4dadd162d134af63603b291c3e6292bbff48c51391d61993"
+    },
+    {
+      "path": "input_checks_after.log",
+      "bytes": 2060,
+      "sha256": "9f2ffa94e2164b7a4dadd162d134af63603b291c3e6292bbff48c51391d61993"
+    },
+    {
+      "path": "input_checks_before.json",
+      "bytes": 2060,
+      "sha256": "a7c7c92582ec8e578918b3a39107da3b3bccda319c622564f739e2508e7955a2"
+    },
+    {
+      "path": "input_checks_before.log",
+      "bytes": 2060,
+      "sha256": "a7c7c92582ec8e578918b3a39107da3b3bccda319c622564f739e2508e7955a2"
+    },
+    {
+      "path": "model_metrics.csv",
+      "bytes": 846412,
+      "sha256": "7c0ccff137afaa232361f36cd3fa603836f7ec92fd23473fa0e9aaa33788bbe5"
+    },
+    {
+      "path": "paired_counts.csv",
+      "bytes": 1978878,
+      "sha256": "1d5062f1880f96b2a6b133e2a0e1efa9b152bc5868b9ad26d7489bc2ae254450"
+    },
+    {
+      "path": "replay.json",
+      "bytes": 2519,
+      "sha256": "581598dd99a24c636b0d369f2e7c181e15839ec83c74fad3bf83b9213037c831"
+    },
+    {
+      "path": "window_level_rates.csv",
+      "bytes": 42808,
+      "sha256": "b546504835b7ba3115c343bea9682cd6fd175de9846c951fd154a15c753ec30b"
+    },
+    {
+      "path": "window_rates.csv",
+      "bytes": 6154,
+      "sha256": "a2608c1c08aec1ea0734f12071a372ca055996fbd72400a20542d7c8607c2edc"
+    }
+  ],
+  "commands": {
+    "run": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "scripts/p2/g3_miss_diagnosis.py"
+    ],
+    "readonly_checks": [
+      "(cd results/p2/g3_122d && shasum -a 256 -c checksums.txt)",
+      "(cd results/audit_122D && shasum -a 256 -c checksums.txt)",
+      ".venv/bin/python -B results/audit_122D/verify.py"
+    ]
+  },
+  "code": {
+    "g3_miss_diagnosis.py": "f805f39ae4741fff0a81923df381e411f9b285b1832c9a43a33cd4ad8e66ada6",
+    "tests/p2/test_g3_miss_diagnosis.py": "e7277d3951595fe94ccb85f21d4648e7e74e5ebbc8eded4c93ec9af760c9f5cc"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "macOS-27.3.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "torch": "2.15.0",
+    "numpy": "2.3.5",
+    "pandas": "3.0.1",
+    "cpu": "arm"
+  }
+}

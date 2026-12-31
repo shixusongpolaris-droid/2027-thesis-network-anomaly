@@ -1,0 +1,1191 @@
+{
+  "generated_at": "2026-12-31T21:24:02",
+  "summary": {
+    "PASS": 16,
+    "FAIL": 0,
+    "INFO": 0,
+    "WARN": 0
+  },
+  "elapsed_s": 151.5,
+  "checks": [
+    {
+      "id": "frozen_inputs_122d_122d_audit",
+      "status": "PASS",
+      "desc": "g3_122d checksums 198/198 (e1641a13…), audit_122D 47/47 (0c7dbf85…); audit_122D/verify.py rc0 with primary=[false,false] cost=[true,false] accuracy_goal=false; 199 files = 198 listed + checksums; 12 checkpoints only (all listed), none newer than diagnosis start 21:00:38 (2026-12-31 20:02:34); 122D manifest epochs 173/forwards 26,028 in verify output",
+      "expected": {
+        "g3": [
+          198,
+          "e1641a13"
+        ],
+        "a122d": [
+          47,
+          "0c7dbf85"
+        ],
+        "rc": 0,
+        "files": 199,
+        "ckpts": 12
+      },
+      "actual": {
+        "g3": [
+          198,
+          "e1641a13"
+        ],
+        "a122d": [
+          47,
+          "0c7dbf85"
+        ],
+        "rc": 0,
+        "files": 199,
+        "extra": [],
+        "ckpts": 12,
+        "max_mtime": "2026-12-31 20:02:34",
+        "dec": true
+      }
+    },
+    {
+      "id": "docs_and_frozen_input_hashes",
+      "status": "PASS",
+      "desc": "docs/122C (0c83cf41…) equals g3_122d snapshot copy; docs/122D (0ae7134a…) bound by audit_122D 47/47; docs/123 task book 07d6b87e… present before run; config 8800ed8d…, g3_122d.py bedc6672…, g3_diagnostics.py 58e3f09e…, prepared manifest 972bef62…, prepared checksums 947d3886…, freeze c9d46f53…, bound e70052c0…; all match frozen references",
+      "expected": {
+        "bad": [],
+        "docs123": "07d6b87e"
+      },
+      "actual": {
+        "bad": [],
+        "snapshot_122C_match": true,
+        "doc_mtimes": {
+          "122C": "19:45:06",
+          "122D": "20:02:34",
+          "123": "20:37:56"
+        }
+      }
+    },
+    {
+      "id": "old_artifacts_unchanged",
+      "status": "PASS",
+      "desc": "original 121 RUN 252/252 (0f6de3e2…), 122B REV 299/299 (6caac0d9…), audit_122B 4/4 (eab6245e…); docs/122 a8abfeb0…, 122A 3ef01ee1…, 122B c151976b…, G3 prereg draft 6e1e1935… unchanged",
+      "expected": {
+        "run": [
+          252,
+          "0f6de3e2"
+        ],
+        "rev": [
+          299,
+          "6caac0d9"
+        ],
+        "audit122B": 4,
+        "docs_bad": []
+      },
+      "actual": {
+        "run": [
+          252,
+          "0f6de3e2"
+        ],
+        "rev": [
+          299,
+          "6caac0d9"
+        ],
+        "audit122B": 4,
+        "docs_bad": []
+      }
+    },
+    {
+      "id": "only_2130_deliverable",
+      "status": "PASS",
+      "desc": "only results/p2/g3_miss_124_20261231_2130 exists under results/p2/g3_miss_124_* (['g3_miss_124_20261231_2130']); 15 files in 2130 = 13 manifest outputs + manifest.json + checksums.txt; earlier attempts are only in /tmp/g3_miss_124_attempts_20261231_2103 (not deliverables, not referenced by 2130 text outputs)",
+      "expected": {
+        "dirs": [
+          "g3_miss_124_20261231_2130"
+        ],
+        "files": 15
+      },
+      "actual": {
+        "dirs": [
+          "g3_miss_124_20261231_2130"
+        ],
+        "files": 15,
+        "tmp_attempts": [
+          "g3_miss_124_20261231_2050_partial_failed",
+          "g3_miss_124_20261231_2100_tie_bug_archive",
+          "g3_miss_124_20261231_2110"
+        ]
+      }
+    },
+    {
+      "id": "git_state_expected",
+      "status": "PASS",
+      "desc": "HEAD 54286f8; only the four 122D recovery-modified m4b scripts are tracked modifications (their current hashes are bound by audit_122D 47/47); untracked entries are only the 122C/122D/123 task materials, 122D/g3 scripts+tests, final 2130 dir, audit dirs and this audit_124 dir; no other tracked changes",
+      "expected": {
+        "head": "54286f8",
+        "extra_mod": [],
+        "extra_unt": []
+      },
+      "actual": {
+        "head": "54286f8",
+        "mod": [
+          "scripts/p2/m4b_no_service_common.py",
+          "scripts/p2/m4b_no_service_finalize.py",
+          "scripts/p2/m4b_no_service_train.py",
+          "scripts/p2/m4b_no_service_verify.py"
+        ],
+        "unt": [
+          "configs/p2/g3_122d.yaml",
+          "docs/122C-独立验收与G3门控实验修订意见.md",
+          "docs/122D-G3残差门控实验与独立复核.md",
+          "docs/123-DeepSeek任务书-G3集中漏检诊断.md",
+          "docs/124-G3集中漏检诊断与下一轮建议.md",
+          "results/audit_122C/",
+          "results/audit_122D/",
+          "results/audit_124/",
+          "results/p2/g3_122d/",
+          "results/p2/g3_miss_124_20261231_2130/",
+          "scripts/p2/g3_122d.py",
+          "scripts/p2/g3_diagnostics.py",
+          "scripts/p2/g3_miss_diagnosis.py",
+          "scripts/p2/g3_report.py",
+          "tests/p2/test_122d_recovery.py",
+          "tests/p2/test_g3_122d.py",
+          "tests/p2/test_g3_miss_diagnosis.py",
+          "tests/p2/test_g3_report.py"
+        ],
+        "extra_mod": [],
+        "extra_unt": []
+      }
+    },
+    {
+      "id": "manifest_contract",
+      "status": "PASS",
+      "desc": "M3 manifest 972bef62…; 704,192 unique keys; oof_order unique/increasing; fold_a 227,699 / 159 windows, fold_b 476,493 / 142 windows; y<->activity single-valued (BENIGN=0, PortScan=1, DoS family=2, Patator=3, WebAttack=4); 18 fold_b Hulk windows incl. both key windows",
+      "expected": {
+        "rows": 704192,
+        "folds": {
+          "fold_a": [
+            227699,
+            159
+          ],
+          "fold_b": [
+            476493,
+            142
+          ]
+        },
+        "hulk_windows": 18,
+        "y_ok": true
+      },
+      "actual": {
+        "rows": 704192,
+        "folds": {
+          "fold_a": [
+            227699,
+            159
+          ],
+          "fold_b": [
+            476493,
+            142
+          ]
+        },
+        "hulk_windows": 18,
+        "y_ok": true,
+        "keys_unique": true,
+        "oof_order_sorted": true
+      }
+    },
+    {
+      "id": "alignment_7models_3seeds",
+      "status": "PASS",
+      "desc": "all 21 model/seed combinations (A,B,P,N,A0,A1,Amu x 42,2027,3407) aligned by session+record to M3 manifest: 704,192 rows each; zero missing/extra/duplicate/field mismatches (fold, window_key, avail_window, y, activity, capture_batch); 5 probabilities finite in [0,1], row-sum error <=1e-5, argmax==pred; all 5 classes predicted; A0/A1/Amu merge fold_a (227,699)+fold_b (476,493); matches alignment.json",
+      "expected": {
+        "models_aligned": 21,
+        "errors": 0,
+        "max_prob_sum_dev": "<=1e-5",
+        "overall_totals": 0
+      },
+      "actual": {
+        "models_aligned": 21,
+        "errors": [],
+        "n_errors": 0,
+        "max_prob_sum_dev": 2.0419383872649632e-07,
+        "max_prob_sum_dev_from_delivery": 2.0419383872649632e-07,
+        "overall_ok": true,
+        "deliv_models": 21,
+        "file_rows_sample": {
+          "A/42": [
+            704192
+          ],
+          "B/42": [
+            704192
+          ],
+          "P/42": [
+            704192
+          ]
+        }
+      }
+    },
+    {
+      "id": "replay_inputs_and_views",
+      "status": "PASS",
+      "desc": "gm.load() manifest equals M3 manifest; bound fold_b input digest 53edb3a2… recomputed by verified views; 142 fold_b windows; supervised 476,493 + context 46,756 = 523,249; per-window n_sup/n_total equal manifest; keys per window equal manifest",
+      "expected": {
+        "items": 142,
+        "n_sup": 476493,
+        "context": 46756,
+        "digest": "53edb3a2"
+      },
+      "actual": {
+        "items": 142,
+        "n_sup": 476493,
+        "n_total": 523249,
+        "context": 46756,
+        "digest": "53edb3a2",
+        "man_ok": true,
+        "win_ok": true,
+        "items_sorted_ok": true
+      }
+    },
+    {
+      "id": "replay_three_A_weights",
+      "status": "PASS",
+      "desc": "three fold_b A weights replayed in CPU eval/inference_mode from frozen reload logic: weight SHA-256 42 31f3add8…, 2027 a730b38b…, 3407 1184cc65…; A and A0 (forced z=0) full 5-class probabilities vs history max abs diff 0.0 (<=1e-5), flips 0; 1,429,479 rows; ties 0; no-incoming 0; hist preds equal; margin sign matches argmax; replay.json fields agree; A1/Amu historical predictions aligned (not replayed)",
+      "expected": {
+        "weights": 3,
+        "max_prob_diff": 0.0,
+        "flips": 0,
+        "ties": 0,
+        "no_incoming": 0,
+        "rows": 1429479
+      },
+      "actual": {
+        "details": [
+          {
+            "seed": 42,
+            "weight_sha256": "31f3add85ca2e4fe8768199b00d3d459de465c6e2a78fdbb5b6e2cd6ff4d1201",
+            "replay_A_max_abs_prob_diff": 0.0,
+            "replay_A0_max_abs_prob_diff": 0.0,
+            "replay_A_flips": 0,
+            "replay_A0_flips": 0,
+            "tie_A": 0,
+            "tie_A0": 0,
+            "no_incoming": 0,
+            "n_supervised": 476493,
+            "key_ok": true,
+            "order_ok": true,
+            "hist_pred_mismatch_A": 0,
+            "hist_pred_mismatch_A0": 0,
+            "margin_sign_mismatch_A": 0,
+            "margin_sign_mismatch_A0": 0
+          },
+          {
+            "seed": 2027,
+            "weight_sha256": "a730b38b449f4e2c92822f82b1ef7268cd60382994034bcaddc646f4e07c577e",
+            "replay_A_max_abs_prob_diff": 0.0,
+            "replay_A0_max_abs_prob_diff": 0.0,
+            "replay_A_flips": 0,
+            "replay_A0_flips": 0,
+            "tie_A": 0,
+            "tie_A0": 0,
+            "no_incoming": 0,
+            "n_supervised": 476493,
+            "key_ok": true,
+            "order_ok": true,
+            "hist_pred_mismatch_A": 0,
+            "hist_pred_mismatch_A0": 0,
+            "margin_sign_mismatch_A": 0,
+            "margin_sign_mismatch_A0": 0
+          },
+          {
+            "seed": 3407,
+            "weight_sha256": "1184cc6535bed5667e25d6f9983a20d414a18be2095b028074d26062919e0f9d",
+            "replay_A_max_abs_prob_diff": 0.0,
+            "replay_A0_max_abs_prob_diff": 0.0,
+            "replay_A_flips": 0,
+            "replay_A0_flips": 0,
+            "tie_A": 0,
+            "tie_A0": 0,
+            "no_incoming": 0,
+            "n_supervised": 476493,
+            "key_ok": true,
+            "order_ok": true,
+            "hist_pred_mismatch_A": 0,
+            "hist_pred_mismatch_A0": 0,
+            "margin_sign_mismatch_A": 0,
+            "margin_sign_mismatch_A0": 0
+          }
+        ],
+        "rj_ok": true,
+        "rj_fields_ok": true
+      }
+    },
+    {
+      "id": "flow_diagnostics_rows_and_columns",
+      "status": "PASS",
+      "desc": "flow_diagnostics.parquet 1,429,479 rows = 3 x 476,493 fold_b keys; one row per seed/key; 57 columns recomputed independently from replay+manifest with zero mismatches: replay probabilities/margins/gaps/ties, gate stats (z_mean, low/high fraction, all-low), norms and ratio, incoming (all true), replay preds, all 7 preds, manifest fields, window groups, outcomes, d_pnormal/d_margin; host/service connectivity counts (fwd/rev transpose, deduplicated union, other-flows = conn minus self, self rule) match; n_window_supervised sum 476,493, context sum 46,756; delivered dtype/float32 tolerances respected",
+      "expected": {
+        "shape": [
+          1429479,
+          57
+        ],
+        "per_seed": 476493,
+        "bad_columns": {},
+        "conn_other_mismatch": 0,
+        "conn_self_mismatch": 0
+      },
+      "actual": {
+        "shape": [
+          1429479,
+          57
+        ],
+        "seed_counts": {
+          "42": 476493,
+          "2027": 476493,
+          "3407": 476493
+        },
+        "rows_compared": 1429479,
+        "bad_columns": {},
+        "conn_meta": {
+          "transpose_ok": true,
+          "other_mismatch": 0,
+          "self_rule_mismatch": 0,
+          "rows": 476493
+        },
+        "max_abs_diff_sample": {
+          "d_margin_A_minus_A0": 0.0,
+          "d_pnormal_A_minus_A0": 0.0,
+          "logit_gap_A": 0.0,
+          "logit_gap_A0": 0.0,
+          "margin_A": 0.0,
+          "margin_A0": 0.0,
+          "norm_f": 0.0,
+          "norm_g": 0.0,
+          "norm_r": 0.0,
+          "p_Normal_A": 0.0
+        }
+      }
+    },
+    {
+      "id": "paired_counts_four_cell",
+      "status": "PASS",
+      "desc": "paired_counts.csv (12,069 rows, 9 pairs x 3 seeds x {oof,fold_a,fold_b} overall/activity rows + 142-window x 4 group rows) recomputed independently from raw predictions: every count matches; acceptance: 18-win Hulk A0->A 42 422->2,162 (new 1,746 / rescued 6), 2027 330->9,856 (9,532 / 6), 3407 34->56,904 (56,870 / 0); key2 Hulk 116->689 / 216->2,524 / 33->29,472; key2 normal 583->0 / 330->0 / 198->0; 18-win support 154,669 Hulk + 18,158 normal; 3407 key2 Hulk A1 miss 29,622, Amu miss 29,417; 42 OOF attack 328,162/20,005/181/8,146, normal 320,434/481/26,663/120; type confusion counted separately; conservation and direction identities hold",
+      "expected": {
+        "rows": 12069,
+        "diffs": [],
+        "acceptance_bad": []
+      },
+      "actual": {
+        "rows": 12069,
+        "csv_rows": 12069,
+        "diffs": [],
+        "acceptance_bad": [],
+        "acceptance": [
+          {
+            "check": "42_18win_hulk",
+            "got": [
+              154669,
+              422,
+              2162,
+              1746,
+              6
+            ],
+            "want": [
+              154669,
+              422,
+              2162,
+              1746,
+              6
+            ],
+            "ok": true
+          },
+          {
+            "check": "42_key2_hulk",
+            "got": [
+              29622,
+              116,
+              689
+            ],
+            "want": [
+              29622,
+              116,
+              689
+            ],
+            "ok": true
+          },
+          {
+            "check": "42_key2_normal",
+            "got": [
+              3004,
+              583,
+              0
+            ],
+            "want": [
+              3004,
+              583,
+              0
+            ],
+            "ok": true
+          },
+          {
+            "check": "2027_18win_hulk",
+            "got": [
+              154669,
+              330,
+              9856,
+              9532,
+              6
+            ],
+            "want": [
+              154669,
+              330,
+              9856,
+              9532,
+              6
+            ],
+            "ok": true
+          },
+          {
+            "check": "2027_key2_hulk",
+            "got": [
+              29622,
+              216,
+              2524
+            ],
+            "want": [
+              29622,
+              216,
+              2524
+            ],
+            "ok": true
+          },
+          {
+            "check": "2027_key2_normal",
+            "got": [
+              3004,
+              330,
+              0
+            ],
+            "want": [
+              3004,
+              330,
+              0
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_18win_hulk",
+            "got": [
+              154669,
+              34,
+              56904,
+              56870,
+              0
+            ],
+            "want": [
+              154669,
+              34,
+              56904,
+              56870,
+              0
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_key2_hulk",
+            "got": [
+              29622,
+              33,
+              29472
+            ],
+            "want": [
+              29622,
+              33,
+              29472
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_key2_normal",
+            "got": [
+              3004,
+              198,
+              0
+            ],
+            "want": [
+              3004,
+              198,
+              0
+            ],
+            "ok": true
+          },
+          {
+            "check": "42_oof_attack",
+            "got": [
+              328162,
+              20005,
+              181,
+              8146
+            ],
+            "want": [
+              328162,
+              20005,
+              181,
+              8146
+            ],
+            "ok": true
+          },
+          {
+            "check": "42_oof_normal",
+            "got": [
+              320434,
+              481,
+              26663,
+              120
+            ],
+            "want": [
+              320434,
+              481,
+              26663,
+              120
+            ],
+            "ok": true
+          },
+          {
+            "check": "18win_support_hulk_normal",
+            "got": [
+              154669,
+              18158
+            ],
+            "want": [
+              154669,
+              18158
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_key2_hulk_A1_Amu_miss",
+            "got": [
+              29622,
+              29417
+            ],
+            "want": [
+              29622,
+              29417
+            ],
+            "ok": true
+          }
+        ],
+        "flips_3407_key2_hulk": {
+          "A1->A": {
+            "old_bad": 29622,
+            "new_bad": 29472,
+            "new_bad_cell": 0,
+            "rescued": 150,
+            "always_bad": 29472,
+            "always_good": 0
+          },
+          "A->A1": {
+            "old_bad": 29472,
+            "new_bad": 29622,
+            "new_bad_cell": 150,
+            "rescued": 0,
+            "always_bad": 29472,
+            "always_good": 0
+          },
+          "Amu->A": {
+            "old_bad": 29417,
+            "new_bad": 29472,
+            "new_bad_cell": 55,
+            "rescued": 0,
+            "always_bad": 29417,
+            "always_good": 150
+          },
+          "A->Amu": {
+            "old_bad": 29472,
+            "new_bad": 29417,
+            "new_bad_cell": 0,
+            "rescued": 55,
+            "always_bad": 29417,
+            "always_good": 150
+          },
+          "A0->A": {
+            "old_bad": 33,
+            "new_bad": 29472,
+            "new_bad_cell": 29439,
+            "rescued": 0,
+            "always_bad": 33,
+            "always_good": 150
+          },
+          "A->A0": {
+            "old_bad": 0,
+            "new_bad": 0,
+            "new_bad_cell": 0,
+            "rescued": 0,
+            "always_bad": 0,
+            "always_good": 0
+          }
+        },
+        "fold_b_42_A0A": {
+          "attack": [
+            287966,
+            19190,
+            20,
+            3523
+          ],
+          "normal": [
+            139431,
+            21,
+            26258,
+            84
+          ]
+        }
+      }
+    },
+    {
+      "id": "window_rates_flow_vs_window",
+      "status": "PASS",
+      "desc": "window_level_rates.csv 426 rows (3 seeds x 142 fold_b windows) and window_rates.csv 20 rows (3 seeds + mean x 5 ranges) recomputed: every field matches; 3407 hulk18 Hulk flow-weighted miss 0.367908242763579, window-weighted 0.2505760867778462; valid 18 / unsupported 124 Hulk, valid 142 / unsupported 0 normal; 18 windows contain only DoS Hulk (154,669) + BENIGN (18,158), no other attacks; fold_b other attacks 156,030; both key windows 29,622 Hulk + 3,004 normal; unsupported Hulk windows NA; key2 contribution shares recomputed",
+      "expected": {
+        "per_window": 426,
+        "wr": 20,
+        "diffs": [],
+        "acceptance_ok": true
+      },
+      "actual": {
+        "per_window_diffs": [],
+        "wr_diffs": [],
+        "acceptance": [
+          {
+            "check": "3407_hulk18_rates",
+            "got": [
+              0.367908242763579,
+              0.2505760867778462
+            ],
+            "want": [
+              0.367908242763579,
+              0.2505760867778462
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_fold_b_all142_valid_unsupported",
+            "got": [
+              18,
+              124,
+              142,
+              0
+            ],
+            "want": [
+              18,
+              124,
+              142,
+              0
+            ],
+            "ok": true
+          },
+          {
+            "check": "3407_hulk18_valid_unsupported",
+            "got": [
+              18,
+              0,
+              18,
+              0
+            ],
+            "want": [
+              18,
+              0,
+              18,
+              0
+            ],
+            "ok": true
+          }
+        ],
+        "hulk18_composition": {
+          "rows": 172827,
+          "hulk": 154669,
+          "normal": 18158,
+          "other_attack": 0,
+          "activities": [
+            "BENIGN",
+            "DoS Hulk"
+          ]
+        },
+        "key2_composition": {
+          "rows": 32626,
+          "hulk": 29622,
+          "normal": 3004,
+          "other_attack": 0
+        },
+        "fold_b_other_attack": 156030,
+        "k2_shares": {
+          "42": {
+            "fold_b_all142": [
+              0.318686401480111,
+              0.3293241695303551
+            ],
+            "hulk18": [
+              0.318686401480111,
+              0.3293241695303551
+            ]
+          },
+          "2027": {
+            "fold_b_all142": [
+              0.25608766233766234,
+              0.24213176668065464
+            ],
+            "hulk18": [
+              0.25608766233766234,
+              0.24213176668065464
+            ]
+          },
+          "3407": {
+            "fold_b_all142": [
+              0.5179249261914803,
+              0.5176542992790575
+            ],
+            "hulk18": [
+              0.5179249261914803,
+              0.5176542992790575
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "model_metrics_7models",
+      "status": "PASS",
+      "desc": "model_metrics.csv 4,060 rows recomputed: 7 models x 3 seeds x {oof, fold_a, fold_b, 142 windows} + mean_of_seeds; all counts/rates/macro-F1/accuracy match; expected Hulk18 misses A0 422/330/34, A 2,162/9,856/56,904, A1 154,322/83,876/120,046, Amu 154,319/44,640/57,136, P 12,051/22/4,993, N 7,732/7,039/56, B 333/3,103/146,523; key2 misses A0 116/216/33, A 689/2,524/29,472, A1 29,622/29,619/29,622, Amu 29,619/25,039/29,417, P 12,049/20/643, N 1,142/1,095/24, B 230/53/24,939; Hulk18 normal FP A0 4,196/2,756/1,841, A 32/39/50, P 56/18/22, N 237/212/118, B 211/77/250; A overall OOF mean macro-F1 0.860422 / recall 0.888532 / normal FPR 0.002198 (matches 122D 86.04% / 88.85% / 0.22%)",
+      "expected": {
+        "rows": 4060,
+        "diffs": [],
+        "acceptance_bad": []
+      },
+      "actual": {
+        "rows": 4060,
+        "csv_rows": 4060,
+        "diffs": [],
+        "acceptance_bad": [],
+        "overall_mean": {
+          "A": {
+            "oof": {
+              "macro_f1": 0.8604222786708667,
+              "accuracy": 0.9383051781332364,
+              "anomaly_recall": 0.8885320183041884,
+              "normal_fp_rate": 0.002198267845467427,
+              "type_confusion_rate": 0.00825539840782734,
+              "miss": 39738,
+              "normal_fp": 764,
+              "type_confusion": 2943
+            },
+            "fold_b": {
+              "macro_f1": 0.8075651152029416,
+              "accuracy": 0.9288447049589396,
+              "anomaly_recall": 0.8945903698863958,
+              "normal_fp_rate": 0.0009308740565601489,
+              "type_confusion_rate": 0.003218549142417581,
+              "miss": 32751,
+              "normal_fp": 154,
+              "type_confusion": 1000
+            }
+          },
+          "B": {
+            "oof": {
+              "macro_f1": 0.8125914494533144,
+              "accuracy": 0.8658438796994758,
+              "anomaly_recall": 0.7531954722005607,
+              "normal_fp_rate": 0.006961021729585254,
+              "type_confusion_rate": 0.01140832664785382,
+              "miss": 87984,
+              "normal_fp": 2420,
+              "type_confusion": 4067
+            },
+            "fold_b": {
+              "macro_f1": 0.797862750718343,
+              "accuracy": 0.827655390530396,
+              "anomaly_recall": 0.7440953033858064,
+              "normal_fp_rate": 0.002454853613520393,
+              "type_confusion_rate": 0.007095828009316627,
+              "miss": 79509,
+              "normal_fp": 407,
+              "type_confusion": 2205
+            }
+          },
+          "P": {
+            "oof": {
+              "macro_f1": 0.820873123899785,
+              "accuracy": 0.9444237745766305,
+              "anomaly_recall": 0.9349619722445072,
+              "normal_fp_rate": 0.003774348237071635,
+              "type_confusion_rate": 0.04106193465621675,
+              "miss": 23186,
+              "normal_fp": 1312,
+              "type_confusion": 14638
+            },
+            "fold_b": {
+              "macro_f1": 0.7744488436657165,
+              "accuracy": 0.9482475783134975,
+              "anomaly_recall": 0.9630210160530502,
+              "normal_fp_rate": 0.000850452971760136,
+              "type_confusion_rate": 0.0419355496262728,
+              "miss": 11489,
+              "normal_fp": 141,
+              "type_confusion": 13029
+            }
+          },
+          "N": {
+            "oof": {
+              "macro_f1": 0.8027166217693825,
+              "accuracy": 0.9600236867218032,
+              "anomaly_recall": 0.9603321982043643,
+              "normal_fp_rate": 0.010888759785791118,
+              "type_confusion_rate": 0.02867836952842591,
+              "miss": 14141,
+              "normal_fp": 3786,
+              "type_confusion": 10224
+            },
+            "fold_b": {
+              "macro_f1": 0.6969492105649749,
+              "accuracy": 0.9676735370019426,
+              "anomaly_recall": 0.9763307896066612,
+              "normal_fp_rate": 0.002957485393520473,
+              "type_confusion_rate": 0.024329012967534498,
+              "miss": 7354,
+              "normal_fp": 490,
+              "type_confusion": 7559
+            }
+          },
+          "A0": {
+            "oof": {
+              "macro_f1": 0.6934155353960548,
+              "accuracy": 0.9052076706352813,
+              "anomaly_recall": 0.9738985789382149,
+              "normal_fp_rate": 0.06612539234239675,
+              "type_confusion_rate": 0.09665052801262668,
+              "miss": 9305,
+              "normal_fp": 22992,
+              "type_confusion": 34455
+            },
+            "fold_b": {
+              "macro_f1": 0.5895139698733204,
+              "accuracy": 0.8915416036192206,
+              "anomaly_recall": 0.99274002598442,
+              "normal_fp_rate": 0.11688199412121869,
+              "type_confusion_rate": 0.0967034546833645,
+              "miss": 2256,
+              "normal_fp": 19378,
+              "type_confusion": 30046
+            }
+          },
+          "A1": {
+            "oof": {
+              "macro_f1": 0.7414048076973093,
+              "accuracy": 0.7324498621588051,
+              "anomaly_recall": 0.4957287733687898,
+              "normal_fp_rate": 0.008201561891833334,
+              "type_confusion_rate": 0.01622841712155978,
+              "miss": 179770,
+              "normal_fp": 2852,
+              "type_confusion": 5785
+            },
+            "fold_b": {
+              "macro_f1": 0.6717561265296402,
+              "accuracy": 0.6301386729011059,
+              "anomaly_recall": 0.4451618232866322,
+              "normal_fp_rate": 0.0011922425821601908,
+              "type_confusion_rate": 0.011750922918966587,
+              "miss": 172388,
+              "normal_fp": 198,
+              "type_confusion": 3651
+            }
+          },
+          "Amu": {
+            "oof": {
+              "macro_f1": 0.7654337914176526,
+              "accuracy": 0.7939274137356479,
+              "anomaly_recall": 0.6094988040939445,
+              "normal_fp_rate": 0.005497107643222951,
+              "type_confusion_rate": 0.011197944425432127,
+              "miss": 139211,
+              "normal_fp": 1911,
+              "type_confusion": 3992
+            },
+            "fold_b": {
+              "macro_f1": 0.6858590311844474,
+              "accuracy": 0.7187877541397949,
+              "anomaly_recall": 0.5751890629408741,
+              "normal_fp_rate": 0.0011379583499201821,
+              "type_confusion_rate": 0.00585346804034344,
+              "miss": 131988,
+              "normal_fp": 189,
+              "type_confusion": 1819
+            }
+          }
+        },
+        "oof_miss_fp": {
+          "A0": {
+            "miss": [
+              8327,
+              10675,
+              8913
+            ],
+            "normal_fp": [
+              26783,
+              24391,
+              17801
+            ],
+            "type_confusion": [
+              71782,
+              18558,
+              13026
+            ]
+          },
+          "A": {
+            "miss": [
+              28151,
+              26107,
+              64955
+            ],
+            "normal_fp": [
+              601,
+              925,
+              767
+            ],
+            "type_confusion": [
+              3526,
+              1826,
+              3477
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "group_summary_and_cross_seed",
+      "status": "PASS",
+      "desc": "group_summary.csv 5,984 rows (11 analysis sets x 8 A0->A outcome groups x 17 metrics x 3 seeds + mean_of_seeds) and cross_seed_summary.csv 8 rows (4 subsets x 3407_vs_42/2027) recomputed from independent replay: every n_rows/n_valid/quantile/median/count matches; 3407 key2_1059_hulk new_miss n=17,764, z_mean p50 0.403480, z_low_frac 0.468750, norm_f 8.520239, norm_g 22.843306, norm_r 17.263138, ratio 2.065941, delta p_Normal p50 0.860763 [0.649187, 0.971558], delta margin 13.591884 [8.009190, 14.384483]; always_detected n=97, z_mean 0.415659, norm_f 16.926624, ratio 1.057100, delta p_Normal 0.437931, delta margin 7.171938; key2_1100 new_miss z_mean 0.416488, ratio 1.719401, delta p_Normal 0.829601, delta margin 13.570937; key2 Hulk 3407 vs 42: A0 normal 33/116, A normal 29,472/689, median p_Normal_A0 0.000005/0.000747, A 0.847705/0.017210, margins A0 -12.170789/-6.837130, A +1.760739/-4.040834",
+      "expected": {
+        "gs_rows": 5984,
+        "cs_rows": 8,
+        "gs_diffs": [],
+        "cs_diffs": [],
+        "spec_bad": []
+      },
+      "actual": {
+        "gs_rows": 5984,
+        "gs_csv_rows": 5984,
+        "gs_diffs": [],
+        "cs_diffs": [],
+        "spec_bad": [],
+        "cs_spec_bad": [],
+        "key2_3407_vs_42": {
+          "n_keys": 29622.0,
+          "A0_normal_3407": 33.0,
+          "A0_normal_other": 116.0,
+          "A0_only_3407": 24.0,
+          "A0_only_other": 107.0,
+          "A0_both": 9.0,
+          "A0_neither": 29482.0,
+          "A_normal_3407": 29472.0,
+          "A_normal_other": 689.0,
+          "A_only_3407": 28783.0,
+          "A_only_other": 0.0,
+          "A_both": 689.0,
+          "A_neither": 150.0,
+          "median_p_Normal_A0_3407": 5.136452728038421e-06,
+          "median_p_Normal_A0_other": 0.0007470117998309433,
+          "median_p_Normal_A_3407": 0.8477050065994263,
+          "median_p_Normal_A_other": 0.017210238613188267,
+          "median_margin_A0_3407": -12.170789241790771,
+          "median_margin_A0_other": -6.837129592895508,
+          "median_margin_A_3407": 1.7607389688491821,
+          "median_margin_A_other": -4.040834188461304
+        },
+        "key2_3407_vs_2027": {
+          "n_keys": 29622.0,
+          "A0_normal_3407": 33.0,
+          "A0_normal_other": 216.0,
+          "A0_only_3407": 0.0,
+          "A0_only_other": 183.0,
+          "A0_both": 33.0,
+          "A0_neither": 29406.0,
+          "A_normal_3407": 29472.0,
+          "A_normal_other": 2524.0,
+          "A_only_3407": 26948.0,
+          "A_only_other": 0.0,
+          "A_both": 2524.0,
+          "A_neither": 150.0,
+          "median_p_Normal_A0_3407": 5.136452728038421e-06,
+          "median_p_Normal_A0_other": 0.006494869012385607,
+          "median_p_Normal_A_3407": 0.8477050065994263,
+          "median_p_Normal_A_other": 0.1414746567606926,
+          "median_margin_A0_3407": -12.170789241790771,
+          "median_margin_A0_other": -4.359795570373535,
+          "median_margin_A_3407": 1.7607389688491821,
+          "median_margin_A_other": -1.7740777134895325
+        },
+        "fold_b_Hulk_3407_vs_42": {
+          "n_keys": 154669.0,
+          "A0_normal_3407": 34.0,
+          "A0_normal_other": 422.0,
+          "A0_only_3407": 25.0,
+          "A0_only_other": 413.0,
+          "A0_both": 9.0,
+          "A0_neither": 154222.0,
+          "A_normal_3407": 56904.0,
+          "A_normal_other": 2162.0,
+          "A_only_3407": 55241.0,
+          "A_only_other": 499.0,
+          "A_both": 1663.0,
+          "A_neither": 97266.0,
+          "median_p_Normal_A0_3407": 0.0007658025715500116,
+          "median_p_Normal_A0_other": 0.009739662520587444,
+          "median_p_Normal_A_3407": 0.2997521162033081,
+          "median_p_Normal_A_other": 0.03693283349275589,
+          "median_margin_A0_3407": -7.1446614265441895,
+          "median_margin_A0_other": -4.515138626098633,
+          "median_margin_A_3407": -0.8243906497955322,
+          "median_margin_A_other": -3.2564544677734375
+        },
+        "hulk18_normal_3407_vs_42": {
+          "n_keys": 18158.0,
+          "A0_normal_3407": 16317.0,
+          "A0_normal_other": 13962.0,
+          "A0_only_3407": 2365.0,
+          "A0_only_other": 10.0,
+          "A0_both": 13952.0,
+          "A0_neither": 1831.0,
+          "A_normal_3407": 18108.0,
+          "A_normal_other": 18126.0,
+          "A_only_3407": 5.0,
+          "A_only_other": 23.0,
+          "A_both": 18103.0,
+          "A_neither": 27.0,
+          "median_p_Normal_A0_3407": 0.9798476099967957,
+          "median_p_Normal_A0_other": 0.8732947111129761,
+          "median_p_Normal_A_3407": 0.9999723434448242,
+          "median_p_Normal_A_other": 0.9998657703399658,
+          "median_margin_A0_3407": 4.153105735778809,
+          "median_margin_A0_other": 2.094845175743103,
+          "median_margin_A_3407": 11.225825786590576,
+          "median_margin_A_other": 9.322914123535156
+        }
+      }
+    },
+    {
+      "id": "tests_and_negative_reproduction",
+      "status": "PASS",
+      "desc": "tests/p2/test_g3_miss_diagnosis.py rerun 9/9 OK (0.02 s); independent reproduction: row shuffle restored by key, duplicate key rejected, missing key rejected, window mismatch rejected, type confusion not counted as miss, swapped pair direction changes cells, zero denominator NA; on temp copies of the real paired table: single-cell tampers (always_good+1, new_bad-1, new_bad-minus-rescued+1) rejected by module validator and independent validator; equal-transfer tamper passes structural checks but is rejected by independent raw recompute; module+independent validators accept genuine table; relevant 122D recovery tests 3/3 OK",
+      "expected": {
+        "official_tests": 9,
+        "recovery_tests": 3,
+        "negatives": 13,
+        "all_ok": true
+      },
+      "actual": {
+        "official_rc": 0,
+        "official_ran": 9,
+        "recovery_rc": 0,
+        "recovery_ran": 3,
+        "negative_checks": [
+          {
+            "name": "shuffle_restore_by_key",
+            "ok": true,
+            "detail": "shuffled rows realigned to manifest order; keys/probs/preds restored"
+          },
+          {
+            "name": "duplicate_key_rejected",
+            "ok": true,
+            "detail": "dup: duplicate (session, record) keys (1)"
+          },
+          {
+            "name": "missing_key_rejected",
+            "ok": true,
+            "detail": "missing: key mismatch rows=5 expected=6 missing=1 extra=0"
+          },
+          {
+            "name": "window_mismatch_rejected",
+            "ok": true,
+            "detail": "window: field mismatch window_key at ('s0', np.int64(3))"
+          },
+          {
+            "name": "type_confusion_separate_from_miss",
+            "ok": true,
+            "detail": "{'miss': 1, 'type_confusion': 1, 'attack_detected': 1, 'normal_fp': 0}"
+          },
+          {
+            "name": "swap_pair_direction_changes_cells",
+            "ok": true,
+            "detail": "fwd={'always_good': 1, 'new_bad': 0, 'rescued': 2, 'always_bad': 0, 'bad_old': 2, 'bad_new': 0} rev={'always_good': 1, 'new_bad': 2, 'rescued': 0, 'always_bad': 0, 'bad_old': 0, 'bad_new': 2}"
+          },
+          {
+            "name": "zero_denominator_na",
+            "ok": true,
+            "detail": "safe_rate(0,0)=None; window weighted (0.5,1,2); all-zero (None,0,2)"
+          },
+          {
+            "name": "module_and_independent_validators_accept_real_table",
+            "ok": true,
+            "detail": "real 12,069-row paired table passes both"
+          },
+          {
+            "name": "temp_copy_always_good_plus_one_rejected",
+            "ok": true,
+            "detail": "module_raised=True independent_raised=True"
+          },
+          {
+            "name": "temp_copy_new_bad_minus_one_rejected",
+            "ok": true,
+            "detail": "module_raised=True independent_raised=True"
+          },
+          {
+            "name": "temp_copy_new_bad_minus_rescued_field_rejected",
+            "ok": true,
+            "detail": "module_raised=True independent_raised=True"
+          },
+          {
+            "name": "equal_transfer_structural_pass_but_independent_recompute_rejects",
+            "ok": true,
+            "detail": "structural_validator_passed=True; cells differing from independent raw recompute=['always_good', 'new_bad', 'rescued', 'always_bad']"
+          }
+        ],
+        "neg_failed": []
+      }
+    },
+    {
+      "id": "provenance_no_training_commands_outputs",
+      "status": "PASS",
+      "desc": "manifest: training_runs=0, new_formal_training=0, replay_weights=3, scope offline/no training/no threshold search; commands.run = .venv/bin/python -B scripts/p2/g3_miss_diagnosis.py (no --out-dir; script DEFAULT_OUT = 2130); code hashes script f805f39a… / tests e7277d39… match; inputs 198/47 bound, freeze/bound/prepared manifest 972bef62…; input_checks before/after identical except timestamp, all rc0, 198/47 OK, decision fingerprint same; outputs list 13 files = 2130 contents minus manifest.json/checksums.txt; checksums.txt 14/14 OK; 122D run_manifest 12 tasks/173 epochs, decision primary [false,false] cost [true,false] accuracy_goal false, deployed false; script writes only under out dir, no optimizer/backward/train/threshold/grid/search tokens; 12 old checkpoints only, none new; mtimes before < outputs <= manifest <= checksums",
+      "expected": {
+        "training_runs": 0,
+        "replay_weights": 3,
+        "outputs": 13,
+        "checksums": 14,
+        "commands": [
+          ".venv/bin/python",
+          "-B",
+          "scripts/p2/g3_miss_diagnosis.py"
+        ]
+      },
+      "actual": {
+        "training_runs": 0,
+        "replay_weights": 3,
+        "out_dir": "results/p2/g3_miss_124_20261231_2130",
+        "commands": [
+          "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+          "-B",
+          "scripts/p2/g3_miss_diagnosis.py"
+        ],
+        "code_ok": true,
+        "writes_out_only": true,
+        "no_train_tokens": true,
+        "input_checks_equal": true,
+        "ck": [
+          0,
+          14,
+          14
+        ],
+        "files": 15,
+        "outputs_ok": true,
+        "file_set_ok": true,
+        "epochs_ok": true,
+        "mt_ok": true,
+        "m_ok": true
+      }
+    }
+  ]
+}
