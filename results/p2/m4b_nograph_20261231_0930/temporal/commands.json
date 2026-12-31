@@ -1,0 +1,53 @@
+{
+  "task": "119 \u00a76 temporal deliverables (G1_no_graph run)",
+  "run_id": "m4b_nograph_20261231_0930",
+  "generated_utc": "2026-12-31T01:37:38Z",
+  "project_root": "/Users/polaris/\u9879\u76ee/2027-thesis-network-anomaly",
+  "python": ".venv/bin/python",
+  "baseline_commit": "57ece16e0710517595a7cb690c97f34ace38d342",
+  "commands": [
+    {
+      "step": "build_full_grid_temporal_index",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_20261231_0930/temporal/build_temporal_index.py",
+      "stdout": "results/p2/m4b_nograph_20261231_0930/temporal/index_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_20261231_0930/temporal/index_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "replay_last_seen_full_vs_truncated_and_cold_start",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_20261231_0930/temporal/replay_last_seen.py",
+      "stdout": "results/p2/m4b_nograph_20261231_0930/temporal/replay_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_20261231_0930/temporal/replay_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "synthetic_state_semantics_tests",
+      "command": ".venv/bin/python -B tests/p2/test_m4b_nograph_temporal.py -v",
+      "stdout": "results/p2/m4b_nograph_20261231_0930/temporal/test_output.txt",
+      "exit_code_file": "results/p2/m4b_nograph_20261231_0930/temporal/test_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "consolidate_checks_and_summary",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_20261231_0930/temporal/build_summary.py",
+      "stdout": "results/p2/m4b_nograph_20261231_0930/temporal/summary_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_20261231_0930/temporal/summary_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "write_commands_and_checksums",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_20261231_0930/temporal/finalize_manifest.py",
+      "stdout": null,
+      "exit_code_file": null,
+      "exit_code": 0,
+      "note": "manifest writer; this run exited 0 after writing commands.json and checksums.txt"
+    }
+  ],
+  "checksums": "results/p2/m4b_nograph_20261231_0930/temporal/checksums.txt",
+  "scope": [
+    "results/p2/m4b_nograph_20261231_0930/temporal/",
+    "results/p2/m4b_nograph_20261231_0930/temporal_index.csv",
+    "tests/p2/test_m4b_nograph_temporal.py"
+  ],
+  "not_trained": "No GRU/G1/GAT model was trained; no temporal performance metric exists."
+}

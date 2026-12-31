@@ -1,0 +1,164 @@
+{
+  "refresh_id": "post_finalization_refresh_20261231_1010",
+  "performed_at": "2026-12-31T10:10:52+08:00",
+  "requested_by": "lead",
+  "reason": "Lead ran the official review entry at 2026-12-31 09:57:21-39 after the 09:53 finalization; the review rewrote only 5 derived verification files. The 09:53 checksums/manifest no longer bound those current hashes. This refresh re-binds them and regenerates checksums; it does NOT retrain, re-run report/verify/training, or change any data/model/prediction/table/log/temporal/config/script/snapshot/doc artifact.",
+  "scope": "metadata/verification-binding refresh only",
+  "statements": [
+    "No model weights, predictions, per-row or OOF predictions, logs, order traces, results, metric tables, temporal files, configs, scripts, snapshots or docs were modified by this refresh.",
+    "No retraining, report generation, or verification command was re-run by this refresh; the current technical_verification.json / independent_review.json / independent_review.md / g1_replay files produced by the lead at 09:57 are used as-is.",
+    "The old run_manifest.json, checksums.txt and checksums_info.json bytes are preserved in this directory and were hashed in the old checksums record; the old hashes of the 5 rewritten verification files are recoverable from old_checksums_e3c2737e.txt."
+  ],
+  "old_finalization_0953": {
+    "run_manifest_sha256": "4a843887ea82fb9ddcc0f42a3424665f09aaf5fa3ca54a419f032aad17792fdc",
+    "run_manifest_mtime": "2026-12-31T09:53:08+08:00",
+    "checksums_sha256": "e3c2737e61cdae9118e4a9bc3679497ae4d5d0ea0ba9e91f2267f23d8fe8dbf6",
+    "checksums_mtime": "2026-12-31T09:53:14+08:00",
+    "checksums_entries": 256,
+    "checksums_info_sha256": "dbfa2ba3f2f71147ecfbdca3cd6e38321fd0ba616e1f725b692fbd26e1fb0719",
+    "checksums_info_mtime": "2026-12-31T09:53:14+08:00",
+    "affected_old_hashes": {
+      "technical_verification.json": "1b937bf1f5cd6584bcd0bc2bb22186b951e1debc4bf850f3683baf0b5f66f649",
+      "independent_review.json": "146b7a4c83a6f6bd77be923be797994ff025eb63401f62fa5342e2dc0b1fac8c",
+      "independent_review.md": "abe2f0790c09d4425bcd094ae8e6a782099658e20f0dee44453f2f08153d28db",
+      "m4b_nograph_g1_replay.json": "9dc3236127979d10f33a135c0f4be79f0c7e2199af55d560a5974c14adddf7e4",
+      "arch/replay/g1_replay.json": "9dc3236127979d10f33a135c0f4be79f0c7e2199af55d560a5974c14adddf7e4"
+    },
+    "old_derived_mtime_note": "Old derived-file mtimes were overwritten in place by the lead review at 09:57; old hashes are preserved in old_checksums_e3c2737e.txt. Per lead, rewrite window was 09:57:21-39."
+  },
+  "current_after_lead_review": {
+    "technical_verification_sha256": "529e6f06dc6516dce3245b8bd3281f1cf3b45823c42318f82ca93bfc293aae56",
+    "technical_verification_mtime": "2026-12-31T09:57:39+08:00",
+    "independent_review_sha256": "43d61b5a9b909f81281946e35ecf289ab64ec73f630fd967be389dea43021115",
+    "independent_review_mtime": "2026-12-31T09:57:39+08:00",
+    "independent_review_md_sha256": "54ce8f2658625d32a3014f8e5d998e92f55126d6645aed138fc48be5e21b2a42",
+    "independent_review_md_mtime": "2026-12-31T09:57:39+08:00",
+    "m4b_nograph_g1_replay_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+    "m4b_nograph_g1_replay_mtime": "2026-12-31T09:57:31+08:00",
+    "arch_replay_g1_replay_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+    "arch_replay_g1_replay_mtime": "2026-12-31T09:57:31+08:00",
+    "technical_verification": {
+      "all_passed": true,
+      "exit_code": 0,
+      "tables_all_match": true,
+      "failures": 0,
+      "table_families": 15,
+      "n_tasks_new": 6,
+      "n_replay_checkpoints": 6
+    },
+    "independent_review": {
+      "all_passed": true,
+      "exit_code": 0,
+      "elapsed_s": 29.25,
+      "failures": 0,
+      "checkpoint_counts": {
+        "new": 6,
+        "reused_baseline": 6,
+        "total": 12,
+        "note": "6 new + 6 reused, distinguished"
+      },
+      "unique_verified_checkpoints": 12
+    },
+    "g1_replay": {
+      "all_passed": true,
+      "n_checkpoints": 6,
+      "total_rows": 2112576,
+      "total_flips": 0,
+      "max_abs_prob_diff": 0.0,
+      "top_level_equals_arch_replay": true
+    }
+  },
+  "affected_files": {
+    "technical_verification.json": {
+      "old_sha256": "1b937bf1f5cd6584bcd0bc2bb22186b951e1debc4bf850f3683baf0b5f66f649",
+      "current_sha256": "529e6f06dc6516dce3245b8bd3281f1cf3b45823c42318f82ca93bfc293aae56",
+      "current_mtime": "2026-12-31T09:57:39+08:00",
+      "current_size": 18604,
+      "changed": true
+    },
+    "independent_review.json": {
+      "old_sha256": "146b7a4c83a6f6bd77be923be797994ff025eb63401f62fa5342e2dc0b1fac8c",
+      "current_sha256": "43d61b5a9b909f81281946e35ecf289ab64ec73f630fd967be389dea43021115",
+      "current_mtime": "2026-12-31T09:57:39+08:00",
+      "current_size": 155895,
+      "changed": true
+    },
+    "independent_review.md": {
+      "old_sha256": "abe2f0790c09d4425bcd094ae8e6a782099658e20f0dee44453f2f08153d28db",
+      "current_sha256": "54ce8f2658625d32a3014f8e5d998e92f55126d6645aed138fc48be5e21b2a42",
+      "current_mtime": "2026-12-31T09:57:39+08:00",
+      "current_size": 1173,
+      "changed": true
+    },
+    "m4b_nograph_g1_replay.json": {
+      "old_sha256": "9dc3236127979d10f33a135c0f4be79f0c7e2199af55d560a5974c14adddf7e4",
+      "current_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+      "current_mtime": "2026-12-31T09:57:31+08:00",
+      "current_size": 5511,
+      "changed": true
+    },
+    "arch/replay/g1_replay.json": {
+      "old_sha256": "9dc3236127979d10f33a135c0f4be79f0c7e2199af55d560a5974c14adddf7e4",
+      "current_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+      "current_mtime": "2026-12-31T09:57:31+08:00",
+      "current_size": 5511,
+      "changed": true
+    }
+  },
+  "changed_file_audit_before_refresh": {
+    "method": "Compared every entry of preserved old checksums.txt (256 entries) with the current run-dir files before any refresh write (refresh dir excluded).",
+    "old_checksums_entries": 256,
+    "changed": 5,
+    "unchanged": 251,
+    "missing": 0,
+    "new_files_not_in_old_checksums": 0,
+    "changed_paths": [
+      "arch/replay/g1_replay.json",
+      "independent_review.json",
+      "independent_review.md",
+      "m4b_nograph_g1_replay.json",
+      "technical_verification.json"
+    ],
+    "missing_paths": [],
+    "new_paths_before_refresh": [],
+    "conclusion": "Exactly the 5 derived verification files rewritten by the lead 09:57 review changed; 251/256 old entries unchanged. run_manifest.json and checksums_info.json were still at their old 09:53 bytes at audit time."
+  },
+  "preserved_old_metadata": {
+    "old_run_manifest_4a843887.json": {
+      "source": "run_manifest.json",
+      "sha256": "4a843887ea82fb9ddcc0f42a3424665f09aaf5fa3ca54a419f032aad17792fdc",
+      "source_mtime": "2026-12-31T09:53:08+08:00"
+    },
+    "old_checksums_e3c2737e.txt": {
+      "source": "checksums.txt",
+      "sha256": "e3c2737e61cdae9118e4a9bc3679497ae4d5d0ea0ba9e91f2267f23d8fe8dbf6",
+      "source_mtime": "2026-12-31T09:53:14+08:00"
+    },
+    "old_checksums_info_dbfa2ba3.json": {
+      "source": "checksums_info.json",
+      "sha256": "dbfa2ba3f2f71147ecfbdca3cd6e38321fd0ba616e1f725b692fbd26e1fb0719",
+      "source_mtime": "2026-12-31T09:53:14+08:00"
+    }
+  },
+  "refresh_actions": [
+    "Preserved old run_manifest.json (4a843887...), old checksums.txt (e3c2737e...) and old checksums_info.json (dbfa2ba3...) in arch/post_finalization_refresh/.",
+    "Recorded old vs current hashes, current mtimes, affected 5 files, changed-file audit and no-data-change statement in this record and README.md.",
+    "Updated run_manifest.json with a finalization_refresh block binding the current 5 verification files, IR elapsed 29.25 s, old/new hashes, refresh record hash and checksum coverage intent; status remains complete, post_steps_all_passed true, all_six_complete true, completed_tasks 6.",
+    "Regenerated checksums.txt + checksums_info.json with scripts/p2/m4a_checksums.py --run-dir ... --write-info covering every regular file under run dir except checksums.txt, including temporal/, temporal_index.csv and this refresh record; then verified 100% with shasum -a 256 -c."
+  ],
+  "checksums_refresh": {
+    "command": [
+      ".venv/bin/python",
+      "-B",
+      "scripts/p2/m4a_checksums.py",
+      "--run-dir",
+      "results/p2/m4b_nograph_20261231_0930",
+      "--write-info"
+    ],
+    "old_hashed_entries": 256,
+    "new_refresh_files": 5,
+    "expected_new_hashed_entries": 261,
+    "coverage": "every regular file under run_dir except checksums.txt; includes temporal/, temporal_index.csv, preserved old metadata, refresh_record.json, README.md",
+    "new_checksums_sha256": "reported after generation (cannot be embedded here without circularity; checksums.txt is excluded from its own manifest)"
+  }
+}

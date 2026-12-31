@@ -1,0 +1,76 @@
+{
+  "preflight": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_preflight.py",
+    "--config",
+    "configs/p2/m4b_nograph_protocol.yaml"
+  ],
+  "existing_checks": [
+    "(cd results/p2/m4b_20261230_1930 && shasum -a 256 -c checksums.txt)  # 139/139",
+    "(cd results/p2/m3_20261230_1400 && shasum -a 256 -c checksums.txt)  # 449/449",
+    "(cd results/p2/m3_20261230_1400/prepared && shasum -a 256 -c prepared_checksums.txt)  # 11/11",
+    "(cd results/p2/m4a_20261230_1640 && shasum -a 256 -c checksums.txt)  # 60/60",
+    "(cd results/audit_118 && shasum -a 256 -c checksums.txt)  # 15/15",
+    ".venv/bin/python -B results/audit_118/rebuild.py  # report rebuild difference record",
+    ".venv/bin/python -B tests/p2/test_m4b_nograph.py -v"
+  ],
+  "train": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_train.py",
+    "--config",
+    "configs/p2/m4b_nograph_protocol.yaml"
+  ],
+  "resume": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_train.py",
+    "--config",
+    "configs/p2/m4b_nograph_protocol.yaml",
+    "--resume"
+  ],
+  "pilot_verify": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_verify.py",
+    "--mode",
+    "pilot",
+    "--run-dir",
+    "results/p2/m4b_nograph_20261231_0930"
+  ],
+  "baseline_replay": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_verify.py",
+    "--mode",
+    "baseline",
+    "--run-dir",
+    "results/p2/m4b_nograph_20261231_0930"
+  ],
+  "report": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_report.py",
+    "--run-dir",
+    "results/p2/m4b_nograph_20261231_0930"
+  ],
+  "independent_review": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_nograph_verify.py",
+    "--mode",
+    "review",
+    "--run-dir",
+    "results/p2/m4b_nograph_20261231_0930"
+  ],
+  "checksums": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4a_checksums.py",
+    "--run-dir",
+    "results/p2/m4b_nograph_20261231_0930",
+    "--write-info"
+  ],
+  "note": "first batch seed42 A/B (2 runs) then remaining 4 only if pilot verification exit code 0/all_passed; no score gate; no round-level resume."
+}

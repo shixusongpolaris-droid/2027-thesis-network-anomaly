@@ -1,0 +1,19 @@
+$ /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_nograph_train.py --config /Users/polaris/项目/2027-thesis-network-anomaly/configs/p2/m4b_nograph_protocol.yaml --no-snapshots --run-dir /var/folders/vb/1kmyzx5527d82v39bmcx56sm0000gn/T/nograph_gate_6gmg9ygv/pilot --seeds 42 --folds fold_a fold_b --phase pilot --test-budget 1
+
+[stderr]
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_nograph_train.py", line 853, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_nograph_train.py", line 424, in main
+    nc.ensure_config_snapshot(run_dir, cfg_path, protocol_sha)
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_nograph_common.py", line 159, in ensure_config_snapshot
+    return {"created": True, "path": str(snap.relative_to(ROOT)), "sha256": sha(snap)}
+                                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/pathlib.py", line 682, in relative_to
+    raise ValueError(f"{str(self)!r} is not in the subpath of {str(other)!r}")
+ValueError: '/private/var/folders/vb/1kmyzx5527d82v39bmcx56sm0000gn/T/nograph_gate_6gmg9ygv/pilot/config_snapshot.yaml' is not in the subpath of '/Users/polaris/项目/2027-thesis-network-anomaly'
+
+[rc=1]
