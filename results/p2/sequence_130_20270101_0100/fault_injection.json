@@ -1,0 +1,98 @@
+{
+  "negative_cases": [
+    {
+      "case": "supervised_mask",
+      "detector": "supervised_slice",
+      "expected_detector": "supervised_slice",
+      "message": "supervised_slice [FriPortScan|2017-07-07 14:52:00]: view supervised count differs from expected",
+      "window_key": "FriPortScan|2017-07-07 14:52:00",
+      "detail": {},
+      "model_forward_calls": 0,
+      "passed": true,
+      "pre_mutation_valid": true
+    },
+    {
+      "case": "context_host_swap",
+      "detector": "flow_host_mapping",
+      "expected_detector": "flow_host_mapping",
+      "message": "flow_host_mapping [FriPortScan|2017-07-07 14:52:00]: local history row fingerprint mismatch",
+      "window_key": "FriPortScan|2017-07-07 14:52:00",
+      "detail": {
+        "expected_local": "b86db75cd67703d52cd9e3489074d4524d8efc6055859f6cb96d91a6d2014402",
+        "actual_local": "0866944839893e25a05261d768aaa8abf496e064f2aafed31341724cce2a37ed",
+        "expected_global": "2a8e56f1f560f4ed2dc1e94cc1c7551d44377a03a5fe854211240639902cbf6c",
+        "actual_global": "572b3261657428d2d986e1d1ae8d57f408a04edd212158d6417864fb48620ffb"
+      },
+      "model_forward_calls": 0,
+      "passed": true,
+      "pre_mutation_valid": true,
+      "swap": {
+        "flow_a": 15,
+        "flow_b": 62,
+        "host_node_a": 7,
+        "host_node_b": 32,
+        "host_node_a_after": 32,
+        "host_node_b_after": 7
+      }
+    },
+    {
+      "case": "history_count",
+      "detector": "history_counts_sha",
+      "expected_detector": "history_counts_sha",
+      "message": "history_counts_sha [FriPortScan|2017-07-07 14:52:00]: history count fingerprint mismatch",
+      "window_key": "FriPortScan|2017-07-07 14:52:00",
+      "detail": {
+        "expected": "9c735cbc39ce0b2882b73732a3e6a92a05302ec6980742fbc8e38c637ea10f69",
+        "actual": "2a8fc79aa7a9e41551a619e01973b8337c7aa548f078a0011366fed7a261b61c"
+      },
+      "model_forward_calls": 0,
+      "passed": true,
+      "pre_mutation_valid": true,
+      "count_change": {
+        "row": 0,
+        "col": 0,
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case": "forward_order",
+      "detector": "forward_order",
+      "expected_detector": "forward_order",
+      "message": "forward_order [FriPortScan|2017-07-07 14:52:00]: actual forward order inverted: FriPortScan|2017-07-07 14:54:00 then FriPortScan|2017-07-07 14:52:00",
+      "window_key": "FriPortScan|2017-07-07 14:52:00",
+      "detail": {
+        "previous_index": 154,
+        "actual_index": 152
+      },
+      "model_forward_calls": 0,
+      "passed": true,
+      "pre_mutation_valid": true
+    }
+  ],
+  "all_detected": true,
+  "legal_source_shuffle": {
+    "passed": true,
+    "samples": [
+      {
+        "fold": "fold_a",
+        "window_key": "FriPortScan|2017-07-07 14:52:00",
+        "validation_passed": true,
+        "outputs_equal_to_original": true,
+        "model_forward_calls": 3,
+        "history_sha256": "9c735cbc39ce0b2882b73732a3e6a92a05302ec6980742fbc8e38c637ea10f69"
+      },
+      {
+        "fold": "fold_b",
+        "window_key": "Wed|2017-07-05 10:53:00",
+        "validation_passed": true,
+        "outputs_equal_to_original": true,
+        "model_forward_calls": 3,
+        "history_sha256": "d7020537ed86e7a8f192df63e8c5a1566643e8b139671641de6e8cbe907dcdf9"
+      }
+    ]
+  },
+  "note": "all negative cases used temporary deep copies; model forward calls were asserted 0",
+  "training_runs": 0,
+  "optimizer_step_calls": 0
+}
