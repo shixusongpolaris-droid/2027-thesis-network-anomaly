@@ -1,0 +1,144 @@
+{
+  "core_source": "m4b_no_service_roc_diagnostics.csv (quantile threshold: score > quantile(score[normal], 1-cap))",
+  "reference_source": "results/audit_120/roc.csv (tie-preserving empirical cut: p_Normal < sorted_normal[floor(n_normal*cap)])",
+  "core_convention": "thr = quantile(1 - p_Normal[normal], 1-cap); attack_recall = mean((1-p_Normal)[attack] > thr)",
+  "120a_convention": "cut = sorted(p_Normal[normal])[floor(n_normal*cap)]; actual_fpr = P(normal p_Normal < cut); attack_recall = P(attack p_Normal < cut)",
+  "n_cells_compared": 54,
+  "n_rows_differing_gt_1e-9": 13,
+  "max_abs_diff_attack_recall": 0.0003250734633841734,
+  "core_actual_fpr_column_present": false,
+  "note_actual_fpr": "core roc table has no actual_fpr column; the 120A-convention actual_fpr is in roc_120a_convention.csv",
+  "diff_rows": [
+    {
+      "arm": "G1",
+      "seed": 42,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.9595396187306686,
+      "attack_recall_120a": 0.9594559364529658,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 8.368227770283454e-05
+    },
+    {
+      "arm": "G1",
+      "seed": 42,
+      "fold": "fold_b",
+      "cap": 0.005,
+      "attack_recall_core": 0.9803797244278224,
+      "attack_recall_120a": 0.9803636316821104,
+      "actual_fpr": 0.004988117784720798,
+      "abs_diff_attack_recall": 1.6092745712015244e-05
+    },
+    {
+      "arm": "G1",
+      "seed": 2027,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.98438359956099,
+      "attack_recall_120a": 0.9843803810118474,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 3.2185491425362756e-06
+    },
+    {
+      "arm": "G1_no_graph",
+      "seed": 42,
+      "fold": "fold_a",
+      "cap": 0.001,
+      "attack_recall_core": 0.7882519925756087,
+      "attack_recall_120a": 0.7882083196855552,
+      "actual_fpr": 0.0009950303456768405,
+      "abs_diff_attack_recall": 4.367289005358099e-05
+    },
+    {
+      "arm": "G1_no_graph",
+      "seed": 2027,
+      "fold": "fold_a",
+      "cap": 0.005,
+      "attack_recall_core": 0.7368708374276668,
+      "attack_recall_120a": 0.7368271645376133,
+      "actual_fpr": 0.004997141349283138,
+      "abs_diff_attack_recall": 4.367289005346997e-05
+    },
+    {
+      "arm": "G1_no_graph",
+      "seed": 3407,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.963157267966746,
+      "attack_recall_120a": 0.962957717919916,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 0.0001995500468299216
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 42,
+      "fold": "fold_a",
+      "cap": 0.001,
+      "attack_recall_core": 0.6980893110601594,
+      "attack_recall_120a": 0.697958292389999,
+      "actual_fpr": 0.0009950303456768405,
+      "abs_diff_attack_recall": 0.0001310186701604099
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 42,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.9687639805728374,
+      "attack_recall_120a": 0.9685740861734348,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 0.00018989439940264585
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 2027,
+      "fold": "fold_a",
+      "cap": 0.001,
+      "attack_recall_core": 0.5894529970520799,
+      "attack_recall_120a": 0.5894093241620264,
+      "actual_fpr": 0.0009785381300026388,
+      "abs_diff_attack_recall": 4.367289005346997e-05
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 2027,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.9226196415179964,
+      "attack_recall_120a": 0.9225971116739996,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 2.2529843996754728e-05
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 2027,
+      "fold": "fold_b",
+      "cap": 0.01,
+      "attack_recall_core": 0.9504600915999086,
+      "attack_recall_120a": 0.9504536545016238,
+      "actual_fpr": 0.009994330313521598,
+      "abs_diff_attack_recall": 6.4370982848505065e-06
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 3407,
+      "fold": "fold_b",
+      "cap": 0.001,
+      "attack_recall_core": 0.7574115140377021,
+      "attack_recall_120a": 0.757086440574318,
+      "actual_fpr": 0.0009952109244001591,
+      "abs_diff_attack_recall": 0.0003250734633841734
+    },
+    {
+      "arm": "G1_no_service",
+      "seed": 3407,
+      "fold": "fold_b",
+      "cap": 0.01,
+      "attack_recall_core": 0.8904695541343873,
+      "attack_recall_120a": 0.8904631170361025,
+      "actual_fpr": 0.009994330313521598,
+      "abs_diff_attack_recall": 6.4370982848505065e-06
+    }
+  ],
+  "conclusion": "The 6 prior roc_120a_recheck mismatches were a real estimator difference, not a naming error: core's quantile-threshold table differs from the 120A tie-preserving ROC on 13/54 cells across all three arms (of which 6/36 G1/no_graph cells exceeded the original 2e-6 tolerance; max |delta recall| 3.25e-4). G1 and G1_no_graph under the 120A convention reproduce audit_120/roc.csv exactly (36/36); the G3 ROC table uses the 120A convention for all three arms. Core's table is left untouched and is not wrong for its own definition."
+}

@@ -1,0 +1,131 @@
+{
+  "generated_at": "2026-12-31T15:04:01+08:00",
+  "step": "122B step 1 — 63-row error decomposition + independent subcount review + negative tests",
+  "origin_run": "results/p2/m4b_no_service_20261231_1250",
+  "origin_root_checksums_sha256": "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6",
+  "origin_root_checksums_lines": 252,
+  "origin_unchanged": "252/252 OK after revision build (rechecked below in negative evidence / final report)",
+  "revision_dir": "results/p2/m4b_no_service_122b_20261231_1500",
+  "no_training": true,
+  "weights_logs_and_per_run_unchanged_vs_origin": {
+    "compared_files": 54,
+    "different": 0,
+    "note": "6 checkpoints + 6 logs + 6 per-run fold predictions + 6 order traces + 6 identities + 6 results + 18 audits; derived OOF and tables keep same bytes/values where not re-reported"
+  },
+  "derived_tables": {
+    "error_decomposition": {
+      "rows": 63,
+      "labels": [
+        "Normal",
+        "Scan",
+        "DoS/DDoS",
+        "BruteForce",
+        "WebAttack",
+        "ALL_ATTACK",
+        "ALL_CLASSES"
+      ],
+      "sha256": "d58d34f2093d0104367acf11db1e2baf3332124aaa87eb4190e0cdf97e01dedb",
+      "all_counts_conserve": true,
+      "all_split_conserve": true
+    },
+    "same_key_2x2": {
+      "rows": 63,
+      "sha256": "6dc10f69f7d18d7289ed39028d0a3af2e6cdaa284320a23eac2845e952f48636",
+      "all_sum_conserved": true
+    },
+    "error_decomposition_120b_convention": {
+      "rows": 63,
+      "sha256": "d3b2c747045b3f33c53ac812be8480c451e779b40e18a5c05a307088b979298e",
+      "all_flags_true": true
+    },
+    "per_seed_support": {
+      "ALL_ATTACK": 356494,
+      "ALL_CLASSES": 704192,
+      "fold_a": {
+        "ALL_ATTACK": 45795,
+        "ALL_CLASSES": 227699
+      },
+      "fold_b": {
+        "ALL_ATTACK": 310699,
+        "ALL_CLASSES": 476493
+      }
+    },
+    "all_classes_semantics": "both_wrong(ALL_CLASSES) = four attack-truth both-wrong categories + Normal-truth both-wrong; Normal row attack categories are 0 and both_wrong_normal_truth=both_wrong"
+  },
+  "review": {
+    "all_passed": true,
+    "exit_code": 0,
+    "elapsed_s": 23.49,
+    "path": "independent_review.json",
+    "sha256": "5c7d0b5b1784d87aadbf977e500dd7476436105877580a6a2c1458e0fa0dec76",
+    "ed_mismatches": 0,
+    "same_key_mismatches": 0,
+    "convention_mismatches": 0,
+    "n_groups": 63
+  },
+  "negative_tests": {
+    "path": "revision_122b/negative_tests/negative_results.json",
+    "sha256": "e5bf075f22ff22041ec3e4fbb1ef8d66b1926574d6eb169e4d1f782d2993715a",
+    "n_cases": 7,
+    "all_ok": true,
+    "cases": [
+      {
+        "case": "clean_positive",
+        "expected": "pass",
+        "returncode": 0,
+        "ok": true
+      },
+      {
+        "case": "subitem_plus_one",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      },
+      {
+        "case": "equal_transfer",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      },
+      {
+        "case": "empty_label",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      },
+      {
+        "case": "missing_row",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      },
+      {
+        "case": "duplicate_row",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      },
+      {
+        "case": "convention_tamper",
+        "expected": "reject",
+        "returncode": 1,
+        "ok": true
+      }
+    ]
+  },
+  "scripts": {
+    "m4b_no_service_report.py": {
+      "sha256": "4763239da6a4852d07d48b3ab3f21f862ffdfcd84f2e6bb163c6f7590d3eef2b",
+      "snapshot": "revision_122b/source_step1/m4b_no_service_report.py"
+    },
+    "m4b_no_service_verify.py": {
+      "sha256": "94384bdc1376e2c2987cec1d1b2c300f0730abf5d3ce328ff22752ac5c6245ed",
+      "snapshot": "revision_122b/source_step1/m4b_no_service_verify.py"
+    },
+    "m4b_no_service_supplement.py": {
+      "sha256": "b8e67e878e91fff2f4793acdf2c404ac57df1e0069ea0fa43c8495bff8ffa8ef",
+      "snapshot": "revision_122b/source_step1/m4b_no_service_supplement.py"
+    }
+  },
+  "boundary": "Only derived tables/scripts changed in the new revision dir; original frozen RUN remains untouched. Step 2 will add formal postprocess (OOF merge+alignment) and rebuild evidence; Step 3 per-epoch order evidence. No formal training."
+}

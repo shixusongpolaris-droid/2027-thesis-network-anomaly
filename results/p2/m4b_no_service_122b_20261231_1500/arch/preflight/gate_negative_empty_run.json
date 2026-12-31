@@ -1,0 +1,70 @@
+{
+  "checked_at": "2026-12-31T13:24:45+08:00",
+  "passed": false,
+  "reasons": [
+    "pilot verification missing after re-verification attempt",
+    "pilot report missing",
+    "run manifest missing"
+  ],
+  "reverified": {
+    "ran": true,
+    "command": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+      "-B",
+      "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py",
+      "--mode",
+      "pilot",
+      "--run-dir",
+      "/var/folders/vb/1kmyzx5527d82v39bmcx56sm0000gn/T/ns_gate_neg_wo0_399v/empty_run"
+    ],
+    "returncode": 1,
+    "stdout_tail": [],
+    "stderr_tail": [
+      "  File \"/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py\", line 228, in verify_pilot",
+      "    g1 = json.loads((run_dir / \"m4b_no_service_g1_replay.json\").read_text(encoding=\"utf-8\"))",
+      "                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "  File \"/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/pathlib.py\", line 1027, in read_text",
+      "    with self.open(mode='r', encoding=encoding, errors=errors) as f:",
+      "         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "  File \"/Users/polaris/项目/2027-thesis-network-anomaly/.tools/python/lib/python3.12/pathlib.py\", line 1013, in open",
+      "    return io.open(self, mode, buffering, encoding, errors, newline)",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+      "FileNotFoundError: [Errno 2] No such file or directory: '/private/var/folders/vb/1kmyzx5527d82v39bmcx56sm0000gn/T/ns_gate_neg_wo0_399v/empty_run/m4b_no_service_g1_replay.json'"
+    ]
+  },
+  "verification_exit_code": null,
+  "verification_all_passed": null,
+  "pilot_report_present": false,
+  "pilot_verification_present": false,
+  "current_weight_hashes": {
+    "fold_a|42": null,
+    "fold_b|42": null,
+    "fold_a|2027": null,
+    "fold_b|2027": null,
+    "fold_a|3407": null,
+    "fold_b|3407": null
+  },
+  "protocol_sha256": "278537e65ddd954a75c2eb2555f0bc3630f23a3465cf5f2182a4420857c46813",
+  "binding": {
+    "path": null,
+    "sha256": null,
+    "written": false,
+    "rebound_after_reverify": false,
+    "prior_binding_sha256": null,
+    "scalar_values": {
+      "run_id": "20261231_1250",
+      "protocol_sha256": "278537e65ddd954a75c2eb2555f0bc3630f23a3465cf5f2182a4420857c46813",
+      "config_snapshot_sha256": null,
+      "pilot_verification_sha256": null,
+      "pilot_report_sha256": null,
+      "train_snapshot_manifest_sha256": null
+    },
+    "pilot_weight_hashes": {
+      "fold_a|42": null,
+      "fold_b|42": null
+    },
+    "input_digests": {},
+    "n_dependency_hashes": 40,
+    "n_source_hashes": 21
+  }
+}

@@ -1,0 +1,193 @@
+# M4-B first batch protocol — frozen before any M4-B training (docs/117 §2).
+# Scope: G1a and G1 only, 2 architectures x 2 folds x 3 seeds = 12 new runs,
+# plus G0/C4 replay of the 6 frozen M3 checkpoints (no retraining).
+# Reuses the frozen M3 prepared cache, fold table, feature views, loss, optimizer,
+# early stopping and fixed training order through read-only imports.
+# Does NOT modify M3 / M4-A scripts, configs, prepared cache, run directories or
+# existing results. Does NOT start G2 / homograph / G1_no_graph / no-service /
+# VM / online / long / full retrain / M5.
+version: p2-m4b-protocol-v1
+created_at: "2026-12-30T19:30:00+08:00"
+status: frozen_before_M4B_training
+milestone: M4-B
+authorization:
+  docs_117: docs/117-DeepSeek任务书-M4B架构实验与跨窗口时序设计.md
+  docs_117_sha256: "e740be9e904da461b785d527bbe6100fbd15ef7119bf62badd4166f75c716fa5"
+  decision: "M4-B first batch GO (user, 2026-12-30): only G1a/G1 12 new runs; pilot 4 then remaining 8 if technical checks pass; no G2/homograph/no-service/G1_no_graph/VM/online/long/full retrain/M5."
+  allowed_new_runs: 12
+  pilot: {architectures: [G1a, G1], seeds: [42], folds: [fold_a, fold_b], n_runs: 4}
+  remaining: {architectures: [G1a, G1], seeds: [2027, 3407], folds: [fold_a, fold_b], n_runs: 8}
+  pilot_included_in_total: true
+  seed_selection: none_all_12_retained
+
+# Frozen upstream references. Hashes are checked before training; a mismatch stops
+# the run and is recorded as a dependency failure (never silently overwritten).
+frozen_inputs:
+  m3:
+    run_dir: results/p2/m3_20261230_1400
+    run_checksums: results/p2/m3_20261230_1400/checksums.txt
+    run_checksums_sha256: "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51"
+    manifest_sha256: "ba9510a2c6665cb6bc549435ae55ee2ab4356b9746458ba4532a69879035e2b1"
+    protocol: configs/p2/m3_protocol.yaml
+    protocol_sha256: "98701da3fca3bb44f0ac20c383f94d231a62317bbac4452ae0936cc8997a0791"
+    folds: configs/p2/m3_folds.csv
+    folds_sha256: "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564"
+    prepared_dir: results/p2/m3_20261230_1400/prepared
+    prepared_manifest_sha256: "595e385abdcb00f4f69024595a981f76b015f1bf8d3dbb0cd21a5fca204acaaf"
+    prepared_checksums: results/p2/m3_20261230_1400/prepared/prepared_checksums.txt
+    prepared_checksums_sha256: "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482"
+    m3_code_sha256:
+      m3_train.py: "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5"
+      m3_models.py: "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf"
+      m3_features.py: "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50"
+      m3_metrics.py: "2d59adb52430f04eec553d26f814ed57aba3dea63af9b2fa54fb74dc9eac5bc4"
+      m3_common.py: "333113756d9dbb59f6308685a69d4d03fe8f900b2f674defccb8b13f02f663c1"
+      m3_prepare.py: "f7f3420abdfe58029431bb85fd4b1b113e9fa784ba39da951934bdf4505845d6"
+      m3_folds.py: "dcdb22a0e249b1f9b702894f8e230f74ec835987ce91a287d09f9c44fde80307"
+  m4a:
+    run_dir: results/p2/m4a_20261230_1640
+    run_checksums: results/p2/m4a_20261230_1640/checksums.txt
+    run_checksums_sha256: "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138"
+  architecture:
+    config: configs/p2/architecture.yaml
+    config_sha256: "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a"
+    models_py: scripts/p2/models.py
+    models_py_sha256: "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866"
+
+# Unique training matrix (docs/117 §2.1). G0 is replay-only.
+matrix:
+  G0:
+    role: replay_6_frozen_C4_checkpoints
+    architecture: G0
+    expected_params: 86821
+    expected_state_tensors: 42
+    new_runs: 0
+    replay_runs: 6
+  G1a:
+    role: new_training
+    architecture: G1a
+    expected_params: 87909
+    expected_state_tensors: 45
+    new_runs: 6
+    description: "G0 h_graph -> bias-free Linear(32,32) -> LayerNorm(32) -> classifier (same encoder weights/names as G0)"
+  G1:
+    role: new_training
+    architecture: G1
+    expected_params: 91109
+    expected_state_tensors: 47
+    new_runs: 6
+    description: "G1a + ELU(Linear(99,32)(x_flow)) before LayerNorm; flows with no incoming edge have graph branch explicitly zeroed"
+total_new_runs: 12
+
+candidates:
+  G1a:
+    id: G1a
+    architecture: G1a
+    family: M4-B
+    parent: C4-zero-service-attrs
+    model: gat
+    input: full99
+    loss: ce
+    selector: pooled
+    training_order: fixed
+    service_view: zero_attrs
+    expected_params: 87909
+    description: "C4-zero-service-attrs recipe; graph projection + LayerNorm control"
+  G1:
+    id: G1
+    architecture: G1
+    family: M4-B
+    parent: G1a
+    model: gat
+    input: full99
+    loss: ce
+    selector: pooled
+    training_order: fixed
+    service_view: zero_attrs
+    expected_params: 91109
+    description: "G1a + flow residual ELU(Linear(99,32)(x_flow)); isolated/no-incoming flow graph branch zeroed"
+
+# Fixed C4 recipe, identical for G0/G1a/G1 (docs/117 §2.2).
+recipe:
+  reference_candidate: C4-zero-service-attrs
+  flow_input: "99 = 76 base features + 23 frozen history features"
+  host_dim: 2
+  service_dim: 3
+  service_policy: "service 3 dims zeroed after standardization; service nodes, keys, edges and history retained"
+  relations: ["flow->to->host", "flow->to->service", "host->rev_to->flow", "service->rev_to->flow"]
+  context_nodes_kept: true
+  supervised_mask: "prepared supervised mask; context flow nodes participate only in graph computation"
+  history_generation: "frozen time-ordered 23-dim history in prepared cache; no cross-window hidden state; no future data"
+  class_order: ["Normal", "Scan", "DoS/DDoS", "BruteForce", "WebAttack"]
+  model: gat
+  loss: "mean CE over supervised flows only (ce)"
+  optimizer: "Adam lr=0.005 weight_decay=1e-4 (inherited M3/G0)"
+  selector: pooled
+  early_stopping:
+    metric: "per-fold validation pooled fixed-5 Macro-F1 (validation graphs sorted by target_order; not shuffled)"
+    improvement: "strictly > 1e-5"
+    earliest_best: true
+    patience: 6
+    max_epochs: 61
+  device: cpu
+  dtype: float32
+  forbid_mps: true
+  forbid_cuda: true
+  torch_threads: 4
+  seeds: [42, 2027, 3407]
+  folds: [fold_a, fold_b]
+  training_order:
+    fixed_formula: "np.arange(n_train, dtype=int64) over views sorted by target_order"
+    shuffle: false
+    actual_order_logging: "new entry records window_key/target_order for every training forward via read-only wrapper of m3_models._forward_item; full per-epoch order stored under arch/order_traces/"
+  validation_order: "fixed, sorted by target_order; never shuffled"
+  no_oof_reselection: true
+  no_hidden_state_across_windows: true
+  round_level_resume: false
+  task_level_resume: true
+
+expected:
+  oof_rows_per_config_seed: 704192
+  oof_rows_per_fold: {fold_a: 227699, fold_b: 476493}
+  oof_files: 6
+  oof_total_rows: 4225152
+  oof_supports: {Normal: 347698, Scan: 36269, "DoS/DDoS": 304275, BruteForce: 13833, WebAttack: 2117}
+  val_graphs: {fold_a: 159, fold_b: 142}
+  train_graphs: {fold_a: 142, fold_b: 159}
+  g0_replay_checkpoints: 6
+  g0_replay_rows: 2112576
+  g0_main_mean_macro_f1: 0.844029
+  g0_main_mean_accuracy: 0.8917
+  g0_reference_note: "recomputed from frozen C4 saved predictions; expected value for identity check, not copied as a result"
+  prob_tolerance: 0.00001
+  replay_prob_tolerance: 0.00001
+  prob_sum_tolerance: 0.00001
+  context_flow_nodes: 133182
+  g0_reference_primary_scope: "original 704,192 OOF rows only; no extended/group table in this batch's main denominator"
+
+output:
+  run_id: "20261230_1930"
+  run_dir: "results/p2/m4b_20261230_1930"
+  arch_dir: "results/p2/m4b_20261230_1930/arch"
+  new_artifacts_only: true
+  refuse_overwrite_frozen: true
+  run_layout:
+    arch: "results/p2/m4b_20261230_1930/arch/{checkpoints,logs,predictions,order_traces,results,replay,preflight,failures,inputs}"
+    top_level: "protocol snapshot, task matrix, commands, env, preflight.json, pilot_verification.json, technical_verification.json, independent_review.json, run_manifest.json, checksums.txt, all m4b_* tables and summary"
+
+recoverability:
+  task_key: "sha256 of (architecture, fold, seed, protocol_sha256, run_id)"
+  completed_skip: "only after weight/log/prediction/result hashes, architecture contract, input digest, order trace, and task key re-verify"
+  interruption: "an interrupted/invalid task is archived under arch/failures/ (logs kept) and restarted from the same seed; no round-level resume"
+  failure_handling: "on architecture mismatch / non-finite value / replay mismatch: stop affected task, record first differing key, dependencies and minimal rerun set; do not silently continue or retrain G0"
+
+reporting:
+  main_table: "per seed merge fold_a+fold_b OOF (704,192), fixed-5 Macro-F1, then arithmetic mean over 3 seeds; also per-fold, fold-equal, directed-group-equal (reported separately, not mixed)"
+  paired_deltas: "G1a-G0, G1-G1a, G1-G0 same fold x seed; report per-cell, mean, sample std, worst seed/seed values, direction consistency"
+  per_fold: "supports, precision, recall, F1, confusion, min recall; explicitly A DoS/FTP and B DoS/SSH with denominators"
+  anomaly_detection: "attack->Normal rate, anomaly recall, Normal FP rate, type-confusion rate + raw counts; denominators attack/attack/Normal/attack"
+  cost: "params, best epoch, total epochs, train time, peak memory, inference s/1000 flows; hardware/timing scope"
+  oof_verification: "6 OOF files x 704,192 keys; per-fold 227,699/476,493 and supports"
+  g0_replay: "6 frozen checkpoints, 2,112,576 rows, flips 0, max abs prob diff <=1e-5"
+  statuses: "all 12 tasks + 6 replays; failures recorded"
+  no_g2_g1_no_graph_training: true

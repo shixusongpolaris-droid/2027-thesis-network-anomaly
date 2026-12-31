@@ -274,40 +274,57 @@ def main(argv=None) -> int:
         # per-fold minimum recall across supported classes x seeds
     T["highlights"] = pd.DataFrame(hl_rows); T["highlights"].to_csv(run_dir / "m4b_no_service_highlights.csv", index=False)
     # ---------------- same-key 2x2 and four-way error decomposition (G1 vs G1_no_service)
+    # 7 labels x 3 scopes x 3 seeds = 63 unique rows (122A P1).  Four both-wrong
+    # categories are defined over ATTACK-truth rows; Normal-truth both-wrong is
+    # tracked separately and added for ALL_CLASSES.  For ALL_CLASSES:
+    # both_wrong = attack four-category sum + normal-truth both-wrong.
     P1, P2 = "G1", ARCH
+    ED_LABELS = list(CLASSES) + ["ALL_ATTACK", "ALL_CLASSES"]
     sk_rows, dec_rows = [], []
     for seed in SEEDS:
         p1 = preds[(P1, seed)]; p2 = preds[(P2, seed)]
         for scope, mask in masks.items():
-            for ci, c in list(enumerate(CLASSES)) + [("ALL", None)]:
-                if c == "ALL":
+            for label in ED_LABELS:
+                if label == "ALL_CLASSES":
                     cmask = mask
+                elif label == "ALL_ATTACK":
+                    cmask = mask & (y != 0)
                 else:
+                    ci = CLASSES.index(label)
                     cmask = mask & (y == ci)
-                yy = y[cmask]; c1 = p1[cmask] == yy; c2 = p2[cmask] == yy
+                yy = y[cmask]; p1c = p1[cmask]; p2c = p2[cmask]
+                c1 = p1c == yy; c2 = p2c == yy
                 both = int((c1 & c2).sum()); only1 = int((c1 & ~c2).sum()); only2 = int((~c1 & c2).sum())
                 bothw = int((~c1 & ~c2).sum()); n = int(cmask.sum())
-                sk_rows.append({"seed": int(seed), "scope": scope, "true_class": c, "n_support": n,
-                                "both_correct": both, "only_g1_correct": only1,
-                                "only_g1_no_service_correct": only2, "both_wrong": bothw,
-                                "sum_conserved": bool(both + only1 + only2 + bothw == n)})
-                if c == "ALL" or ci != 0:
-                    atk = (yy != 0) if c == "ALL" else True
-                    m_both = int((atk & (p1[cmask] == 0) & (p2[cmask] == 0)).sum())
-                    # both-wrong attack split: G1 misses (Normal) while the other arm
-                    # predicts a WRONG non-Normal type; and the reverse direction.
-                    m_g1 = int((atk & (p1[cmask] == 0) & (p2[cmask] != 0) & (p2[cmask] != yy)).sum())
-                    m_ns = int((atk & (p1[cmask] != 0) & (p1[cmask] != yy) & (p2[cmask] == 0)).sum())
-                    m_ty = int((atk & (p1[cmask] != 0) & (p2[cmask] != 0) & (p1[cmask] != yy) & (p2[cmask] != yy)).sum())
-                else:
-                    m_both = m_g1 = m_ns = m_ty = None
-                dec_rows.append({"scope": scope, "seed": int(seed), "true_class": c, "n_support": n,
-                                 "both_correct": both, "only_g1_correct": only1,
-                                 "only_g1_no_service_correct": only2, "both_wrong": bothw,
-                                 "both_miss": m_both, "only_g1_miss": m_g1,
-                                 "only_g1_no_service_miss": m_ns, "both_wrong_type": m_ty,
-                                 "both_wrong_split_sum": None if m_both is None else m_both + m_g1 + m_ns + m_ty,
-                                 "both_wrong_split_conserved": None if m_both is None else bool(m_both + m_g1 + m_ns + m_ty == bothw)})
+                atk = yy != 0
+                m_both = int((atk & (p1c == 0) & (p2c == 0)).sum())
+                # both-wrong attack split: G1 misses (Normal) while the other arm
+                # predicts a WRONG non-Normal type; and the reverse direction.
+                m_g1 = int((atk & (p1c == 0) & (p2c != 0) & (p2c != yy)).sum())
+                m_ns = int((atk & (p1c != 0) & (p1c != yy) & (p2c == 0)).sum())
+                m_ty = int((atk & (p1c != 0) & (p2c != 0) & (p1c != yy) & (p2c != yy)).sum())
+                atk_sum = m_both + m_g1 + m_ns + m_ty
+                # Normal-truth rows where both arms predict an attack type.
+                normal_bw = int(((yy == 0) & (p1c != yy) & (p2c != yy)).sum())
+                total_components = atk_sum + normal_bw
+                base_row = {
+                    "scope": scope, "seed": int(seed), "true_class": label, "n_support": n,
+                    "both_correct": both, "only_g1_correct": only1,
+                    "only_g1_no_service_correct": only2, "both_wrong": bothw,
+                    "both_miss": m_both, "only_g1_miss": m_g1,
+                    "only_g1_no_service_miss": m_ns, "both_wrong_type": m_ty,
+                    "both_wrong_attack_categories_sum": atk_sum,
+                    "both_wrong_normal_truth": normal_bw,
+                    "both_wrong_total_components_sum": total_components,
+                    "both_wrong_split_conserved": bool(total_components == bothw),
+                    "counts_conserve_n_support": bool(both + only1 + only2 + bothw == n),
+                }
+                sk_row = dict(base_row)
+                sk_row["sum_conserved"] = bool(both + only1 + only2 + bothw == n)
+                sk_rows.append(sk_row)
+                dec = dict(base_row)
+                dec["both_wrong_split_sum"] = atk_sum
+                dec_rows.append(dec)
     T["same_key_2x2"] = pd.DataFrame(sk_rows); T["same_key_2x2"].to_csv(run_dir / "m4b_no_service_same_key_2x2.csv", index=False)
     T["error_decomposition"] = pd.DataFrame(dec_rows)
     T["error_decomposition"].to_csv(run_dir / "m4b_no_service_error_decomposition.csv", index=False)

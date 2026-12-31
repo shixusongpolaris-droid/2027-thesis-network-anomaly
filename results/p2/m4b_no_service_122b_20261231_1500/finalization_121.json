@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-12-31T13:35:16+08:00",
+  "run_id": "20261231_1250",
+  "protocol_sha256": "278537e65ddd954a75c2eb2555f0bc3630f23a3465cf5f2182a4420857c46813",
+  "status": "complete",
+  "steps": [
+    {
+      "name": "build_no_service_oof",
+      "returncode": 0,
+      "total_rows": 2112576,
+      "seeds": [
+        {
+          "seed": 42,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_42_oof.parquet",
+          "sha256": "614b253b1aead2333c7278a6ef3463b71d0c927c47de4433f8327472b03bbdf1",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7780611636151595,
+          "passed": true
+        },
+        {
+          "seed": 2027,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_2027_oof.parquet",
+          "sha256": "80d8e359e3fbdadfd63539ecfb155975378bd1293e6dd29fb93817fda52b5dec",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7056783365354198,
+          "passed": true
+        },
+        {
+          "seed": 3407,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_3407_oof.parquet",
+          "sha256": "279c003484cb478e066233d03881f5d47e5b62a28307039a57cf55cbbc92217f",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7019497477448515,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "technical_verification",
+      "command": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py",
+        "--mode",
+        "all",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "[verify] all_passed=True new=6/6 baseline=True reuse=True"
+      ]
+    },
+    {
+      "name": "report",
+      "command": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "[report] arms mean macro_f1: G1=0.820873, G1_no_service=0.728563, G1_no_graph=0.802717",
+        "[report] primary G1-G1_no_service mean deltas: macro_f1=+0.092310, accuracy=+0.066655, anomaly_recall=+0.023452, normal_fp_rate=-0.014562, attack_to_normal_rate=-0.023452, type_confusion_rate=-0.094010",
+        "[report] tables=['anomaly', 'confusion', 'error_decomposition', 'five_class', 'fold_equal', 'group_equal', 'highlights', 'main', 'paired', 'per_true_class_change', 'roc', 'same_key_2x2', 'stability', 'window_concentration']"
+      ]
+    },
+    {
+      "name": "independent_review",
+      "command": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py",
+        "--mode",
+        "review",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250",
+        "--log-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250_review_logs"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "[verify] review all_passed=True new=6/6 baseline=True reuse=True main=True decomp=True log_dir=/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250_review_logs"
+      ]
+    },
+    {
+      "name": "supplement",
+      "returncode": 0,
+      "stdout_tail": [
+        "[supplement] param participation: registered=47653 grad_active=39365 non_grad_unused_output=8288",
+        "[supplement] alignment all_ok=True per_fold_min_recall_rows=18",
+        "[supplement] decomposition 120b-convention conserve=True",
+        "[supplement] 120C before/after written"
+      ]
+    }
+  ],
+  "all_ok": true,
+  "elapsed_s": 68.88,
+  "note": "finalization only: OOF merge + verify/report/review/supplement; no training, no weight/prediction changes"
+}

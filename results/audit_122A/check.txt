@@ -1,0 +1,64 @@
+PASS checksums results/p2/m4b_no_service_20261231_1250/checksums.txt 252
+PASS checksums results/p2/m4b_no_service_20261231_1250/g3/checksums.txt 70
+PASS checksums results/p2/m4b_no_service_20261231_1250/g3/phase2_no_service/checksums.txt 23
+PASS checksums results/audit_121/post_audit_checksums.txt 9
+PASS checksums results/p2/m3_20261230_1400/prepared/prepared_checksums.txt 11
+PASS checksums results/p2/m4b_20261230_1930/checksums.txt 139
+PASS checksums results/p2/m4b_nograph_120b_20261231_1045/checksums.txt 354
+Changed since training: m4b_no_service_report.py
+Error CSV: 54 rows, 9 unlabelled rows, support 0
+42 G1 pooled [9.55660e-01 8.96401e-01 9.15850e-01 5.84000e-04 2.86700e-03 9.20536e-01
+ 5.22591e-01]
+42 G1_no_service pooled [0.95325  0.778061 0.940153 0.001645 0.030895 0.937399 0.38025 ]
+42 G1_no_graph pooled [0.958892 0.784707 0.952319 0.009462 0.024292 0.93803  0.554254]
+PASS merged vs raw predictions; bidirectional on all rows and on attack subset in both folds 42
+One-sided G1 vs no_graph 42 fold_a WebAttack [np.int64(174), np.int64(0)]
+PASS fold_a_seed_42 best/epochs 3 9 forwards 1278
+One-sided G1 vs no_graph 42 fold_b Scan [np.int64(135), np.int64(0)]
+PASS fold_b_seed_42 best/epochs 13 19 forwards 3021
+2027 G1 pooled [0.960529 0.763003 0.938821 0.009336 0.007683 0.960233 0.152895]
+2027 G1_no_service pooled [0.839247 0.705678 0.943727 0.043106 0.219224 0.696906 0.597918]
+2027 G1_no_graph pooled [0.959228 0.792511 0.956294 0.012801 0.024345 0.941717 0.580568]
+PASS merged vs raw predictions; bidirectional on all rows and on attack subset in both folds 2027
+One-sided G1 vs no_graph 2027 fold_a BruteForce [np.int64(0), np.int64(6091)]
+PASS fold_a_seed_2027 best/epochs 12 18 forwards 2556
+One-sided G1 vs no_graph 2027 fold_b Scan [np.int64(136), np.int64(0)]
+PASS fold_b_seed_2027 best/epochs 12 18 forwards 2862
+3407 G1 pooled [0.917082 0.803215 0.950215 0.001404 0.112636 0.830098 0.588954]
+3407 G1_no_service pooled [0.840809 0.70195  0.850648 0.010259 0.155097 0.661093 0.640353]
+3407 G1_no_graph pooled [0.961951 0.830931 0.972384 0.010403 0.037398 0.937172 0.747994]
+PASS merged vs raw predictions; bidirectional on all rows and on attack subset in both folds 3407
+One-sided G1 vs no_graph 3407 fold_a BruteForce [np.int64(931), np.int64(0)]
+PASS fold_a_seed_3407 best/epochs 8 14 forwards 1988
+PASS fold_b_seed_3407 best/epochs 11 17 forwards 2703
+Both sides correct on distinct rows, cells out of 6 ['Normal', 'Scan', 'DoS/DDoS', 'BruteForce', 'WebAttack'] [6 4 6 4 5]
+Both wrong, 4 attack splits, avg per seed [11571.33333333  3775.33333333   770.          1918.33333333]
+Metrics ['accuracy', 'macro_f1', 'anomaly_recall', 'normal_fp_rate', 'type_confusion_rate', 'DoS_recall', 'BruteForce_recall']
+G1 mean by scope: pooled / A / B / fold equal / group equal
+ [[9.444238e-01 8.208731e-01 9.349620e-01 3.774300e-03 4.106190e-02
+  9.036223e-01 4.214800e-01]
+ [9.364219e-01 7.075611e-01 7.445937e-01 6.439300e-03 3.513480e-02
+  1.239294e-01 6.173555e-01]
+ [9.482476e-01 7.744488e-01 9.630210e-01 8.505000e-04 4.193550e-02
+  9.336562e-01 1.578769e-01]
+ [9.423347e-01 7.410050e-01 8.538073e-01 3.644900e-03 3.853520e-02
+  5.287928e-01 3.876162e-01]
+ [9.920862e-01 7.272290e-01 9.862835e-01 7.292900e-03 4.685800e-03
+  5.244309e-01 3.847750e-01]]
+G1 mean class F1 [0.96589   0.8591813 0.948208  0.5534438 0.7776426]
+G1_no_service mean by scope: pooled / A / B / fold equal / group equal
+ [[0.8777687 0.7285631 0.9115095 0.0183368 0.1350719 0.7651324 0.539507 ]
+ [0.9347091 0.7141429 0.7676457 0.0060087 0.0684136 0.1804005 0.6544439]
+ [0.8505588 0.7016123 0.9327141 0.0318628 0.1448969 0.7876564 0.3848284]
+ [0.892634  0.7078776 0.8501799 0.0189357 0.1066553 0.4840285 0.5196362]
+ [0.957785  0.6350317 0.9484312 0.0412911 0.0062537 0.4532607 0.5137493]]
+G1_no_service mean class F1 [0.9477088 0.7708591 0.8602569 0.4298811 0.6341096]
+G1_no_graph mean by scope: pooled / A / B / fold equal / group equal
+ [[0.9600237 0.8027166 0.9603322 0.0108888 0.0286784 0.938973  0.6276055]
+ [0.9440153 0.7871591 0.8517888 0.0181176 0.0581868 0.2941698 0.859291 ]
+ [0.9676735 0.6969492 0.9763308 0.0029575 0.024329  0.9638109 0.3158103]
+ [0.9558444 0.7420542 0.9140598 0.0105376 0.0412579 0.6289903 0.5875506]
+ [0.9797787 0.630581  0.9953888 0.0204798 0.0112429 0.5984088 0.5822856]]
+G1_no_graph mean class F1 [0.9746165 0.9316747 0.9640341 0.7157261 0.4275316]
+G1 minus no graph: class contribution to macro-F1 (pp) [-0.1745 -1.4499 -0.3165 -3.2456  7.0022]
+PASS independent: 9 OOF files, 45 scope rows x 7 metrics, 45 effective decomposition rows, 6 early stops

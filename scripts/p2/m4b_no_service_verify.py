@@ -17,7 +17,7 @@ import json
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import numpy as np
 import pandas as pd
@@ -371,6 +371,126 @@ def _preds_for_report(run_dir: Path, man: pd.DataFrame) -> Dict[Any, np.ndarray]
     return out
 
 
+_ED_LABELS = list(ns.CLASSES) + ["ALL_ATTACK", "ALL_CLASSES"]
+_DECOMP_FIELDS = [
+    "n_support", "both_correct", "only_g1_correct", "only_g1_no_service_correct", "both_wrong",
+    "both_miss", "only_g1_miss", "only_g1_no_service_miss", "both_wrong_type",
+    "both_wrong_attack_categories_sum", "both_wrong_normal_truth",
+    "both_wrong_total_components_sum", "both_wrong_split_sum",
+    "both_wrong_split_conserved", "counts_conserve_n_support",
+]
+_CONV_FIELDS = [
+    "n_support", "both_correct", "only_G1_correct", "only_G1_no_service_correct", "both_wrong",
+    "both_wrong_both_normal", "both_wrong_G1_normal_no_service_wrong_type",
+    "both_wrong_no_service_normal_G1_wrong_type", "both_wrong_both_wrong_attack_type",
+    "both_wrong_attack_categories_sum", "both_wrong_normal_truth",
+]
+
+
+def _num_close(saved: Any, expected: Any, tol: float = 1e-9) -> bool:
+    if isinstance(expected, (bool, np.bool_)):
+        return bool(saved) == bool(expected)
+    if saved is None:
+        return False
+    try:
+        if pd.isna(saved):
+            return False
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return abs(float(saved) - float(expected)) <= tol
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _check_decomp_structure(df: pd.DataFrame, name: str) -> List[Dict[str, Any]]:
+    """Reject empty labels, missing/extra/duplicate rows and wrong support totals."""
+    issues: List[Dict[str, Any]] = []
+    only1, only2 = (("only_G1_correct", "only_G1_no_service_correct")
+                    if name == "120b_convention" else ("only_g1_correct", "only_g1_no_service_correct"))
+    need = ["scope", "seed", "true_class", "n_support", "both_correct",
+            only1, only2, "both_wrong"]
+    missing = [c for c in need if c not in df.columns]
+    if missing:
+        return [{"kind": name, "error": "missing columns", "columns": missing}]
+    if len(df) != 63:
+        issues.append({"kind": name, "error": "expected 63 rows", "actual": int(len(df))})
+    if df["true_class"].isna().any() or (df["true_class"].astype(str).str.strip() == "").any():
+        issues.append({"kind": name, "error": "empty/NA true_class label"})
+    got_labels = set(df["true_class"].astype(str))
+    if got_labels != set(_ED_LABELS):
+        issues.append({"kind": name, "error": "label set mismatch",
+                       "missing": sorted(set(_ED_LABELS) - got_labels),
+                       "extra": sorted(got_labels - set(_ED_LABELS))})
+    if df.duplicated(["scope", "seed", "true_class"]).any():
+        issues.append({"kind": name, "error": "duplicate (scope, seed, true_class) rows",
+                       "n_duplicates": int(df.duplicated(["scope", "seed", "true_class"]).sum())})
+    if set(df["scope"].astype(str)) != {"per_seed_oof", "fold_a", "fold_b"}:
+        issues.append({"kind": name, "error": "scope set mismatch",
+                       "actual": sorted(set(df["scope"].astype(str)))})
+    try:
+        if set(int(x) for x in df["seed"].astype(int)) != set(int(x) for x in SEEDS):
+            issues.append({"kind": name, "error": "seed set mismatch"})
+    except Exception:  # noqa: BLE001
+        issues.append({"kind": name, "error": "non-integer seed"})
+    if name == "120b_convention" and "pair" in df.columns and set(df["pair"].astype(str)) != {"G1-G1_no_service"}:
+        issues.append({"kind": name, "error": "pair column mismatch"})
+    return issues
+
+
+def _expected_decomposition(preds: Mapping[Any, np.ndarray], y: np.ndarray,
+                            man: pd.DataFrame) -> Dict[Tuple[str, int, str], Dict[str, Any]]:
+    """Independent expected counts for 63 rows (3 scopes x 3 seeds x 7 labels)."""
+    folds = man["fold"].astype(str).to_numpy()
+    masks = {"per_seed_oof": np.ones(len(y), dtype=bool), "fold_a": folds == "fold_a",
+             "fold_b": folds == "fold_b"}
+    out: Dict[Tuple[str, int, str], Dict[str, Any]] = {}
+    for seed in SEEDS:
+        p1 = preds[("G1", seed)]; p2 = preds[(ARCH, seed)]
+        for scope, mask in masks.items():
+            for label in _ED_LABELS:
+                if label == "ALL_CLASSES":
+                    cmask = mask
+                elif label == "ALL_ATTACK":
+                    cmask = mask & (y != 0)
+                else:
+                    cmask = mask & (y == int(ns.CLASSES.index(label)))
+                yy = y[cmask]; p1c = p1[cmask]; p2c = p2[cmask]
+                c1 = p1c == yy; c2 = p2c == yy
+                both = int((c1 & c2).sum()); only1 = int((c1 & ~c2).sum()); only2 = int((~c1 & c2).sum())
+                bothw = int((~c1 & ~c2).sum()); n = int(cmask.sum())
+                atk = yy != 0
+                m_both = int((atk & (p1c == 0) & (p2c == 0)).sum())
+                m_g1 = int((atk & (p1c == 0) & (p2c != 0) & (p2c != yy)).sum())
+                m_ns = int((atk & (p1c != 0) & (p1c != yy) & (p2c == 0)).sum())
+                m_ty = int((atk & (p1c != 0) & (p2c != 0) & (p1c != yy) & (p2c != yy)).sum())
+                atk_sum = m_both + m_g1 + m_ns + m_ty
+                normal_bw = int(((yy == 0) & (p1c != yy) & (p2c != yy)).sum())
+                total = atk_sum + normal_bw
+                row = {
+                    "scope": scope, "seed": int(seed), "true_class": label, "n_support": n,
+                    "both_correct": both, "only_g1_correct": only1,
+                    "only_g1_no_service_correct": only2, "both_wrong": bothw,
+                    "both_miss": m_both, "only_g1_miss": m_g1,
+                    "only_g1_no_service_miss": m_ns, "both_wrong_type": m_ty,
+                    "both_wrong_attack_categories_sum": atk_sum,
+                    "both_wrong_normal_truth": normal_bw,
+                    "both_wrong_total_components_sum": total,
+                    "both_wrong_split_sum": atk_sum,
+                    "both_wrong_split_conserved": bool(total == bothw),
+                    "counts_conserve_n_support": bool(both + only1 + only2 + bothw == n),
+                    "sum_conserved": bool(both + only1 + only2 + bothw == n),
+                    "both_wrong_both_normal": m_both,
+                    "both_wrong_G1_normal_no_service_wrong_type": m_g1,
+                    "both_wrong_no_service_normal_G1_wrong_type": m_ns,
+                    "both_wrong_both_wrong_attack_type": m_ty,
+                    "category_sum_plus_normal_truth_equals_both_wrong": bool(atk_sum + normal_bw == bothw),
+                    "only_G1_correct": only1, "only_G1_no_service_correct": only2,
+                }
+                out[(scope, int(seed), label)] = row
+    return out
+
+
 def review(data: Mapping[str, Any], cfg: Mapping[str, Any], run_dir: Path, protocol_sha: str, run_id: str,
            log_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Independent recomputation from saved per-row predictions + weights."""
@@ -430,22 +550,108 @@ def review(data: Mapping[str, Any], cfg: Mapping[str, Any], run_dir: Path, proto
                     diffs[k] = abs(a - b); ok = ok and abs(a - b) <= 1e-9
                 cmp_rows.append({"arm": arm, "seed": int(seed), "passed": ok, "max_abs_diff": max(diffs.values())})
                 main_ok = main_ok and ok
-    # 5) error decomposition conservation from report CSV
-    decomp_ok = True; decomp_detail = {}
-    dp = run_dir / "m4b_no_service_error_decomposition.csv"
-    if dp.exists():
-        dd = pd.read_csv(dp)
-        grp = dd.groupby(["scope", "seed", "true_class"], dropna=False).agg(
-            n_support=("n_support", "first"), both_correct=("both_correct", "sum"),
-            only_g1=("only_g1_correct", "sum"), only_ns=("only_g1_no_service_correct", "sum"),
-            bothw=("both_wrong", "sum")).reset_index()
-        bad = grp[(grp["both_correct"] + grp["only_g1"] + grp["only_ns"] + grp["bothw"]) != grp["n_support"]]
-        decomp_ok = bool(len(bad) == 0)
-        decomp_detail = {"n_groups": int(len(grp)), "conservation_violations": int(len(bad))}
+    # 5) error decomposition / same-key / 120B-convention: independent recompute
+    # from per-flow predictions (122A P1).  63 rows = 3 scopes x 3 seeds x 7 labels.
+    # Every outer count AND every attack both-wrong sub-count AND Normal-truth
+    # both-wrong are recomputed; no field is trusted from the report CSV.
+    exp_decomp = _expected_decomposition(preds, y, man)
+    ed_path = run_dir / "m4b_no_service_error_decomposition.csv"
+    sk_path = run_dir / "m4b_no_service_same_key_2x2.csv"
+    cv_path = run_dir / "m4b_no_service_error_decomposition_120b_convention.csv"
+    ed_ok = False; ed_detail = {}
+    ed_mism = []; ed_struct = []
+    if not ed_path.exists():
+        ed_struct.append({"error": "missing error decomposition csv"})
     else:
-        decomp_ok = False
-        decomp_detail = {"error": "missing decomposition csv"}
-    # 6) all four-way both-wrong splits conserved
+        ed = pd.read_csv(ed_path)
+        ed_struct = _check_decomp_structure(ed, "error_decomposition")
+        for _, r in ed.iterrows():
+            key = (str(r.get("scope")), int(r.get("seed", -1)), str(r.get("true_class")))
+            e = exp_decomp.get(key)
+            if e is None:
+                ed_mism.append({"key": key, "field": "row", "expected": "known label/scope/seed",
+                                "actual": "unexpected"})
+                continue
+            for f in _DECOMP_FIELDS:
+                if f not in ed.columns:
+                    ed_mism.append({"key": key, "field": f, "expected": "column present", "actual": "missing"})
+                    continue
+                sv = r[f]; ev = e[f]
+                okf = _num_close(sv, ev)
+                if not okf:
+                    ed_mism.append({"key": key, "field": f,
+                                    "saved": (None if pd.isna(sv) else sv),
+                                    "expected": ev})
+        # no expected row may be absent
+        for key in exp_decomp:
+            if key not in set(zip(ed["scope"].astype(str), ed["seed"].astype(int), ed["true_class"].astype(str))):
+                ed_mism.append({"key": list(key), "field": "row", "expected": "present", "actual": "missing"})
+        ed_ok = bool(not ed_struct and not ed_mism and len(ed) == len(exp_decomp))
+        ed_detail = {"n_rows": int(len(ed)), "n_expected": int(len(exp_decomp)),
+                     "n_mismatches": int(len(ed_mism)), "n_structure_issues": int(len(ed_struct)),
+                     "mismatches": ed_mism[:10], "structure": ed_struct[:10]}
+    # independent recompute of same_key_2x2 (63 rows)
+    sk_ok = False; sk_detail = {}
+    if not sk_path.exists():
+        sk_detail = {"error": "missing same_key_2x2 csv"}
+    else:
+        sk = pd.read_csv(sk_path)
+        sk_struct = _check_decomp_structure(sk, "same_key_2x2")
+        sk_mism = []
+        sk_fields = ["n_support", "both_correct", "only_g1_correct", "only_g1_no_service_correct",
+                     "both_wrong", "both_miss", "only_g1_miss", "only_g1_no_service_miss",
+                     "both_wrong_type", "both_wrong_attack_categories_sum", "both_wrong_normal_truth",
+                     "both_wrong_total_components_sum"]
+        for _, r in sk.iterrows():
+            key = (str(r.get("scope")), int(r.get("seed", -1)), str(r.get("true_class")))
+            e = exp_decomp.get(key)
+            if e is None:
+                sk_mism.append({"key": key, "field": "row", "expected": "known", "actual": "unexpected"})
+                continue
+            for f in sk_fields:
+                if f not in sk.columns or not _num_close(r[f], e[f]):
+                    sk_mism.append({"key": key, "field": f,
+                                    "saved": (None if f not in sk.columns or pd.isna(r[f]) else r[f]),
+                                    "expected": e[f]})
+            if "sum_conserved" not in sk.columns or not bool(r.get("sum_conserved")):
+                sk_mism.append({"key": key, "field": "sum_conserved", "expected": True,
+                                "saved": (None if "sum_conserved" not in sk.columns else r.get("sum_conserved"))})
+        sk_ok = bool(not sk_struct and not sk_mism and len(sk) == len(exp_decomp))
+        sk_detail = {"n_rows": int(len(sk)), "n_expected": int(len(exp_decomp)),
+                     "n_mismatches": int(len(sk_mism)), "mismatches": sk_mism[:10],
+                     "structure": sk_struct[:10]}
+    # independent recompute of 120B-convention table (63 rows)
+    cv_ok = False; cv_detail = {}
+    if not cv_path.exists():
+        cv_detail = {"error": "missing 120B-convention csv"}
+    else:
+        cv = pd.read_csv(cv_path)
+        cv_struct = _check_decomp_structure(cv, "120b_convention")
+        cv_mism = []
+        for _, r in cv.iterrows():
+            key = (str(r.get("scope")), int(r.get("seed", -1)), str(r.get("true_class")))
+            e = exp_decomp.get(key)
+            if e is None:
+                cv_mism.append({"key": key, "field": "row", "expected": "known", "actual": "unexpected"})
+                continue
+            for f in _CONV_FIELDS:
+                if f not in cv.columns or not _num_close(r[f], e[f]):
+                    cv_mism.append({"key": key, "field": f,
+                                    "saved": (None if f not in cv.columns or pd.isna(r[f]) else r[f]),
+                                    "expected": e[f]})
+            for f in ("category_sum_plus_normal_truth_equals_both_wrong", "counts_conserve_n_support"):
+                if f not in cv.columns or not bool(r.get(f)):
+                    cv_mism.append({"key": key, "field": f, "expected": True,
+                                    "saved": (None if f not in cv.columns else r.get(f))})
+        cv_ok = bool(not cv_struct and not cv_mism and len(cv) == len(exp_decomp))
+        cv_detail = {"n_rows": int(len(cv)), "n_expected": int(len(exp_decomp)),
+                     "n_mismatches": int(len(cv_mism)), "mismatches": cv_mism[:10],
+                     "structure": cv_struct[:10]}
+    decomp_ok = bool(ed_ok and sk_ok and cv_ok)
+    decomp_detail = {"n_groups": int(len(exp_decomp)),
+                     "conservation_violations": int(ed_detail.get("n_mismatches", len(exp_decomp))),
+                     "ok": decomp_ok, "ed": ed_detail, "same_key": sk_detail, "convention_120b": cv_detail}
+    # 6) review passes only if replays + main + full 63-row decomposition checks pass
     review_ok = bool(all(r["passed"] for r in replay_new) and base.get("all_passed") and reuse_ok and main_ok
                      and decomp_ok)
     out = {"generated_at": nsc.now_iso(), "mode": "review", "run_id": run_id, "protocol_sha256": protocol_sha,
@@ -457,7 +663,9 @@ def review(data: Mapping[str, Any], cfg: Mapping[str, Any], run_dir: Path, proto
                "per_seed_f1": base.get("per_seed_f1"), "mean_macro_f1": base.get("mean_macro_f1")},
            "g1_no_graph_reuse_sha_unchanged": reuse_ok,
            "recomputed_per_seed_oof": recomputed, "main_table_comparison": cmp_rows, "main_table_ok": main_ok,
-           "error_decomposition_conservation": {**decomp_detail, "ok": decomp_ok},
+           "error_decomposition_conservation": decomp_detail,
+           "error_decomposition_full_check": {"ok": decomp_ok, "ed": ed_detail,
+                                              "same_key": sk_detail, "convention_120b": cv_detail},
            "recomputed_from": "per-row predictions (arch/predictions/*_seed_*_oof.parquet) + weights reload",
            "elapsed_s": round(time.perf_counter() - t0, 2)}
     nsc.write_json(run_dir / "independent_review.json", out)

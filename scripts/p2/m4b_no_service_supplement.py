@@ -163,58 +163,30 @@ def main(argv=None) -> int:
         align["all_ok"] = bool(align["all_ok"] and arm_rec["all_ok"])
     out["prediction_alignment"] = align
     nsc.write_json(run_dir / "m4b_no_service_alignment_supplement.json", out)
-    # ---------------- 4) 120B-convention error decomposition
+    # ---------------- 4) 120B-convention error decomposition (63 rows, 122A P1)
     dd = pd.read_csv(run_dir / "m4b_no_service_error_decomposition.csv")
+    expected_labels = ["Normal", "Scan", "DoS/DDoS", "BruteForce", "WebAttack", "ALL_ATTACK", "ALL_CLASSES"]
+    if len(dd) != 63 or dd.duplicated(["scope", "seed", "true_class"]).any() \
+            or set(dd["true_class"].astype(str)) != set(expected_labels):
+        raise RuntimeError("error decomposition must contain 63 unique rows = 3 scopes x 3 seeds x 7 labels")
     conv = []
     for _, r in dd.iterrows():
-        is_norm = str(r["true_class"]) == "Normal"
-        if is_norm:
-            bothw = int(r["both_wrong"])
-            row = {"pair": "G1-G1_no_service", "scope": r["scope"], "seed": r["seed"], "true_class": r["true_class"],
-                   "n_support": int(r["n_support"]), "both_correct": int(r["both_correct"]),
-                   "only_G1_correct": int(r["only_g1_correct"]),
-                   "only_G1_no_service_correct": int(r["only_g1_no_service_correct"]),
-                   "both_wrong": bothw,
-                   "both_wrong_both_normal": 0, "both_wrong_G1_normal_no_service_wrong_type": 0,
-                   "both_wrong_no_service_normal_G1_wrong_type": 0,
-                   "both_wrong_both_wrong_attack_type": 0,
-                   "both_wrong_attack_categories_sum": 0, "both_wrong_normal_truth": bothw,
-                   "category_sum_plus_normal_truth_equals_both_wrong": True}
-        else:
-            bm = int(r["both_miss"]); g1m = int(r["only_g1_miss"]); nsm = int(r["only_g1_no_service_miss"])
-            bty = int(r["both_wrong_type"]); tot = int(r["both_wrong"])
-            if str(r["true_class"]) == "ALL":
-                # ALL row also contains Normal flows that are both wrong; they are
-                # the "normal truth" category (120B convention).
-                bm = int(r["both_miss"]); g1m = int(r["only_g1_miss"]); nsm = int(r["only_g1_no_service_miss"])
-                row = {"pair": "G1-G1_no_service", "scope": r["scope"], "seed": r["seed"], "true_class": r["true_class"],
-                       "n_support": int(r["n_support"]), "both_correct": int(r["both_correct"]),
-                       "only_G1_correct": int(r["only_g1_correct"]),
-                       "only_G1_no_service_correct": int(r["only_g1_no_service_correct"]),
-                       "both_wrong": tot,
-                       "both_wrong_both_normal": bm,
-                       "both_wrong_G1_normal_no_service_wrong_type": g1m,
-                       "both_wrong_no_service_normal_G1_wrong_type": nsm,
-                       "both_wrong_both_wrong_attack_type": bty,
-                       "both_wrong_attack_categories_sum": bm + g1m + nsm + bty,
-                       "both_wrong_normal_truth": tot - (bm + g1m + nsm + bty),
-                       "category_sum_plus_normal_truth_equals_both_wrong": True}
-                row["counts_conserve_n_support"] = bool(row["both_correct"] + row["only_G1_correct"]
-                                                        + row["only_G1_no_service_correct"] + row["both_wrong"] == row["n_support"])
-                conv.append(row)
-                continue
-            row = {"pair": "G1-G1_no_service", "scope": r["scope"], "seed": r["seed"], "true_class": r["true_class"],
-                   "n_support": int(r["n_support"]), "both_correct": int(r["both_correct"]),
-                   "only_G1_correct": int(r["only_g1_correct"]),
-                   "only_G1_no_service_correct": int(r["only_g1_no_service_correct"]),
-                   "both_wrong": tot,
-                   "both_wrong_both_normal": bm,
-                   "both_wrong_G1_normal_no_service_wrong_type": g1m,
-                   "both_wrong_no_service_normal_G1_wrong_type": nsm,
-                   "both_wrong_both_wrong_attack_type": bty,
-                   "both_wrong_attack_categories_sum": bm + g1m + nsm + bty,
-                   "both_wrong_normal_truth": 0,
-                   "category_sum_plus_normal_truth_equals_both_wrong": bool(bm + g1m + nsm + bty == tot)}
+        bm = int(r["both_miss"]); g1m = int(r["only_g1_miss"]); nsm = int(r["only_g1_no_service_miss"])
+        bty = int(r["both_wrong_type"]); atk_sum = int(r["both_wrong_attack_categories_sum"])
+        normal_bw = int(r["both_wrong_normal_truth"]); tot = int(r["both_wrong"])
+        row = {"pair": "G1-G1_no_service", "scope": r["scope"], "seed": r["seed"],
+               "true_class": r["true_class"],
+               "n_support": int(r["n_support"]), "both_correct": int(r["both_correct"]),
+               "only_G1_correct": int(r["only_g1_correct"]),
+               "only_G1_no_service_correct": int(r["only_g1_no_service_correct"]),
+               "both_wrong": tot,
+               "both_wrong_both_normal": bm,
+               "both_wrong_G1_normal_no_service_wrong_type": g1m,
+               "both_wrong_no_service_normal_G1_wrong_type": nsm,
+               "both_wrong_both_wrong_attack_type": bty,
+               "both_wrong_attack_categories_sum": atk_sum,
+               "both_wrong_normal_truth": normal_bw,
+               "category_sum_plus_normal_truth_equals_both_wrong": bool(atk_sum + normal_bw == tot)}
         row["counts_conserve_n_support"] = bool(row["both_correct"] + row["only_G1_correct"]
                                                 + row["only_G1_no_service_correct"] + row["both_wrong"] == row["n_support"])
         conv.append(row)
