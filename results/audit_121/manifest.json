@@ -1,0 +1,1119 @@
+{
+  "audit_id": "audit_121",
+  "auditor": "p2-verifier",
+  "delegated_by": "lead",
+  "generated_at": "2026-12-31T14:24:01",
+  "audit_started_at": "2026-12-31T13:52:11+08:00",
+  "audit_directory": "results/audit_121/",
+  "subject": "Task 121 — G1_no_service service-topology ablation (6 new training runs), 120C input-guard fix, transparent recovery/report-only fix, G3 feasibility evidence (no training); docs/122.",
+  "verdict": "PASS on final docs/122 59c7e98c… — 19 PASS / 0 FAIL / 0 WARN / 1 INFO (expected audit-status placeholder in §8.2/§9); RUN 0f6de3e2… 252/252 OK (260 on-disk files). All tables independently recomputed from OOF parquet; 80 tests rerun; G3 evidence/recommendation verified; no substantive defect in docs/122 or RUN. Initial FAILs were checker-side bugs, fixed; docs/122 was revised four times by the lead during the audit (doc-only, RUN untouched); final hash bound.",
+  "summary": {
+    "PASS": 19,
+    "FAIL": 0,
+    "INFO": 1,
+    "WARN": 0
+  },
+  "exit_code": 0,
+  "verify_elapsed_s": 247.4,
+  "final_verify_command": ".venv/bin/python -B results/audit_121/verify.py",
+  "info": [
+    "docs122_audit_status_pending"
+  ],
+  "warnings": [],
+  "failed_checks": [],
+  "final_docs": {
+    "path": "docs/122-G1服务拓扑消融与门控可行性报告.md",
+    "sha256": "59c7e98cf0837f00bd56dd0aeacc100bf911242bcfd3480a1e1aa2c1d4797b9a",
+    "lines": 415,
+    "bytes": 56751,
+    "links": 31,
+    "broken": 0,
+    "history": {
+      "46a21e514543fea2cb0f5a07e69b9c15fa1fea446decfbab903dce6bb3a82ce1": "initial report (407 lines)",
+      "949507e4a6db208a16e3ebbb9a8748e59a98d7e2275175566c280ab1ae68922d": "fault provenance + read-only commands (413 lines)",
+      "5885e34bc0e47bef7cb0c95f83fd7f5579fe2b8a684d2f56ba46c888659c99e1": "phase2 --run-dir absolute (413 lines)",
+      "ddd48168fa7af5194d9dfb90f8f6ed9857a1b9f79c9884d9872b68b125c057c0": "G1 replay equivalence + post_steps history rows (415 lines)",
+      "59c7e98cf0837f00bd56dd0aeacc100bf911242bcfd3480a1e1aa2c1d4797b9a": "core-223 220/223 + 3 intentional updates wording (415 lines, FINAL)"
+    }
+  },
+  "final_run": {
+    "checksums_sha256": "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6",
+    "entries": 252,
+    "ok": 252,
+    "regular_files": 260,
+    "checksums_basenames": 8,
+    "run_manifest_sha256": "30cdbbfc535166d0437a37879cfe7682d418e7dc99ca13ce02931db555876ec5",
+    "checksums_info_sha256": "dd4b2ca6a2490ef30dbd4cbee87fa1dab618111b3e029d85a8cbae86a40c5668",
+    "finalization_121_lead_sha256": "d88a04ba235a73dbd6694d32d008ab5bdc7aff15cc0ff6288e48144d046449b7",
+    "nested": {
+      "g3": "70/70",
+      "g3/phase2_no_service": "23/23",
+      "g3/branch_mask_g1": "21/21",
+      "g3/independent_120b": "20/20",
+      "source_before": "12/12",
+      "source_after": "32/32"
+    },
+    "core223": "3 snapshot files match 4b5201e5…/58db77e2…/be7db3d1…; 223-entry historical manifest = 220 current RUN same + exact 3 intentionally updated (run_manifest.json, checksums_info.json, g3/README.md), 0 missing"
+  },
+  "inputs": {
+    "docs/122-G1服务拓扑消融与门控可行性报告.md": {
+      "sha256": "59c7e98cf0837f00bd56dd0aeacc100bf911242bcfd3480a1e1aa2c1d4797b9a",
+      "bytes": 56751,
+      "lines": 415
+    },
+    "docs/121-DeepSeek任务书-G1服务拓扑消融与门控评估.md": {
+      "sha256": "2c8df598fe81100fd5b631b1d1cb7dde237f222ae7f92ea51c8a8390356e1cd3",
+      "bytes": 12036,
+      "lines": 77
+    },
+    "docs/120-G1无图对照与时序准备报告.md": {
+      "sha256": "5cd9c60cf2d0271be8830d7765f9f0f443dcae0c6921dbcdcd804aa04a6db87b",
+      "bytes": 43977,
+      "lines": 312
+    },
+    "docs/120A-G1无图对照独立审查与修订清单.md": {
+      "sha256": "11fcc58435a3e1fbb27ba230542018113212167090ede7dfc167523eabab82bb",
+      "bytes": 11161,
+      "lines": 112
+    },
+    "docs/120B-G1无图对照勘误与工程修复报告.md": {
+      "sha256": "4e2770e256acf40479c17ca5fae35edc9e2ce639dd61195069ca34f9e9bc037c",
+      "bytes": 28845,
+      "lines": 251
+    },
+    "docs/120C-无图对照修订独立验收.md": {
+      "sha256": "175391efb34728c32dc241c59c9906c5b6cde02d56534f5337f378edce1ec719",
+      "bytes": 5972,
+      "lines": 54
+    },
+    "docs/119-DeepSeek任务书-G1无图对照与时序准备.md": {
+      "sha256": "2dacb69807c14a86d2e64f5b2f6e7654acf48dbeba6f8b8f4b6889c4222397ae",
+      "bytes": 10769,
+      "lines": 74
+    },
+    "docs/118A-M4B独立验收与勘误.md": {
+      "sha256": "c901c9bf53835a32f152a8d18fb1b5b1565679fc913ee9f922dc716742bae959",
+      "bytes": 8288,
+      "lines": 81
+    },
+    "docs/118-M4B首批架构实验与时序方案.md": {
+      "sha256": "d0d586da56dc3bf253b838e848cf7c066d8494b6bf3bb8512814efbf5df1d447",
+      "bytes": 36695,
+      "lines": 265
+    },
+    "docs/116-M4A实验报告.md": {
+      "sha256": "80ad2d759ce1a1354dcc6dc832ebef867714f74b7edc10b388a8bf8e9b5a0adf",
+      "bytes": 24558,
+      "lines": 178
+    },
+    "docs/116B-M4A勘误与分类诊断.md": {
+      "sha256": "095767892a1c232ed882101d868ded12b1d12c3ca8c29f3e305e0334e1437dab",
+      "bytes": 44385,
+      "lines": 364
+    },
+    "configs/p2/m4b_no_service_protocol.yaml": {
+      "sha256": "278537e65ddd954a75c2eb2555f0bc3630f23a3465cf5f2182a4420857c46813",
+      "bytes": 17963,
+      "lines": 397
+    },
+    "scripts/p2/m4b_no_service_arch.py": {
+      "sha256": "b865cc52021edbf8fce16beb487a1b35d68d516f053c2b9c2819b8d2c7f56b37",
+      "bytes": 61219,
+      "lines": 1112
+    },
+    "scripts/p2/m4b_no_service_common.py": {
+      "sha256": "bde29bc6ceaf4c31ddf034b9c7202c8f42b55f5da5aa0648403989a31c7432a8",
+      "bytes": 29119,
+      "lines": 516
+    },
+    "scripts/p2/m4b_no_service_train.py": {
+      "sha256": "9d7c162f97330a7884c19b5a3bdabc18a47dc432aa07fed12be2c17d83bfc777",
+      "bytes": 71511,
+      "lines": 1123
+    },
+    "scripts/p2/m4b_no_service_report.py": {
+      "sha256": "962bf55ae0ca2544c2fff9ba87f705a17adfe9cb58180a0de05d0936d5cfbdcc",
+      "bytes": 30175,
+      "lines": 451
+    },
+    "scripts/p2/m4b_no_service_verify.py": {
+      "sha256": "98c9f12fe042aef79f14c5e78e32a3785ba1140b898fc5866090a864e80f14d7",
+      "bytes": 32002,
+      "lines": 523
+    },
+    "scripts/p2/m4b_no_service_finalize.py": {
+      "sha256": "d846180dea2fee42966fd01f9564bf80ac45e3900c1317bce68373012d468285",
+      "bytes": 6158,
+      "lines": 113
+    },
+    "scripts/p2/m4b_no_service_preflight.py": {
+      "sha256": "467dd73310025e2a551cf2e1015626a6dae5a11eec0e33c3e83cd86d7caa0084",
+      "bytes": 31189,
+      "lines": 491
+    },
+    "scripts/p2/m4b_no_service_supplement.py": {
+      "sha256": "1cb54a4b4fca1acfb97d7d9e3484fca186bae61a40f8bad4c089c4d675aa23ad",
+      "bytes": 19507,
+      "lines": 270
+    },
+    "scripts/p2/m4b_train_adapter.py": {
+      "sha256": "02639e080a58a8e60fe92f6ed5b0a49a448e3b2648fe9c848e63d8d36c8d67ee",
+      "bytes": 26013,
+      "lines": 497
+    },
+    "scripts/p2/m4b_nograph_train.py": {
+      "sha256": "5a0c781d356564639e30e99fc7af11811cb8bc653e85ad71ca0480db0fb22ef1",
+      "bytes": 75214,
+      "lines": 1189
+    },
+    "tests/p2/test_m4b_no_service.py": {
+      "sha256": "3926ff9010a054fc6368d02eb50400ef331dbdd9373a2ddc9615e33b39f34cb3",
+      "bytes": 26724,
+      "lines": 470
+    },
+    "tests/p2/test_m4b_nograph_120b.py": {
+      "sha256": "8022242abbd17261b61ed769e20d7e13c1570b53778b94a6cce13b9a552f6c41",
+      "bytes": 31552,
+      "lines": 587
+    },
+    "results/p2/m4b_no_service_20261231_1250/checksums.txt": {
+      "sha256": "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6",
+      "bytes": 27709
+    },
+    "results/p2/m4b_no_service_20261231_1250/run_manifest.json": {
+      "sha256": "30cdbbfc535166d0437a37879cfe7682d418e7dc99ca13ce02931db555876ec5",
+      "bytes": 756468
+    },
+    "results/p2/m4b_no_service_20261231_1250/checksums_info.json": {
+      "sha256": "dd4b2ca6a2490ef30dbd4cbee87fa1dab618111b3e029d85a8cbae86a40c5668",
+      "bytes": 512
+    },
+    "results/p2/m4b_no_service_20261231_1250/finalization_121_lead.json": {
+      "sha256": "d88a04ba235a73dbd6694d32d008ab5bdc7aff15cc0ff6288e48144d046449b7",
+      "bytes": 3189
+    },
+    "results/p2/m4b_no_service_20261231_1250/g3_recommendation.md": {
+      "sha256": "cc2010e7b9976d867bf019f12d5880d8a71dfa044bf32ff4f0c3160b062ebed2",
+      "bytes": 22849,
+      "lines": 168
+    },
+    "results/p2/m4b_no_service_20261231_1250/g3/README.md": {
+      "sha256": "51bd4c1a9ea6c82fa6cb5b878c7d2f0c1686ca615522c593b3dba53a90ce71d5",
+      "bytes": 12024,
+      "lines": 102
+    },
+    "results/p2/m4b_no_service_20261231_1250/g3/checksums.txt": {
+      "sha256": "76d9531c35e02d2989644d7ec4baaf26f1e88364e454a3f6d9ef1f3e04a969df",
+      "bytes": 7678
+    },
+    "results/p2/m4b_no_service_20261231_1250/g3/phase2_no_service/verification.json": {
+      "sha256": "7c463f523ee857a79a800e186c81929929ff1fc788d8ef704f5ba874d2d1c56f",
+      "bytes": 10091
+    },
+    "results/p2/m4b_no_service_20261231_1250/g3/phase2_no_service/summary.json": {
+      "sha256": "9ad5f17462271065a46ac7d612baa2bd748c7798353b4807084fbc3ec1c2fc11",
+      "bytes": 13210
+    },
+    "results/p2/m4b_no_service_20261231_1250/technical_verification.json": {
+      "sha256": "b2176b19266e4e4ae12249e561022478b07f049e6c4d679ec5d2bf0a7fba412a",
+      "bytes": 16861
+    },
+    "results/p2/m4b_no_service_20261231_1250/independent_review.json": {
+      "sha256": "5864ed4824aee22482ba50c8fb6f34affb38c46d87ec8f7f8d1b27c8744cf13d",
+      "bytes": 5887
+    },
+    "results/p2/m4b_no_service_20261231_1250/preflight.json": {
+      "sha256": "3c312fd9a5458d504cc8cf23f47a7aaa5d127739a33032876c3e46f56dbaeda8",
+      "bytes": 769597
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_summary.json": {
+      "sha256": "eee1bbc1a42c0894b993c66de335343ac6c9a14dc843751b180b0d79c33c1b90",
+      "bytes": 4965
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_main_table.csv": {
+      "sha256": "c566a96667c7053ab16f9fa9828a6e9c64ff2d745d1ef294293b84d83576e6e7",
+      "bytes": 36468
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_paired_deltas.csv": {
+      "sha256": "118212b4a02433adf06f8a506057864422b696c71f7d20dde94d93458852c278",
+      "bytes": 136646
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_error_decomposition.csv": {
+      "sha256": "657d04af7f3721a5a1ba63274ca9ba6d07ec2b9575842fa01c4b9ddaf367ec52",
+      "bytes": 3862
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_error_decomposition_120b_convention.csv": {
+      "sha256": "8b8fb4944880465486ddb0a53ccf29b8851caaf62c6b16166ecee627152fc369",
+      "bytes": 4968
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_same_key_2x2.csv": {
+      "sha256": "6d25e4e56964b8d95d113b5896cae3473922c6858746147899eec83bd3ffce57",
+      "bytes": 2623
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_per_true_class_change.csv": {
+      "sha256": "1d570a1f6387624bc24b970a4ccb5b913dea11e7ee9a9e941711b403b1fba35f",
+      "bytes": 1340
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_window_concentration.csv": {
+      "sha256": "1067e93b7bcbdb79cef85f2be7bad3f0c7cba9103b068c0a5c7ba76ab02026e2",
+      "bytes": 3379
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_highlights.csv": {
+      "sha256": "8e2de1cab5a6800694d3d05ca0371a660ea317fedb16e7c95001e504db7e32c6",
+      "bytes": 4705
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_per_fold_min_recall.csv": {
+      "sha256": "cefaa0eede628bb51bc71a29721441fcb6f40368c8687efd9b41db4280f859ee",
+      "bytes": 1213
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_stability.csv": {
+      "sha256": "7e254ccc608fc1ba5c84344d83576a05ce779bf824951181954327be663f34ea",
+      "bytes": 2507
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_five_class_metrics.csv": {
+      "sha256": "5abefe29031adfb523de67af5b2da41249978c428b4bf65f1eac5a573b72dc86",
+      "bytes": 14307
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_confusion_matrices.csv": {
+      "sha256": "7330187d9d9bd61f1d9ab9caa477606de32dc5a266304277222a3cdb54bc0270",
+      "bytes": 33514
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_anomaly_detection.csv": {
+      "sha256": "1f2c5ba6b5a2dda09f7a817377cf59ebaecb2584d44e03de65709d637c01cd52",
+      "bytes": 5752
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_roc_diagnostics.csv": {
+      "sha256": "4f3aa8142521b6230e0ef4bb009db99ecd14a6ad9730e9e1235b9c3545bbc4d5",
+      "bytes": 8708
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_supplement.json": {
+      "sha256": "ff390fa20834258b12749b8e9664bcccab3b7413959f1ec8fdea5b666320adc4",
+      "bytes": 13361
+    },
+    "results/p2/m4b_no_service_20261231_1250/m4b_no_service_120c_before_after.json": {
+      "sha256": "8676e7b80b8705afd627374d1de1d9d3314a500de595c9591b3688cdd759fa0b",
+      "bytes": 9936
+    },
+    "results/p2/m4b_no_service_20261231_1250/post_training_fixes_121.json": {
+      "sha256": "49dc744b110ead5775986ba4caee250486a996caddfdd047b4732adf28111e6a",
+      "bytes": 2705
+    },
+    "results/p2/m4b_no_service_20261231_1250/old_artifacts_recheck_121.json": {
+      "sha256": "29393aca529f0fb2d18af946e7c45f9a64d1915c6a5425b56ca62a95b603c27a",
+      "bytes": 8957
+    },
+    "results/p2/m4b_no_service_20261231_1250/finalization_121.json": {
+      "sha256": "51dcd25440ea6539a5a96afe38cdd6a24ca494f77699c3ddbbe5e54a44f65ebf",
+      "bytes": 4228
+    },
+    "results/p2/m3_20261230_1400/checksums.txt": {
+      "sha256": "8863527d13e2ef27fad0b44fd5d69092f17e745ab9230576bbc34ded654c0c51",
+      "bytes": 50030
+    },
+    "results/p2/m3_20261230_1400/prepared/prepared_checksums.txt": {
+      "sha256": "947d388611261b19f4d25f75fa3ca4468afab845259e10eb7769a2a16f046482",
+      "bytes": 962
+    },
+    "results/p2/m4a_20261230_1640/checksums.txt": {
+      "sha256": "5dd41d91a0b47a8dac214ab87077566c71dcd1e25b26db71291263d765943138",
+      "bytes": 6700
+    },
+    "results/p2/m4b_20261230_1930/checksums.txt": {
+      "sha256": "1ec1f2c1feb45ed30451a2707792fefde477872b287bd3f6d4c0d2eda13d7211",
+      "bytes": 13936
+    },
+    "results/p2/m4b_nograph_20261231_0930/checksums.txt": {
+      "sha256": "fa2e4f9a027b161754bceb55ab88de1bf59d07a3c2091d1b9c404aef51c43c78",
+      "bytes": 30976
+    },
+    "results/p2/m4b_nograph_120b_20261231_1045/checksums.txt": {
+      "sha256": "95aadc44a640bcf7bf5e025d3c5efe25e5905983aac51ea250d029553e2df572",
+      "bytes": 41365
+    },
+    "results/audit_118/checksums.txt": {
+      "sha256": "7025d86ddd53c164eb62def3f479b8aebb9a55fddf0f90ed6c758263fbaeda2c",
+      "bytes": 1169
+    },
+    "results/audit_120/checksums.txt": {
+      "sha256": "6e2ddba0f4301ce4cb6febb5750fca1077d8bfa43b364713f9eb411339362203",
+      "bytes": 1264
+    },
+    "results/audit_120C/checksums.txt": {
+      "sha256": "2a76d6af59b8adf0f098f7060135b4a6245f03d6eb4472b1c2f2add2c25fbbdd",
+      "bytes": 462
+    }
+  },
+  "checks": [
+    {
+      "id": "docs122_hash_links",
+      "status": "PASS",
+      "detail": "docs/122 FINAL pre-audit SHA 59c7e98c…, 415 lines, 56,751 B, 31 local links all resolve (previous ddd48168…/5885e34b…/949507e4…/46a21e51…)",
+      "expected": {
+        "sha": "59c7e98cf0837f00bd56dd0aeacc100bf911242bcfd3480a1e1aa2c1d4797b9a",
+        "lines": 415,
+        "bytes": 56751,
+        "links": 31,
+        "broken": []
+      },
+      "actual": {
+        "sha": "59c7e98cf0837f00bd56dd0aeacc100bf911242bcfd3480a1e1aa2c1d4797b9a",
+        "lines": 415,
+        "bytes": 56751,
+        "links": 31,
+        "broken": []
+      }
+    },
+    {
+      "id": "old_baselines_docs_weights_unchanged",
+      "status": "PASS",
+      "detail": "old baselines/audits unchanged: M3 449/449, prepared 11/11, M4-A 60/60, M4-B 139/139, 119 261/261 (fa2e4f9a…), 120B 354/354 (95aadc44…), audit_118 15/15, audit_120 16/16, audit_120C 6/6, audit_120B 4/4+9/9, audit_119 4/4+9/9; docs/120/120A/120B/120C/121/119/118A/118/116/116B unchanged; M4-B G1 6 weights match frozen hashes",
+      "expected": {
+        "frozen": 13,
+        "docs": 9,
+        "g1_weights": 6
+      },
+      "actual": {
+        "frozen": [
+          {
+            "name": "M3",
+            "n": 449,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "prepared",
+            "n": 11,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "M4-A",
+            "n": 60,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "M4-B",
+            "n": 139,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "119",
+            "n": 261,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "120B",
+            "n": 354,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_118",
+            "n": 15,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_120",
+            "n": 16,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_120C",
+            "n": 6,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_120B_orig",
+            "n": 4,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_120B_addendum",
+            "n": 9,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_119_orig",
+            "n": 4,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "audit_119_addendum",
+            "n": 9,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          }
+        ],
+        "docs_bad": [],
+        "wbad": []
+      }
+    },
+    {
+      "id": "run_checksums_252_nested_core223",
+      "status": "PASS",
+      "detail": "RUN root checksums 0f6de3e2…: 252 entries / 252 OK; 260 regular files = 252 + 8 checksums.txt basenames; listed = regular minus 8, 0 unexpected; 6 nested manifests self-verify: g3 70/70 (incl ../g3_recommendation.md), g3/phase2_no_service 23/23, g3/branch_mask_g1 21/21, g3/independent_120b 20/20, source_before 12/12, source_after 32/32; core-223 snapshot 3 files match core hashes 4b5201e5…/58db77e2…/be7db3d1… and checksums_core_223 3/3; its 223-entry manifest matches 220 current RUN files + exactly 3 intentionally updated after G3/finalization (run_manifest.json, checksums_info.json, g3/README.md), 0 missing — historical copy correctly NOT re-verifiable in full against current RUN; finalization_121_lead d88a04ba…",
+      "expected": {
+        "root": [
+          252,
+          "0f6de3e2"
+        ],
+        "regular": 260,
+        "basenames": 8,
+        "nested": 6,
+        "core223": "220 same + 3 expected changed"
+      },
+      "actual": {
+        "n": 252,
+        "bad": [],
+        "missing": [],
+        "regular": 260,
+        "cks": 8,
+        "uncovered": [
+          "checksums.txt",
+          "g3/branch_mask_g1/checksums.txt",
+          "g3/checksums.txt",
+          "g3/independent_120b/checksums.txt",
+          "g3/phase2_no_service/checksums.txt",
+          "source_after/checksums.txt",
+          "source_before/checksums.txt",
+          "source_before/finalization_core_223/checksums.txt"
+        ],
+        "unexpected": [],
+        "nested": [
+          {
+            "name": "g3",
+            "n": 70,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "g3/phase2_no_service",
+            "n": 23,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "g3/branch_mask_g1",
+            "n": 21,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "g3/independent_120b",
+            "n": 20,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "source_before",
+            "n": 12,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          },
+          {
+            "name": "source_after",
+            "n": 32,
+            "bad": [],
+            "missing": [],
+            "ok": true
+          }
+        ],
+        "c223": [
+          223,
+          [
+            "checksums_info.json",
+            "g3/README.md",
+            "run_manifest.json"
+          ],
+          []
+        ],
+        "core_self_bad": [],
+        "mon_ok": true
+      }
+    },
+    {
+      "id": "scope_training_replays_no_g3_training",
+      "status": "PASS",
+      "detail": "scope: exactly 6 G1_no_service tasks (2 pilot seed 42 first, then 4 auto; no score gate), 0 failed, all_six_complete; task/checkpoint hashes match; timings 204.805/166.187/267.436 s; failures.json empty + gate passed; only 6 checkpoints in RUN, none in g3 (G3/G2/GRU training = 0). G1 replay OOF byte-identical to 120B G1 replay and value-identical to frozen M4B G1 OOF (same keys/y/pred, max|Δp_Normal| 0.0; 6 frozen ckpts, 2,112,576 rows, flips 0, mean Macro-F1 0.820873); G1_no_graph 3 OOF byte-identical to 120B reuse (2,112,576 rows); TV all_passed 21.65 s; IR all_passed 22.61 s, main_table_ok, 6 new checkpoint replays passed",
+      "expected": {
+        "tasks": 6,
+        "checkpoints": 6,
+        "g3_training": 0,
+        "timings": [
+          204.805,
+          166.187,
+          267.436
+        ]
+      },
+      "actual": {
+        "tkeys": [
+          [
+            "fold_a",
+            42,
+            "ok",
+            true
+          ],
+          [
+            "fold_a",
+            2027,
+            "ok",
+            false
+          ],
+          [
+            "fold_a",
+            3407,
+            "ok",
+            false
+          ],
+          [
+            "fold_b",
+            42,
+            "ok",
+            true
+          ],
+          [
+            "fold_b",
+            2027,
+            "ok",
+            false
+          ],
+          [
+            "fold_b",
+            3407,
+            "ok",
+            false
+          ]
+        ],
+        "task_ok": true,
+        "ck_ok": true,
+        "all_ck": 6,
+        "g3_ck": 0,
+        "g1_eq": true,
+        "g1_val": true,
+        "ng_eq": true,
+        "tv_ok": true,
+        "ir_ok": true,
+        "post_steps_all_passed": false
+      }
+    },
+    {
+      "id": "recovery_report_fix_transparent",
+      "status": "PASS",
+      "detail": "transparent recovery: official failures=[] (no training failure); post_steps shows technical_verification rc=0 then report rc=1 (first run omitted OOF merge); post_step_recovery + post_steps_recovery.log + finalize script record recovery; report-only bugfix old fe9c7bf2 (snapshots/train + source_before) → final 962bf55a (source_after + active), 24 training artifacts verified byte-unchanged (weights, per-run preds, logs, results), old_artifacts_recheck all_passed; docs disclose both items",
+      "expected": {
+        "failures": 0,
+        "artifacts_unchanged": 24,
+        "old_report": "fe9c7bf2",
+        "final_report": "962bf55a"
+      },
+      "actual": {
+        "fail": [],
+        "post_steps": [
+          [
+            "technical_verification",
+            0
+          ],
+          [
+            "report",
+            1
+          ]
+        ],
+        "art_bad": [],
+        "n_checked": 24,
+        "old_rep": "fe9c7bf2bf50",
+        "new_rep": "962bf55ae0ca"
+      }
+    },
+    {
+      "id": "input_guard_120c_fix",
+      "status": "PASS",
+      "detail": "120C fix: reusable adapter rebuilds actual train+val views before EVERY task from current data, compares component digests with frozen preflight/pilot detail, passes the SAME verified view pair to the trainer, records trainer-entrance digest/forward order; AuditedAdam validates first real training item before super().step(); 3 same-process faults (train feature +1, val supervised mask flip, actual input order swap) rejected before optimizer step with optimizer_steps=0 / trainer_calls=0; clean passes; raw-row reorder restored by stable key passes; later-only clean + mutated rejected; new no_service entry and old nograph entry both use adapter; old 120B test now mutates only temp source copies. Hashes old→new: nograph_train 819f1252…→5a0c781d…, test_120b ddeaeecf…→8022242a…; adapter 02639e08…; NS train 9d7c162f…; NS test 3926ff90…. Preflight 57/57; preflight fault logs present; old 120B run 354/354 unchanged",
+      "expected": {
+        "faults": 3,
+        "steps": 0,
+        "calls": 0,
+        "preflight": 57
+      },
+      "actual": {
+        "faults": {
+          "adapter_fault_actual_input_order_swap.json": {
+            "passed": false,
+            "first_diff": "fold_a/fit[120].activity"
+          },
+          "adapter_fault_train_feature +1.json": {
+            "passed": false,
+            "first_diff": "fold_a/fit[120].flow_x"
+          },
+          "adapter_fault_val_supervised_mask_flip.json": {
+            "passed": false,
+            "first_diff": "fold_a/val[145].supervised"
+          }
+        },
+        "pf": [
+          57,
+          true
+        ],
+        "adapter_sha": "02639e080a58",
+        "before": {
+          "scripts/p2/m4b_nograph_train.py": "819f1252e49ee21d805dc8c7f96df7cc551197643def1ce6e4117632189d4e62",
+          "tests/p2/test_m4b_nograph_120b.py": "ddeaeecfe74da320f9f6d5a755ce6baff96281dca5751a2920d75f3b722c926c"
+        },
+        "after": {
+          "scripts/p2/m4b_nograph_train.py": "5a0c781d356564639e30e99fc7af11811cb8bc653e85ad71ca0480db0fb22ef1",
+          "tests/p2/test_m4b_nograph_120b.py": "8022242abbd17261b61ed769e20d7e13c1570b53778b94a6cce13b9a552f6c41",
+          "scripts/p2/m4b_train_adapter.py": "02639e080a58a8e60fe92f6ed5b0a49a448e3b2648fe9c848e63d8d36c8d67ee",
+          "scripts/p2/m4b_no_service_train.py": "9d7c162f97330a7884c19b5a3bdabc18a47dc432aa07fed12be2c17d83bfc777",
+          "tests/p2/test_m4b_no_service.py": "3926ff9010a054fc6368d02eb50400ef331dbdd9373a2ddc9615e33b39f34cb3"
+        }
+      }
+    },
+    {
+      "id": "model_params_and_structure",
+      "status": "PASS",
+      "detail": "checkpoint state dicts recomputed: G1_no_service 6/6 = 27 tensors / 47,653 params (2 host-relation GATConv families conv1/conv2, 4 GATConv total, 0 service keys); G1 6/6 = 47 tensors / 91,109 params with 20 service tensors = 43,456 params removed; shared 27 tensors; supplement: flow path 3,429 + host graph 44,224 (GATConv 43,200 + graph_proj 1,024), 39,365 gradient-active & updated from first batch through end, 8,288 forward-executed-but-unused (conv2 flow→host, 5 tensors, bitwise unchanged); tests 18 cover empty/isolated/single+multi neighbour/self-loop/reverse/renumber/cross-graph/service-bias/flow+host gradients/init equality/wrong checkpoint rejection/manual two-host forward",
+      "expected": {
+        "params": [
+          47653,
+          27
+        ],
+        "g1": [
+          91109,
+          47
+        ],
+        "service_removed": [
+          43456,
+          20
+        ],
+        "unused": 8288,
+        "active": 39365
+      },
+      "actual": {
+        "ns_n": [
+          27
+        ],
+        "ns_p": [
+          47653
+        ],
+        "g1_n": [
+          47
+        ],
+        "g1_p": [
+          91109
+        ],
+        "svc_tensors": 20,
+        "svc_params": 43456,
+        "ns_svc": [],
+        "shared": 27,
+        "convs": [
+          [
+            "conv1",
+            "<flow___to___host>"
+          ],
+          [
+            "conv1",
+            "<host___rev_to___flow>"
+          ],
+          [
+            "conv2",
+            "<flow___to___host>"
+          ],
+          [
+            "conv2",
+            "<host___rev_to___flow>"
+          ]
+        ],
+        "supp_ok": true,
+        "test_cov": {
+          "empty": true,
+          "isolated": true,
+          "neighbor": true,
+          "self": true,
+          "reverse": true,
+          "renumber": true,
+          "cross": true,
+          "service": true,
+          "grad": true,
+          "init": true,
+          "reject": true,
+          "manual": true,
+          "two_host": true
+        },
+        "n_tests": 18
+      }
+    },
+    {
+      "id": "tests_80_independent_no_official_writes",
+      "status": "PASS",
+      "detail": "5 suites independently rerun with python -B: new test_m4b_no_service 18 + existing 16 + 21 + 9 + 16 = 80/80 OK, all exit 0; stored source_after/tests_121_all.log shows 18/16/21/9/16 and RC=0; after tests, frozen RUN root checksums still 0f6de3e2… 252/252 OK (no official writes); 18-test file uses tempfile copies; old test_m4b_nograph_120b dependency mutations now operate on temporary source copies",
+      "expected": {
+        "tests": [
+          18,
+          16,
+          21,
+          9,
+          16
+        ],
+        "total": 80,
+        "run_checksums": "252/252"
+      },
+      "actual": {
+        "suites": [
+          {
+            "rel": "tests/p2/test_m4b_no_service.py",
+            "rc": 0,
+            "tests": 18,
+            "ok": true,
+            "elapsed": 111.1
+          },
+          {
+            "rel": "tests/p2/test_m4b_nograph.py",
+            "rc": 0,
+            "tests": 16,
+            "ok": true,
+            "elapsed": 4.9
+          },
+          {
+            "rel": "tests/p2/test_m4b_nograph_120b.py",
+            "rc": 0,
+            "tests": 21,
+            "ok": true,
+            "elapsed": 120.2
+          },
+          {
+            "rel": "tests/p2/test_m4b_nograph_temporal.py",
+            "rc": 0,
+            "tests": 9,
+            "ok": true,
+            "elapsed": 0.3
+          },
+          {
+            "rel": "tests/p2/test_m4b_nograph_temporal_120b.py",
+            "rc": 0,
+            "tests": 16,
+            "ok": true,
+            "elapsed": 0.6
+          }
+        ],
+        "stored_counts": [
+          18,
+          16,
+          21,
+          9,
+          16
+        ],
+        "after_ok": true,
+        "iso_ok": true
+      }
+    },
+    {
+      "id": "main_table_three_arms",
+      "status": "PASS",
+      "detail": "main table 90/90 rows (3 arms × 5 scopes × {3 seeds, mean, std, worst}) checked against independent recomputation from 9 OOF prediction files + 148,278-group weights: mean Macro-F1 G1 0.820873 / G1_no_service 0.728563 / G1_no_graph 0.802717; no_service accuracy 0.877769, normal FP 0.018337, type confusion 0.135072; group-equal Macro-F1 0.727229 / 0.635032 / 0.630581; per-seed, fold_a, fold_b, fold_equal, group_equal, mean/std/worst (+worst_seed) match; keys/y/fold/window identical across 9 files",
+      "expected": {
+        "rows": 90,
+        "mean_macro_f1": {
+          "G1": 0.820873,
+          "G1_no_service": 0.728563,
+          "G1_no_graph": 0.802717
+        },
+        "groups": 148278,
+        "mismatches": []
+      },
+      "actual": {
+        "mismatches": [],
+        "n_mism": 0,
+        "keys_ok": true,
+        "y_ok": true,
+        "n_groups": 148278
+      }
+    },
+    {
+      "id": "paired_deltas_3contrasts_worst",
+      "status": "PASS",
+      "detail": "paired table 975/975 rows recomputed from predictions for 3 contrasts (G1−G1_no_service primary; G1_no_service−G1_no_graph; G1−G1_no_graph) × 5 scopes × 13 metrics: per-seed A/B/delta and mean/std/pos/neg/zero/worst (+worst_seed) all match; direction-aware worst (higher-better min, lower-better max, signs kept); primary Macro-F1 mean +0.092310, worst +0.057325@2027; per-seed +0.118340/+0.057325/+0.101265 (3/3+); primary accuracy +0.066655 (3/3+); normal FP −0.014562 (0/3+); type confusion −0.094010 (0/3+); auxiliary and reference deltas match docs",
+      "expected": {
+        "rows": 975,
+        "primary_macro_f1": {
+          "mean": 0.09231,
+          "worst": 0.057325,
+          "worst_seed": 2027
+        }
+      },
+      "actual": {
+        "mismatches": [],
+        "n_mism": 0,
+        "primary": [
+          0.0923100412679746,
+          0.0573247224884932,
+          2027
+        ]
+      }
+    },
+    {
+      "id": "error_decomposition_54_and_120b_convention",
+      "status": "PASS",
+      "detail": "error decomposition recomputed from G1 and G1_no_service OOF: 54/54 rows (45 class rows + 9 all-zero empty-class placeholders) match; every row conserves n_support and every attack row's 4-way split sums to both_wrong (both_miss / only_G1_miss / only_NS_miss / both_wrong_type); Normal rows keep structural NA in split columns; 120B-convention table 54/54 matches (G1_normal_no_service_wrong_type, no_service_normal_G1_wrong_type, normal_truth, category+normal_truth=both_wrong, counts_conserve); same_key_2x2 54/54 matches with sum_conserved all True. Means per seed: both-wrong 18,174.67 (Normal 139.67 + attack 18,035.00); attack split 11,571.33 / 3,775.33 / 770.00 / 1,918.33",
+      "expected": {
+        "rows": 54,
+        "placeholders": 9,
+        "convention": 54,
+        "same_key": 54
+      },
+      "actual": {
+        "ed_bad": [],
+        "conv_bad": [],
+        "sk_bad": [],
+        "shapes": [
+          54,
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "per_true_class_change_sumcheck",
+      "status": "PASS",
+      "detail": "per-true-class net change (Δ=G1_no_service−G1 correct) recomputed: seed 42 −1,697, 2027 −85,406, 3407 −53,711; sums equal −accuracy delta × N; per-class rows and BruteForce FTP/SSH splits match (2027 FTP +3,453 / SSH +2,703; 3407 FTP −702 / SSH +1,413); SUM_CHECK conservation_ok True 3/3",
+      "expected": {
+        "sums": [
+          -1697,
+          -85406,
+          -53711
+        ]
+      },
+      "actual": {
+        "mismatches": [],
+        "n": 0,
+        "rows": 24
+      }
+    },
+    {
+      "id": "window_concentration",
+      "status": "PASS",
+      "detail": "window concentration recomputed from 301 windows per seed: top-1 positive-gain share 69.93% / 2.96% / 19.12%; top-5 90.95% / 10.99% / 50.41%; top-10 95.79% / 18.82% / 81.11%; positive windows 46/195/74, negative 156/53/170; total net −1,697 / −85,406 / −53,711; top-10 window keys and counts match",
+      "expected": {
+        "top1": [
+          0.699349,
+          0.0296,
+          0.1912
+        ]
+      },
+      "actual": {
+        "mismatches": [],
+        "n": 0,
+        "rows": 60
+      }
+    },
+    {
+      "id": "highlights_min_recall_stability",
+      "status": "PASS",
+      "detail": "highlights 36/36 recomputed: 2027/A FTP G1 0.0931 → NS 0.5282 → NG 0.8606; 3407/B DoS→Scan 37,669 → 1; B SSH per-seed values; A DoS means; per-fold min recall 18/18 (G1 0.021265 2027/A DoS; NS 0.041822; NG 0.147872 42/B BF); stability 36/36 with 0 supported fold×seed zero-recall flags for DoS/BruteForce (no supported class NA)",
+      "expected": {
+        "highlights": 36,
+        "min_recall": 18,
+        "stability": 36,
+        "zero_flags": 0
+      },
+      "actual": {
+        "hl_bad": [],
+        "pf_bad": [],
+        "st_bad": [],
+        "hl_key": true,
+        "zero_flags_true": 0
+      }
+    },
+    {
+      "id": "five_class_confusion_anomaly",
+      "status": "PASS",
+      "detail": "five-class 135/135 rows (3 arms × 3 seeds × 3 scopes × 5 classes) recomputed (support/predicted/correct/precision/recall/F1); confusion 675/675 rows match; anomaly 27/27 rows match counts+denominators (e.g. G1 seed42 OOF normal FP 203; NS seed2027 normal FP 14,994); OOF attack total 356,494 / normal 347,698 / n 704,192",
+      "expected": {
+        "five": 135,
+        "confusion": 675,
+        "anomaly": 27
+      },
+      "actual": {
+        "fc_bad": [],
+        "cf_bad": [],
+        "an_bad": [],
+        "an_key": false
+      }
+    },
+    {
+      "id": "roc_core_quantile_recompute",
+      "status": "PASS",
+      "detail": "core ROC diagnostics 54/54 rows recomputed from p_Normal: threshold = quantile(score[normal], 1−cap), recall = mean(score[attack] > thr) at caps 0.001/0.005/0.01 for 3 arms × 3 seeds × 2 folds; values match (e.g. NS fold_a 0.1% 0.6720); definition differs from 120A tie-preserving cut only as documented (G3 Phase 2)",
+      "expected": {
+        "rows": 54,
+        "caps": [
+          0.001,
+          0.005,
+          0.01
+        ]
+      },
+      "actual": {
+        "mismatches": [],
+        "n": 0
+      }
+    },
+    {
+      "id": "g3_evidence_recommendation_no_training",
+      "status": "PASS",
+      "detail": "G3 = evidence only, 0 new checkpoints/training in g3 (no G2/G3/GRU/VM). Phase 1: full_g1 reproduces frozen G1 (0 flips, max|Δp| 0.0; weights unchanged; 2,112,576 rows × 3 interventions); graph_zero acc 0.877994 / Macro-F1 0.651709 / normal FP 0.162575; flow_zero acc 0.720178 / Macro-F1 0.591963; independent 120B recomputation checks all pass (ED 84 rows 0 mismatch, main/paired/fixed-FPR). Phase 2: all verification counts pass — main 333, paired 336, ED 900, same-key 225, per-class 87, window 60, highlights 36, ROC 36, Phase1 continuity 378; identity all passed; zero failures; prior mismatches documented (45/945 NaN structural, 3/87 SUM_CHECK sign, 6/36 ROC estimator); ROC core-quantile vs 120A tie-preserving: 13/54 cells differ, max 3.25e-4; recommendation SHA cc2010e7… (168 lines), exactly ONE next step (G1 gated-residual on G1 parent + preregistered fixed-fusion control), explicitly rejects G1_no_service as gating parent, distinguishes fixed/static/gated fusion, treats same-weight masking and oracle/only-X as non-achievable; G1_no_service dominated (accuracy/Macro-F1/normal FP/type confusion 3/3; local gains only)",
+      "expected": {
+        "g3_training": 0,
+        "phase1_rows": 2112576,
+        "phase2_counts": {
+          "main_table_check": 333,
+          "paired_deltas_check": 336,
+          "error_decomposition_check": 900,
+          "same_key_2x2_check": 225,
+          "per_true_class_change_check": 87,
+          "window_concentration_check": 60,
+          "highlights_check": 36,
+          "roc_120a_recheck": 36,
+          "phase1_g1_vs_no_graph_continuity": 378
+        },
+        "roc_diff": [
+          13,
+          54,
+          0.000325
+        ],
+        "recommendations": 1
+      },
+      "actual": {
+        "cbad": [],
+        "roc_ok": true,
+        "fnd_ok": true,
+        "bm_ok": true,
+        "ind_ok": true,
+        "rec_honest": true,
+        "readme_ok": true,
+        "n_single": 2,
+        "g3_ck": 0
+      }
+    },
+    {
+      "id": "docs122_content_claims_links",
+      "status": "PASS",
+      "detail": "docs/122 (415 lines, 56,751 B, 31 links/0 broken) carries first-page required items: G1_no_service 6/6 complete 0 failed, G1 baseline replay 2,112,576 rows / 0.820873, G1_no_graph reuse, timings 204.8/166.2/267.4/68.9/21.65/22.61 s, 80/80 tests; primary Δ=G1−G1_no_service Macro-F1 +0.092310 (per-seed +0.118340/+0.057325/+0.101265, 3/3+), accuracy +0.066655 (+6.67 pp, 3/3+ for G1), normal FP −0.014562, anomaly recall +0.023452 (1+2−), type confusion −0.094010; trade-off and accuracy-change answers; unique G3 next step on G1 parent with fixed-fusion control, G3 not started; sharing/early-stop/no independent sealed test limitations; transparent post-step failure + report-only fix (fe9c7bf2→962bf55a, 24 artifacts unchanged) and 120C fault provenance (120c_before_after after_evidence 0-step/0-call); read-only commands now use temp copy for verify --mode all/review and --out-dir temp for G3 scripts (phase2 --run-dir absolute), with temp manifest caveat and final RUN re-check; §8.3 core-223: 220/223 same + exactly 3 intentionally updated (run_manifest.json, checksums_info.json, g3/README.md), historical copy not re-verifiable in full; no overclaim; all cited hash tokens resolve; docs/122 FINAL pre-audit SHA 59c7e98c…",
+      "expected": {
+        "missing": [],
+        "overclaim": [],
+        "hash_tokens_bad": [],
+        "links": [
+          31,
+          0
+        ]
+      },
+      "actual": {
+        "missing": [],
+        "over": [],
+        "tok_bad": [],
+        "n_tokens": 65,
+        "links": 31
+      }
+    },
+    {
+      "id": "readonly_command_claims",
+      "status": "PASS",
+      "detail": "read-only command disclosure verified against scripts: m4b_no_service_verify.py --mode all/review write technical_verification.json / independent_review.json inside run-dir (so docs correctly runs on a mktemp copy); all three G3 scripts accept --out-dir (temp) and phase2 accepts --run-dir (frozen read-only); docs notes temp manifests differ in timestamps/paths and compares summary values; final command re-checks frozen RUN",
+      "expected": {
+        "verify_writes_rundir": true,
+        "g3_out_dir": true
+      },
+      "actual": {
+        "ro_ok": true
+      }
+    },
+    {
+      "id": "docs122_audit_status_pending",
+      "status": "INFO",
+      "detail": "docs/122 §8.2/§9 reference a '独立复核状态' block to be appended after the external audit; no audit status block is present yet (expected at audit time; lead will add PASS status + bind new docs hash via addendum)",
+      "expected": {
+        "pending_expected": true
+      },
+      "actual": {
+        "pending_ref": true,
+        "has_status": false
+      }
+    }
+  ],
+  "checker_corrections_during_audit": [
+    "scan_manifest return shape (entries list vs count)",
+    "G1 replay: compare bytes to 120B replay; compare all common values to M4-B OOF (M4-B lacks avail_window column)",
+    "120B-convention CSV uses only_G1_correct / only_G1_no_service_correct capitalization",
+    "local variable named rec shadowed the record() helper",
+    "main-table mean/std/worst rows include counts/attack_total/normal_total/FTP/SSH fields",
+    "ROC core threshold tolerance 5e-5 for float32 quantile representation (recall 1e-9)",
+    "core-223 historical manifest: 220 same + 3 expected intentional updates, not 223/223 against current RUN"
+  ],
+  "key_findings": [
+    "RUN 0f6de3e2… 252/252 OK; 260 on-disk files = 252 + 8 checksum manifests; 6 nested manifests self-verify; core-223 220 same + 3 expected updates",
+    "Scope: exactly 6 G1_no_service runs (2 pilot + 4 auto, no score gate), 0 failures, 6 checkpoints; no G3/G2/GRU training; G1 replay of 6 frozen M4-B checkpoints (2,112,576 rows, flips 0, max|Δp| 0.0, mean Macro-F1 0.820873) and 120B G1_no_graph OOF byte-identical reuse",
+    "Model: G1_no_service 27 tensors / 47,653 params (4 host-relation GATConv, 0 service); G1 47/91,109 with 20 service tensors / 43,456 params removed; 39,365 grad-active; 8,288 forward-unused; 18 architecture tests cover required cases",
+    "120C guard: adapter rebuilds actual views every task, same views passed to trainer, AuditedAdam rejects before step; 3 faults → 0 steps/0 calls; clean/reorder/later-only/resume pass; old 120B test temp-copy isolation",
+    "Recovery transparent: failures=[]; post_steps report rc=1 + recovery/finalize; report-only fix fe9c7bf2→962bf55a; 24 training artifacts unchanged; docs disclose",
+    "Independent recomputation from 9 OOF parquet: main 90/90 rows (means G1 .820873 / NS .728563 / NG .802717; group-equal .727229/.635032/.630581), paired 975/975 rows for 3 contrasts, ED 54+54+54, per-class 24, window 60, highlights 36, min-recall 18, stability 36, five-class 135, confusion 675, anomaly 27, ROC 54",
+    "Primary Δ=G1−NS Macro-F1 +0.092310 (3/3+, worst +0.057325@2027); accuracy +0.066655 (3/3+ for G1); normal FP −0.014562; anomaly recall +0.023452 (1+/2−); type confusion −0.094010; service ablation does not improve accuracy, local gains only (2027/A FTP, B SSH, 3407/B DoS→Scan)",
+    "G3: evidence only; Phase1 full_g1 reproduces G1 (0 flips/0.0 diff), graph_zero acc .877994/Macro .651709/FP .162575, flow_zero acc .720178/Macro .591963; Phase2 counts 333/336/900/225/87/60/36/36/378 all pass; ROC estimator diff 13/54 max 3.25e-4; exactly one recommendation (G1 gated-residual + fixed-fusion control on G1 parent, no G1_no_service parent, no oracle/same-weight claims)",
+    "80 tests independently rerun (18+16+21+9+16) pass; frozen RUN unchanged after tests",
+    "docs/122 final 59c7e98c…: first-page items, proofs, disclosures, read-only commands (temp copy/out-dir), G1 replay equivalence, core-223 wording, links 31/0, 65 cited hash tokens resolve; no overclaim"
+  ],
+  "limits": [
+    "6 new checkpoints not independently replayed; TV/IR replay evidence is run-internal, but predictions/tables were recomputed from OOF parquet and checkpoints state dicts reloaded for parameter checks",
+    "G3 not fully re-run; verification counts/recommendation/Phase1-2 summaries verified and core tables cross-checked",
+    "36 large RUN files are gitignored; on-disk 260-file RUN authoritative",
+    "ROC core thresholds compared with 5e-5 tolerance for float32 quantile representation"
+  ],
+  "artifacts": {
+    "verify.py": {
+      "sha256": "f5726f60e1eb04909a4c43b5d557bf45d6590f5b98ce8a6f8079f23d90589d0e",
+      "bytes": 88669
+    },
+    "check.txt": {
+      "sha256": "323145a0f1db887f1e4f4b439ed6a476c44f4047812bdfa3a543e54240ae9070",
+      "bytes": 19697
+    },
+    "report.md": {
+      "sha256": "d44bd47680c8125aa6f0fe632c8fe0780b348fccb2079a80d0435d6e5318d1d8",
+      "bytes": 15819
+    }
+  },
+  "policy": "Auditor wrote only results/audit_121/; read-only on RUN, docs/122, active scripts, old runs/audits; tests run with python -B (temp copies only); no training; RUN verified unchanged after runs.",
+  "reproduce": ".venv/bin/python -B results/audit_121/verify.py (read-only except results/audit_121/check.txt, check.json)",
+  "audit_files": [
+    "verify.py",
+    "check.txt",
+    "report.md",
+    "manifest.json",
+    "checksums.txt"
+  ],
+  "note_for_lead": "PASS on final docs 59c7e98c…. Add audit PASS status (replace §8.2/§9 独立复核状态 placeholder; INFO), send new docs SHA; targeted addendum will bind it (RUN unchanged)."
+}

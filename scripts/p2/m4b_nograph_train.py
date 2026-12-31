@@ -49,6 +49,7 @@ from scripts.p2 import m4b_arch as ma  # noqa: E402
 from scripts.p2 import m4b_nograph_arch as na  # noqa: E402
 from scripts.p2 import m4b_nograph_common as nc  # noqa: E402
 from scripts.p2 import m4b_nograph_verify as nv  # noqa: E402
+from scripts.p2 import m4b_train_adapter as adapter  # noqa: E402
 
 DEFAULT_CONFIG = nc.DEFAULT_CONFIG
 ARCH = na.ARCH
@@ -69,6 +70,7 @@ class AuditedAdam(_ORIG_ADAM):
         audit = _AUDIT
         if audit.get("active") and audit.get("first_step") is None and audit.get("model") is not None:
             model = audit["model"]
+            adapter.assert_first_step_inputs()  # 120C: reject BEFORE any optimizer update
             before = {n: p.detach().clone() for n, p in model.named_parameters()}
             grads = {n: (None if p.grad is None else float(p.grad.detach().double().norm().item()))
                      for n, p in model.named_parameters()}
@@ -100,7 +102,10 @@ class AuditedAdam(_ORIG_ADAM):
                 "param_digest_before": na._param_digest(before), "param_digest_after": na._param_digest(after),
             }
             return out
-        return super().step(closure)
+        out = super().step(closure)
+        if audit.get("active"):
+            adapter.STATS["adam_steps"] += 1
+        return out
 
 
 def task_paths(arch_dir: Path, fold: str, seed: int) -> Dict[str, Path]:
@@ -233,6 +238,7 @@ BINDING_SCALAR_KEYS = ("run_id", "protocol_sha256", "config_snapshot_sha256",
                        "pilot_verification_sha256", "pilot_report_sha256",
                        "train_snapshot_manifest_sha256")
 BINDING_MAP_KEYS = ("dependency_hashes", "train_source_hashes", "input_digests", "pilot_weight_hashes")
+BINDING_DETAIL_KEY = "input_digest_detail"
 
 
 def _pilot_weight_hashes(arch_dir: Path) -> Dict[str, Optional[str]]:
@@ -253,7 +259,8 @@ def _source_snapshot_hashes() -> Dict[str, Optional[str]]:
 
 
 def _pilot_binding_values(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any],
-                          input_digests: Optional[Mapping[str, str]]) -> Dict[str, Any]:
+                          input_digests: Optional[Mapping[str, str]],
+                          input_detail: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Fingerprints that must stay fixed after the pilot gate passed."""
     ver_path = run_dir / "pilot_verification.json"
     rep_path = run_dir / "pilot_report.json"
@@ -269,6 +276,7 @@ def _pilot_binding_values(run_dir: Path, protocol_sha: str, cfg: Mapping[str, An
         "dependency_hashes": nc.dependency_hashes(cfg),
         "train_source_hashes": _source_snapshot_hashes(),
         "input_digests": dict(input_digests) if input_digests is not None else None,
+        "input_digest_detail": dict(input_detail) if input_detail is not None else None,
         "train_snapshot_manifest_sha256": nc.sha(manifest_path) if manifest_path.exists() else None,
     }
 
@@ -288,6 +296,38 @@ def _binding_differences(saved: Mapping[str, Any], current: Mapping[str, Any]) -
             if sm.get(name) != cm.get(name):
                 reasons.append(f"pilot gate binding mismatch: {k} changed: {name} "
                                f"(saved={sm.get(name)}, current={cm.get(name)})")
+    sm_d = saved.get(BINDING_DETAIL_KEY); cm_d = current.get(BINDING_DETAIL_KEY)
+    if sm_d is not None or cm_d is not None:
+        for fold in FOLDS:
+            a = (sm_d or {}).get(fold) if isinstance(sm_d, Mapping) else None
+            b = (cm_d or {}).get(fold) if isinstance(cm_d, Mapping) else None
+            if a != b:
+                first = None
+                if isinstance(a, Mapping) and isinstance(b, Mapping):
+                    for key in ("n_fit", "n_val", "fit_digest", "val_digest", "combined"):
+                        if a.get(key) != b.get(key):
+                            first = {"key": f"input_digest_detail.{fold}.{key}", "expected": a.get(key), "actual": b.get(key)}
+                            break
+                    if first is None:
+                        ea = a.get("components_fit", []); eb = b.get("components_fit", [])
+                        for i in range(min(len(ea), len(eb))):
+                            for ck in sorted(set(ea[i]) | set(eb[i])):
+                                if ea[i].get(ck) != eb[i].get(ck):
+                                    first = {"key": f"input_digest_detail.{fold}/fit[{i}].{ck}",
+                                             "expected": ea[i].get(ck), "actual": eb[i].get(ck)}
+                                    break
+                            if first: break
+                        if first is None:
+                            ea = a.get("components_val", []); eb = b.get("components_val", [])
+                            for i in range(min(len(ea), len(eb))):
+                                for ck in sorted(set(ea[i]) | set(eb[i])):
+                                    if ea[i].get(ck) != eb[i].get(ck):
+                                        first = {"key": f"input_digest_detail.{fold}/val[{i}].{ck}",
+                                                 "expected": ea[i].get(ck), "actual": eb[i].get(ck)}
+                                        break
+                                if first: break
+                reasons.append(f"pilot gate binding mismatch: input_digest_detail changed: {fold} "
+                               f"first_diff={first}")
     saved_weights = saved.get("pilot_weight_hashes") if isinstance(saved.get("pilot_weight_hashes"), Mapping) else {}
     for fold in FOLDS:
         key = f"{fold}|{PILOT_SEED}"
@@ -298,7 +338,8 @@ def _binding_differences(saved: Mapping[str, Any], current: Mapping[str, Any]) -
 
 def fast_guard_non_first(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any],
                          input_digests: Optional[Mapping[str, str]],
-                         log_path: Optional[Path] = None) -> Dict[str, Any]:
+                         log_path: Optional[Path] = None,
+                         input_detail: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Fast re-check run before EACH non-first task.
 
     Compares the current protocol/config snapshot, pilot verification/report
@@ -317,7 +358,7 @@ def fast_guard_non_first(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any
             record = json.loads(binding_path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
             reasons.append(f"pilot gate binding unreadable: {type(exc).__name__}: {exc}")
-    current = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests)
+    current = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests, input_detail)
     if record is not None:
         saved = record.get("values")
         if not isinstance(saved, Mapping):
@@ -339,6 +380,7 @@ def fast_guard_non_first(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any
             "pilot_report_sha256": current["pilot_report_sha256"],
             "pilot_weight_hashes": current["pilot_weight_hashes"],
             "input_digests": current["input_digests"],
+            "input_digest_detail_sha256": nc.hashlib.sha256(json.dumps(current["input_digest_detail"], sort_keys=True).encode()).hexdigest() if current["input_digest_detail"] else None,
             "train_snapshot_manifest_sha256": current["train_snapshot_manifest_sha256"],
             "n_dependency_hashes": len(current["dependency_hashes"]),
             "n_source_hashes": len(current["train_source_hashes"]),
@@ -352,7 +394,8 @@ def fast_guard_non_first(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any
 
 def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], test_mode: bool,
                      log_path: Optional[Path] = None,
-                     input_digests: Optional[Mapping[str, str]] = None) -> Dict[str, Any]:
+                     input_digests: Optional[Mapping[str, str]] = None,
+                     input_detail: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Gate before ANY non-first task. Checks 42 A+B complete, verification exit
     code 0 / pass flag true, pilot report / dependencies / current weights /
     protocol hashes consistent.  Missing verification triggers re-verification;
@@ -400,6 +443,10 @@ def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], t
             for fold in FOLDS:
                 if saved_in.get(fold) != input_digests.get(fold):
                     reasons.append(f"pilot report input digest mismatch for {fold}")
+            if input_detail is not None and rep.get("input_digest_detail"):
+                for fold in FOLDS:
+                    if (rep.get("input_digest_detail") or {}).get(fold) != input_detail.get(fold):
+                        reasons.append(f"pilot report input digest detail mismatch for {fold}")
         # dependencies
         cur_deps = nc.dependency_hashes(cfg)
         saved_deps = rep.get("dependencies", {})
@@ -443,7 +490,7 @@ def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], t
     # pilot verification (explicit re-verification policy); a fresh binding is
     # written only after all gate checks above passed.
     binding_path = run_dir / PILOT_BINDING_REL
-    binding_values = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests)
+    binding_values = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests, input_detail)
     existing_binding: Optional[Dict[str, Any]] = None
     prior_binding_sha: Optional[str] = None
     if binding_path.exists():
@@ -645,6 +692,9 @@ def main(argv=None) -> int:
     data["candidates"] = {ARCH: na.candidate()}
     views = nc.views_for_folds(data)
     input_digests = {fold: na.input_digest(views[fold][0], views[fold][1]) for fold in FOLDS}
+    # 120C: bound digests AND per-graph components, built from the actual current views.
+    start_bound = {"architecture": ARCH, "input_digests": dict(input_digests),
+                   "detail": {fold: adapter.detail_for(views[fold][0], views[fold][1]) for fold in FOLDS}}
     # input expectations (pre-registered; hard failures)
     expected = cfg["expected"]
     for fold in FOLDS:
@@ -706,6 +756,24 @@ def main(argv=None) -> int:
                                    "command": [sys.executable] + sys.argv}
     nc.write_json(manifest_path, manifest)
     install_runtime_patches()
+    adapter.install_forward_hook()
+    # 120C: if a pilot report exists, its bound input digests must equal the CURRENT actual input.
+    _rep_path = run_dir / "pilot_report.json"
+    if _rep_path.exists():
+        _rep = json.loads(_rep_path.read_text(encoding="utf-8"))
+        _bad = [f for f in FOLDS if (_rep.get("input_digests") or {}).get(f) != input_digests.get(f)]
+        if _bad:
+            _fd = {"key": f"{_bad[0]}/combined", "expected": (_rep.get("input_digests") or {}).get(_bad[0]),
+                   "actual": input_digests.get(_bad[0])}
+            manifest["failures"] = list(manifest.get("failures", [])) + [
+                {"scope": "startup_input_digest", "error": "current actual input differs from pilot report bound input; "
+                 "refusing to start any task", "first_diff": _fd, "minimal_rerun_set": _bad}]
+            manifest["status"] = "failed_input_mismatch"
+            manifest["input_digest_mismatch"] = _fd
+            nc.write_json(manifest_path, manifest)
+            print(f"[nograph] REFUSE: input digest mismatch vs pilot report at {_fd['key']}: "
+                  f"expected={_fd['expected']} actual={_fd['actual']} (0 optimizer steps)", flush=True)
+            return 1
     order_seeds = sorted(seeds, key=lambda s: (s != PILOT_SEED, s))
     if args.phase == "pilot":
         order_seeds = [PILOT_SEED]
@@ -734,9 +802,10 @@ def main(argv=None) -> int:
     # If ONLY non-first tasks are requested (no pilot task in this invocation), gate BEFORE doing any work.
     # A normal all-seeds entry runs the pilot tasks first, then gates before its first non-first task.
     if non_pilot_requested and not any(int(t["seed"]) == PILOT_SEED for t in tasks):
+        _cur = adapter.current_bound(na, data, FOLDS)
         gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
                                        run_dir / "arch/audits/first_batch_gate.json",
-                                       input_digests=input_digests)
+                                       input_digests=_cur["input_digests"], input_detail=_cur["detail"])
         manifest["first_batch_gate"] = gate_result
         if not gate_result["passed"]:
             return block_gate("first_batch_gate")
@@ -746,7 +815,6 @@ def main(argv=None) -> int:
     for i, task in enumerate(tasks, 1):
         fold, seed = task["fold"], task["seed"]
         tkey = na.task_key(fold, seed, protocol_sha, run_id)
-        vf, vv = views[fold]
         # Gate before EVERY non-first task. The expensive full pilot replay is
         # cached in first_batch_gate after its first pass, but the cheap guard
         # below re-checks protocol/config, pilot verification/report hashes,
@@ -754,16 +822,18 @@ def main(argv=None) -> int:
         # time a non-first task is about to start (normal transition, later
         # seeds/folds, rest-only entry and --resume all reach this point).
         if seed != PILOT_SEED:
+            _cur = adapter.current_bound(na, data, FOLDS)
             if not pilot_verified:
                 gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
                                                run_dir / "arch/audits/first_batch_gate.json",
-                                               input_digests=input_digests)
+                                               input_digests=_cur["input_digests"], input_detail=_cur["detail"])
                 manifest["first_batch_gate"] = gate_result
                 if not gate_result["passed"]:
                     return block_gate("first_batch_gate")
                 pilot_verified = True
             guard_log = run_dir / "arch/audits/fast_guard" / f"{fold}_seed_{seed}.json"
-            fg = fast_guard_non_first(run_dir, protocol_sha, cfg, input_digests, guard_log)
+            fg = fast_guard_non_first(run_dir, protocol_sha, cfg, _cur["input_digests"], guard_log,
+                                      input_detail=_cur["detail"])
             manifest["fast_guard_before_non_first_task"] = fg
             if not fg["passed"]:
                 gate_result = {"checked_at": fg["checked_at"], "passed": False, "reasons": fg["reasons"],
@@ -772,6 +842,26 @@ def main(argv=None) -> int:
                 return block_gate("fast_guard_before_non_first_task")
             nc.write_json(manifest_path, manifest)
             print(f"[nograph] fast guard passed before {fold} seed={seed} binding={fg.get('binding_sha256')}", flush=True)
+        # 120C: build the ACTUAL view pair from current data and verify it against the
+        # frozen/bound digests BEFORE anything else; the same pair is passed to the trainer.
+        try:
+            _vt = adapter.build_verified_views(na, data, fold, start_bound,
+                                               task={"fold": fold, "seed": int(seed), "candidate": ARCH},
+                                               log_path=run_dir / "arch/audits/input_adapter" / f"{fold}_seed_{seed}.json")
+        except adapter.InputMismatch as exc:
+            _cur = adapter.current_bound(na, data, FOLDS)
+            gate_result = {"checked_at": nc.now_iso(), "passed": False, "reasons": [str(exc)],
+                           "first_diff": exc.first_diff, "input_digests": _cur["input_digests"]}
+            manifest["first_batch_gate"] = gate_result
+            manifest["failures"] = list(manifest.get("failures", [])) + [
+                {"fold": fold, "seed": seed, "task_key": tkey, "error": str(exc), "first_diff": exc.first_diff,
+                 "optimizer_steps": adapter.STATS["adam_steps"], "minimal_rerun_set": [f"{fold}|{seed}"]}]
+            manifest["status"] = "failed_input_mismatch"
+            nc.write_json(manifest_path, manifest)
+            print(f"[nograph] FAILED input check {fold} seed={seed}: {exc}", flush=True)
+            return 1
+        vf, vv = _vt["views_fit"], _vt["views_val"]
+        _task_digest = _vt["combined_digest"]
         # completed / invalid check (full re-verification incl. replay)
         st = completed_task_status(run_dir, fold, seed, cfg, vf, vv, man, protocol_sha, run_id)
         if st["state"] == "complete":
@@ -808,9 +898,24 @@ def main(argv=None) -> int:
             nc.write_json(manifest_path, manifest)
         _ORDER_RECORDS.clear()
         _AUDIT.update({"active": True, "first_step": None, "model": None, "counter": None})
+        adapter.reset_task_audit()
+        adapter.reset_stats()
         t_task = time.perf_counter()
         try:
-            m3t.run_one_task({"candidate": ARCH, "fold": fold, "seed": int(seed)}, data, train_cfg, arch_dir, write_artifacts=True)
+            _adapter_audit_path = run_dir / "arch/audits/input_adapter" / f"{fold}_seed_{seed}.json"
+            _, _adapter_audit = adapter.verified_task(
+                {"candidate": ARCH, "fold": fold, "seed": int(seed), "pilot": seed == PILOT_SEED},
+                na, data, train_cfg, arch_dir, start_bound, audit_path=_adapter_audit_path)
+        except adapter.InputMismatch as exc:
+            _AUDIT["active"] = False
+            manifest["failures"] = list(manifest.get("failures", [])) + [
+                {"fold": fold, "seed": seed, "task_key": tkey,
+                 "error": f"input check rejected before any optimizer step: {exc}", "first_diff": exc.first_diff,
+                 "optimizer_steps": adapter.STATS["adam_steps"], "minimal_rerun_set": [f"{fold}|{seed}"]}]
+            manifest["status"] = "failed_input_mismatch"
+            nc.write_json(manifest_path, manifest)
+            print(f"[nograph] FAILED input check {fold} seed={seed}: {exc}", flush=True)
+            return 1
         except Exception as exc:  # noqa: BLE001
             import traceback
             _AUDIT["active"] = False
@@ -839,7 +944,9 @@ def main(argv=None) -> int:
         rj.update({"task_key": tkey, "protocol_sha256": protocol_sha, "run_id": run_id, "architecture": ARCH,
                    "architecture_class": na.ARCH_CLASS, "graph_branch": False,
                    "task_identity": {"dataset": "public_5class", "class_names": na.CLASSES, "flow_dim": 99},
-                   "input_digest": input_digests[fold], "parameters": {
+                   "input_digest": _task_digest,
+                   "trainer_input_digest_first_epoch": _adapter_audit["trainer_input_digest_actual_first_epoch"],
+                   "input_adapter_verified_before_trainer": True, "parameters": {
                        "registered": na.REGISTERED_PARAMS, "participating": na.PARTICIPATING_PARAMS,
                        "unused_graph_branch": na.GRAPH_PARAMS},
                    "train_code_snapshot_manifest_sha256": train_code_sha,
@@ -849,7 +956,11 @@ def main(argv=None) -> int:
                                          "n_context_val_flows_excluded": n_val_total - n_val_sup}})
         nc.write_json(paths["result"], rj)
         # actual training order trace
-        trace = build_order_trace(vf, fold, int(seed), int(rj["epochs_run"]), actual, input_digests[fold], tkey)
+        trace = build_order_trace(vf, fold, int(seed), int(rj["epochs_run"]), actual, _task_digest, tkey)
+        trace["trainer_input_digest_first_epoch"] = _adapter_audit["trainer_input_digest_actual_first_epoch"]
+        trace["trainer_input_digest_matches_verified_views"] = _adapter_audit["trainer_input_digest_matches_verified_views"]
+        trace["actual_forward_order_all_epochs_match"] = _adapter_audit["actual_forward_order_all_epochs_match"]
+        trace["input_adapter_verified_before_trainer"] = True
         paths["order_trace"].parent.mkdir(parents=True, exist_ok=True)
         nc.write_json(paths["order_trace"], trace)
         if not trace["all_epochs_match"]:
@@ -860,7 +971,7 @@ def main(argv=None) -> int:
             print(f"[nograph] FAILED order trace {fold} seed={seed}", flush=True)
             return 1
         # explicit prediction schema + per-key window/label/activity/batch/mask verification
-        actual_val = ma.export_actual_batches(vv, fold, "val")
+        actual_val = adapter.LAST_VAL_EXPORT if adapter.LAST_VAL_EXPORT is not None else ma.export_actual_batches(vv, fold, "val")
         pred_info = na.finalize_predictions(paths["pred"], man, fold, int(seed), actual_export=actual_val,
                                             n_total_flows=n_val_total, n_context_flows=n_val_total - n_val_sup)
         rj["predictions_sha256"] = nc.sha(paths["pred"])
@@ -888,7 +999,11 @@ def main(argv=None) -> int:
                         and first_step["lr"] == 0.005 and first_step["weight_decay"] == 1e-4)
         audit = {"generated_at": nc.now_iso(), "architecture": ARCH, "architecture_class": na.ARCH_CLASS,
                  "graph_branch": False, "flow_path": na.FLOW_PATH, "fold": fold, "seed": int(seed),
-                 "task_key": tkey, "protocol_sha256": protocol_sha, "input_digest": input_digests[fold],
+                 "task_key": tkey, "protocol_sha256": protocol_sha, "input_digest": _task_digest,
+                 "input_adapter_verified_before_trainer": True,
+                 "trainer_input_digest_first_epoch": _adapter_audit["trainer_input_digest_actual_first_epoch"],
+                 "trainer_input_digest_matches_verified_views": _adapter_audit["trainer_input_digest_matches_verified_views"],
+                 "actual_forward_order_all_epochs_match": _adapter_audit["actual_forward_order_all_epochs_match"],
                  "identity": na.verify_model_identity(na.build_model(seed=int(seed))),
                  "hook_counts_actual": hook_counts, "hook_counts_expected": expected_counts,
                  "hook_counts_match": counts_match, "graph_calls_zero": hook_ok,
@@ -904,7 +1019,7 @@ def main(argv=None) -> int:
                        "first_real_training_batch_ok": first_ok}
         # identity binding (weight/log/pred/task/protocol/input/code)
         ident = na.write_identity(paths["identity"], fold=fold, seed=int(seed), protocol_sha256=protocol_sha,
-                                  input_digest=input_digests[fold], weight_sha256=nc.sha(paths["checkpoint"]),
+                                  input_digest=_task_digest, weight_sha256=nc.sha(paths["checkpoint"]),
                                   run_id=run_id, task_key_value=tkey,
                                   extra={"predictions_sha256": rj["predictions_sha256"],
                                          "log_sha256": rj["log_sha256"],
@@ -941,7 +1056,9 @@ def main(argv=None) -> int:
                "train_seconds": rj.get("train_seconds"), "total_seconds": rj.get("total_seconds"),
                "peak_rss_mb": rj.get("peak_rss_mb"),
                "inference_seconds_per_1000_flows": rj.get("inference_seconds_per_1000_flows"),
-               "input_digest": input_digests[fold],
+               "input_digest": _task_digest,
+               "trainer_input_digest_first_epoch": _adapter_audit["trainer_input_digest_actual_first_epoch"],
+               "input_adapter_verified_before_trainer": True,
                "result": str(paths["result"].relative_to(run_dir)), "result_sha256": nc.sha(paths["result"]),
                "log_sha256": nc.sha(paths["log"]), "predictions_sha256": nc.sha(paths["pred"]),
                "checkpoint_sha256": nc.sha(paths["checkpoint"]), "identity_sha256": nc.sha(paths["identity"]),
@@ -971,9 +1088,10 @@ def main(argv=None) -> int:
         pilot_done = all((f, PILOT_SEED) in done for f in FOLDS)
         remaining_requested = any(int(t["seed"]) != PILOT_SEED for t in tasks)
         if not test_mode and pilot_done and (remaining_requested or args.phase == "pilot") and not pilot_verified:
+            _cur = adapter.current_bound(na, data, FOLDS)
             gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
                                            run_dir / "arch/audits/first_batch_gate.json",
-                                           input_digests=input_digests)
+                                           input_digests=_cur["input_digests"], input_detail=_cur["detail"])
             manifest["first_batch_gate"] = gate_result
             nc.write_json(manifest_path, manifest)
             if not gate_result["passed"]:

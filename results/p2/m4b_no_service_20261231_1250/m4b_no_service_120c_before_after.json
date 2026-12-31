@@ -1,0 +1,169 @@
+{
+  "test_120c_evidence": {
+    "script": "results/audit_120C/guard.py",
+    "guard_txt": "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.\n  warnings.warn(\nbefore passed True reasons []\nchanged folds ['fold_a']\nprebuilt views still match old digest True\nafter change: driver passes cached digest passed True reasons []\nafter change: recompute from freshly built views passed False reasons ['pilot gate binding mismatch: input_digests changed: fold_a (saved=f48ebe0d19aea0d6928765f4d4a93b43a23daedadf250bd1b556f2592244ceb9, current=0b787e5af98d048777264bb3a86430f6d4d38f634a4691e030bc8040fd149fe1)']\n",
+    "finding": "old entry computed input digest once before the task loop and passed the same cached dict to the fast guard; in-process mutation of one training feature still passed the cached check (audit_120C)."
+  },
+  "old_files": {
+    "scripts/p2/m4b_nograph_train.py": "819f1252e49ee21d805dc8c7f96df7cc551197643def1ce6e4117632189d4e62",
+    "tests/p2/test_m4b_nograph_120b.py": "ddeaeecfe74da320f9f6d5a755ce6baff96281dca5751a2920d75f3b722c926c"
+  },
+  "new_files": {
+    "scripts/p2/m4b_nograph_train.py": "5a0c781d356564639e30e99fc7af11811cb8bc653e85ad71ca0480db0fb22ef1",
+    "tests/p2/test_m4b_nograph_120b.py": "8022242abbd17261b61ed769e20d7e13c1570b53778b94a6cce13b9a552f6c41",
+    "scripts/p2/m4b_train_adapter.py": "02639e080a58a8e60fe92f6ed5b0a49a448e3b2648fe9c848e63d8d36c8d67ee",
+    "scripts/p2/m4b_no_service_train.py": "9d7c162f97330a7884c19b5a3bdabc18a47dc432aa07fed12be2c17d83bfc777",
+    "tests/p2/test_m4b_no_service.py": "3926ff9010a054fc6368d02eb50400ef331dbdd9373a2ddc9615e33b39f34cb3"
+  },
+  "fix": {
+    "adapter": "scripts/p2/m4b_train_adapter.py: before EVERY task rebuild actual train+val views from current data; component digests vs frozen preflight/pilot-bound detail; pass SAME pair to trainer; record trainer-entrance digest and actual forward order; AuditedAdam validates first item BEFORE super().step().",
+    "no_service_entry": "uses adapter.verified_task for every task; pilot boundary and fast guard use freshly rebuilt current digests/detail.",
+    "nograph_entry": "m4b_nograph_train.py now builds verified views per task and passes them via adapter.verified_task; gate/guard receive freshly rebuilt current digests/detail; startup refuses if current input differs from pilot report digests.",
+    "test_isolation": "tests/p2/test_m4b_nograph_120b.py dependency-mutation cases now operate only on temporary source copies (scripts/ + configs/ copied, results/ + datasets/ symlinked); project files are never written."
+  },
+  "after_evidence": {
+    "preflight_adapter_faults": {
+      "clean_input_passes": {
+        "passed": true,
+        "input_digest": "eebcd0f461468a4b802bff88649071db61b3faa7684320d76ff569a37473cfb5"
+      },
+      "train_feature +1": {
+        "rejected": true,
+        "first_diff": {
+          "key": "fold_a/fit[120].flow_x",
+          "graph_index": 120,
+          "component": "flow_x",
+          "split": "fit",
+          "window_key": "FriDDoS|2017-07-07 15:56:00",
+          "expected": "247b5399f3a363574e5c96bc3e6c8d2e8c0f5f66d2df45e5711891cb5e9de4a4",
+          "actual": "720a186794af716713fd58a3e48c489cd9d8406cb3b97271f811bc95abcc5228"
+        },
+        "optimizer_steps": 0,
+        "trainer_calls": 0,
+        "error": "REFUSED before trainer (0 optimizer steps): input digest mismatch at fold_a/fit[120].flow_x: expected=247b5399f3a363574e5c96bc3e6c8d2e8c0f5f66d2df45e5711891cb5e9de4a4 actual=720a186794af716713fd58a3e48c489cd9d8406cb3b97271f811bc95abcc5228"
+      },
+      "val_supervised_mask_flip": {
+        "rejected": true,
+        "first_diff": {
+          "key": "fold_a/val[145].supervised",
+          "graph_index": 145,
+          "component": "supervised",
+          "split": "val",
+          "window_key": "FriPortScan|2017-07-07 13:55:00",
+          "expected": "febe39c30f55089d58b822c08d087c2f0e51b93445107d40bbbb211287063ec9",
+          "actual": "f901d9099193b6c2ba7a59eaba1fb9172a834cd1960dceadcfa825ce43c41f6d"
+        },
+        "optimizer_steps": 0,
+        "trainer_calls": 0,
+        "error": "REFUSED before trainer (0 optimizer steps): input digest mismatch at fold_a/val[145].supervised: expected=febe39c30f55089d58b822c08d087c2f0e51b93445107d40bbbb211287063ec9 actual=f901d9099193b6c2ba7a59eaba1fb9172a834cd1960dceadcfa825ce43c41f6d"
+      },
+      "actual_input_order_swap": {
+        "rejected": true,
+        "first_diff": {
+          "key": "fold_a/fit[120].activity",
+          "graph_index": 120,
+          "component": "activity",
+          "split": "fit",
+          "window_key": "FriDDoS|2017-07-07 15:57:00",
+          "expected": "1a46c92244896f7201495d5f077c5f521bbc1b8b8fcf794a247f5bc19c4641ac",
+          "actual": "e08a9213ec2dd8a75d79b74beef1c5c8b1a9d47a0e761a264eef8954053c73ba"
+        },
+        "optimizer_steps": 0,
+        "trainer_calls": 0,
+        "error": "REFUSED before trainer (0 optimizer steps): input digest mismatch at fold_a/fit[120].activity: expected=1a46c92244896f7201495d5f077c5f521bbc1b8b8fcf794a247f5bc19c4641ac actual=e08a9213ec2dd8a75d79b74beef1c5c8b1a9d47a0e761a264eef8954053c73ba"
+      },
+      "raw_storage_row_reorder_restored_by_stable_keys": {
+        "passed": true,
+        "digest_before": "eebcd0f461468a4b802bff88649071db61b3faa7684320d76ff569a37473cfb5",
+        "digest_after": "eebcd0f461468a4b802bff88649071db61b3faa7684320d76ff569a37473cfb5",
+        "note": "rows reversed in raw storage; rebuild sorts by target_order (stable key) -> identical input"
+      },
+      "later_seed_fold_b_clean": {
+        "passed": true,
+        "input_digest": "4812e1371aefd725b2d66c51d4d2f725381a9c265f8a572116b7679dc40a64a7"
+      },
+      "later_seed_fold_b_mutated_rejected": {
+        "rejected": true,
+        "first_diff": {
+          "key": "fold_b/fit[145].flow_x",
+          "graph_index": 145,
+          "component": "flow_x",
+          "split": "fit",
+          "window_key": "FriPortScan|2017-07-07 13:55:00",
+          "expected": "e4b572477fb838356817ad3778fc8ee0645f1824f6c81be558d096b43f879c39",
+          "actual": "5f5ee38f37b84c82535ef744f32f669c69f16ce3e79a25e6d9fa1abeef01325c"
+        },
+        "optimizer_steps": 0,
+        "trainer_calls": 0
+      },
+      "first_optimizer_step_input_mismatch_rejected": {
+        "rejected": true,
+        "first_diff": {
+          "key": "train_forward[0].fingerprint",
+          "expected": "6c20cd4bc1080c4c4287fbb52d52e3243c43740d91e1bcad0016a3a2226c3cf2",
+          "actual": "316e416957242b9cb4c48099aeb3e19dce0e7821c9def7973d593e00cec20a82",
+          "window_key": "Tue|2017-07-04 14:09:00",
+          "target_order": 62
+        },
+        "optimizer_steps": 0
+      }
+    },
+    "fault_logs": {
+      "adapter_fault_actual_input_order_swap.json": {
+        "first_diff": {
+          "key": "fold_a/fit[120].activity",
+          "graph_index": 120,
+          "component": "activity",
+          "split": "fit",
+          "window_key": "FriDDoS|2017-07-07 15:57:00",
+          "expected": "1a46c92244896f7201495d5f077c5f521bbc1b8b8fcf794a247f5bc19c4641ac",
+          "actual": "e08a9213ec2dd8a75d79b74beef1c5c8b1a9d47a0e761a264eef8954053c73ba"
+        },
+        "passed": false,
+        "reasons": [
+          "input digest mismatch at fold_a/fit[120].activity: expected=1a46c92244896f7201495d5f077c5f521bbc1b8b8fcf794a247f5bc19c4641ac actual=e08a9213ec2dd8a75d79b74beef1c5c8b1a9d47a0e761a264eef8954053c73ba"
+        ]
+      },
+      "adapter_fault_train_feature +1.json": {
+        "first_diff": {
+          "key": "fold_a/fit[120].flow_x",
+          "graph_index": 120,
+          "component": "flow_x",
+          "split": "fit",
+          "window_key": "FriDDoS|2017-07-07 15:56:00",
+          "expected": "247b5399f3a363574e5c96bc3e6c8d2e8c0f5f66d2df45e5711891cb5e9de4a4",
+          "actual": "720a186794af716713fd58a3e48c489cd9d8406cb3b97271f811bc95abcc5228"
+        },
+        "passed": false,
+        "reasons": [
+          "input digest mismatch at fold_a/fit[120].flow_x: expected=247b5399f3a363574e5c96bc3e6c8d2e8c0f5f66d2df45e5711891cb5e9de4a4 actual=720a186794af716713fd58a3e48c489cd9d8406cb3b97271f811bc95abcc5228"
+        ]
+      },
+      "adapter_fault_val_supervised_mask_flip.json": {
+        "first_diff": {
+          "key": "fold_a/val[145].supervised",
+          "graph_index": 145,
+          "component": "supervised",
+          "split": "val",
+          "window_key": "FriPortScan|2017-07-07 13:55:00",
+          "expected": "febe39c30f55089d58b822c08d087c2f0e51b93445107d40bbbb211287063ec9",
+          "actual": "f901d9099193b6c2ba7a59eaba1fb9172a834cd1960dceadcfa825ce43c41f6d"
+        },
+        "passed": false,
+        "reasons": [
+          "input digest mismatch at fold_a/val[145].supervised: expected=febe39c30f55089d58b822c08d087c2f0e51b93445107d40bbbb211287063ec9 actual=f901d9099193b6c2ba7a59eaba1fb9172a834cd1960dceadcfa825ce43c41f6d"
+        ]
+      }
+    },
+    "tests": {
+      "test_m4b_no_service": "18 tests: architecture 14 + adapter 3 + entry 1 (same-process pilot->mutation rejected with 0 optimizer steps; later-only and resume entries)",
+      "test_log": "run/source_after/tests_121.log",
+      "test_log_all_80": "run/source_after/tests_121_all.log"
+    }
+  },
+  "project_files_preserved": {
+    "results/audit_120C/checksums.txt": "2a76d6af59b8adf0f098f7060135b4a6245f03d6eb4472b1c2f2add2c25fbbdd",
+    "results/p2/m4b_nograph_120b_20261231_1045/checksums.txt": "95aadc44a640bcf7bf5e025d3c5efe25e5905983aac51ea250d029553e2df572"
+  },
+  "old_run_impact": "Old runs are frozen and not re-run. m4b_nograph_train.py is inside the old run's dependency snapshot; re-running the old entry is intentionally refused by dependency hash mismatch; its artifacts/weights/predictions are unchanged."
+}

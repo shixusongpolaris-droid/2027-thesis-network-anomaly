@@ -1,0 +1,40 @@
+
+=== post step technical_verification: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py --mode all --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250
+[verify] all_passed=True new=6/6 baseline=True reuse=True
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step report: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py", line 449, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py", line 138, in main
+    preds = load_preds(run_dir, man)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py", line 66, in load_preds
+    d = pd.read_parquet(p)
+        ^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/io/parquet.py", line 671, in read_parquet
+    return impl.read(
+           ^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/io/parquet.py", line 253, in read
+    path_or_handle, handles, filesystem = _get_path_or_handle(
+                                          ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/io/parquet.py", line 141, in _get_path_or_handle
+    handles = get_handle(
+              ^^^^^^^^^^^
+  File "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/pandas/io/common.py", line 935, in get_handle
+    handle = open(handle, ioargs.mode)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250/arch/predictions/G1_no_service_seed_42_oof.parquet'
+
+[rc=1]

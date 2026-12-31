@@ -355,6 +355,25 @@ class TestTrainingGuard(unittest.TestCase):
         return subprocess.run([sys.executable, "-B", str(script), *map(str, args)],
                               cwd=str(ROOT), capture_output=True, text=True)
 
+    def _temp_source_root(self, name):
+        """120C: temporary SOURCE COPY so dependency-mutation tests never touch the
+        project working tree.  scripts/ + configs/ are copied; results/ and
+        datasets/ are symlinked read-only."""
+        src = self.tmp / f"src_{name}"
+        if src.exists():
+            shutil.rmtree(src)
+        src.mkdir(parents=True)
+        shutil.copytree(ROOT / "scripts", src / "scripts")
+        shutil.copytree(ROOT / "configs", src / "configs")
+        for d in ("results", "datasets"):
+            (src / d).symlink_to(ROOT / d)
+        return src
+
+    def _run_src(self, src, *args):
+        script = src / "scripts/p2/m4b_nograph_train.py"
+        return subprocess.run([sys.executable, "-B", str(script), *map(str, args)],
+                              cwd=str(src), capture_output=True, text=True)
+
     def _copy(self, name):
         dst = self.tmp / name
         if dst.exists():
@@ -480,18 +499,24 @@ class TestTrainingGuard(unittest.TestCase):
         with mock.patch.object(nc, "dependency_hashes", return_value=mut):
             check_blocked("dependency map", ["dependency_hashes", first])
 
-        # (f) real dependency/source file changed on disk (temporary, restored exactly)
-        dep_file = ROOT / "scripts/p2/m4b_nograph_preflight.py"
+        # (f) dependency/source file changed on disk — 120C: operate ONLY on a
+        # temporary source copy; the project tree is never written.
+        project_dep = ROOT / "scripts/p2/m4b_nograph_preflight.py"
+        project_sha = sha(project_dep)
+        src = self._temp_source_root("guard_fast")
+        dep_file = src / "scripts/p2/m4b_nograph_preflight.py"
         old = dep_file.read_bytes(); old_sha = sha(dep_file)
         try:
-            dep_file.write_bytes(old + b"\n# 120b guard dependency mutation test (restored)\n")
-            g = check_blocked("dependency file", ["dependency_hashes", "train_source_hashes",
-                                                  "scripts/p2/m4b_nograph_preflight.py"])
-            self.assertTrue(any("dependency_hashes" in r for r in g["reasons"]))
-            self.assertTrue(any("train_source_hashes" in r for r in g["reasons"]))
+            dep_file.write_bytes(old + b"\n# 120b guard dependency mutation test (temp copy)\n")
+            with mock.patch.object(nc, "ROOT", src), mock.patch.object(train, "ROOT", src):
+                g = check_blocked("dependency file", ["dependency_hashes", "train_source_hashes",
+                                                      "scripts/p2/m4b_nograph_preflight.py"])
+                self.assertTrue(any("dependency_hashes" in r for r in g["reasons"]))
+                self.assertTrue(any("train_source_hashes" in r for r in g["reasons"]))
         finally:
             dep_file.write_bytes(old)
         self.assertEqual(sha(dep_file), old_sha)
+        self.assertEqual(sha(project_dep), project_sha)
         self.assertTrue(train.fast_guard_non_first(run, self.protocol_sha, self.cfg, self.input_digests)["passed"])
 
     def test_entry_level_weight_mutation_blocks_before_next_task(self):
@@ -524,15 +549,21 @@ class TestTrainingGuard(unittest.TestCase):
         run = self._copy("entry_changed_dependency")
         gate = self._gate(run)
         self.assertTrue(gate["passed"], gate["reasons"])
-        dep_file = ROOT / "scripts/p2/m4b_nograph_preflight.py"
+        # 120C: mutate the preflight script only in a temporary SOURCE COPY and run
+        # the entry from that copy; the project working tree is untouched.
+        src = self._temp_source_root("entry_dependency")
+        dep_file = src / "scripts/p2/m4b_nograph_preflight.py"
         old = dep_file.read_bytes(); old_sha = sha(dep_file)
+        project_dep = ROOT / "scripts/p2/m4b_nograph_preflight.py"
+        project_sha = sha(project_dep)
         try:
-            dep_file.write_bytes(old + b"\n# 120b guard entry dependency mutation test (restored)\n")
-            r = self._run(self.train, "--config", self.cfg_path, "--no-snapshots", "--run-dir", run,
-                          "--seeds", "2027", "--folds", "fold_a", "--test-budget", "1")
+            dep_file.write_bytes(old + b"\n# 120b guard entry dependency mutation test (temp copy)\n")
+            r = self._run_src(src, "--config", self.cfg_path, "--no-snapshots", "--run-dir", run,
+                              "--seeds", "2027", "--folds", "fold_a", "--test-budget", "1")
         finally:
             dep_file.write_bytes(old)
         self.assertEqual(sha(dep_file), old_sha)
+        self.assertEqual(sha(project_dep), project_sha)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("BLOCKED first-batch gate", r.stdout)
         self.assertFalse((run / "arch/results/G1_no_graph/fold_a_seed_2027.json").exists())

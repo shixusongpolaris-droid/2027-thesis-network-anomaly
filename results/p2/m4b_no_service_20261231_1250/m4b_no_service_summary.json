@@ -1,0 +1,158 @@
+{
+  "generated_at": "2026-12-31T13:34:38+08:00",
+  "run_id": "20261231_1250",
+  "protocol_sha256": "278537e65ddd954a75c2eb2555f0bc3630f23a3465cf5f2182a4420857c46813",
+  "arms": {
+    "G1": {
+      "role": "primary_comparison_baseline_replay (frozen M4-B, no retrain)",
+      "macro_f1_mean": 0.8208731238997848,
+      "macro_f1_std": 0.06842986287606186,
+      "accuracy_mean": 0.9444237745766305,
+      "accuracy_std": 0.023803278568488913,
+      "anomaly_recall_mean": 0.9349619722445072,
+      "normal_fp_rate_mean": 0.003774348237071635,
+      "attack_to_normal_rate_mean": 0.06503802775549285,
+      "type_confusion_rate_mean": 0.04106193465621675
+    },
+    "G1_no_service": {
+      "role": "new_training (task 121, 6 runs)",
+      "macro_f1_mean": 0.7285630826318102,
+      "macro_f1_std": 0.04290711606910838,
+      "accuracy_mean": 0.8777686577902996,
+      "accuracy_std": 0.06537339616636828,
+      "anomaly_recall_mean": 0.9115094971210361,
+      "normal_fp_rate_mean": 0.01833679419112755,
+      "attack_to_normal_rate_mean": 0.08849050287896383,
+      "type_confusion_rate_mean": 0.13507193201942624
+    },
+    "G1_no_graph": {
+      "role": "auxiliary_120B_reused (no retrain)",
+      "macro_f1_mean": 0.8027166217693825,
+      "macro_f1_std": 0.024744357539862476,
+      "accuracy_mean": 0.9600236867218032,
+      "accuracy_std": 0.001677320659555855,
+      "anomaly_recall_mean": 0.9603321982043643,
+      "normal_fp_rate_mean": 0.010888759785791118,
+      "attack_to_normal_rate_mean": 0.03966780179563564,
+      "type_confusion_rate_mean": 0.028678369528425913
+    }
+  },
+  "primary_contrast": "G1 minus G1_no_service",
+  "primary_deltas": {
+    "macro_f1": {
+      "mean_delta": 0.09231004126797464,
+      "std_delta": 0.031478092111121146,
+      "worst_delta": 0.057324722488493296,
+      "worst_seed": 2027,
+      "per_seed": {
+        "42": 0.11834031656496835,
+        "2027": 0.057324722488493296,
+        "3407": 0.10126508475046225
+      },
+      "pos": 3,
+      "neg": 0,
+      "direction": "higher_better"
+    },
+    "accuracy": {
+      "mean_delta": 0.06665511678633103,
+      "std_delta": 0.060017027269648575,
+      "worst_delta": 0.0024098541306917243,
+      "worst_seed": 42,
+      "per_seed": {
+        "42": 0.0024098541306917243,
+        "2027": 0.12128226392801966,
+        "3407": 0.07627323230028171
+      },
+      "pos": 3,
+      "neg": 0,
+      "direction": "higher_better"
+    },
+    "anomaly_recall": {
+      "mean_delta": 0.023452475123471,
+      "std_delta": 0.06662669667800432,
+      "worst_delta": -0.024303354334154315,
+      "worst_seed": 42,
+      "per_seed": {
+        "42": -0.024303354334154315,
+        "2027": -0.00490611342687397,
+        "3407": 0.09956689313144129
+      },
+      "pos": 1,
+      "neg": 2,
+      "direction": "higher_better"
+    },
+    "normal_fp_rate": {
+      "mean_delta": -0.014562445954055913,
+      "std_delta": 0.01708521124245406,
+      "worst_delta": -0.0010612658111349505,
+      "worst_seed": 42,
+      "per_seed": {
+        "42": -0.0010612658111349505,
+        "2027": -0.033770686055139804,
+        "3407": -0.008855385995892986
+      },
+      "pos": 0,
+      "neg": 3,
+      "direction": "lower_better"
+    },
+    "attack_to_normal_rate": {
+      "mean_delta": -0.023452475123470994,
+      "std_delta": 0.06662669667800425,
+      "worst_delta": 0.024303354334154287,
+      "worst_seed": 42,
+      "per_seed": {
+        "42": 0.024303354334154287,
+        "2027": 0.004906113426873943,
+        "3407": -0.09956689313144121
+      },
+      "pos": 2,
+      "neg": 1,
+      "direction": "lower_better"
+    },
+    "type_confusion_rate": {
+      "mean_delta": -0.09400999736320947,
+      "std_delta": 0.10204007343984724,
+      "worst_delta": -0.02802852221916778,
+      "worst_seed": 42,
+      "per_seed": {
+        "42": -0.02802852221916778,
+        "2027": -0.21154072719316452,
+        "3407": -0.04246074267729612
+      },
+      "pos": 0,
+      "neg": 3,
+      "direction": "lower_better"
+    }
+  },
+  "auxiliary_contrasts": [
+    "G1_no_service minus G1_no_graph",
+    "G1 minus G1_no_graph"
+  ],
+  "n_groups_group_equal": 148278,
+  "n_oof_rows_per_seed": 704192,
+  "g1_baseline_replay_mean_macro_f1": 0.8208731238997848,
+  "stability_zero_recall_flags": 0,
+  "tables": [
+    "anomaly",
+    "confusion",
+    "error_decomposition",
+    "five_class",
+    "fold_equal",
+    "group_equal",
+    "highlights",
+    "main",
+    "paired",
+    "per_true_class_change",
+    "roc",
+    "same_key_2x2",
+    "stability",
+    "window_concentration"
+  ],
+  "notes": [
+    "accuracy is the focus metric of task 121; Macro-F1 primary across seeds",
+    "G1 = frozen M4-B replay on full G1 view; G1_no_graph = 120B predictions reused unchanged; only G1_no_service is newly trained",
+    "all deltas preserve sign; for lower-better metrics the worst paired delta is the maximum",
+    "ROC rows are dev-set diagnostics only, not production thresholds"
+  ],
+  "schema_version": "121-report-v1"
+}

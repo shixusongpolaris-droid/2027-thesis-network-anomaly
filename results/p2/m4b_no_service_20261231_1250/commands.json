@@ -1,0 +1,65 @@
+{
+  "preflight": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_preflight.py",
+    "--config",
+    "configs/p2/m4b_no_service_protocol.yaml"
+  ],
+  "train": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_train.py",
+    "--config",
+    "configs/p2/m4b_no_service_protocol.yaml"
+  ],
+  "resume": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_train.py",
+    "--config",
+    "configs/p2/m4b_no_service_protocol.yaml",
+    "--resume"
+  ],
+  "pilot_verify": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_verify.py",
+    "--mode",
+    "pilot",
+    "--run-dir",
+    "results/p2/m4b_no_service_20261231_1250"
+  ],
+  "technical_verification": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_verify.py",
+    "--mode",
+    "all",
+    "--run-dir",
+    "results/p2/m4b_no_service_20261231_1250"
+  ],
+  "report": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_report.py",
+    "--run-dir",
+    "results/p2/m4b_no_service_20261231_1250"
+  ],
+  "independent_review": [
+    ".venv/bin/python",
+    "-B",
+    "scripts/p2/m4b_no_service_verify.py",
+    "--mode",
+    "review",
+    "--run-dir",
+    "results/p2/m4b_no_service_20261231_1250",
+    "--log-dir",
+    "results/p2/m4b_no_service_20261231_1250_review_logs"
+  ],
+  "check_old": [
+    "(cd results/p2/m4b_20261230_1930 && shasum -a 256 -c checksums.txt)",
+    "(cd results/p2/m4b_nograph_120b_20261231_1045 && shasum -a 256 -c checksums.txt)",
+    "(cd results/p2/m3_20261230_1400 && shasum -a 256 -c checksums.txt)"
+  ]
+}
