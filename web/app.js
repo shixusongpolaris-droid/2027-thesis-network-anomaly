@@ -190,14 +190,14 @@
     for (let i = 0; i <= steps; i++) {
       const v = (maxY * i) / steps;
       const yy = y(v);
-      svg.appendChild(svgEl("line", { x1: margin.left, y1: yy, x2: width - margin.right, y2: yy, stroke: "rgba(148,163,184,.12)", "stroke-width": 1 }));
+      svg.appendChild(svgEl("line", { x1: margin.left, y1: yy, x2: width - margin.right, y2: yy, stroke: "#e1e7ef", "stroke-width": 1 }));
       svg.appendChild(svgEl("text", { x: margin.left - 8, y: yy + 3.5, "text-anchor": "end", fill: "#5f718b", "font-size": "10", "font-family": "monospace" }, v.toFixed(1)));
     }
 
     // threshold line
     svg.appendChild(svgEl("line", {
       x1: margin.left, y1: y(thY), x2: width - margin.right, y2: y(thY),
-      stroke: "#fbbf24", "stroke-width": 1.6, "stroke-dasharray": "5 5", opacity: 0.9,
+      stroke: "#a35703", "stroke-width": 1.6, "stroke-dasharray": "5 5", opacity: 0.9,
     }));
     const slot = plotW / W.length;
     const barW = Math.min(42, slot * 0.5);
@@ -208,7 +208,7 @@
       // x label
       svg.appendChild(svgEl("text", {
         x: cx, y: height - 10, "text-anchor": "middle",
-        fill: isCurrent ? "#e6edf7" : done ? "#94a3b8" : "#475569",
+        fill: isCurrent ? "#182739" : done ? "#586b7f" : "#475569",
         "font-size": "11", "font-family": "monospace", "font-weight": isCurrent ? "700" : "400",
       }, w.time));
       if (!done) {
@@ -219,17 +219,17 @@
       const top = y(val);
       const base = y(0);
       const h = Math.max(base - top, 2);
-      const fill = w.alert ? "url(#attackGrad)" : "url(#normalGrad)";
+      const fill = w.alert ? "#d53b4c" : "#5484d8";
       const rect = svgEl("rect", {
         x: cx - barW / 2, y: base - h, width: barW, height: h, rx: 4,
         fill, opacity: isCurrent ? 1 : 0.78,
-        stroke: isCurrent ? "#f8fafc" : "none", "stroke-width": isCurrent ? "1.4" : "0",
+        stroke: isCurrent ? "#182739" : "none", "stroke-width": isCurrent ? "1.4" : "0",
       });
       rect.appendChild(svgEl("title", {}, `${w.time} · 异常分数 ${fmt(w.score)} · ${w.alert ? "告警" : "正常"}`));
       svg.appendChild(rect);
       svg.appendChild(svgEl("text", {
         x: cx, y: Math.max(12, base - h - 6), "text-anchor": "middle",
-        fill: w.alert ? "#fecdd3" : "#99f6e4", "font-size": "9.5", "font-family": "monospace",
+        fill: w.alert ? "#b8243a" : "#235bd1", "font-size": "12", "font-family": "monospace",
       }, fmt(w.score, 3)));
     });
 
@@ -240,18 +240,6 @@
         x: margin.left + plotW / 2, y: margin.top + plotH / 2 + 5, "text-anchor": "middle",
         fill: "#475569", "font-size": "12",
       }, "点击「开始回放」后显示窗口分数"));
-    } else {
-      // gradient defs
-      const defs = svgEl("defs");
-      const mk = (id, c1, c2) => {
-        const g = svgEl("linearGradient", { id, x1: 0, y1: 0, x2: 0, y2: 1 });
-        g.appendChild(svgEl("stop", { offset: "0%", "stop-color": c1 }));
-        g.appendChild(svgEl("stop", { offset: "100%", "stop-color": c2, "stop-opacity": "0.55" }));
-        return g;
-      };
-      defs.appendChild(mk("attackGrad", "#fb7185", "#be123c"));
-      defs.appendChild(mk("normalGrad", "#2dd4bf", "#0f766e"));
-      svg.insertBefore(defs, svg.firstChild);
     }
   }
 
@@ -276,7 +264,7 @@
     } else {
       setCurrentState("normal", "正常");
       hideBanner();
-      document.title = "VM 实验床 · 异常流量监测";
+      document.title = "AE 基线回放 · 网络异常检测";
     }
     renderTable();
     renderChart(i);
@@ -334,7 +322,7 @@
     renderChart(-1);
     setCurrentState("idle", "待机");
     setPlayState("等待开始");
-    document.title = "VM 实验床 · 异常流量监测";
+    document.title = "AE 基线回放 · 网络异常检测";
   }
 
   function startOrResume() {
@@ -395,7 +383,7 @@
     $("btnSound").addEventListener("click", () => {
       state.soundOn = !state.soundOn;
       $("btnSound").setAttribute("aria-pressed", String(state.soundOn));
-      $("btnSound").textContent = state.soundOn ? "🔔 声音：开" : "🔕 声音：关";
+      $("btnSound").textContent = state.soundOn ? "声音开" : "声音关";
       if (state.soundOn) {
         ensureAudio();
         beep();

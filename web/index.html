@@ -3,68 +3,43 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VM 实验床 · 攻击类型识别</title>
-  <link rel="stylesheet" href="./multiclass.css?v=20261229a" />
+  <title>网络异常检测 · victim8</title>
+  <link rel="stylesheet" href="./console.css" />
+  <link rel="stylesheet" href="./multiclass.css?v=20261231" />
   <link rel="stylesheet" href="./shadow15.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-
-  <div id="alertBanner" class="alert-banner hidden" role="alert" aria-live="assertive">
-    <div class="alert-icon">!</div>
-    <div class="alert-copy">
-      <strong id="alertTitle">检测到异常流量</strong>
-      <span id="alertDetail"></span>
-    </div>
-    <div class="alert-time" id="alertTime">--:--</div>
-  </div>
-
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M8 24h7l4-9 6 18 4-9h11" />
-          <path d="M15 7h18l5 9v16l-5 9H15l-5-9V16l5-9Z" opacity=".35" />
-        </svg>
-      </div>
-      <div>
-        <h1>VM 实验床 · 攻击类型识别</h1>
-        <p class="subtitle">时序异构图 GAT · Normal / Scan / DoS-DDoS / BruteForce 四分类</p>
-      </div>
-    </div>
-
-    <nav class="tabs" aria-label="看板模式">
-      <button class="tab active" type="button" role="tab" data-tab="live" aria-selected="true">
-        <span class="tab-dot"></span>实时检测
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="replay" aria-selected="false">
-        <span class="tab-dot"></span>最近回放
-      </button>
-      <button class="tab" type="button" role="tab" data-tab="test" aria-selected="false">
-        <span class="tab-dot"></span>离线评估
-      </button>
+    <a class="brand" href="./" aria-label="网络异常检测首页">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="none">
+        <path d="M6 23 15 7l14 9-9 13ZM6 23l23-7M15 7l5 22" stroke="currentColor" stroke-width="2.4"/>
+        <g fill="currentColor"><circle cx="6" cy="23" r="4.5"/><circle cx="15" cy="7" r="4.5"/><circle cx="29" cy="16" r="4.5"/><circle cx="20" cy="29" r="4.5"/></g>
+      </svg>网络异常检测
+    </a>
+    <nav class="tabs" aria-label="监测视图">
+      <button class="tab active" type="button" data-tab="live" aria-current="page">实时检测</button>
+      <button class="tab" type="button" data-tab="replay">窗口回放</button>
+      <button class="tab" type="button" data-tab="test">离线评估</button>
+      <a href="./topology.html">流量拓扑</a>
+      <a href="./anomaly.html">AE 基线</a>
     </nav>
-
     <div class="status-cluster">
-      <a class="btn btn-ghost" href="./topology.html" title="victim8 实时流量拓扑" style="text-decoration:none;display:inline-flex;align-items:center">实时拓扑</a>
-      <span id="modeBadge" class="badge badge-live">LIVE 实时</span>
-      <span id="syncBadge" class="sync-pill"><span class="sync-dot"></span><span id="syncText">连接中…</span></span>
-      <label class="switch" title="实时模式每 2 秒轮询；测试模式每 10 秒检查更新">
-        <input id="autoRefresh" type="checkbox" checked />
-        自动刷新
-      </label>
+      <span id="syncBadge" class="sync-pill"><i class="sync-dot"></i><span id="syncText">连接中…</span></span>
+      <label class="switch"><input id="autoRefresh" type="checkbox" checked />自动刷新</label>
     </div>
   </header>
-
   <section class="toolbar" aria-label="看板操作">
     <div id="liveControls" class="controls">
-      <span class="control-label">常驻监听状态</span>
-      <span id="liveToolbarState" class="toolbar-state">等待连接</span>
+      <h1>流量监测</h1>
+      <span id="modeBadge" class="badge">连接中</span>
+      <span id="liveToolbarState" class="toolbar-state">等待窗口</span>
+      <span class="toolbar-spacer"></span>
       <button id="btnRefreshLive" class="btn btn-primary" type="button">刷新</button>
       <button id="btnFollowLatest" class="btn btn-ghost hidden" type="button">回到最新</button>
     </div>
 
     <div id="testControls" class="controls hidden">
+      <h1>离线评估</h1>
       <span class="control-label">标签预算</span>
       <div class="segmented" role="group" aria-label="标签预算">
         <button type="button" data-budget="full" class="active">full</button>
@@ -73,9 +48,9 @@
       </div>
       <span class="control-label">范围</span>
       <select id="testScope" aria-label="测试窗口范围">
-        <option value="attack">victim8 攻击 capture（6）</option>
+        <option value="attack">混合采集（6 窗）</option>
         <option value="all">全部 36 窗</option>
-        <option value="normal">normal_ext 正常窗（30）</option>
+        <option value="normal">纯正常采集（30 窗）</option>
       </select>
       <span class="control-label">真实类型</span>
       <select id="testClass" aria-label="按真实类型筛选">
@@ -90,11 +65,11 @@
     </div>
 
     <div id="replayControls" class="controls hidden">
-      <span class="control-label">最近窗口回放</span>
+      <h1>窗口回放</h1>
       <button id="btnReplayPlay" class="btn btn-primary" type="button">▶ 播放</button>
-      <button id="btnReplayPrev" class="btn" type="button">◀ 上一步</button>
-      <button id="btnReplayNext" class="btn" type="button">下一步 ▶</button>
-      <button id="btnReplayReset" class="btn btn-ghost" type="button">↺ 重置</button>
+      <button id="btnReplayPrev" class="btn" type="button">上一窗</button>
+      <button id="btnReplayNext" class="btn" type="button">下一窗</button>
+      <button id="btnReplayReset" class="btn btn-ghost" type="button">重置</button>
       <span class="control-label">速度</span>
       <select id="replaySpeed" aria-label="回放速度">
         <option value="1">1×</option>
@@ -104,119 +79,100 @@
       <span id="replayToolbarState" class="toolbar-state">已暂停</span>
     </div>
 
-    <span class="toolbar-spacer"></span>
-    <a class="old-link" href="./anomaly.html">旧版 AE 异常检测看板 ↗</a>
   </section>
+
+  <div id="alertBanner" class="alert-banner hidden" role="alert" aria-live="assertive">
+    <div class="alert-icon">!</div>
+    <div class="alert-copy">
+      <strong id="alertTitle">检测到异常流量</strong>
+      <span id="alertDetail"></span>
+    </div>
+    <div class="alert-time" id="alertTime">--:--</div>
+  </div>
 
   <main>
     <!-- ================= LIVE ================= -->
     <section id="liveView" class="view" aria-label="实时检测">
-      <section class="shadow15" aria-label="实时双窗对照">
-        <div class="shadow-head"><strong>实时双窗对照</strong><span id="shadowStatus">连接影子模型…</span>
-          <small>15 秒独立检测 · 60 秒同源对照 · 各窗按起点标记</small></div>
+      <section class="shadow15" aria-label="双窗口对照">
+        <div class="shadow-head"><strong>双窗口对照</strong><span id="shadowStatus">等待数据</span>
+          <small>15 秒检测与 60 秒同源对照，按起始时间排列</small></div>
         <div id="shadowCards"></div>
         <div id="shadowInfo"></div>
       </section>
       <div id="liveEmpty" class="card empty-state">
-        <div class="empty-icon" aria-hidden="true">◌</div>
-        <h2 id="liveEmptyTitle">常驻监听未启动</h2>
-        <p id="liveEmptyNote">当前没有可用的实时状态文件（常驻 <code>web/data/live15.json</code> 或演示 <code>web/data/multiclass_live_state.json</code>）。启动 <code>lab/victim8_realtime_service.py</code> 后，本页会自动刷新，无需手动刷新浏览器。</p>
-        <p id="liveEmptyHint" class="hint">实时检测每 2 秒轮询一次；最近历史请到「最近回放」，离线评估请在「离线评估」查看。当前页不会把静态测试结果伪装成实时。</p>
+        <h2 id="liveEmptyTitle">等待采集</h2>
+        <p id="liveEmptyNote">正在读取窗口数据。</p>
+        <p id="liveEmptyHint" class="hint"></p>
       </div>
 
       <div id="liveContent" class="hidden">
         <div class="stat-grid">
           <div class="stat-card">
-            <div class="stat-label">当前查看窗口</div>
+            <div class="stat-label">窗口起点</div>
             <div class="stat-value is-text" id="liveTime">--:--</div>
             <div class="stat-sub" id="liveTimeSub">等待窗口</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">窗口预测类型</div>
+            <div class="stat-label">模型预测</div>
             <div class="stat-value is-text" id="liveTypeStat">--</div>
             <div class="stat-sub" id="liveTypeSub">attack-priority</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">窗口 flow 数</div>
+            <div class="stat-label">网络流数</div>
             <div class="stat-value" id="liveFlowsStat">--</div>
-            <div class="stat-sub">1 分钟窗口</div>
+            <div class="stat-sub" id="liveWidth">等待窗口</div>
           </div>
           <div class="stat-card">
-            <div class="stat-label">攻击 flow 占比</div>
+            <div class="stat-label">预测异常流占比</div>
             <div class="stat-value" id="liveShareStat">--</div>
-            <div class="stat-sub">按预测 flow 类别统计</div>
+            <div class="stat-sub">异常流数 / 总流数</div>
           </div>
         </div>
 
         <div class="layout">
           <div class="col-main">
+            <article class="card trend">
+              <div class="card-head"><h2>流量趋势</h2><span class="hint" id="liveTimelineHint"></span></div>
+              <div id="liveTimeline" class="timeline"></div>
+            </article>
+
             <article class="card current-card">
               <div class="card-head">
-                <div>
-                  <div class="eyebrow">当前查看窗口</div>
-                  <h2 id="liveDetailTitle">--</h2>
-                </div>
-                <div class="current-type-row">
-                  <span id="liveDetailType" class="tag tag-Normal">--</span>
-                  <span id="liveDetailState" class="hint">--</span>
-                </div>
-              </div>
-              <div class="current-hero">
-                <div>
-                  <div class="current-time"><span id="liveDetailTime">--:--</span><small id="liveDetailWindow"></small></div>
-                </div>
-                <div class="current-meta">
-                  <span>flow 数 <b id="liveDetailFlows">--</b></span>
-                  <span>攻击占比 <b id="liveDetailShare">--</b></span>
-                  <span>窗口来源 <b id="liveDetailPlan">--</b></span>
-                </div>
+                <h2>分类明细</h2><span id="liveDetailTitle" class="hint"></span>
+                <span id="liveDetailType" class="tag"></span><span id="liveDetailState"></span>
               </div>
               <div class="current-grid">
                 <div>
-                  <div class="panel-label">平均类别概率（3-seed 集成）</div>
+                  <div class="panel-label">平均类别概率</div>
                   <div id="liveProbs" class="prob-list"></div>
                 </div>
                 <div>
-                  <div class="panel-label">预测 flow 构成</div>
+                  <div class="panel-label">各类流数</div>
                   <div id="liveCounts" class="count-list"></div>
                 </div>
               </div>
-              <div class="plan-line">
-                <b>口径</b>
-                <span>窗口类型 = 预测攻击 flow 中的多数类；无攻击 flow 则为 Normal。常驻模式不使用计划标签，告警只来自模型预测。</span>
-              </div>
-            </article>
-
-            <article class="card">
-              <div class="card-head">
-                <div>
-                  <div class="eyebrow">窗口时间线</div>
-                  <h2>流量与预测类型</h2>
-                </div>
-                <span class="hint" id="liveTimelineHint">点击任一窗口查看详情</span>
-              </div>
-              <div id="liveTimeline" class="timeline"></div>
+              <p class="footnote">各类概率按流取平均。窗口类型按预测流数汇总，告警另按触发规则统计。</p>
             </article>
           </div>
 
           <aside class="col-side">
             <article class="card">
               <div class="card-head">
-                <div><div class="eyebrow">告警窗口</div><h2>Predicted attack</h2></div>
+                <div><h2>新增告警</h2></div>
                 <span class="hint" id="liveAlertCount">0</span>
               </div>
               <div id="liveAlerts" class="window-list"></div>
             </article>
             <article class="card">
               <div class="card-head">
-                <div><div class="eyebrow">最近窗口</div><h2>全部窗口</h2></div>
-                <span class="hint">倒序</span>
+                <div><h2>最近窗口</h2></div>
+                <span class="hint">按时间倒序</span>
               </div>
               <div id="liveWindows" class="window-list"></div>
             </article>
             <article class="card">
               <div class="card-head">
-                <div><div class="eyebrow">运行信息</div><h2>常驻监听</h2></div>
+                <div><h2>采集信息</h2></div>
               </div>
               <div id="liveMeta" class="meta-list"></div>
             </article>
@@ -227,30 +183,25 @@
 
     <!-- ================= TEST ================= -->
     <section id="testView" class="view hidden" aria-label="离线评估">
-      <div class="card" style="padding:14px 18px;margin-bottom:16px;border-left:3px solid #38bdf8">
-        <div class="eyebrow" style="margin-bottom:6px">这一页是干什么的</div>
-        <div class="hint" style="line-height:1.75;margin:0">
-          <b>离线留出评估（不是实时）</b>：用训练时没见过的 victim8 留出窗口（36 窗 / 5,825 flow）和真实标签，检查模型本身的 flow 级准确率、各类召回与误报。它回答的是“模型准不准”，适合论文/答辩引用；<b>不反映当前正在发生的攻击</b>。实时检测请看「实时检测」，最近历史看「最近回放」。full / 5% / 1% 是训练标签预算的对比实验。
-        </div>
-      </div>
+      <p class="scope-note">victim8 四分类留出集 · 5,825 条流。混合采集含 3 个攻击窗和 3 个正常窗，另有 30 个纯正常采集窗口。筛选仅影响明细表。</p>
       <div class="stat-grid">
         <div class="stat-card">
-          <div class="stat-label">Macro-F1 · flow 级</div>
+          <div class="stat-label">宏平均 F1</div>
           <div class="stat-value green" id="testF1">--</div>
           <div class="stat-sub" id="testF1Sub">GAT · full</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">Accuracy · flow 级</div>
+          <div class="stat-label">流级准确率</div>
           <div class="stat-value cyan" id="testAcc">--</div>
-          <div class="stat-sub">victim8 留出 · 5,825 flow</div>
+          <div class="stat-sub">victim8 留出 · 5,825 条流</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">攻击窗口</div>
+          <div class="stat-label">正确识别的攻击窗口</div>
           <div class="stat-value amber" id="testAttackWin">--</div>
           <div class="stat-sub" id="testAttackWinSub">Scan / Brute / DoS</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">正常窗口</div>
+          <div class="stat-label">纯正常采集识别正确</div>
           <div class="stat-value green" id="testNormalWin">--</div>
           <div class="stat-sub" id="testNormalWinSub">normal_ext 30 窗</div>
         </div>
@@ -261,8 +212,7 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">窗口预测明细</div>
-                <h2 id="testTableTitle">victim8 攻击 capture</h2>
+                <h2 id="testTableTitle">混合采集</h2>
               </div>
               <div class="table-tools">
                 <span class="table-count" id="testRowCount">0 / 36</span>
@@ -276,21 +226,20 @@
                     <th>来源</th>
                     <th>真实窗口类型</th>
                     <th>预测窗口类型</th>
-                    <th>flows</th>
-                    <th>flow 准确率</th>
+                    <th>流数</th>
+                    <th>流准确率</th>
                     <th>判定</th>
                   </tr>
                 </thead>
                 <tbody id="testRows"></tbody>
               </table>
             </div>
-            <p class="footnote">窗口类型采用 attack-priority 口径：窗口内只要有真实攻击 flow 就按攻击类计；预测同理。点击任一行查看 flow 构成。切换到「全部 36 窗」可看 normal_ext 正常窗。</p>
+            <p class="footnote">窗口内含攻击流时按攻击类统计。选择一行可查看真实标签和预测分布。</p>
           </article>
 
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">选中窗口</div>
                 <h2 id="testDetailTitle">点击表格查看详情</h2>
               </div>
               <span id="testDetailBadge" class="tag tag-Normal">--</span>
@@ -305,8 +254,7 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">Flow 级混淆矩阵</div>
-                <h2>4 × 4</h2>
+                <h2>混淆矩阵</h2>
               </div>
               <span class="hint">行 = 真实 · 列 = 预测</span>
             </div>
@@ -321,10 +269,9 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">四类指标</div>
-                <h2>Recall / F1</h2>
+                <h2>各类召回率与 F1</h2>
               </div>
-              <span class="hint">flow 级</span>
+              <span class="hint">流级</span>
             </div>
             <div id="testPerClass" class="per-class"></div>
           </article>
@@ -332,7 +279,6 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">标签预算对比</div>
                 <h2>GAT vs MLP</h2>
               </div>
               <span class="hint">Macro-F1</span>
@@ -344,7 +290,6 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">测试口径</div>
                 <h2>离线留出评估</h2>
               </div>
             </div>
@@ -361,8 +306,7 @@
           <article class="card current-card">
             <div class="replay-head">
               <div>
-                <div class="eyebrow">最近监测回放（非实时）</div>
-                <h2 id="replayTitle" style="margin:2px 0 0;font-size:16px">最近监测 · 1 分钟窗口</h2>
+                <h2 id="replayTitle">历史窗口</h2>
               </div>
               <span id="replayStep" class="replay-step">1 / 36</span>
             </div>
@@ -375,10 +319,9 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">回放轨迹</div>
-                <h2>点击任一窗口跳转</h2>
+                <h2>流量趋势</h2>
               </div>
-              <span class="hint">height = flow 数 · 颜色 = 预测类型</span>
+              <span class="hint">选择窗口可跳转</span>
             </div>
             <div id="replayTimeline" class="timeline"></div>
           </article>
@@ -388,25 +331,19 @@
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">快速跳转</div>
-                <h2>预测攻击窗口</h2>
+                <h2>告警窗口</h2>
               </div>
-              <span class="hint">来自最近窗口</span>
+              <span class="hint">按时间倒序</span>
             </div>
             <div id="replayList" class="window-list"></div>
           </article>
           <article class="card">
             <div class="card-head">
               <div>
-                <div class="eyebrow">说明</div>
-                <h2>回放最近窗口，不是实时</h2>
+                <h2>回放说明</h2>
               </div>
             </div>
-            <div class="meta-list">
-              <div class="meta-item"><div class="meta-key">数据来源</div><div class="meta-val">当前实时检测状态文件（常驻 <code>realtime_state.json</code>，最多保留 48 窗；或演示 <code>multiclass_live_state.json</code>）中最近保留的已完成窗口，按时间顺序回放。</div></div>
-              <div class="meta-item"><div class="meta-key">与实时检测的区别</div><div class="meta-val">回放读取已完成的窗口，可以暂停、逐步跳转；「实时检测」每 2 秒轮询最新窗口。回放不会影响常驻采集或告警。</div></div>
-              <div class="meta-item"><div class="meta-key">标签说明</div><div class="meta-val">这些是常驻采集的真实流量窗口，没有人工真实攻击标签；回放只展示模型预测（窗口主类型 + flow 构成），不判断对错。</div></div>
-            </div>
+            <p class="hint">按采集时间回放已完成的窗口。数据没有人工标签，只展示模型预测。暂停或跳转不会改变采集进度。</p>
           </article>
         </aside>
       </div>
@@ -414,11 +351,11 @@
   </main>
 
   <footer>
-    VM 攻击类型识别看板 · 实时：<code>web/data/live15.json</code> · 离线评估：<code>web/data/multiclass_dashboard.json</code> · 连续图表：<a href="./topology.html">实时拓扑</a>
+    <span>victim8 · 时序异构图 GAT · 四分类</span><span>窗口时间以采集起点为准</span>
   </footer>
 
   <script src="./live-source.js"></script>
-  <script src="./multiclass.js?v=20261229a"></script>
+  <script src="./multiclass.js?v=20261231"></script>
   <script src="./shadow15.js"></script>
 </body>
 </html>

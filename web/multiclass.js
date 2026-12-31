@@ -42,10 +42,6 @@
     $("syncBadge").className = `sync-pill ${kind}`.trim();
   }
 
-  function timeNow() {
-    return new Date().toLocaleTimeString("zh-CN", { hour12: false });
-  }
-
   function fmtTime(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
@@ -54,19 +50,21 @@
   }
 
   function liveStatusInfo(data) {
-    if (!data) return { cls: "", text: "等待实时采集" };
-    if (data.mode === "replay") return { cls: "", text: "回放状态（非实时）" };
-    if (data.status === "stopped") return { cls: "", text: "常驻监听已停止 · 历史快照" };
+    if (state.liveError) return { cls: "is-error", text: "连接失败" };
+    if (!data) return { cls: "", text: "等待采集" };
+    if (data.mode === "replay") return { cls: "", text: "回放数据" };
     if (data.status === "error") return { cls: "is-error", text: "采集异常" };
-    const stamp = data.updated_at ? new Date(data.updated_at).getTime() : NaN;
-    const age = Number.isFinite(stamp) ? (Date.now() - stamp) / 1000 : null;
-    if (data.status === "running") {
-      if (age !== null && age > 150) return { cls: "is-warn", text: `等待新窗口 · ${Math.round(age)}s 未更新` };
-      return { cls: "is-live", text: "实时更新中" };
-    }
-    if (data.status === "completed") return { cls: "", text: "采集已结束 · 历史快照" };
-    return { cls: "is-live", text: "实时" };
+    if (isHistoricalState(data)) return { cls: "", text: "采集已停止" };
+    if (!state.autoRefresh) return { cls: "", text: "刷新已暂停" };
+    if (data.status === "running") return { cls: "is-live", text: "正在采集" };
+    return { cls: "", text: "等待采集" };
   }
+
+  const windowWidth = (data, row) => Number(row?.width_s || data?.window_seconds || 60);
+  const isCurrent = () => state.live?.status === "running" && state.live.mode !== "replay"
+    && !state.liveError && state.autoRefresh && state.liveFollow;
+  const shareOf = row => !row.n_flows ? null : row.attack_flow_share ??
+    (row.pred_counts ? Math.max(0, 1 - Number(row.pred_counts.Normal || 0) / row.n_flows) : null);
 
   function showAlert(row, mode) {
     const pred = row?.trigger_classes?.join(" / ") || row?.pred_type || row?.pred_window_type;
@@ -76,9 +74,7 @@
       hideAlert();
       return;
     }
-    const historical = (mode === "live" && state.live && state.live.status === "completed")
-      || (mode === "live" && isHistoricalState(state.live))
-      || (mode === "live" && !state.liveFollow);
+    const historical = mode === "live" && !isCurrent();
     banner.classList.toggle("is-history", historical);
     if (historical) {
       $("alertTitle").textContent = `历史告警 · ${pred}`;
@@ -105,7 +101,7 @@
       const p = Math.max(0, Math.min(1, Number(probs && probs[c] || 0)));
       return `<div class="prob-row">
         <span class="prob-name"><i class="dot dot-${typeClass(c)}"></i>${esc(c)}</span>
-        <div class="prob-track"><div class="prob-fill ${typeClass(c)}" style="width:${Math.max(2, p * 100)}%"></div></div>
+        <div class="prob-track"><div class="prob-fill ${typeClass(c)}" style="width:${p * 100}%"></div></div>
         <span class="prob-val">${(p * 100).toFixed(1)}%</span>
       </div>`;
     }).join("");
@@ -117,7 +113,7 @@
       const n = Number(counts && counts[c] || 0);
       return `<div class="count-row">
         <span class="prob-name"><i class="dot dot-${typeClass(c)}"></i>${esc(c)}</span>
-        <div class="prob-track"><div class="prob-fill ${typeClass(c)}" style="width:${Math.max(1, (n / t) * 100)}%"></div></div>
+        <div class="prob-track"><div class="prob-fill ${typeClass(c)}" style="width:${(n / t) * 100}%"></div></div>
         <span class="count-val">${num(n)}</span>
       </div>`;
     }).join("");
@@ -132,38 +128,29 @@
 
   function windowDetailHtml(row, opts = {}) {
     const mode = opts.mode || "test";
-    const pred = row.pred_type || row.pred_window_type || "—";
+    const pred = row.n_flows ? row.pred_type || row.pred_window_type || "—" : "—";
     const trueType = row.true_window_type || null;
     const n = Number(row.n_flows || 0);
     const predCounts = row.pred_counts || {};
     const trueCounts = row.true_counts || null;
     const probs = row.mean_probs || null;
-    const attackShare = row.attack_flow_share != null
-      ? Number(row.attack_flow_share)
-      : Math.max(0, 1 - Number(predCounts["Normal"] || 0) / Math.max(1, n));
-    const isReplay = mode === "replay";
-    const isLive = mode === "live";
+    const attackShare = shareOf(row);
     const isRecent = mode === "recent";
-    const predictedType = row.pred_type || row.pred_window_type || pred;
-    const statusText = (isLive || isRecent)
-      ? (!n ? "无有效流" : row.alert ? "触发告警" : (row.types?.length ? "未达阈值" : "预测正常"))
-      : (isReplay ? (row.true_window_type === predictedType ? "✓ 回放命中" : "✗ 回放错误") : (row.true_window_type === predictedType ? "✓ 预测正确" : "✗ 预测错误"));
-    const statusCls = pred === "Normal" ? "ok" : (row.true_window_type && predictedType === row.true_window_type ? "ok" : "bad");
+    const correct = trueType === pred;
+    const statusText = isRecent
+      ? (row.status === "error" ? "处理失败" : !n ? "无有效流" : row.alert ? "触发告警" : row.types?.length ? "未达阈值" : "未触发告警")
+      : (correct ? "预测正确" : "预测错误");
+    const statusCls = isRecent ? (row.alert ? "bad" : "hint") : (correct ? "ok" : "bad");
     const attackFlows = CLASSES.filter((c) => c !== "Normal").reduce((a, c) => a + Number(predCounts[c] || 0), 0);
-    const planLine = isRecent
-      ? `<span>最近窗口回放 · 常驻真实流量 · 仅模型预测，无人工真实标签</span>`
-      : isLive
-      ? `<span>计划标签 <b>${esc(row.plan_label || "未提供")}</b>（仅演示核对，不参与模型）</span>`
-      : (isReplay && row.true_window_type ? `<span>真实窗口类型 <b>${esc(row.true_window_type)}</b> · 真实多数 <b>${esc(row.true_majority || "—")}</b></span>` : "");
     const majorityNote = row.true_majority && row.true_window_type && row.true_majority !== row.true_window_type
       ? `<div class="detail-note">真实 flow 多数为 ${esc(row.true_majority)}（${pct(row.true_majority_frac || 0)}），但窗口含 ${esc(row.true_window_type)} 攻击 flow，按攻击优先口径计为 ${esc(row.true_window_type)}。</div>`
       : "";
     const truthBlock = trueCounts
-      ? `<div><div class="detail-section-title">${isReplay ? "真实 flow 构成" : "真实 flow 构成"}</div><div class="count-list">${countRowsHtml(trueCounts, n)}</div></div>`
+      ? `<div><div class="detail-section-title">真实流数</div><div class="count-list">${countRowsHtml(trueCounts, n)}</div></div>`
       : "";
     const predBlock = probs
-      ? `<div><div class="detail-section-title">平均类别概率（3-seed 集成）</div><div class="prob-list">${probRowsHtml(probs)}</div></div><div><div class="detail-section-title">预测 flow 构成</div><div class="count-list">${countRowsHtml(predCounts, n)}</div></div>`
-      : `<div><div class="detail-section-title">预测 flow 构成</div><div class="count-list">${countRowsHtml(predCounts, n)}</div></div>`;
+      ? `<div><div class="detail-section-title">平均类别概率</div><div class="prob-list">${probRowsHtml(probs)}</div></div><div><div class="detail-section-title">预测流数</div><div class="count-list">${countRowsHtml(predCounts, n)}</div></div>`
+      : `<div><div class="detail-section-title">预测流数</div><div class="count-list">${countRowsHtml(predCounts, n)}</div></div>`;
     return `<div class="detail-top">
         <div class="detail-topline">
           <span class="detail-time">${esc(row.time || (row.window || "").slice(11, 16) || "--:--")}</span>
@@ -172,15 +159,14 @@
           <span class="${statusCls}">${statusText}</span>
         </div>
         <div class="detail-stats">
-          <div class="mini-stat"><div class="k">FLOW 数</div><div class="v">${num(n)}</div></div>
-          <div class="mini-stat"><div class="k">${isRecent ? "攻击 FLOW" : "FLOW 准确率"}</div><div class="v">${isRecent ? num(attackFlows) : (row.flow_accuracy != null ? pct(row.flow_accuracy) : "—")}</div></div>
-          <div class="mini-stat"><div class="k">攻击 FLOW 占比</div><div class="v">${pct(attackShare)}</div></div>
-          <div class="mini-stat"><div class="k">窗口</div><div class="v">${esc(row.window || "—")}</div></div>
+          <div class="mini-stat"><div class="k">网络流数</div><div class="v">${num(n)}</div></div>
+          <div class="mini-stat"><div class="k">${isRecent ? "预测异常流数" : "流准确率"}</div><div class="v">${isRecent ? num(attackFlows) : (row.flow_accuracy != null ? pct(row.flow_accuracy) : "—")}</div></div>
+          <div class="mini-stat"><div class="k">预测异常占比</div><div class="v">${attackShare == null ? "—" : pct(attackShare)}</div></div>
+          ${row.packets != null ? `<div class="mini-stat"><div class="k">数据包</div><div class="v">${num(row.packets)}</div></div>` : ""}
         </div>
       </div>
       <div class="detail-grid">${truthBlock}${predBlock}</div>
-      ${majorityNote}
-      <div class="plan-line">${planLine || `<span>窗口类型按 attack-priority 口径判定</span>`}</div>`;
+      ${majorityNote}`;
   }
 
   function ensureTestSelection(filteredRows) {
@@ -242,11 +228,11 @@
         readJson(`./data/multiclass_live_state.json?t=${Date.now()}`),
       ]);
       const rt = window.chooseLiveSource(shortRes.data,rtRes.data);
-      const demo = demoRes.data;
+      const demo = window.chooseLiveSource(null, demoRes.data);
       if (!rt && !demo) {
         state.live = null;
         state.liveSource = null;
-        state.liveError = rtRes.error || demoRes.error || null;
+        state.liveError = shortRes.error || rtRes.error || demoRes.error || null;
       } else {
         // Always-on realtime service wins when running; otherwise keep the classic
         // demo campaign working by selecting the running / most recently updated source.
@@ -271,13 +257,13 @@
       state.liveLoading = false;
       if (state.tab === "live") {
         renderLive();
-        updateModeBadge();
       }
       updateSync();
     }
   }
 
   function renderLive() {
+    updateModeBadge();
     const data = state.live;
     const isReplayState = !!(data && data.mode === "replay");
     const isStopped = !!(data && data.status === "stopped");
@@ -286,31 +272,16 @@
     $("liveEmpty").classList.toggle("hidden", has);
     $("liveContent").classList.toggle("hidden", !has);
     if (!has) {
-      if (activeNoWindows) {
-        $("liveEmptyTitle").textContent = "常驻监听已启动，等待第一个窗口";
-        $("liveToolbarState").textContent = "实时更新中 · 等待第一窗";
-        $("liveEmptyNote").innerHTML = `正在等待第一个 ${Number(data.window_seconds || 60)} 秒窗口结束并完成推理。`;
-        $("liveEmptyHint").textContent = "本页每 2 秒自动查询状态，不需要手动刷新。";
-      } else if (isStopped) {
-        $("liveEmptyTitle").textContent = "常驻监听已停止";
-        $("liveToolbarState").textContent = "已停止";
-        $("liveEmptyNote").innerHTML = `当前保存的是停止前的历史状态，没有窗口数据。重新启动 <code>lab/victim8_realtime_service.py</code> 后本页会自动恢复实时更新。`;
-        $("liveEmptyHint").textContent = "停止后重新启动常驻服务会重新积累真实窗口历史（不会用预录历史回填）。";
-      } else if (isReplayState) {
-        $("liveEmptyTitle").textContent = "当前为回放状态（非实时）";
-        $("liveToolbarState").textContent = "当前为回放状态（非实时）";
-        $("liveEmptyNote").innerHTML = `当前状态文件是 <code>mode=replay</code>（campaign ${esc(data.campaign || "—")}），不是实时采集。请启动常驻监听，或到「离线评估」查看离线结果。`;
-        $("liveEmptyHint").textContent = "实时模式只接受 mode=live 的状态；回放数据不会显示在实时页，避免把回放误当成实时。";
-      } else if (state.liveError) {
-        $("liveEmptyTitle").textContent = "读取实时状态失败";
-        $("liveToolbarState").textContent = "连接失败";
-        $("liveEmptyNote").innerHTML = `读取实时状态失败：<code>${esc(state.liveError)}</code>。`;
-      } else {
-        $("liveEmptyTitle").textContent = "常驻监听未启动";
-        $("liveToolbarState").textContent = "等待实时采集";
-        $("liveEmptyNote").innerHTML = `当前没有可用的实时状态文件（常驻 <code>web/data/realtime_state.json</code> 或演示 <code>web/data/multiclass_live_state.json</code>）。启动常驻监听 <code>lab/victim8_realtime_service.py</code> 后，本页会自动刷新，无需手动刷新浏览器。`;
-        $("liveEmptyHint").textContent = "实时检测每 2 秒轮询一次；最近历史请到「最近回放」，离线评估请在「离线评估」查看。当前页不会把静态测试结果伪装成实时。";
-      }
+      hideAlert();
+      $("btnFollowLatest").classList.add("hidden");
+      const waiting = activeNoWindows && ["running", "starting"].includes(data.status);
+      $("liveToolbarState").textContent = "victim8";
+      $("liveEmptyTitle").textContent = waiting ? "等待首个完整窗口" :
+        isReplayState ? "当前仅有回放记录" : isStopped ? "采集已停止" :
+        state.liveError || data?.status === "error" ? "采集数据不可用" : "等待采集";
+      $("liveEmptyNote").textContent = waiting ? `第一个 ${windowWidth(data)} 秒窗口完成推理后将在这里显示。`
+        : "暂无可展示的检测窗口，可切换到离线评估查看留出集结果。";
+      $("liveEmptyHint").textContent = state.autoRefresh ? "每 2 秒检查一次采集状态" : "自动刷新已暂停";
       return;
     }
 
@@ -319,51 +290,46 @@
     state.liveSelected = Math.max(0, Math.min(rows.length - 1, state.liveSelected));
     const idx = state.liveSelected;
     const row = rows[idx];
-    const historical = isHistoricalState(data);
-    const info = liveStatusInfo(data);
-    $("liveToolbarState").textContent = `${info.text} · ${idx + 1}/${rows.length}`;
+    const historical = !isCurrent();
+    const width = windowWidth(data, row);
+    $("liveToolbarState").textContent = [data.center ? "victim8 · " + data.center : data.campaign,
+      data.model, width + " 秒窗口"].filter(Boolean).join("　/　");
     $("btnFollowLatest").classList.toggle("hidden", state.liveFollow || rows.length < 2);
 
-    const attackShare = row.attack_flow_share != null
-      ? Number(row.attack_flow_share)
-      : Math.max(0, 1 - Number((row.pred_counts || {})["Normal"] || 0) / Math.max(1, Number(row.n_flows || 0)));
-
+    const attackShare = shareOf(row);
+    const valid = row.status !== "error" && row.n_flows > 0;
     $("liveTime").textContent = row.time || "--:--";
-    $("liveTimeSub").textContent = state.liveFollow ? "最新窗口" : "历史窗口 · 查看中";
-    $("liveTypeStat").textContent = row.pred_type || "—";
-    $("liveTypeStat").className = `stat-value is-text ${TYPE_COLOR[row.pred_type] || ""}`;
+    $("liveTimeSub").textContent = [row.window?.slice(0,10), state.liveFollow ? "最近一窗" : "已选窗口"].filter(Boolean).join(" · ");
+    $("liveWidth").textContent = row.packets != null ? num(row.packets) + " 个数据包" : width + " 秒窗口";
+    $("liveTypeStat").textContent = valid ? row.pred_type || "—" : row.status === "error" ? "处理失败" : "无有效流";
+    $("liveTypeStat").className = `stat-value is-text ${valid ? TYPE_COLOR[row.pred_type] || "" : "amber"}`;
     $("liveTypeSub").textContent = [
-      row.history_available_steps != null ? (row.warmup ? "冷启动 " : "") + "历史 " + row.history_available_steps + "/60" : "",
+      row.history_available_steps != null ? (row.warmup ? "冷启动 " : "") + "历史 " + row.history_available_steps + "/" + (data.history_steps || 60) : "",
       row.history_gap ? "历史有缺口" : "",
-      row.trigger_classes?.join(" / ") || (row.types?.length ? "未达告警阈值" : "按流分类汇总")
+      valid ? row.trigger_classes?.join(" / ") || (row.types?.length ? "未达告警阈值" : "按流分类汇总") : ""
     ].filter(Boolean).join(" · ");
     $("liveFlowsStat").textContent = num(row.n_flows || 0);
-    $("liveShareStat").textContent = pct(attackShare);
-    $("liveShareStat").className = `stat-value ${attackShare > 0 ? "pink" : "green"}`;
+    $("liveShareStat").textContent = valid && attackShare != null ? pct(attackShare) : "—";
+    $("liveShareStat").className = `stat-value ${attackShare > 0 ? "pink" : ""}`;
 
     $("liveDetailTitle").textContent = row.window || data.campaign || "实时窗口";
-    $("liveDetailType").textContent = row.pred_type || "—";
+    $("liveDetailType").textContent = valid ? row.pred_type || "—" : "—";
     $("liveDetailType").className = `tag tag-${typeClass(row.pred_type)}`;
     $("liveDetailState").textContent = row.status === "error" ? "处理失败"
       : row.status === "empty" || !row.n_flows ? "无有效流" : !row.alert && row.types?.length
       ? "未达告警阈值"
-      : (historical ? (row.alert ? "历史攻击窗口" : "历史正常窗口") : (row.alert ? "预测攻击" : "预测正常"));
-    $("liveDetailState").className = row.alert ? "bad" : "ok";
-    $("liveDetailTime").textContent = row.time || "--:--";
-    $("liveDetailWindow").textContent = state.liveFollow ? " · 最新" : " · 历史";
-    $("liveDetailFlows").textContent = num(row.n_flows || 0);
-    $("liveDetailShare").textContent = pct(attackShare);
-    $("liveDetailPlan").textContent = row.plan_label || "常驻自动检测";
+      : (historical ? (row.alert ? "历史告警" : "历史无告警") : (row.alert ? "预测攻击" : "预测正常"));
+    $("liveDetailState").className = !valid ? "hint" : row.alert ? "bad" : row.types?.length ? "amber" : "ok";
     $("liveProbs").innerHTML = row.mean_probs
       ? probRowsHtml(row.mean_probs)
-      : `<div class="empty-mini">当前实时状态未写入 mean_probs。</div>`;
+      : `<div class="empty-mini">该窗口未提供类别概率。</div>`;
     $("liveCounts").innerHTML = countRowsHtml(row.pred_counts || {}, row.n_flows || 0);
 
     renderLiveTimeline(rows, idx);
     renderLiveAlerts(rows, idx);
     renderLiveWindows(rows, idx);
     renderLiveMeta(data);
-    if (window.P1DisplayReceipt && !historical && state.liveFollow && idx === rows.length - 1 && data.status === "running") {
+    if (window.P1DisplayReceipt && !isHistoricalState(data) && state.liveFollow && idx === rows.length - 1 && data.status === "running") {
       window.P1DisplayReceipt.reportAfterPaint(data, row, "main_live");
     }
 
@@ -371,35 +337,48 @@
     else hideAlert();
   }
 
-  function renderLiveTimeline(rows, selected) {
-    const maxN = Math.max(1, ...rows.map((r) => Number(r.n_flows || 0)));
-    $("liveTimeline").innerHTML = rows.map((r, i) => {
-      const h = 8 + 92 * Math.sqrt(Math.max(0, Number(r.n_flows || 0)) / maxN);
-      const type = r.pred_type || "Normal";
-      const share = r.attack_flow_share != null ? pct(r.attack_flow_share, 0) : "";
-      return `<button type="button" class="tl-col ${i === selected ? "selected" : ""}" data-live-index="${i}" title="${esc(r.time || "")} · ${esc(type)} · ${num(r.n_flows || 0)} flow${share ? " · attack " + share : ""}">
-        <span class="tl-bar-wrap"><span class="tl-bar ${typeClass(type)}" style="height:${h.toFixed(1)}%"></span></span>
-        <span class="tl-time">${esc(r.time || "")}</span>
-        <span class="tl-tag">${esc(TYPE_SHORT[type] || type)}</span>
+  function drawTimeline(mode, rows, selected) {
+    const target = $(mode + "Timeline");
+    const step = Math.ceil(Math.max(1, ...rows.map(r => Number(r.n_flows || 0))) / 4);
+    const ticks = [0,1,2,3,4].map(i =>
+      `<div class="tick" style="bottom:${i*25}%"><span>${num(i*step)}</span></div>`).join("");
+    const intervals = Math.min(rows.length - 1, 6);
+    const marks = new Map();
+    for (let i = 0; i <= intervals; i++) {
+      marks.set(Math.round(i * (rows.length-1) / (intervals || 1)), i);
+    }
+    const bars = rows.map((r, i) => {
+      const n = Number(r.n_flows || 0);
+      const type = r.status === "error" ? "处理失败" : !n ? "无有效流" : r.pred_type || "—";
+      const label = esc([r.time, type, num(n) + " 条流", r.alert ? "告警" : ""].filter(Boolean).join(" · "));
+      const minor = marks.get(i) % 2 === 1 && i !== rows.length-1;
+      return `<button type="button" class="tl-col ${i === selected ? "selected" : ""}" data-${mode}-index="${i}"
+        title="${label}" aria-label="${label}" aria-pressed="${i === selected}">
+        <span class="tl-bar ${TYPE_CLASS[type] || ""}" style="height:${n/(4*step)*100}%"></span>
+        ${marks.has(i) ? `<span class="tl-time ${minor ? "minor" : ""}">${esc(r.time)}</span>` : ""}
       </button>`;
     }).join("");
-    $("liveTimelineHint").textContent = `${rows.length} 个窗口 · 点击查看`;
+    const focused = target.contains(document.activeElement) ? document.activeElement.dataset[mode+"Index"] : null;
+    target.innerHTML = `<div class="plot">${ticks}${bars}</div>`;
+    if (focused != null) target.querySelectorAll("button")[focused]?.focus({preventScroll:true});
+  }
+
+  function renderLiveTimeline(rows, selected) {
+    drawTimeline("live", rows, selected);
+    $("liveTimelineHint").textContent = `${rows.length} 个窗口 · 纵轴为流数`;
   }
 
   function windowButtonHtml(r, i, selected, opts = {}) {
-    const type = r.pred_type || "Normal";
-    const share = r.attack_flow_share != null
-      ? pct(r.attack_flow_share, 0)
-      : (r.pred_counts ? `${pct(Math.max(0, 1 - Number(r.pred_counts["Normal"] || 0) / Math.max(1, Number(r.n_flows || 0))), 0)}` : "");
-    const attack = r.alert ?? (type !== "Normal");
+    const type = r.status === "error" ? "处理失败" : !r.n_flows ? "无有效流" : r.pred_type || "—";
+    const share = shareOf(r);
     const active = i === selected;
-    const right = opts.right || `${num(r.n_flows || 0)}f`;
+    const right = opts.right || `${num(r.n_flows || 0)} 条流`;
     const sub = r.plan_label ? `计划 ${r.plan_label}` : (r.true_window_type ? `真实 ${r.true_window_type}` : "");
-    return `<button type="button" class="window-item ${attack ? "is-attack" : ""} ${active ? "selected" : ""}" data-${opts.attr || "live-index"}="${i}">
+    return `<button type="button" class="window-item ${active ? "selected" : ""}" data-${opts.attr || "live-index"}="${i}">
       <span class="win-time">${esc(r.time || "")}</span>
       <span class="win-main">
         <span class="win-title"><i class="dot dot-${typeClass(type)}"></i>${esc(type)}</span>
-        <span class="win-sub">${esc(sub)}${sub ? " · " : ""}${share} attack</span>
+        <span class="win-sub">${esc(sub)}${sub ? " · " : ""}${share == null ? "—" : "异常 " + pct(share)}</span>
       </span>
       <span class="win-right">${esc(right)}</span>
     </button>`;
@@ -425,7 +404,7 @@
       { key: "模型", value: data.model || "—" },
       { key: "采集方式", value: data.service === "live15" ? "每 15 秒检测 · 同源 60 秒对照" : data.service === "victim8_realtime" ? "victim8 常驻抓包 · 每 60 秒一个窗口" : (data.training || "—") },
       { key: "会话", value: data.campaign || "—" },
-      { key: "窗口", value: `${data.window_seconds || 60} 秒 / 1 分钟窗口` },
+      { key: "窗口", value: `${data.window_seconds || 60} 秒` },
       { key: "开始时间", value: fmtTime(data.started_at) },
       { key: "最近更新", value: fmtTime(data.updated_at) },
       { key: "状态", value: data.status === "running" ? "常驻监听中" : data.status === "stopped" ? "已停止" : (data.status || "—") },
@@ -450,7 +429,7 @@
 
   function renderTest() {
     if (!state.test) {
-      $("testRows").innerHTML = `<tr><td colspan="7" class="detail-empty">加载测试数据中…</td></tr>`;
+      $("testRows").innerHTML = `<tr><td colspan="7" class="detail-empty">${state.testError ? "留出集暂不可用" : "正在加载留出集…"}</td></tr>`;
       return;
     }
     const bd = budgetData();
@@ -458,14 +437,14 @@
     const flow = bd.flow_level || {};
     $("testF1").textContent = Number(bd.gat_macro_f1 != null ? bd.gat_macro_f1 : flow.macro_f1).toFixed(4);
     $("testAcc").textContent = Number(bd.gat_accuracy != null ? bd.gat_accuracy : flow.accuracy).toFixed(4);
-    $("testF1Sub").textContent = `GAT · ${state.budget} 标签 · flow 级`;
+    $("testF1Sub").textContent = `GAT · ${state.budget} 标签 · 流级`;
     const attackWin = (bd.window_summary && bd.window_summary.attack_windows) || [];
     const correctAttack = attackWin.filter((r) => r.true_window_type === r.pred_window_type).length;
     $("testAttackWin").textContent = attackWin.length ? `${correctAttack}/${attackWin.length}` : "—";
     $("testAttackWinSub").textContent = attackWin.length ? "Scan / Brute / DoS" : "按 attack-priority";
     const nw = bd.normal_windows || { n: 0, false_alarms: 0 };
     $("testNormalWin").textContent = nw.n ? `${nw.n - (nw.false_alarms || 0)}/${nw.n}` : "—";
-    $("testNormalWinSub").textContent = `normal_ext 正常窗 · ${nw.false_alarms || 0} 误报`;
+    $("testNormalWinSub").textContent = `纯正常采集 · ${nw.false_alarms || 0} 误报`;
 
     renderTestTable(bd);
     renderTestDetail(bd);
@@ -494,7 +473,7 @@
   function renderTestTable(bd) {
     const rows = filteredTestRows(bd);
     ensureTestSelection(rows);
-    const scopeLabel = state.testFilters.scope === "attack" ? "victim8 攻击 capture" : state.testFilters.scope === "normal" ? "normal_ext 正常窗" : "全部 36 窗";
+    const scopeLabel = state.testFilters.scope === "attack" ? "混合采集" : state.testFilters.scope === "normal" ? "纯正常采集" : "全部 36 窗";
     $("testTableTitle").textContent = `${scopeLabel} · ${state.budget} 标签`;
     $("testRowCount").textContent = `${rows.length} / ${rowsOf(bd).length}`;
     if (!rows.length) {
@@ -558,7 +537,7 @@
       const p = Number(m.precision || 0);
       return `<div class="pc-row">
         <span class="pc-name"><i class="dot dot-${typeClass(c)}"></i>${esc(c)}</span>
-        <div class="pc-track"><div class="pc-fill ${typeClass(c)}" style="width:${Math.max(1, r * 100)}%"></div></div>
+        <div class="pc-track"><div class="pc-fill ${typeClass(c)}" style="width:${r * 100}%"></div></div>
         <span class="pc-val">${r.toFixed(2)}</span>
         <span class="pc-sub">P ${p.toFixed(2)} · F1 ${f.toFixed(2)} · support ${num(m.support || 0)}</span>
       </div>`;
@@ -595,9 +574,9 @@
       { key: "训练 / 测试", value: state.test.split || "—" },
       { key: "测试集", value: state.test.test_label || "—" },
       { key: "标签预算", value: "full: 44,407 Attack；5%: 2,220；1%: 444；Normal 13,896 全可用" },
-      { key: "这是干什么的", value: "离线留出评估：用训练时没见过的 victim8 留出窗口（36 窗 / 5,825 flow）检查模型本身的 flow 级准确率和各类召回；不是当前实时流量，也不是实时告警。" },
+      { key: "评估范围", value: "离线留出评估：用训练时没见过的 victim8 留出窗口（36 窗 / 5,825 flow）检查模型本身的 flow 级准确率和各类召回；不是当前实时流量，也不是实时告警。" },
       { key: "说明", value: state.test.note || "—" },
-      { key: "注意", value: "full / 5% / 1% 是训练标签预算的对比实验；实时检测请切到顶部「实时检测」，最近历史请到「最近回放」。" },
+      { key: "注意", value: "full / 5% / 1% 是训练标签预算的对比实验；实时检测请切到顶部「实时检测」，最近历史请到「窗口回放」。" },
     ]);
   }
 
@@ -661,15 +640,12 @@
 
   function renderReplay() {
     const rows = recentReplayRows();
+    ["btnReplayPlay","btnReplayNext","btnReplayPrev","btnReplayReset"].forEach(id => $(id).disabled = !rows.length);
     if ($("replayTitle")) {
-      $("replayTitle").textContent = rows.length ? `最近监测 · ${rows.length} 个 1 分钟窗口` : "最近监测 · 1 分钟窗口";
-    }
-    if (!state.live) {
-      $("replayDetail").innerHTML = `<div class="detail-empty">加载常驻窗口…</div>`;
-      updateReplayButtons();
-      return;
+      $("replayTitle").textContent = rows.length ? `${rows.length} 个窗口 · 每窗 ${windowWidth(state.live, rows[0])} 秒` : "历史窗口";
     }
     if (!rows.length) {
+      stopReplay();
       $("replayStep").textContent = `0 / 0`;
       $("replayProgress").style.width = "0%";
       $("replayDetail").innerHTML = `<div class="detail-empty">最近没有可回放的窗口。请确认常驻监听正在运行并已产出首个完整窗口。</div>`;
@@ -689,34 +665,25 @@
     renderReplayTimeline(rows, idx);
     renderReplayList(rows, idx);
     updateReplayButtons();
-    if ((row.pred_type || "Normal") !== "Normal") showAlert(row, "replay");
+    if (row.alert ?? (row.pred_type || "Normal") !== "Normal") showAlert(row, "replay");
     else hideAlert();
   }
 
   function renderReplayTimeline(rows, selected) {
-    const maxN = Math.max(1, ...rows.map((r) => Number(r.n_flows || 0)));
-    $("replayTimeline").innerHTML = rows.map((r, i) => {
-      const h = 8 + 92 * Math.sqrt(Math.max(0, Number(r.n_flows || 0)) / maxN);
-      const type = r.pred_type || "Normal";
-      return `<button type="button" class="tl-col ${i === selected ? "selected" : ""}" data-replay-index="${i}" title="${esc(r.time || "")} · 预测 ${esc(type)} · ${num(r.n_flows || 0)} flow${r.alert ? " · 告警" : ""}">
-        <span class="tl-bar-wrap"><span class="tl-bar ${typeClass(type)}" style="height:${h.toFixed(1)}%"></span></span>
-        <span class="tl-time">${esc(r.time || "")}</span>
-        <span class="tl-tag">${esc(TYPE_SHORT[type] || type)}</span>
-      </button>`;
-    }).join("");
+    drawTimeline("replay", rows, selected);
   }
 
   function renderReplayList(rows, selected) {
     const attacks = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.alert ?? (r.pred_type || "Normal") !== "Normal");
     if (!attacks.length) {
-      $("replayList").innerHTML = `<div class="empty-mini">最近窗口中暂无预测攻击</div>`;
+      $("replayList").innerHTML = `<div class="empty-mini">最近窗口暂无告警</div>`;
       return;
     }
     $("replayList").innerHTML = attacks.reverse().map(({ r, i }) => {
       const type = r.pred_type || "Normal";
       return `<button type="button" class="window-item ${r.alert ? "is-attack" : ""} ${i === selected ? "selected" : ""}" data-replay-index="${i}">
         <span class="win-time">${esc(r.time || "")}</span>
-        <span class="win-main"><span class="win-title"><i class="dot dot-${typeClass(type)}"></i>${esc(type)}</span><span class="win-sub">${num(r.n_flows || 0)} flows · ${pct(r.attack_flow_share || 0, 0)} attack</span></span>
+        <span class="win-main"><span class="win-title"><i class="dot dot-${typeClass(type)}"></i>${esc(type)}</span><span class="win-sub">${num(r.n_flows || 0)} 条流 · 异常 ${pct(r.attack_flow_share || 0)}</span></span>
         <span class="win-right">${esc(TYPE_SHORT[type] || type)}</span>
       </button>`;
     }).join("");
@@ -725,31 +692,9 @@
   // ---------------------------------------------------------------- tabs, sync, budget
   function updateModeBadge() {
     const badge = $("modeBadge");
-    if (state.tab === "live" && state.live) {
-      if (state.live.mode === "replay") {
-        badge.className = "badge badge-idle";
-        badge.textContent = "REPLAY 状态 · 非实时";
-        return;
-      }
-      if (isHistoricalState(state.live)) {
-        badge.className = "badge badge-idle";
-        badge.textContent = state.live.status === "stopped" ? "SNAPSHOT · 常驻监听已停止" : "SNAPSHOT · 采集已结束";
-        return;
-      }
-      if (state.live.status === "running") {
-        badge.className = "badge badge-live";
-        badge.textContent = "LIVE 实时";
-        return;
-      }
-    }
-    const map = {
-      live: ["badge badge-live", "LIVE 实时"],
-      test: ["badge badge-test", "OFFLINE 离线评估"],
-      replay: ["badge badge-replay", "REPLAY 最近窗口"],
-    };
-    const [cls, text] = map[state.tab] || map.live;
-    badge.className = cls;
-    badge.textContent = text;
+    const current = isCurrent();
+    badge.className = current ? "badge badge-live" : "badge";
+    badge.textContent = current ? "实时" : state.live?.windows?.length ? "历史快照" : "等待数据";
   }
 
   function updateSync() {
@@ -757,10 +702,10 @@
       const info = liveStatusInfo(state.live);
       setSync(info.text, info.cls);
     } else if (state.tab === "test") {
-      setSync(state.lastTestFetch ? `已加载 ${timeNow()}` : "加载中…", state.testError ? "is-error" : "");
+      setSync(state.testError ? "数据读取失败" : state.lastTestFetch ? "已加载留出集" : "加载中…", state.testError ? "is-error" : "");
     } else {
       const n = recentReplayRows().length;
-      setSync(n ? `最近窗口 · ${n} 窗` : (state.live ? "等待常驻窗口" : "加载中…"), state.live ? "" : "is-warn");
+      setSync(n ? `历史回放 · ${n} 窗` : (state.live ? "等待常驻窗口" : "加载中…"), state.live ? "" : "is-warn");
     }
   }
 
@@ -782,7 +727,8 @@
     document.querySelectorAll(".tab").forEach((b) => {
       const active = b.dataset.tab === tab;
       b.classList.toggle("active", active);
-      b.setAttribute("aria-selected", active ? "true" : "false");
+      if (active) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
     });
     ["live", "test", "replay"].forEach((v) => {
       $(`${v}View`).classList.toggle("hidden", v !== tab);
@@ -835,6 +781,10 @@
 
     $("autoRefresh").addEventListener("change", (e) => {
       state.autoRefresh = e.target.checked;
+      if (state.tab === "live") {
+        if (state.autoRefresh) fetchLive();
+        else { renderLive(); updateSync(); }
+      }
       scheduleRefresh();
     });
 
@@ -853,7 +803,7 @@
       await fetchLive();
       btn.textContent = "刷新";
       btn.disabled = false;
-      if (state.tab === "live") setSync(`已刷新 ${timeNow()}`, liveStatusInfo(state.live).cls);
+      updateSync();
     });
     $("btnRefreshTest").addEventListener("click", async () => {
       const btn = $("btnRefreshTest");

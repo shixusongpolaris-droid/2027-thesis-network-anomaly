@@ -4,127 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>victim8 实时流量拓扑</title>
-<style>
-:root{
-  --bg:#080d13; --bg2:#0d1520; --panel:#111b27; --panel2:#152231;
-  --border:#223245; --text:#e7eef7; --muted:#8fa3b8; --dim:#5f758c;
-  --accent:#2dd4bf; --blue:#38bdf8; --amber:#f59e0b; --red:#ef4444;
-  --purple:#a855f7; --green:#34d399; --gray:#94a3b8;
-  --mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:
-  radial-gradient(1100px 540px at 85% -10%,rgba(56,189,248,.08),transparent 60%),
-  radial-gradient(900px 480px at 5% 110%,rgba(45,212,191,.06),transparent 60%),
-  var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
-body{padding:24px 30px 36px;max-width:1540px;margin:0 auto}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
-.brand{display:flex;align-items:center;gap:13px}
-.logo{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(145deg,#102d38,#0c1d2b);border:1px solid #2a4a55;color:var(--accent);
-  font-size:21px;box-shadow:0 6px 22px rgba(45,212,191,.12)}
-h1{font-size:22px;margin:0;letter-spacing:.4px}
-.sub{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.65}
-.sub code{font-family:var(--mono);color:#b6d4e8;background:#101a26;border:1px solid #223142;border-radius:6px;padding:1px 6px}
-.header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:#101923;border-radius:999px;padding:7px 12px;font-size:12.5px;color:#c7d6e5;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:0 0 0 3px rgba(100,116,139,.15)}
-.dot.ok{background:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.13)}
-.dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,.13)}
-.dot.run{background:var(--blue);box-shadow:0 0 0 3px rgba(56,189,248,.15);animation:pulse 1.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.nav-link{padding:8px 11px;border:1px solid #2b4054;border-radius:10px;background:#101b27;color:#cfe6f7;font-size:12.5px;cursor:pointer}
-.nav-link:hover{background:#142537;text-decoration:none}
-.alert-banner{display:flex;align-items:center;gap:14px;border:1px solid rgba(239,68,68,.55);background:
-  linear-gradient(90deg,rgba(127,29,29,.75),rgba(69,10,10,.55));border-radius:14px;padding:14px 18px;margin-bottom:16px;
-  box-shadow:0 10px 36px rgba(239,68,68,.15)}
-.alert-banner.hidden{display:none}
-.alert-icon{width:38px;height:38px;border-radius:50%;background:rgba(239,68,68,.25);border:1px solid rgba(239,68,68,.6);
-  display:flex;align-items:center;justify-content:center;font-size:20px;color:#fecaca;font-weight:700;flex:none}
-.alert-main{flex:1;min-width:0}
-.alert-title{font-size:15px;font-weight:700;color:#fff1f1;letter-spacing:.2px}
-.alert-detail{font-size:12.5px;color:#fecaca;margin-top:3px;line-height:1.55}
-.alert-time{font-family:var(--mono);font-size:12px;color:#fca5a5;white-space:nowrap}
-.main-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);gap:16px;align-items:start}
-@media(max-width:1050px){.main-grid{grid-template-columns:1fr}body{padding:16px}}
-.panel{background:linear-gradient(180deg,rgba(21,33,47,.94),rgba(15,24,36,.96));border:1px solid var(--border);
-  border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.22)}
-.panel h2{font-size:14px;margin:0 0 10px;color:#dbe8f5;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
-.tag{font-size:10px;font-weight:500;color:var(--muted);border:1px solid #2a3b50;border-radius:999px;padding:2px 7px;letter-spacing:.5px}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px;flex-wrap:wrap}
-.meta{font-size:12px;color:var(--muted);line-height:1.5}
-.graph-wrap{border:1px solid #1d2e40;border-radius:13px;background:
-  radial-gradient(ellipse at 50% 45%,rgba(24,48,66,.55),rgba(8,13,19,.1) 70%),#0a1119;overflow:hidden}
-svg#graph{display:block;width:100%;height:auto;min-height:420px;max-height:570px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#afc3d5;margin-top:11px;align-items:center}
-.legend .item{display:inline-flex;align-items:center;gap:6px}
-.legend .sw{width:18px;height:4px;border-radius:3px;display:inline-block}
-.legend .circle{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid #fff3}
-.legend-note{margin-left:auto;color:var(--dim);font-size:11px}
-.side{display:flex;flex-direction:column;gap:0}
-.latest-card{border:1px solid #1f3448;border-radius:12px;background:#0c1622;padding:13px 14px}
-.latest-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.win-time{font-family:var(--mono);font-size:12.5px;color:#bcd4e7}
-.win-pred{font-size:13px;font-weight:700}
-.win-pred.Normal{color:#9ce8c6}.win-pred.Scan{color:#f3d58b}.win-pred.BruteForce{color:#ffb4b4}.win-pred.DoS{color:#e6a8ff}
-.latest-kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.kv{border:1px solid #1a2c3e;background:#0a121b;border-radius:8px;padding:8px 9px}
-.kv .k{font-size:10.5px;color:var(--dim);letter-spacing:.3px}
-.kv .v{font-size:14px;font-weight:600;color:#e6f2fb;margin-top:3px;font-family:var(--mono)}
-.latest-foot{font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
-.alert-list,.windows-list{display:flex;flex-direction:column;gap:7px;max-height:210px;overflow:auto}
-.alert-item{border:1px solid rgba(239,68,68,.3);background:rgba(127,29,29,.18);border-radius:9px;padding:8px 10px;font-size:12px;color:#ffd0d0;cursor:pointer}
-.alert-item .when{font-family:var(--mono);color:#fca5a5;font-size:11px;margin-right:6px}
-.alert-item:hover{background:rgba(127,29,29,.28)}
-.alert-empty,.win-empty{font-size:12px;color:var(--dim);padding:8px 2px}
-.win-item{display:flex;align-items:center;gap:8px;border:1px solid #1d2f42;background:#0b151f;border-radius:9px;padding:7px 9px;font-size:12px;cursor:pointer}
-.win-item:hover{background:#112233}
-.win-item.active{border-color:#2e6a86;background:#0e2536}
-.win-item .t{font-family:var(--mono);color:#9eb6ca;font-size:11px;width:43px;flex:none}
-.win-item .p{font-weight:600;min-width:74px}
-.win-item .f{margin-left:auto;color:#8ea6bb;font-size:11px;font-family:var(--mono)}
-.win-item .al{width:7px;height:7px;border-radius:50%;background:#334155;flex:none}
-.win-item .al.on{background:var(--red);box-shadow:0 0 8px rgba(239,68,68,.7)}
-.peer-panel{margin-top:16px}
-.table-wrap{overflow:auto;border:1px solid #1e2f42;border-radius:11px;background:#0a121b}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th{text-align:left;color:#839ab0;font-weight:500;background:#101b27;padding:9px 11px;border-bottom:1px solid #223245;white-space:nowrap}
-td{padding:9px 11px;border-bottom:1px solid rgba(34,50,69,.65);color:#d5e4f2;white-space:nowrap}
-tr:last-child td{border-bottom:none}
-.ip{font-family:var(--mono);color:#bfe0f4}
-.role{color:var(--dim);font-size:11px;margin-left:6px}
-.chip{display:inline-block;padding:2px 7px;border-radius:999px;font-size:10.5px;margin-right:4px;border:1px solid #2c4056;background:#111c29;color:#bdd2e6}
-.chip.alert{color:#ffc4c4;border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12)}
-.chip.ok{color:#9ce8c6;border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.08)}
-.chip.live{color:#a6e1fb;border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.09)}
-.empty{padding:26px 12px;text-align:center;color:var(--dim);font-size:12.5px}
-.footnote{font-size:11px;color:var(--dim);line-height:1.7;margin-top:10px}
-.toast{position:fixed;right:22px;bottom:22px;max-width:560px;padding:12px 15px;border-radius:11px;background:#12202e;
-  border:1px solid #2d4a61;color:#d6e9f7;font-size:12.5px;box-shadow:0 14px 40px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
-.toast.show{opacity:1;transform:translateY(0)}
-</style>
+<link rel="stylesheet" href="./console.css">
+<link rel="stylesheet" href="./topology.css">
 </head>
 <body>
-<header>
-  <div class="brand">
-    <div class="logo">◉</div>
-    <div>
-      <h1>victim8 实时流量拓扑</h1>
-      <div class="sub">中心 <code>victim8 192.168.64.17</code> · 常驻采集（实时流量）+ 按窗检测 · 自动告警</div>
-    </div>
-  </div>
-  <div class="header-right">
-    <span class="pill"><span class="dot" id="dotService"></span><span id="txtService">连接中…</span></span>
-    <span class="pill"><span class="dot" id="dotLive"></span><span id="txtLive">实时流量等待…</span></span>
-    <button id="btnSound" class="nav-link" title="开启后，新攻击窗口出现时播放提示音">🔔 告警声音：关</button>
-    <a class="nav-link" href="./">← 检测看板 8765</a>
-    <a class="nav-link" href="http://127.0.0.1:8766/" target="_blank">攻击控制台 8766</a>
-  </div>
-</header>
+<header class="topbar">
+    <a class="brand" href="./" aria-label="网络异常检测首页">
+      <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" fill="none">
+        <path d="M6 23 15 7l14 9-9 13ZM6 23l23-7M15 7l5 22" stroke="currentColor" stroke-width="2.4"/>
+        <g fill="currentColor"><circle cx="6" cy="23" r="4.5"/><circle cx="15" cy="7" r="4.5"/><circle cx="29" cy="16" r="4.5"/><circle cx="20" cy="29" r="4.5"/></g>
+      </svg>网络异常检测
+    </a>
+    <nav class="tabs" aria-label="监测视图">
+      <a href="./?tab=live">实时检测</a>
+      <a href="./?tab=replay">窗口回放</a>
+      <a href="./?tab=test">离线评估</a>
+      <a href="./topology.html" aria-current="page">流量拓扑</a>
+      <a href="./anomaly.html">AE 基线</a>
+    </nav>
+    <span class="pill"><i class="dot" id="dotService"></i><span id="txtService">连接中…</span></span>
+  </header>
 
+<div class="toolbar">
+  <h1>流量拓扑</h1><span class="hint">victim8 · 192.168.64.17</span>
+  <span class="pill"><i id="dotLive" class="dot"></i><span id="txtLive">等待窗口</span></span>
+    <a class="nav-link" href="http://127.0.0.1:8766/" target="_blank">攻击控制台 8766</a>
+  <button id="btnSound" class="btn">告警声音关</button>
+</div>
 <div id="alertBanner" class="alert-banner hidden" role="alert">
   <div class="alert-icon">!</div>
   <div class="alert-main">
@@ -138,19 +44,19 @@ tr:last-child td{border-bottom:none}
   <div class="main-grid">
     <section class="panel graph-panel">
       <div class="panel-head">
-        <h2>攻击态势拓扑 <span class="tag">LIVE TOPOLOGY</span></h2>
+        <h2>主机通信关系</h2>
         <div class="meta" id="graphMeta">等待数据…</div>
       </div>
       <div class="graph-wrap">
         <svg id="graph" viewBox="0 0 840 520" preserveAspectRatio="xMidYMid meet" aria-label="victim8 流量拓扑图"></svg>
       </div>
       <div class="legend">
-        <span class="item"><span class="sw" style="background:#94a3b8"></span>Normal 流量</span>
-        <span class="item"><span class="sw" style="background:#f59e0b"></span>Scan</span>
-        <span class="item"><span class="sw" style="background:#ef4444"></span>BruteForce</span>
-        <span class="item"><span class="sw" style="background:#a855f7"></span>DoS/DDoS</span>
-        <span class="item"><span class="sw" style="background:#38bdf8"></span>实时流量（当前分钟，未判定）</span>
-        <span class="legend-note">边粗细 ∝ flow 数；攻击边仅在 窗口模型判定后出现</span>
+        <span class="item"><span class="sw" style="background:#5484d8"></span>Normal</span>
+        <span class="item"><span class="sw" style="background:#b56700"></span>Scan</span>
+        <span class="item"><span class="sw" style="background:#8352c5"></span>BruteForce</span>
+        <span class="item"><span class="sw" style="background:#d53b4c"></span>DoS/DDoS</span>
+        <span class="item"><span class="sw" style="background:#087683"></span>未分类</span>
+        <span class="legend-note">连线越粗，流量越多</span>
       </div>
     </section>
 
@@ -158,32 +64,32 @@ tr:last-child td{border-bottom:none}
       <h2>检测窗口 <span class="tag" id="selTag">LATEST</span></h2>
       <div id="latestCard" class="latest-card"><div class="win-empty">等待首个完整窗口…</div></div>
 
-      <h2 style="margin-top:18px">最近告警 <span class="tag">ALERTS</span></h2>
+      <h2 style="margin-top:18px">最近告警</h2>
       <div id="alertList" class="alert-list"><div class="alert-empty">暂无告警</div></div>
 
-      <h2 style="margin-top:18px">最近窗口 <span class="tag">HISTORY</span></h2>
+      <h2 style="margin-top:18px">最近窗口</h2>
       <div id="windowsList" class="windows-list"><div class="win-empty">暂无窗口</div></div>
     </aside>
   </div>
 
   <section class="panel peer-panel">
-    <h2>对端 IP 明细 <span class="tag">PEERS</span></h2>
+    <h2>对端 IP 明细</h2>
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th>对端 IP</th>
-            <th>实时流量（当前分钟）</th>
-            <th>窗口 flow</th>
-            <th>攻击 flow</th>
+            <th>实时采集</th>
+            <th>网络流数</th>
+            <th>异常流数</th>
             <th>预测构成</th>
-            <th>端口 / service</th>
+            <th>服务端口 / 协议</th>
           </tr>
         </thead>
         <tbody id="peerBody"><tr><td colspan="6" class="empty">等待数据…</td></tr></tbody>
       </table>
     </div>
-    <div class="footnote">网络关系按检测窗口展示；攻击判定，来自 3-seed 时序异构图 GAT，不使用 plan_label。页面自动轮询状态文件，检测到攻击窗口会自动出现红色告警并播放提示音（需先点“告警声音”开启）。</div>
+    <div class="footnote">对端与中心主机的通信按窗口汇总。实线显示模型分类，虚线表示尚未分类的流量。</div>
   </section>
 </main>
 
@@ -193,7 +99,7 @@ tr:last-child td{border-bottom:none}
 const $ = id => document.getElementById(id);
 const NS = 'http://www.w3.org/2000/svg';
 const CLASSES = ['Normal','Scan','DoS/DDoS','BruteForce'];
-const COLORS = {Normal:'#94a3b8','Scan':'#f59e0b','DoS/DDoS':'#a855f7','BruteForce':'#ef4444',live:'#38bdf8'};
+const COLORS = {Normal:'#5484d8','Scan':'#b56700','DoS/DDoS':'#d53b4c','BruteForce':'#8352c5',live:'#087683'};
 const LABELS = {'192.168.64.17':'victim8','192.168.64.3':'attacker','192.168.64.18':'normal8'};
 const VICTIM = '192.168.64.17';
 
@@ -236,16 +142,16 @@ function getSelected(){
 function renderStatus(){
   const st = state || {};
   const running = st.status === 'running' && ageSec(st.updated_at) < 90;
-  $('txtService').textContent = running ? '常驻监听中' : (st.status === 'running' ? '常驻监听中（等待窗口）' : '监听未运行');
-  $('dotService').className = 'dot ' + (running ? 'run' : 'bad');
+  $('txtService').textContent = running ? '正在采集' : st.windows?.length ? '采集已停止 · 历史快照' : '等待采集';
+  $('dotService').className = 'dot ' + (running ? 'run' : '');
   const lv = live && ageSec(live.updated_at) < 6;
-  $('txtLive').textContent = st.service==='live15' ? '按完整短窗更新' : lv ? '实时流量采集中' : '实时流量等待…';
+  $('txtLive').textContent = st.service==='live15' ? '15 秒窗口' : lv ? '实时流量采集中' : st.windows?.length ? (st.window_seconds || 60) + ' 秒窗口' : '等待流量';
   $('dotLive').className = 'dot ' + (lv ? 'ok' : '');
 
   // baseline document title / automatic alert sound
   const ws = (st.windows || []);
   const latest = ws[ws.length-1];
-  const latestKey = latest && latest.alert ? (latest.window + ':' + latest.pred_type) : null;
+  const latestKey = running && latest && latest.alert ? (latest.window + ':' + latest.pred_type) : null;
   if(firstLoad){ firstLoad = false; lastAlertKey = latestKey; }
   if(latestKey && latestKey !== lastAlertKey){
     if(soundEnabled) beep();
@@ -259,13 +165,13 @@ function renderStatus(){
 }
 
 function renderAlert(){
-  const {w} = getSelected();
+  const {w, isLatest} = getSelected();
   const b = $('alertBanner');
   if(w && w.alert){
     const attackFlows = Object.entries(w.pred_counts || {}).filter(([k])=>k!=='Normal').reduce((a,[,v])=>a+v,0);
     const peers = ((w.topology && w.topology.peers) || []).filter(p => p.alert);
-    $('alertTitle').textContent = '检测到攻击：' + w.pred_type;
-    $('alertDetail').textContent = '窗口 ' + w.window + ' · 预测攻击 flow ' + attackFlows + '/' + w.n_flows +
+    $('alertTitle').textContent = (isLatest && state.status === 'running' ? '模型告警 · ' : '历史告警 · ') + w.pred_type;
+    $('alertDetail').textContent = '窗口 ' + w.window + ' · 预测异常流数 ' + attackFlows + '/' + w.n_flows +
       '（' + (Number(w.attack_flow_share||0)*100).toFixed(1) + '%）' +
       (peers.length ? ' · 对端：' + peers.map(p => p.ip + '（' + p.pred_type + ' ' + p.attack_flows + '）').join('、') : '');
     $('alertTime').textContent = w.time || '';
@@ -277,7 +183,7 @@ function renderAlert(){
 
 function renderLatest(){
   const {w, isLatest} = getSelected();
-  $('selTag').textContent = isLatest ? 'LATEST' : 'HISTORY';
+  $('selTag').textContent = isLatest && state?.status === 'running' ? '最新' : w ? '历史快照' : '等待数据';
   const el = $('latestCard');
   if(!w){
     const nPeers = ((live && live.peers) || []).length;
@@ -285,17 +191,17 @@ function renderLatest(){
     return;
   }
   const attackFlows = Object.entries(w.pred_counts || {}).filter(([k])=>k!=='Normal').reduce((a,[,v])=>a+v,0);
-  const cls = String(w.pred_type || '').replace('DoS/DDoS','DoS');
+  const cls = CLASSES.includes(w.pred_type) ? w.pred_type.replace('DoS/DDoS','DoS') : '';
   el.innerHTML = `
     <div class="latest-top"><span class="win-time">${escapeHtml(w.window)}</span>
-      <span class="win-pred ${cls}">${escapeHtml(w.pred_type)}</span></div>
+      <span class="win-pred ${cls}">${w.n_flows ? escapeHtml(w.pred_type) : "—"}</span></div>
     <div class="latest-kv">
-      <div class="kv"><div class="k">FLOW 数</div><div class="v">${escapeHtml(w.n_flows)}</div></div>
-      <div class="kv"><div class="k">预测攻击 FLOW</div><div class="v">${attackFlows} <span style="font-size:11px;color:#8fa3b8">${(Number(w.attack_flow_share||0)*100).toFixed(1)}%</span></div></div>
+      <div class="kv"><div class="k">网络流数</div><div class="v">${escapeHtml(w.n_flows)}</div></div>
+      <div class="kv"><div class="k">预测异常流数</div><div class="v">${attackFlows} <span style="font-size:11px;color:#8fa3b8">${(Number(w.attack_flow_share||0)*100).toFixed(1)}%</span></div></div>
       <div class="kv"><div class="k">对端 IP</div><div class="v">${((w.topology && w.topology.peers) || []).length}</div></div>
-      <div class="kv"><div class="k">判定</div><div class="v" style="color:${w.alert ? '#ff9d9d' : '#9ce8c6'};font-size:13px">${!w.n_flows ? '无有效流' : w.alert ? '检测到攻击' : '未检测到攻击'}</div></div>
+      <div class="kv"><div class="k">判定</div><div class="v" style="color:${w.alert ? '#ba2432' : '#097258'};font-size:13px">${!w.n_flows ? '无有效流' : w.alert ? '触发告警' : '未触发告警'}</div></div>
     </div>
-    <div class="latest-foot">预测构成：${CLASSES.map(c => c + ' ' + ((w.pred_counts && w.pred_counts[c]) || 0)).join(' · ')}<br>模型判定，非标签；窗口单位 ${state.window_seconds || 60} 秒。</div>`;
+    <div class="latest-foot">预测构成：${CLASSES.map(c => c + ' ' + ((w.pred_counts && w.pred_counts[c]) || 0)).join(' · ')}<br>每窗 ${state.window_seconds || 60} 秒，显示模型预测。</div>`;
 }
 
 function renderAlerts(){
@@ -330,7 +236,7 @@ function renderWindows(){
     const d = document.createElement('div');
     d.className = 'win-item' + (i === idx ? ' active' : '');
     d.innerHTML = '<span class="al' + (w.alert ? ' on' : '') + '"></span><span class="t">' + escapeHtml(w.time || '') + '</span>' +
-      '<span class="p">' + escapeHtml(w.pred_type || '') + '</span><span class="f">' + escapeHtml(w.n_flows) + ' flow</span>';
+      '<span class="p">' + escapeHtml(w.pred_type || '') + '</span><span class="f">' + escapeHtml(w.n_flows) + ' 条流</span>';
     d.addEventListener('click', () => { selectedIdx = i === ws.length-1 ? null : i; renderAll(); });
     el.appendChild(d);
   });
@@ -372,20 +278,13 @@ function renderPeers(){
 function renderGraph(){
   const svg = $('graph');
   svg.innerHTML = '';
-  const W=840, H=520, cx=W/2, cy=H/2;
-  const defs = document.createElementNS(NS,'defs');
-  const colors = {Normal:'#94a3b8', Scan:'#f59e0b', 'DoS/DDoS':'#a855f7', BruteForce:'#ef4444', live:'#38bdf8'};
-  Object.entries(colors).forEach(([name,color]) => {
-    const id = 'arrow-' + name.replace(/[^A-Za-z]/g,'');
-    const m = document.createElementNS(NS,'marker');
-    m.setAttribute('id', id); m.setAttribute('viewBox','0 0 10 10'); m.setAttribute('refX','8'); m.setAttribute('refY','5');
-    m.setAttribute('markerWidth','7'); m.setAttribute('markerHeight','7'); m.setAttribute('orient','auto-start-reverse');
-    const path = document.createElementNS(NS,'path'); path.setAttribute('d','M 0 0 L 10 5 L 0 10 z'); path.setAttribute('fill',color);
-    m.appendChild(path); defs.appendChild(m);
-  });
-  svg.appendChild(defs);
-
+  const W=840, H=520, cy=H/2;
   const {w, isLatest} = getSelected();
+  const single = w?.topology?.peers?.length === 1 && !live?.peers?.length;
+  const cx=single ? W/2 + 138 : W/2;
+  svg.setAttribute('viewBox',single ? '170 128 500 264' : '0 0 840 530');
+  // Each edge aggregates both directions between the two hosts.
+  const colors = COLORS;
   const map = new Map();
   const ensure = ip => { if(!map.has(ip)) map.set(ip,{ip, win:null, live:null}); return map.get(ip); };
   ((w && w.topology && w.topology.peers) || []).forEach(p => ensure(p.ip).win = p);
@@ -394,40 +293,32 @@ function renderGraph(){
   // stable order: attack peers first
   peers.sort((a,b) => ((b.win && b.win.attack_flows)||0) - ((a.win && a.win.attack_flows)||0) || a.ip.localeCompare(b.ip));
 
-  // background rings
-  const ring = document.createElementNS(NS,'circle');
-  ring.setAttribute('cx',cx); ring.setAttribute('cy',cy); ring.setAttribute('r','190');
-  ring.setAttribute('fill','none'); ring.setAttribute('stroke','#1d3348'); ring.setAttribute('stroke-dasharray','3 7'); ring.setAttribute('opacity','.65');
-  svg.appendChild(ring);
-
   // positions
   const n = peers.length, R = 190;
   const pos = new Map();
   peers.forEach((o,i) => {
     const ang = Math.PI + (n === 0 ? 0 : (i * 2 * Math.PI / n));
-    pos.set(o.ip, {x: cx + R*Math.cos(ang), y: cy + R*Math.sin(ang)});
+    pos.set(o.ip, {x: cx + 276*Math.cos(ang), y: cy + R*Math.sin(ang)});
   });
 
   // edges drawing helper
-  function addEdge(ax, ay, bx, by, color, width, label, markerName, dash, offset){
+  function addEdge(ax, ay, bx, by, color, width, label, dash, offset){
     const dx=bx-ax, dy=by-ay, len=Math.hypot(dx,dy)||1;
     const ux=dx/len, uy=dy/len, px=-uy, py=ux;
     const off = offset || 0;
-    const sx=ax+ux*30+px*off, sy=ay+uy*30+py*off;
-    const ex=bx-ux*46+px*off, ey=by-uy*46+py*off;
+    const sx=ax+ux*52+px*off, sy=ay+uy*52+py*off;
+    const ex=bx-ux*58+px*off, ey=by-uy*58+py*off;
     const line = document.createElementNS(NS,'line');
     line.setAttribute('x1',sx); line.setAttribute('y1',sy); line.setAttribute('x2',ex); line.setAttribute('y2',ey);
     line.setAttribute('stroke',color); line.setAttribute('stroke-width',width); line.setAttribute('stroke-linecap','round');
     if(dash) line.setAttribute('stroke-dasharray',dash);
-    const mid = 'arrow-' + markerName.replace(/[^A-Za-z]/g,'');
-    line.setAttribute('marker-end','url(#' + mid + ')');
     svg.appendChild(line);
     if(label){
       const tx=(sx+ex)/2 + px*off*0.8, ty=(sy+ey)/2 + py*off*0.8 - 7;
       const t = document.createElementNS(NS,'text');
       t.setAttribute('x',tx); t.setAttribute('y',ty); t.setAttribute('text-anchor','middle');
       t.setAttribute('font-size','11.5'); t.setAttribute('font-weight','600'); t.setAttribute('fill',color);
-      t.setAttribute('paint-order','stroke'); t.setAttribute('stroke','#081018'); t.setAttribute('stroke-width','4');
+      t.setAttribute('paint-order','stroke'); t.setAttribute('stroke','#f7f9fc'); t.setAttribute('stroke-width','4');
       t.textContent = label; svg.appendChild(t);
     }
   }
@@ -436,64 +327,63 @@ function renderGraph(){
   peers.forEach(o => {
     const p = pos.get(o.ip); if(!p) return;
     const wp = o.win, lp = o.live;
-    let edgeCount = 0;
     if(wp){
       const attacks = CLASSES.filter(c => c !== 'Normal' && wp.pred_counts && wp.pred_counts[c] > 0);
       if(wp.normal_flows > 0){
-        addEdge(p.x, p.y, cx, cy, '#64748b', Math.max(1.5, Math.min(6, 1.5 + Math.log10(wp.normal_flows + 1)*2.5)),
-          'Normal ' + wp.normal_flows, 'Normal', '', attacks.length ? 4 : 0);
+        addEdge(p.x, p.y, cx, cy, '#3563b4', Math.max(1.5, Math.min(6, 1.5 + Math.log10(wp.normal_flows + 1)*2.5)),
+          'Normal ' + wp.normal_flows, '', attacks.length * 6);
       }
       attacks.forEach((c, idx) => {
         const count = wp.pred_counts[c];
-        const offs = attacks.length > 1 ? (idx - (attacks.length-1)/2) * 7 : (wp.normal_flows ? -4 : 0);
+        const offs = (idx - (attacks.length - 1 + (wp.normal_flows ? 1 : 0))/2) * 12;
         addEdge(p.x, p.y, cx, cy, colors[c], Math.max(2.5, Math.min(10, 2.2 + Math.log10(count + 1)*3.2)),
-          c + ' ' + count, c.replace(/[^A-Za-z]/g,''), '', offs);
+          c + ' ' + count, '', offs);
       });
     } else if(lp && lp.packets > 0){
       addEdge(p.x, p.y, cx, cy, colors.live, Math.max(1.5, Math.min(7, 1.5 + Math.log10(lp.packets + 1)*2)),
-        'live ' + lp.packets + ' 包', 'live', '4 5', 0);
+        'live ' + lp.packets + ' 包', '4 5', 0);
     }
   });
 
   // center node
   const cg = document.createElementNS(NS,'g');
-  const glow = document.createElementNS(NS,'circle'); glow.setAttribute('cx',cx); glow.setAttribute('cy',cy); glow.setAttribute('r','58');
-  glow.setAttribute('fill','rgba(45,212,191,.08)'); svg.appendChild(glow);
-  const cc = document.createElementNS(NS,'circle'); cc.setAttribute('cx',cx); cc.setAttribute('cy',cy); cc.setAttribute('r','46');
-  cc.setAttribute('fill','#0f2e39'); cc.setAttribute('stroke','#2dd4bf'); cc.setAttribute('stroke-width','2.2');
-  cc.setAttribute('filter','drop-shadow(0 0 10px rgba(45,212,191,.35))'); cg.appendChild(cc);
+  const glow = document.createElementNS(NS,'circle'); glow.setAttribute('cx',cx); glow.setAttribute('cy',cy); glow.setAttribute('r','64');
+  glow.setAttribute('fill','#e5edfc'); svg.appendChild(glow);
+  const cc = document.createElementNS(NS,'circle'); cc.setAttribute('cx',cx); cc.setAttribute('cy',cy); cc.setAttribute('r','56');
+  cc.setAttribute('fill','#235bd1'); cc.setAttribute('stroke','#1949b1'); cc.setAttribute('stroke-width','2.2');
+  cg.appendChild(cc);
   const ct1 = document.createElementNS(NS,'text'); ct1.setAttribute('x',cx); ct1.setAttribute('y',cy-2); ct1.setAttribute('text-anchor','middle');
-  ct1.setAttribute('fill','#e6fffb'); ct1.setAttribute('font-size','14'); ct1.setAttribute('font-weight','700'); ct1.textContent='victim8'; cg.appendChild(ct1);
+  ct1.setAttribute('fill','#ffffff'); ct1.setAttribute('font-size','14'); ct1.setAttribute('font-weight','700'); ct1.textContent='victim8'; cg.appendChild(ct1);
   const ct2 = document.createElementNS(NS,'text'); ct2.setAttribute('x',cx); ct2.setAttribute('y',cy+15); ct2.setAttribute('text-anchor','middle');
-  ct2.setAttribute('fill','#8ecfcf'); ct2.setAttribute('font-size','10.5'); ct2.setAttribute('font-family','monospace'); ct2.textContent=VICTIM; cg.appendChild(ct2);
+  ct2.setAttribute('fill','#ffffff'); ct2.setAttribute('font-size','10.5'); ct2.setAttribute('font-family','monospace'); ct2.textContent=VICTIM; cg.appendChild(ct2);
   svg.appendChild(cg);
 
   // peer nodes
   peers.forEach(o => {
     const p = pos.get(o.ip); if(!p) return;
     const wp=o.win, lp=o.live;
-    let stroke = '#3b5870', fill = '#101c29', badgeColor = '#9fb6ca', badge = '正常流量';
+    let stroke = '#3b5870', fill = '#ffffff', badgeColor = '#435a73', badge = '正常流量';
     if(wp && wp.alert){
-      stroke = colors[wp.pred_type] || '#ef4444'; fill = '#2a1014';
-      badgeColor = colors[wp.pred_type] || '#ef4444'; badge = '预测攻击 · ' + wp.pred_type;
+      stroke = colors[wp.pred_type] || '#8352c5'; fill = '#fff2ee';
+      badgeColor = colors[wp.pred_type] || '#8352c5'; badge = wp.pred_type;
     } else if(wp){
-      stroke = '#5b7690'; fill = '#101c29'; badgeColor = '#9fb6ca'; badge = 'Normal'; 
+      stroke = '#5b7690'; fill = '#ffffff'; badgeColor = '#435a73'; badge = wp.pred_type || '—';
     } else if(lp){
-      stroke = '#38bdf8'; fill = '#0d1b26'; badgeColor = '#7dd3fc'; badge = '实时流量';
+      stroke = '#087683'; fill = '#ecf7fa'; badgeColor = '#087683'; badge = '实时流量';
     }
     const g = document.createElementNS(NS,'g');
-    const c = document.createElementNS(NS,'circle'); c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r','27');
+    const c = document.createElementNS(NS,'circle'); c.setAttribute('cx',p.x); c.setAttribute('cy',p.y); c.setAttribute('r','52');
     c.setAttribute('fill',fill); c.setAttribute('stroke',stroke); c.setAttribute('stroke-width','2'); g.appendChild(c);
     const t1 = document.createElementNS(NS,'text'); t1.setAttribute('x',p.x); t1.setAttribute('y',p.y+4); t1.setAttribute('text-anchor','middle');
-    t1.setAttribute('fill','#e8f2fb'); t1.setAttribute('font-size','12'); t1.setAttribute('font-weight','700');
+    t1.setAttribute('fill','#182739'); t1.setAttribute('font-size','12'); t1.setAttribute('font-weight','700');
     t1.textContent = (LABELS[o.ip] || 'peer'); g.appendChild(t1);
-    const t2 = document.createElementNS(NS,'text'); t2.setAttribute('x',p.x); t2.setAttribute('y',p.y+20); t2.setAttribute('text-anchor','middle');
-    t2.setAttribute('fill','#9fb6ca'); t2.setAttribute('font-size','10'); t2.setAttribute('font-family','monospace'); t2.textContent=o.ip; g.appendChild(t2);
-    const b = document.createElementNS(NS,'text'); b.setAttribute('x',p.x); b.setAttribute('y',p.y-37); b.setAttribute('text-anchor','middle');
+    const t2 = document.createElementNS(NS,'text'); t2.setAttribute('x',p.x); t2.setAttribute('y',p.y+22); t2.setAttribute('text-anchor','middle');
+    t2.setAttribute('fill','#435a73'); t2.setAttribute('font-size','10'); t2.setAttribute('font-family','monospace'); t2.textContent=o.ip; g.appendChild(t2);
+    const b = document.createElementNS(NS,'text'); b.setAttribute('x',p.x); b.setAttribute('y',p.y-18); b.setAttribute('text-anchor','middle');
     b.setAttribute('fill',badgeColor); b.setAttribute('font-size','10.5'); b.setAttribute('font-weight','600'); b.textContent=badge; g.appendChild(b);
     if(lp){
-      const l = document.createElementNS(NS,'text'); l.setAttribute('x',p.x); l.setAttribute('y',p.y+44); l.setAttribute('text-anchor','middle');
-      l.setAttribute('fill','#7dd3fc'); l.setAttribute('font-size','10'); l.setAttribute('font-family','monospace');
+      const l = document.createElementNS(NS,'text'); l.setAttribute('x',p.x); l.setAttribute('y',p.y+68); l.setAttribute('text-anchor','middle');
+      l.setAttribute('fill','#087683'); l.setAttribute('font-size','10'); l.setAttribute('font-family','monospace');
       l.textContent = '实时 ' + lp.packets + ' 包 / ' + kb(lp.payload_bytes); g.appendChild(l);
     }
     const title = document.createElementNS(NS,'title');
@@ -508,7 +398,7 @@ function renderGraph(){
     t.setAttribute('fill','#71879c'); t.setAttribute('font-size','13'); t.textContent='等待对端流量或检测窗口…'; svg.appendChild(t);
   }
   // graph meta
-  const {isLatest: latest} = getSelected();
+  const latest = isLatest && state?.status === 'running';
   $('graphMeta').textContent = (w ? '窗口 ' + w.window + (latest ? ' · 最新' : ' · 历史') : '等待第一个窗口') + ' · 对端 ' + peers.length + ' 个';
 }
 
@@ -527,7 +417,7 @@ async function refresh(){
     const [short,old] = await Promise.all(['live15','realtime_state'].map(name=>fetchJSON('data/'+name+'.json').catch(()=>null)));
     const s = window.chooseLiveSource(short,old);
     const l = s?.service === 'live15' ? null : await fetchJSON('data/topology_live.json').catch(()=>null);
-    state = s; live = l;
+    state = s; live = l && ageSec(l.updated_at) < 6 ? l : null;
     renderAll();
   }catch(e){
     $('txtService').textContent = '暂无常驻监听数据';
@@ -539,7 +429,7 @@ async function refresh(){
 
 $('btnSound').addEventListener('click', () => {
   soundEnabled = !soundEnabled;
-  $('btnSound').textContent = soundEnabled ? '🔔 告警声音：开' : '🔔 告警声音：关';
+  $('btnSound').textContent = soundEnabled ? '告警声音开' : '告警声音关';
   if(soundEnabled){ if(!audioCtx){ try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} } if(audioCtx && audioCtx.resume) audioCtx.resume(); beep(); }
 });
 refresh();

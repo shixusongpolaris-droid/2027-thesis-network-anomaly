@@ -1,13 +1,13 @@
-.shadow15 {margin-bottom:16px;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
-.shadow-head {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
-.shadow-head strong {font-size:16px}
-.shadow-head small {margin-left:auto;font-size:13px;color:var(--muted)}
-#shadowStatus {color:var(--cyan);font-size:13px}
-#shadowCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:8px}
-#shadowCards div {padding:11px 13px;border-radius:9px;background:var(--card);border-top:2px solid var(--line)}
-#shadowCards div:first-child {border-color:var(--cyan);background:var(--cyan-soft)}
-#shadowCards small,#shadowInfo {color:var(--muted);font-size:12px}
+.shadow-head {display:flex;align-items:baseline;gap:6px 15px;flex-wrap:wrap}
+.shadow-head small,#shadowInfo,#shadowCards small,#shadowStatus {color:var(--muted);font-size:13px}
+#shadowStatus.warn {color:var(--amber)}
+#shadowCards:not(:empty) {display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px;margin-top:12px}
+#shadowCards div {padding:10px;background:var(--soft);border-radius:4px}
+#shadowCards div:first-child {background:var(--tint)}
+#shadowCards b {display:block;margin-top:4px;color:var(--green)}
 #shadowInfo:not(:empty) {margin-top:10px}
-#shadowCards b {display:block;margin-top:3px;font:600 14px/1.5 var(--mono);color:var(--green)}
-#shadowCards .flag b {color:var(--pink)}
-#shadowCards .empty b,#shadowStatus.warn {color:var(--amber)}
+#shadowCards .flag b {color:var(--red)}
+#shadowCards .empty b {color:var(--muted)}
+/* Keep the short-window feed above the fold while it is publishing. */
+#liveView {display:flex;flex-direction:column;gap:18px}
+.shadow15:has(#shadowCards:empty) {order:1}
