@@ -1,0 +1,1446 @@
+{
+  "count": 59,
+  "all_passed": true,
+  "required": [
+    "inputs.pinned_files",
+    "inputs.reference_inputs",
+    "inputs.frozen_hashes",
+    "inputs.129_prior_hashes",
+    "inputs.0025_arrays",
+    "source.grid_pairs_validation",
+    "source.replay_0025",
+    "source.target_rows_alignment",
+    "source.host_order",
+    "source.first_rows",
+    "source.shuffle_recovery",
+    "oof.window_groups",
+    "views.fold_a.bound",
+    "views.fold_a.fit",
+    "views.fold_a.val",
+    "views.fold_b.bound",
+    "views.fold_b.fit",
+    "views.fold_b.val",
+    "views.unique_windows",
+    "views.totals",
+    "model.reference_rng",
+    "model.arm_rng",
+    "model.params",
+    "model.initial_identity",
+    "model.synthetic_output.T",
+    "model.synthetic_output.S",
+    "model.synthetic_output.U",
+    "model.order_control",
+    "model.no_incoming",
+    "model.zero_history_eval",
+    "model.rng_advances",
+    "model.zero_history_train.T",
+    "model.zero_history_train.S",
+    "model.zero_history_train.U",
+    "model.gradients.T",
+    "model.gradients.S",
+    "model.gradients.U",
+    "model.repeat_gradients.T",
+    "model.repeat_gradients.S",
+    "model.repeat_gradients.U",
+    "model.graph_calls.T",
+    "model.graph_calls.S",
+    "model.graph_calls.U",
+    "forward.fold_a.output",
+    "forward.fold_b.output",
+    "faults.case.supervised_mask",
+    "faults.case.context_host_swap",
+    "faults.case.history_count",
+    "faults.case.forward_order",
+    "faults.all_detected",
+    "faults.legal_shuffle",
+    "history.raw_unchanged",
+    "tests.unit"
+  ],
+  "false": [],
+  "checks": [
+    {
+      "name": "inputs.pinned_files",
+      "passed": true,
+      "detail": {
+        "results/audit_128/reference.json": {
+          "path": "results/audit_128/reference.json",
+          "expected": "b565c87dbb0f0a47bc051600ba25b2939878fa7dc8ab846c1eaeaa247ffb3132",
+          "actual": "b565c87dbb0f0a47bc051600ba25b2939878fa7dc8ab846c1eaeaa247ffb3132",
+          "ok": true
+        },
+        "results/audit_129/checksums.txt": {
+          "path": "results/audit_129/checksums.txt",
+          "expected": "3a62ea458381ca0eb735def459d99cfe9e1d62dcca2f1debd82ab21047992518",
+          "actual": "3a62ea458381ca0eb735def459d99cfe9e1d62dcca2f1debd82ab21047992518",
+          "ok": true
+        },
+        "results/audit_129/expected.json": {
+          "path": "results/audit_129/expected.json",
+          "expected": "b44f4ccc66d48846fdd97b4f26baf145637c412f118e54cbc25d292f54c2bbdc",
+          "actual": "b44f4ccc66d48846fdd97b4f26baf145637c412f118e54cbc25d292f54c2bbdc",
+          "ok": true
+        },
+        "results/audit_129/expected.py": {
+          "path": "results/audit_129/expected.py",
+          "expected": "e171d4c4aa6111bcf2955dbe3c40672da5a0568656df288acace878f94160ba6",
+          "actual": "e171d4c4aa6111bcf2955dbe3c40672da5a0568656df288acace878f94160ba6",
+          "ok": true
+        },
+        "results/p2/g3_122d/bound.json": {
+          "path": "results/p2/g3_122d/bound.json",
+          "expected": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90",
+          "actual": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90",
+          "ok": true
+        },
+        "results/p2/g3_122d/freeze.json": {
+          "path": "results/p2/g3_122d/freeze.json",
+          "expected": "c9d46f53fd8376fb56a2b5b3e2b4e05d01a767bbf51100619e09906189efde4b",
+          "actual": "c9d46f53fd8376fb56a2b5b3e2b4e05d01a767bbf51100619e09906189efde4b",
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "inputs.audit129_index",
+      "passed": true,
+      "detail": {
+        "expected.json": "b44f4ccc66d48846fdd97b4f26baf145637c412f118e54cbc25d292f54c2bbdc",
+        "expected.py": "e171d4c4aa6111bcf2955dbe3c40672da5a0568656df288acace878f94160ba6"
+      }
+    },
+    {
+      "name": "inputs.reference_meta",
+      "passed": true,
+      "detail": {
+        "n_inputs": 8
+      }
+    },
+    {
+      "name": "inputs.reference_inputs",
+      "passed": true,
+      "detail": {
+        "results/p2/m4b_nograph_120b_20261231_1045/temporal_index.csv": {
+          "path": "results/p2/m4b_nograph_120b_20261231_1045/temporal_index.csv",
+          "expected": "402dc4c4cee2d6dfb9794c7ba7bd34535feea301ed7e7b1b7798a4a2c438269a",
+          "actual": "402dc4c4cee2d6dfb9794c7ba7bd34535feea301ed7e7b1b7798a4a2c438269a",
+          "ok": true
+        },
+        "results/p2/m4b_nograph_120b_20261231_1045/temporal/host_window_pairs.csv": {
+          "path": "results/p2/m4b_nograph_120b_20261231_1045/temporal/host_window_pairs.csv",
+          "expected": "3237c96e44f63dab38091c06cb42f1fb0dd6e1914085068f5fd895daf1d3348b",
+          "actual": "3237c96e44f63dab38091c06cb42f1fb0dd6e1914085068f5fd895daf1d3348b",
+          "ok": true
+        },
+        "results/p2/m3_20261230_1400/prepared/fold_fold_a_prepared.pkl": {
+          "path": "results/p2/m3_20261230_1400/prepared/fold_fold_a_prepared.pkl",
+          "expected": "cbe7080ab3100b46a3a8e476fba4cc1e6bcddc75ae6a0969edeb6b99164eb445",
+          "actual": "cbe7080ab3100b46a3a8e476fba4cc1e6bcddc75ae6a0969edeb6b99164eb445",
+          "ok": true
+        },
+        "results/p2/m3_20261230_1400/prepared/fold_fold_b_prepared.pkl": {
+          "path": "results/p2/m3_20261230_1400/prepared/fold_fold_b_prepared.pkl",
+          "expected": "1c81e1709e04145be0456826c01d15feedee3542b5143f112be849c85a01ba14",
+          "actual": "1c81e1709e04145be0456826c01d15feedee3542b5143f112be849c85a01ba14",
+          "ok": true
+        },
+        "results/p2/m3_20261230_1400/prepared/oof_manifest.csv.gz": {
+          "path": "results/p2/m3_20261230_1400/prepared/oof_manifest.csv.gz",
+          "expected": "972bef62d6ebe6ab2f817333c290d5e25d264177e664097121ab22a9cc476f52",
+          "actual": "972bef62d6ebe6ab2f817333c290d5e25d264177e664097121ab22a9cc476f52",
+          "ok": true
+        },
+        "configs/p2/m3_folds.csv": {
+          "path": "configs/p2/m3_folds.csv",
+          "expected": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+          "actual": "fb1fecd2bf4341d177acf9c4fe6950830bcfa45294115dc655057e0a6e01f564",
+          "ok": true
+        },
+        "results/p2/m2_strict_v2_foldcache_20261230_1326/fold_fold_a_graphs_val.pkl": {
+          "path": "results/p2/m2_strict_v2_foldcache_20261230_1326/fold_fold_a_graphs_val.pkl",
+          "expected": "c4b200d35b18cca64b4c832f2229196164cce1ddac84c55045917b3d80281b24",
+          "actual": "c4b200d35b18cca64b4c832f2229196164cce1ddac84c55045917b3d80281b24",
+          "ok": true
+        },
+        "results/p2/m2_strict_v2_foldcache_20261230_1326/fold_fold_b_graphs_val.pkl": {
+          "path": "results/p2/m2_strict_v2_foldcache_20261230_1326/fold_fold_b_graphs_val.pkl",
+          "expected": "bceee6cfef9eebaa6cefdf8cd5aa1010767621df1c8e50639d9e625f164ea6dc",
+          "actual": "bceee6cfef9eebaa6cefdf8cd5aa1010767621df1c8e50639d9e625f164ea6dc",
+          "ok": true
+        }
+      }
+    },
+    {
+      "name": "inputs.frozen_hashes",
+      "passed": true,
+      "detail": {
+        "architecture_yaml_sha256": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+        "files": {
+          "configs/p2/architecture.yaml": {
+            "expected": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+            "actual": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a",
+            "ok": true
+          },
+          "configs/p2/g3_122d.yaml": {
+            "expected": "8800ed8ddac1e1c35b55413e124433ff81197cf58905fb4fb465615083f74f8f",
+            "actual": "8800ed8ddac1e1c35b55413e124433ff81197cf58905fb4fb465615083f74f8f",
+            "ok": true
+          },
+          "configs/p2/m4b_protocol.yaml": {
+            "expected": "6870d1079d6bccd742daa5e4cfc01cbf28cb73ce3af528d38611501d6af2bb76",
+            "actual": "6870d1079d6bccd742daa5e4cfc01cbf28cb73ce3af528d38611501d6af2bb76",
+            "ok": true
+          },
+          "scripts/p2/g3_122d.py": {
+            "expected": "bedc667256905e21fad2035bd6a92f0b695f0c4388a78eb95b6105b1e1de69aa",
+            "actual": "bedc667256905e21fad2035bd6a92f0b695f0c4388a78eb95b6105b1e1de69aa",
+            "ok": true
+          },
+          "scripts/p2/m4b_train_adapter.py": {
+            "expected": "b33c2ab4a7da5171bbeeb999d408bece8b151c533ec7e1cf9cab0c8a9f4e727f",
+            "actual": "b33c2ab4a7da5171bbeeb999d408bece8b151c533ec7e1cf9cab0c8a9f4e727f",
+            "ok": true
+          },
+          "scripts/p2/m4b_no_service_arch.py": {
+            "expected": "b865cc52021edbf8fce16beb487a1b35d68d516f053c2b9c2819b8d2c7f56b37",
+            "actual": "b865cc52021edbf8fce16beb487a1b35d68d516f053c2b9c2819b8d2c7f56b37",
+            "ok": true
+          },
+          "scripts/p2/m4b_arch.py": {
+            "expected": "2bd8ad41b078be7f7a7e4eff0442ee30e29a737aaa894b5bef2f282a03a49dc7",
+            "actual": "2bd8ad41b078be7f7a7e4eff0442ee30e29a737aaa894b5bef2f282a03a49dc7",
+            "ok": true
+          },
+          "scripts/p2/m4b_nograph_arch.py": {
+            "expected": "8a6ec9bf9a7fe0335f0c78eaeb58bf924b8e74b940ce090569b558ebb1bbf2d7",
+            "actual": "8a6ec9bf9a7fe0335f0c78eaeb58bf924b8e74b940ce090569b558ebb1bbf2d7",
+            "ok": true
+          },
+          "scripts/p2/m3_train.py": {
+            "expected": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+            "actual": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+            "ok": true
+          },
+          "scripts/p2/m3_models.py": {
+            "expected": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+            "actual": "161f7f31bce8a8a25320410b48a4903c4ecbceda31ae0a51373dd62783eaebaf",
+            "ok": true
+          },
+          "scripts/p2/m3_features.py": {
+            "expected": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+            "actual": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+            "ok": true
+          },
+          "scripts/p2/models.py": {
+            "expected": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+            "actual": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+            "ok": true
+          },
+          "results/p2/g3_122d/bound.json": {
+            "expected": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90",
+            "actual": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90",
+            "ok": true
+          }
+        }
+      }
+    },
+    {
+      "name": "inputs.architecture_unchanged",
+      "passed": true,
+      "detail": {
+        "architecture_yaml_sha256": "52fcb74052077a3a16b87e8f54565bb29506ef4d123d593e157c2594a0d3a15a"
+      }
+    },
+    {
+      "name": "inputs.freeze_bound_relation",
+      "passed": true,
+      "detail": {
+        "bound_in_freeze": "e70052c0149d4801bd17b8c7a096dfee66f2d6e51d6f45d7ce4c71243c854e90"
+      }
+    },
+    {
+      "name": "inputs.129_prior_hashes",
+      "passed": true,
+      "detail": {
+        "prior_manifest_sha256": "d91f480f9c935c439b04f68bcfa0a6f4cd1bfbfe46450cab245a365a9a8f2bf0",
+        "files": {
+          "scripts/p2/host_sequence.py": {
+            "expected": "2e80f39336c30d1e696cb67427ab82c37c740b8cb474df6133cc43031bb28e6a",
+            "actual": "2e80f39336c30d1e696cb67427ab82c37c740b8cb474df6133cc43031bb28e6a",
+            "ok": true
+          },
+          "scripts/p2/g1_sequence.py": {
+            "expected": "b0b45947adbd98e386b8a7ec63baf99e1f68269809709a8d288ca5a2b512abf7",
+            "actual": "b0b45947adbd98e386b8a7ec63baf99e1f68269809709a8d288ca5a2b512abf7",
+            "ok": true
+          },
+          "scripts/p2/sequence_preflight.py": {
+            "expected": "108a10c0b0f15b08bc8dfb48bf6a66fc17f4778a2577c45ecdc44a1cc18d42f3",
+            "actual": "108a10c0b0f15b08bc8dfb48bf6a66fc17f4778a2577c45ecdc44a1cc18d42f3",
+            "ok": true
+          },
+          "tests/p2/test_host_sequence.py": {
+            "expected": "c1400b2e76291bbe03f33417fc16bf45ca0aef3e0d9728ebc3d59b1ef7673230",
+            "actual": "c1400b2e76291bbe03f33417fc16bf45ca0aef3e0d9728ebc3d59b1ef7673230",
+            "ok": true
+          },
+          "tests/p2/test_g1_sequence.py": {
+            "expected": "88967e8bf3b7c8df22fb0390967d7357f93497314a03e4a25d6910e055766fca",
+            "actual": "88967e8bf3b7c8df22fb0390967d7357f93497314a03e4a25d6910e055766fca",
+            "ok": true
+          },
+          "scripts/p2/models.py": {
+            "expected": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+            "actual": "b22a6f04ca3b65613a894b30432ac2cf7ecf09ed31b09e155b73e78ef90a0866",
+            "ok": true
+          },
+          "scripts/p2/m3_train.py": {
+            "expected": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+            "actual": "52af8e4166d711be7a71341c05648e8afbf0d84f54cb07376c768977362134f5",
+            "ok": true
+          },
+          "scripts/p2/m3_features.py": {
+            "expected": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+            "actual": "d1103e1ecc52a75b62b46d546eb2e717ca1ddd5f624efc658b9f6b25b61a3e50",
+            "ok": true
+          }
+        }
+      }
+    },
+    {
+      "name": "inputs.0025_arrays",
+      "passed": true,
+      "detail": {
+        "counts_sha256": "54765006416fde0aa9ff638f9eef1269ca2d1c3502bba1a9a8d28ce87ccad8de",
+        "sorted_sha256": "5a6a6a403b59c759cf905f8d3adeac657af46c21902bcdce71544fd3e2db5e98",
+        "oof_to_history_sha256": "c2295f816d2c0a2a0c499e33100ff02d993a13ba3fcd9ae2f71d3f7b0c22eb5d",
+        "counts_shape": [
+          28932,
+          60
+        ],
+        "mapping_shape": [
+          704192
+        ],
+        "files": {
+          "history_counts.npy": "348fe2d2ddedfd10578b7bcd84ca55f86d67b8e31bad8a475e63cc61259ba0dd",
+          "history_sorted_counts.npy": "3920c98d2a5bfdfec4cc676eda0fa9dea619bd860fa3babb7f434b8c33ea733b",
+          "oof_to_history.npy": "934775b74556812f6fe2e77f37bbbbb900a79db165eda2248461fe64ee6e0c72",
+          "target_rows.csv": "9abde19ba3bfdd361e99209a55ee8e71dcb26302cb3a99a43f0726dfa904c33c"
+        }
+      }
+    },
+    {
+      "name": "inputs.torch_version",
+      "passed": true,
+      "detail": {
+        "expected": "2.15.0",
+        "actual": "2.15.0"
+      }
+    },
+    {
+      "name": "inputs.expected_meta",
+      "passed": true,
+      "detail": {
+        "windows": 301,
+        "rng_reference": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee"
+      }
+    },
+    {
+      "name": "source.grid_pairs_validation",
+      "passed": true,
+      "detail": {
+        "grid": {
+          "rows": 1481,
+          "segments": 12,
+          "targets": 301,
+          "observed": 1480,
+          "non_target_observed": 1179,
+          "empty": 1,
+          "segment_stats": {
+            "0": {
+              "rows": 93,
+              "fold": "fold_b",
+              "session": "FriDDoS",
+              "targets": 22
+            },
+            "1": {
+              "rows": 61,
+              "fold": "fold_a",
+              "session": "FriPortScan",
+              "targets": 6
+            },
+            "2": {
+              "rows": 15,
+              "fold": "fold_b",
+              "session": "FriPortScan",
+              "targets": 2
+            },
+            "3": {
+              "rows": 41,
+              "fold": "fold_a",
+              "session": "FriPortScan",
+              "targets": 5
+            },
+            "4": {
+              "rows": 14,
+              "fold": "fold_b",
+              "session": "FriPortScan",
+              "targets": 3
+            },
+            "5": {
+              "rows": 19,
+              "fold": "fold_a",
+              "session": "FriPortScan",
+              "targets": 3
+            },
+            "6": {
+              "rows": 61,
+              "fold": "fold_a",
+              "session": "ThuAM",
+              "targets": 38
+            },
+            "7": {
+              "rows": 180,
+              "fold": "fold_b",
+              "session": "ThuAM",
+              "targets": 21
+            },
+            "8": {
+              "rows": 88,
+              "fold": "fold_a",
+              "session": "Tue",
+              "targets": 62
+            },
+            "9": {
+              "rows": 400,
+              "fold": "fold_b",
+              "session": "Tue",
+              "targets": 64
+            },
+            "10": {
+              "rows": 116,
+              "fold": "fold_a",
+              "session": "Wed",
+              "targets": 45
+            },
+            "11": {
+              "rows": 393,
+              "fold": "fold_b",
+              "session": "Wed",
+              "targets": 30
+            }
+          }
+        },
+        "pairs": {
+          "pair_rows": 111910,
+          "pair_n_obs": 1820491,
+          "target_rows": 28932,
+          "target_n_obs": 837374,
+          "non_target_n_obs": 983117
+        }
+      }
+    },
+    {
+      "name": "source.replay_0025",
+      "passed": true,
+      "detail": {
+        "raw_equal": true,
+        "raw_sha256": "54765006416fde0aa9ff638f9eef1269ca2d1c3502bba1a9a8d28ce87ccad8de",
+        "lookup_rows": 28932
+      }
+    },
+    {
+      "name": "source.target_rows_alignment",
+      "passed": true,
+      "detail": {
+        "rows": 28932,
+        "columns": [
+          "history_row",
+          "segment_id",
+          "seg_index",
+          "window_key",
+          "host_ordinal",
+          "n_obs"
+        ],
+        "equal": true
+      }
+    },
+    {
+      "name": "source.host_order",
+      "passed": true,
+      "detail": {
+        "windows": 301,
+        "hosts": 28932,
+        "sorted_within_window": true,
+        "host_strings_serialized": false
+      }
+    },
+    {
+      "name": "source.first_rows",
+      "passed": true,
+      "detail": {
+        "first_row_contiguous": true,
+        "rows": 28932,
+        "note": "every window row block starts at expected first_row"
+      }
+    },
+    {
+      "name": "source.shuffle_recovery",
+      "passed": true,
+      "detail": {
+        "grid_rows_shuffled": 1481,
+        "pair_rows_shuffled": 111910,
+        "raw_equal": true,
+        "lookup_equal": true,
+        "shuffled_counts_sha256": "54765006416fde0aa9ff638f9eef1269ca2d1c3502bba1a9a8d28ce87ccad8de"
+      }
+    },
+    {
+      "name": "model.reference_rng",
+      "passed": true,
+      "detail": {
+        "expected": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "g1": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "g1_no_graph": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "states_equal": true
+      }
+    },
+    {
+      "name": "model.arm_rng",
+      "passed": true,
+      "detail": {
+        "T": {
+          "current_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "expected": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "equals_post_base_state": true,
+          "equals_reference": true,
+          "factory_post_base_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee"
+        },
+        "S": {
+          "current_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "expected": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "equals_post_base_state": true,
+          "equals_reference": true,
+          "factory_post_base_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee"
+        },
+        "U": {
+          "current_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "expected": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+          "equals_post_base_state": true,
+          "equals_reference": true,
+          "factory_post_base_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee"
+        }
+      }
+    },
+    {
+      "name": "model.params",
+      "passed": true,
+      "detail": {
+        "T": {
+          "base": 91109,
+          "gru": 264,
+          "projection": 256,
+          "new_total": 520,
+          "total": 91629
+        },
+        "S": {
+          "base": 91109,
+          "gru": 264,
+          "projection": 256,
+          "new_total": 520,
+          "total": 91629
+        },
+        "U": {
+          "base": 91109,
+          "gru": 264,
+          "projection": 256,
+          "new_total": 520,
+          "total": 91629
+        }
+      }
+    },
+    {
+      "name": "model.initial_identity",
+      "passed": true,
+      "detail": {
+        "arms": [
+          "S",
+          "T",
+          "U"
+        ],
+        "base_state_keys": 47,
+        "new_state_keys": 5,
+        "base_all_equal": true,
+        "new_all_equal": true,
+        "base_equal": {
+          "base.conv1.convs.<flow___to___host>.att_src": true,
+          "base.conv1.convs.<flow___to___host>.att_dst": true,
+          "base.conv1.convs.<flow___to___host>.bias": true,
+          "base.conv1.convs.<flow___to___host>.lin_src.weight": true,
+          "base.conv1.convs.<flow___to___host>.lin_dst.weight": true,
+          "base.conv1.convs.<flow___to___service>.att_src": true,
+          "base.conv1.convs.<flow___to___service>.att_dst": true,
+          "base.conv1.convs.<flow___to___service>.bias": true,
+          "base.conv1.convs.<flow___to___service>.lin_src.weight": true,
+          "base.conv1.convs.<flow___to___service>.lin_dst.weight": true,
+          "base.conv1.convs.<host___rev_to___flow>.att_src": true,
+          "base.conv1.convs.<host___rev_to___flow>.att_dst": true,
+          "base.conv1.convs.<host___rev_to___flow>.bias": true,
+          "base.conv1.convs.<host___rev_to___flow>.lin_src.weight": true,
+          "base.conv1.convs.<host___rev_to___flow>.lin_dst.weight": true,
+          "base.conv1.convs.<service___rev_to___flow>.att_src": true,
+          "base.conv1.convs.<service___rev_to___flow>.att_dst": true,
+          "base.conv1.convs.<service___rev_to___flow>.bias": true,
+          "base.conv1.convs.<service___rev_to___flow>.lin_src.weight": true,
+          "base.conv1.convs.<service___rev_to___flow>.lin_dst.weight": true,
+          "base.conv2.convs.<flow___to___host>.att_src": true,
+          "base.conv2.convs.<flow___to___host>.att_dst": true,
+          "base.conv2.convs.<flow___to___host>.bias": true,
+          "base.conv2.convs.<flow___to___host>.lin_src.weight": true,
+          "base.conv2.convs.<flow___to___host>.lin_dst.weight": true,
+          "base.conv2.convs.<flow___to___service>.att_src": true,
+          "base.conv2.convs.<flow___to___service>.att_dst": true,
+          "base.conv2.convs.<flow___to___service>.bias": true,
+          "base.conv2.convs.<flow___to___service>.lin_src.weight": true,
+          "base.conv2.convs.<flow___to___service>.lin_dst.weight": true,
+          "base.conv2.convs.<host___rev_to___flow>.att_src": true,
+          "base.conv2.convs.<host___rev_to___flow>.att_dst": true,
+          "base.conv2.convs.<host___rev_to___flow>.bias": true,
+          "base.conv2.convs.<host___rev_to___flow>.lin_src.weight": true,
+          "base.conv2.convs.<host___rev_to___flow>.lin_dst.weight": true,
+          "base.conv2.convs.<service___rev_to___flow>.att_src": true,
+          "base.conv2.convs.<service___rev_to___flow>.att_dst": true,
+          "base.conv2.convs.<service___rev_to___flow>.bias": true,
+          "base.conv2.convs.<service___rev_to___flow>.lin_src.weight": true,
+          "base.conv2.convs.<service___rev_to___flow>.lin_dst.weight": true,
+          "base.graph_proj.weight": true,
+          "base.norm.weight": true,
+          "base.norm.bias": true,
+          "base.classifier.weight": true,
+          "base.classifier.bias": true,
+          "base.flow_encoder.weight": true,
+          "base.flow_encoder.bias": true
+        },
+        "new_equal": {
+          "gru.weight_ih_l0": true,
+          "gru.weight_hh_l0": true,
+          "gru.bias_ih_l0": true,
+          "gru.bias_hh_l0": true,
+          "proj.weight": true
+        },
+        "max_base_diff_T_S": 0.0,
+        "max_new_diff_T_S": 0.0,
+        "params": {
+          "T": {
+            "base": 91109,
+            "gru": 264,
+            "projection": 256,
+            "new_total": 520,
+            "total": 91629
+          },
+          "S": {
+            "base": 91109,
+            "gru": 264,
+            "projection": 256,
+            "new_total": 520,
+            "total": 91629
+          },
+          "U": {
+            "base": 91109,
+            "gru": 264,
+            "projection": 256,
+            "new_total": 520,
+            "total": 91629
+          }
+        },
+        "note": "T/S share G1; U uses G1_no_graph; all 47 base tensors are compared, not only flow features.",
+        "against_reference_bases": {
+          "T": {
+            "n_common": 47,
+            "all_equal": true,
+            "max_abs_diff": 0.0
+          },
+          "U": {
+            "n_common": 47,
+            "all_equal": true,
+            "max_abs_diff": 0.0
+          }
+        }
+      }
+    },
+    {
+      "name": "model.synthetic_output.T",
+      "passed": true,
+      "detail": {
+        "shape": [
+          7,
+          5
+        ],
+        "all_finite": true,
+        "graph_call_counts": {
+          "conv1.convs.<flow___to___host>": 1,
+          "conv1.convs.<flow___to___service>": 1,
+          "conv1.convs.<host___rev_to___flow>": 1,
+          "conv1.convs.<service___rev_to___flow>": 1,
+          "conv1": 1,
+          "conv2.convs.<flow___to___host>": 1,
+          "conv2.convs.<flow___to___service>": 1,
+          "conv2.convs.<host___rev_to___flow>": 1,
+          "conv2.convs.<service___rev_to___flow>": 1,
+          "conv2": 1,
+          "graph_proj": 1
+        },
+        "graph_contract_ok": true
+      }
+    },
+    {
+      "name": "model.synthetic_output.S",
+      "passed": true,
+      "detail": {
+        "shape": [
+          7,
+          5
+        ],
+        "all_finite": true,
+        "graph_call_counts": {
+          "conv1.convs.<flow___to___host>": 1,
+          "conv1.convs.<flow___to___service>": 1,
+          "conv1.convs.<host___rev_to___flow>": 1,
+          "conv1.convs.<service___rev_to___flow>": 1,
+          "conv1": 1,
+          "conv2.convs.<flow___to___host>": 1,
+          "conv2.convs.<flow___to___service>": 1,
+          "conv2.convs.<host___rev_to___flow>": 1,
+          "conv2.convs.<service___rev_to___flow>": 1,
+          "conv2": 1,
+          "graph_proj": 1
+        },
+        "graph_contract_ok": true
+      }
+    },
+    {
+      "name": "model.synthetic_output.U",
+      "passed": true,
+      "detail": {
+        "shape": [
+          7,
+          5
+        ],
+        "all_finite": true,
+        "graph_call_counts": {},
+        "graph_contract_ok": true
+      }
+    },
+    {
+      "name": "model.order_control",
+      "passed": true,
+      "detail": {
+        "S_inputs_equal_for_permutations": true,
+        "T_inputs_differ_for_permutations": true,
+        "S_outputs_equal_for_permutations": true,
+        "T_outputs_differ_for_permutations": true,
+        "S_outputs_max_diff_for_permutations": 0.0,
+        "T_outputs_max_diff_for_permutations": 0.012028709053993225,
+        "T_S_identical_on_same_sorted_input_max_diff": 0.0
+      }
+    },
+    {
+      "name": "model.no_incoming",
+      "passed": true,
+      "detail": {
+        "T": {
+          "arm": "T",
+          "incoming_false": true,
+          "g_zero": true,
+          "m_nonzero": true,
+          "f_norm": 2.784291982650757,
+          "with_vs_zero_history_logit_diff": 0.14187276363372803,
+          "retains_f_and_m": true
+        },
+        "S": {
+          "arm": "S",
+          "incoming_false": true,
+          "g_zero": true,
+          "m_nonzero": true,
+          "f_norm": 2.784291982650757,
+          "with_vs_zero_history_logit_diff": 0.14666223526000977,
+          "retains_f_and_m": true
+        },
+        "U": {
+          "arm": "U",
+          "incoming_false": true,
+          "g_zero": true,
+          "m_nonzero": true,
+          "f_norm": 2.784291982650757,
+          "with_vs_zero_history_logit_diff": 0.14187276363372803,
+          "retains_f_and_m": true
+        }
+      }
+    },
+    {
+      "name": "model.zero_history_eval",
+      "passed": true,
+      "detail": {
+        "T": {
+          "arm": "T",
+          "max_abs_prob_diff": 0.0,
+          "class_flips": 0,
+          "passed": true
+        },
+        "S": {
+          "arm": "S",
+          "max_abs_prob_diff": 0.0,
+          "class_flips": 0,
+          "passed": true
+        },
+        "U": {
+          "arm": "U",
+          "max_abs_prob_diff": 0.0,
+          "class_flips": 0,
+          "passed": true
+        }
+      }
+    },
+    {
+      "name": "model.rng_advances",
+      "passed": true,
+      "detail": {
+        "state_changed_first_forward": true,
+        "state_changed_second_forward": true,
+        "same_input_outputs_differ": true,
+        "note": "no per-forward reset; controlled checks reset RNG externally before each run"
+      }
+    },
+    {
+      "name": "model.zero_history_train.T",
+      "passed": true,
+      "detail": {
+        "reference": "G1",
+        "base_rng_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "base_rng_equals_expected": true,
+        "max_abs_logit_diff": 0.0,
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true,
+        "training_mode": "train"
+      }
+    },
+    {
+      "name": "model.zero_history_train.S",
+      "passed": true,
+      "detail": {
+        "reference": "G1",
+        "base_rng_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "base_rng_equals_expected": true,
+        "max_abs_logit_diff": 0.0,
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true,
+        "training_mode": "train"
+      }
+    },
+    {
+      "name": "model.zero_history_train.U",
+      "passed": true,
+      "detail": {
+        "reference": "G1_no_graph",
+        "base_rng_sha256": "37f55b066c2a8f990774fa89c27ac0f38f3cca1c5c7f97abb83d85712c1e06ee",
+        "base_rng_equals_expected": true,
+        "max_abs_logit_diff": 0.0,
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true,
+        "training_mode": "train"
+      }
+    },
+    {
+      "name": "model.gradients.T",
+      "passed": true,
+      "detail": {
+        "sequence_all_finite_nonzero": true,
+        "required_base_finite_nonzero": true,
+        "all_gradient_finite": true,
+        "graph_nonzero_count": 25,
+        "graph_all_none_or_zero": false,
+        "graph_contract_ok": true,
+        "gradient_sha256": "cda300d10fc0674a2e005de015274bcb0a7e45a9cf606a894f74eaddb8beb1b5"
+      }
+    },
+    {
+      "name": "model.repeat_gradients.T",
+      "passed": true,
+      "detail": {
+        "output_equal": true,
+        "loss_equal": true,
+        "gradients_equal": true,
+        "max_abs_gradient_diff": 0.0
+      }
+    },
+    {
+      "name": "model.graph_calls.T",
+      "passed": true,
+      "detail": {
+        "graph_call_counts": {
+          "conv1.convs.<flow___to___host>": 1,
+          "conv1.convs.<flow___to___service>": 1,
+          "conv1.convs.<host___rev_to___flow>": 1,
+          "conv1.convs.<service___rev_to___flow>": 1,
+          "conv1": 1,
+          "conv2.convs.<flow___to___host>": 1,
+          "conv2.convs.<flow___to___service>": 1,
+          "conv2.convs.<host___rev_to___flow>": 1,
+          "conv2.convs.<service___rev_to___flow>": 1,
+          "conv2": 1,
+          "graph_proj": 1
+        }
+      }
+    },
+    {
+      "name": "model.gradients.S",
+      "passed": true,
+      "detail": {
+        "sequence_all_finite_nonzero": true,
+        "required_base_finite_nonzero": true,
+        "all_gradient_finite": true,
+        "graph_nonzero_count": 25,
+        "graph_all_none_or_zero": false,
+        "graph_contract_ok": true,
+        "gradient_sha256": "f0873c2490e3b54075aa250454992bfb2cf9c4d7fcda704a9480e9a331a39375"
+      }
+    },
+    {
+      "name": "model.repeat_gradients.S",
+      "passed": true,
+      "detail": {
+        "output_equal": true,
+        "loss_equal": true,
+        "gradients_equal": true,
+        "max_abs_gradient_diff": 0.0
+      }
+    },
+    {
+      "name": "model.graph_calls.S",
+      "passed": true,
+      "detail": {
+        "graph_call_counts": {
+          "conv1.convs.<flow___to___host>": 1,
+          "conv1.convs.<flow___to___service>": 1,
+          "conv1.convs.<host___rev_to___flow>": 1,
+          "conv1.convs.<service___rev_to___flow>": 1,
+          "conv1": 1,
+          "conv2.convs.<flow___to___host>": 1,
+          "conv2.convs.<flow___to___service>": 1,
+          "conv2.convs.<host___rev_to___flow>": 1,
+          "conv2.convs.<service___rev_to___flow>": 1,
+          "conv2": 1,
+          "graph_proj": 1
+        }
+      }
+    },
+    {
+      "name": "model.gradients.U",
+      "passed": true,
+      "detail": {
+        "sequence_all_finite_nonzero": true,
+        "required_base_finite_nonzero": true,
+        "all_gradient_finite": true,
+        "graph_nonzero_count": 0,
+        "graph_all_none_or_zero": true,
+        "graph_contract_ok": true,
+        "gradient_sha256": "c935957c61656086285bb49cbe42d1e8d1273360d60aefbab9f0571fd4273042"
+      }
+    },
+    {
+      "name": "model.repeat_gradients.U",
+      "passed": true,
+      "detail": {
+        "output_equal": true,
+        "loss_equal": true,
+        "gradients_equal": true,
+        "max_abs_gradient_diff": 0.0
+      }
+    },
+    {
+      "name": "model.graph_calls.U",
+      "passed": true,
+      "detail": {
+        "graph_call_counts": {}
+      }
+    },
+    {
+      "name": "oof.window_groups",
+      "passed": true,
+      "detail": {
+        "windows": 301,
+        "rows": 704192,
+        "fold_counts": {
+          "fold_a": 227699,
+          "fold_b": 476493
+        }
+      }
+    },
+    {
+      "name": "views.fold_a.bound",
+      "passed": true,
+      "detail": {
+        "built_from": "current_in_memory_data",
+        "combined_digest": "f48ebe0d19aea0d6928765f4d4a93b43a23daedadf250bd1b556f2592244ceb9",
+        "fit_digest": "f244cf1b25b22cdece153596541ebf8d33c06c775c4de1fd435d01bb3e3b04de",
+        "val_digest": "42e54e3ae32f7350b69fb36cd9dac09f768def7790c762124f9c06c8af43ea4a",
+        "n_fit": 142,
+        "n_val": 159
+      }
+    },
+    {
+      "name": "views.fold_a.fit",
+      "passed": true,
+      "detail": {
+        "n_windows": 142,
+        "nodes": 523249,
+        "supervised": 476493,
+        "context": 46756,
+        "hosts": 12182,
+        "all_nodes_validated": true
+      }
+    },
+    {
+      "name": "views.fold_a.val",
+      "passed": true,
+      "detail": {
+        "n_windows": 159,
+        "nodes": 314125,
+        "supervised": 227699,
+        "context": 86426,
+        "hosts": 16750,
+        "all_nodes_validated": true
+      }
+    },
+    {
+      "name": "views.fold_b.bound",
+      "passed": true,
+      "detail": {
+        "built_from": "current_in_memory_data",
+        "combined_digest": "53edb3a2e2b806aee7a986635dc633915c7d04ab0fd42dd71e2c78df94ab8216",
+        "fit_digest": "36948819479be15bbedd0f367cbaf80953dc6ec93bba9a69176ad66432435c83",
+        "val_digest": "f71a50abf5adbc4c3990e97dab74b994a61c88710d0aa60a60a6ea2a5523b1ff",
+        "n_fit": 159,
+        "n_val": 142
+      }
+    },
+    {
+      "name": "views.fold_b.fit",
+      "passed": true,
+      "detail": {
+        "n_windows": 159,
+        "nodes": 314125,
+        "supervised": 227699,
+        "context": 86426,
+        "hosts": 16750,
+        "all_nodes_validated": true
+      }
+    },
+    {
+      "name": "views.fold_b.val",
+      "passed": true,
+      "detail": {
+        "n_windows": 142,
+        "nodes": 523249,
+        "supervised": 476493,
+        "context": 46756,
+        "hosts": 12182,
+        "all_nodes_validated": true
+      }
+    },
+    {
+      "name": "views.unique_windows",
+      "passed": true,
+      "detail": {
+        "rows": 602,
+        "unique_windows": 301,
+        "note": "301 unique target windows x two prepared caches"
+      }
+    },
+    {
+      "name": "views.totals",
+      "passed": true,
+      "detail": {
+        "cache_views": 602,
+        "unique_windows": 301,
+        "nodes": 1674748,
+        "supervised": 1408384,
+        "context": 266364,
+        "hosts": 57864
+      }
+    },
+    {
+      "name": "forward.fold_a.output",
+      "passed": true,
+      "detail": {
+        "windows": [
+          "FriPortScan|2017-07-07 14:52:00",
+          "FriPortScan|2017-07-07 14:54:00"
+        ],
+        "arms": {
+          "T": {
+            "shapes": [
+              [
+                44079,
+                5
+              ],
+              [
+                35949,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {
+              "conv1.convs.<flow___to___host>": 2,
+              "conv1.convs.<flow___to___service>": 2,
+              "conv1.convs.<host___rev_to___flow>": 2,
+              "conv1.convs.<service___rev_to___flow>": 2,
+              "conv1": 2,
+              "conv2.convs.<flow___to___host>": 2,
+              "conv2.convs.<flow___to___service>": 2,
+              "conv2.convs.<host___rev_to___flow>": 2,
+              "conv2.convs.<service___rev_to___flow>": 2,
+              "conv2": 2,
+              "graph_proj": 2
+            },
+            "graph_contract_ok": true
+          },
+          "S": {
+            "shapes": [
+              [
+                44079,
+                5
+              ],
+              [
+                35949,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {
+              "conv1.convs.<flow___to___host>": 2,
+              "conv1.convs.<flow___to___service>": 2,
+              "conv1.convs.<host___rev_to___flow>": 2,
+              "conv1.convs.<service___rev_to___flow>": 2,
+              "conv1": 2,
+              "conv2.convs.<flow___to___host>": 2,
+              "conv2.convs.<flow___to___service>": 2,
+              "conv2.convs.<host___rev_to___flow>": 2,
+              "conv2.convs.<service___rev_to___flow>": 2,
+              "conv2": 2,
+              "graph_proj": 2
+            },
+            "graph_contract_ok": true
+          },
+          "U": {
+            "shapes": [
+              [
+                44079,
+                5
+              ],
+              [
+                35949,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {},
+            "graph_contract_ok": true
+          }
+        },
+        "model_forward_calls": 6
+      }
+    },
+    {
+      "name": "forward.fold_b.output",
+      "passed": true,
+      "detail": {
+        "windows": [
+          "Wed|2017-07-05 10:53:00",
+          "Wed|2017-07-05 10:58:00"
+        ],
+        "arms": {
+          "T": {
+            "shapes": [
+              [
+                15294,
+                5
+              ],
+              [
+                15446,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {
+              "conv1.convs.<flow___to___host>": 2,
+              "conv1.convs.<flow___to___service>": 2,
+              "conv1.convs.<host___rev_to___flow>": 2,
+              "conv1.convs.<service___rev_to___flow>": 2,
+              "conv1": 2,
+              "conv2.convs.<flow___to___host>": 2,
+              "conv2.convs.<flow___to___service>": 2,
+              "conv2.convs.<host___rev_to___flow>": 2,
+              "conv2.convs.<service___rev_to___flow>": 2,
+              "conv2": 2,
+              "graph_proj": 2
+            },
+            "graph_contract_ok": true
+          },
+          "S": {
+            "shapes": [
+              [
+                15294,
+                5
+              ],
+              [
+                15446,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {
+              "conv1.convs.<flow___to___host>": 2,
+              "conv1.convs.<flow___to___service>": 2,
+              "conv1.convs.<host___rev_to___flow>": 2,
+              "conv1.convs.<service___rev_to___flow>": 2,
+              "conv1": 2,
+              "conv2.convs.<flow___to___host>": 2,
+              "conv2.convs.<flow___to___service>": 2,
+              "conv2.convs.<host___rev_to___flow>": 2,
+              "conv2.convs.<service___rev_to___flow>": 2,
+              "conv2": 2,
+              "graph_proj": 2
+            },
+            "graph_contract_ok": true
+          },
+          "U": {
+            "shapes": [
+              [
+                15294,
+                5
+              ],
+              [
+                15446,
+                5
+              ]
+            ],
+            "all_finite": true,
+            "graph_call_counts": {},
+            "graph_contract_ok": true
+          }
+        },
+        "model_forward_calls": 6
+      }
+    },
+    {
+      "name": "faults.case.supervised_mask",
+      "passed": true,
+      "detail": {
+        "case": "supervised_mask",
+        "detector": "supervised_slice",
+        "expected_detector": "supervised_slice",
+        "message": "supervised_slice [FriPortScan|2017-07-07 14:52:00]: view supervised count differs from expected",
+        "window_key": "FriPortScan|2017-07-07 14:52:00",
+        "detail": {},
+        "model_forward_calls": 0,
+        "passed": true,
+        "pre_mutation_valid": true
+      }
+    },
+    {
+      "name": "faults.case.context_host_swap",
+      "passed": true,
+      "detail": {
+        "case": "context_host_swap",
+        "detector": "flow_host_mapping",
+        "expected_detector": "flow_host_mapping",
+        "message": "flow_host_mapping [FriPortScan|2017-07-07 14:52:00]: local history row fingerprint mismatch",
+        "window_key": "FriPortScan|2017-07-07 14:52:00",
+        "detail": {
+          "expected_local": "b86db75cd67703d52cd9e3489074d4524d8efc6055859f6cb96d91a6d2014402",
+          "actual_local": "0866944839893e25a05261d768aaa8abf496e064f2aafed31341724cce2a37ed",
+          "expected_global": "2a8e56f1f560f4ed2dc1e94cc1c7551d44377a03a5fe854211240639902cbf6c",
+          "actual_global": "572b3261657428d2d986e1d1ae8d57f408a04edd212158d6417864fb48620ffb"
+        },
+        "model_forward_calls": 0,
+        "passed": true,
+        "pre_mutation_valid": true,
+        "swap": {
+          "flow_a": 15,
+          "flow_b": 62,
+          "host_node_a": 7,
+          "host_node_b": 32,
+          "host_node_a_after": 32,
+          "host_node_b_after": 7
+        }
+      }
+    },
+    {
+      "name": "faults.case.history_count",
+      "passed": true,
+      "detail": {
+        "case": "history_count",
+        "detector": "history_counts_sha",
+        "expected_detector": "history_counts_sha",
+        "message": "history_counts_sha [FriPortScan|2017-07-07 14:52:00]: history count fingerprint mismatch",
+        "window_key": "FriPortScan|2017-07-07 14:52:00",
+        "detail": {
+          "expected": "9c735cbc39ce0b2882b73732a3e6a92a05302ec6980742fbc8e38c637ea10f69",
+          "actual": "2a8fc79aa7a9e41551a619e01973b8337c7aa548f078a0011366fed7a261b61c"
+        },
+        "model_forward_calls": 0,
+        "passed": true,
+        "pre_mutation_valid": true,
+        "count_change": {
+          "row": 0,
+          "col": 0,
+          "before": 0,
+          "after": 1
+        }
+      }
+    },
+    {
+      "name": "faults.case.forward_order",
+      "passed": true,
+      "detail": {
+        "case": "forward_order",
+        "detector": "forward_order",
+        "expected_detector": "forward_order",
+        "message": "forward_order [FriPortScan|2017-07-07 14:52:00]: actual forward order inverted: FriPortScan|2017-07-07 14:54:00 then FriPortScan|2017-07-07 14:52:00",
+        "window_key": "FriPortScan|2017-07-07 14:52:00",
+        "detail": {
+          "previous_index": 154,
+          "actual_index": 152
+        },
+        "model_forward_calls": 0,
+        "passed": true,
+        "pre_mutation_valid": true
+      }
+    },
+    {
+      "name": "faults.all_detected",
+      "passed": true,
+      "detail": {
+        "cases": [
+          {
+            "case": "supervised_mask",
+            "detector": "supervised_slice",
+            "expected_detector": "supervised_slice",
+            "message": "supervised_slice [FriPortScan|2017-07-07 14:52:00]: view supervised count differs from expected",
+            "window_key": "FriPortScan|2017-07-07 14:52:00",
+            "detail": {},
+            "model_forward_calls": 0,
+            "passed": true,
+            "pre_mutation_valid": true
+          },
+          {
+            "case": "context_host_swap",
+            "detector": "flow_host_mapping",
+            "expected_detector": "flow_host_mapping",
+            "message": "flow_host_mapping [FriPortScan|2017-07-07 14:52:00]: local history row fingerprint mismatch",
+            "window_key": "FriPortScan|2017-07-07 14:52:00",
+            "detail": {
+              "expected_local": "b86db75cd67703d52cd9e3489074d4524d8efc6055859f6cb96d91a6d2014402",
+              "actual_local": "0866944839893e25a05261d768aaa8abf496e064f2aafed31341724cce2a37ed",
+              "expected_global": "2a8e56f1f560f4ed2dc1e94cc1c7551d44377a03a5fe854211240639902cbf6c",
+              "actual_global": "572b3261657428d2d986e1d1ae8d57f408a04edd212158d6417864fb48620ffb"
+            },
+            "model_forward_calls": 0,
+            "passed": true,
+            "pre_mutation_valid": true,
+            "swap": {
+              "flow_a": 15,
+              "flow_b": 62,
+              "host_node_a": 7,
+              "host_node_b": 32,
+              "host_node_a_after": 32,
+              "host_node_b_after": 7
+            }
+          },
+          {
+            "case": "history_count",
+            "detector": "history_counts_sha",
+            "expected_detector": "history_counts_sha",
+            "message": "history_counts_sha [FriPortScan|2017-07-07 14:52:00]: history count fingerprint mismatch",
+            "window_key": "FriPortScan|2017-07-07 14:52:00",
+            "detail": {
+              "expected": "9c735cbc39ce0b2882b73732a3e6a92a05302ec6980742fbc8e38c637ea10f69",
+              "actual": "2a8fc79aa7a9e41551a619e01973b8337c7aa548f078a0011366fed7a261b61c"
+            },
+            "model_forward_calls": 0,
+            "passed": true,
+            "pre_mutation_valid": true,
+            "count_change": {
+              "row": 0,
+              "col": 0,
+              "before": 0,
+              "after": 1
+            }
+          },
+          {
+            "case": "forward_order",
+            "detector": "forward_order",
+            "expected_detector": "forward_order",
+            "message": "forward_order [FriPortScan|2017-07-07 14:52:00]: actual forward order inverted: FriPortScan|2017-07-07 14:54:00 then FriPortScan|2017-07-07 14:52:00",
+            "window_key": "FriPortScan|2017-07-07 14:52:00",
+            "detail": {
+              "previous_index": 154,
+              "actual_index": 152
+            },
+            "model_forward_calls": 0,
+            "passed": true,
+            "pre_mutation_valid": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "faults.legal_shuffle",
+      "passed": true,
+      "detail": {
+        "samples": [
+          {
+            "fold": "fold_a",
+            "window_key": "FriPortScan|2017-07-07 14:52:00",
+            "validation_passed": true,
+            "outputs_equal_to_original": true,
+            "model_forward_calls": 3,
+            "history_sha256": "9c735cbc39ce0b2882b73732a3e6a92a05302ec6980742fbc8e38c637ea10f69"
+          },
+          {
+            "fold": "fold_b",
+            "window_key": "Wed|2017-07-05 10:53:00",
+            "validation_passed": true,
+            "outputs_equal_to_original": true,
+            "model_forward_calls": 3,
+            "history_sha256": "d7020537ed86e7a8f192df63e8c5a1566643e8b139671641de6e8cbe907dcdf9"
+          }
+        ]
+      }
+    },
+    {
+      "name": "history.raw_unchanged",
+      "passed": true,
+      "detail": {
+        "counts_sha256": "54765006416fde0aa9ff638f9eef1269ca2d1c3502bba1a9a8d28ce87ccad8de",
+        "expected": "54765006416fde0aa9ff638f9eef1269ca2d1c3502bba1a9a8d28ce87ccad8de"
+      }
+    },
+    {
+      "name": "tests.unit",
+      "passed": true,
+      "detail": {
+        "rc": 0,
+        "files": [
+          "tests/p2/test_host_sequence.py",
+          "tests/p2/test_g1_sequence.py",
+          "tests/p2/test_sequence_130.py"
+        ],
+        "log": "tests.log"
+      }
+    }
+  ]
+}
