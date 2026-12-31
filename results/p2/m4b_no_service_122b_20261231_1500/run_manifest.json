@@ -10044,7 +10044,9 @@
     },
     "finished_at": "2026-12-31T13:29:16+08:00",
     "elapsed_s": 267.436,
-    "finalized_at": "2026-12-31T13:41:56+08:00"
+    "finalized_at": "2026-12-31T13:41:56+08:00",
+    "post_only_finished_at": "2026-12-31T15:16:15+08:00",
+    "post_only_elapsed_s": 73.271
   },
   "first_batch_gate": {
     "checked_at": "2026-12-31T13:26:05+08:00",
@@ -10138,6 +10140,94 @@
   },
   "post_steps": [
     {
+      "name": "build_no_service_oof",
+      "command": [
+        "internal",
+        "build_no_service_oof"
+      ],
+      "returncode": 0,
+      "total_rows": 2112576,
+      "seeds": [
+        {
+          "seed": 42,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_42_oof.parquet",
+          "sha256": "614b253b1aead2333c7278a6ef3463b71d0c927c47de4433f8327472b03bbdf1",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7780611636151595,
+          "passed": true
+        },
+        {
+          "seed": 2027,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_2027_oof.parquet",
+          "sha256": "80d8e359e3fbdadfd63539ecfb155975378bd1293e6dd29fb93817fda52b5dec",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7056783365354198,
+          "passed": true
+        },
+        {
+          "seed": 3407,
+          "n": 704192,
+          "path": "arch/predictions/G1_no_service_seed_3407_oof.parquet",
+          "sha256": "279c003484cb478e066233d03881f5d47e5b62a28307039a57cf55cbbc92217f",
+          "y_matches_manifest": true,
+          "macro_f1": 0.7019497477448515,
+          "passed": true
+        }
+      ],
+      "per_run_files": {
+        "fold_a|42": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_a_seed_42.parquet",
+          "n": 227699,
+          "sha256": "2776a970859db08977c761629068a79c539c10dbf870f7fbfc651ed5684d5f7b",
+          "fold": "fold_a",
+          "seed": 42,
+          "passed": true
+        },
+        "fold_b|42": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_b_seed_42.parquet",
+          "n": 476493,
+          "sha256": "62825833f24f7d9ab7493a29cdde6aad05110e2763ad57c9fc2830562e4b9c4d",
+          "fold": "fold_b",
+          "seed": 42,
+          "passed": true
+        },
+        "fold_a|2027": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_a_seed_2027.parquet",
+          "n": 227699,
+          "sha256": "321c3ead1d81f505277c31bd38c8dcd65361d904fd8ef414a2be54b1fadac3e1",
+          "fold": "fold_a",
+          "seed": 2027,
+          "passed": true
+        },
+        "fold_b|2027": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet",
+          "n": 476493,
+          "sha256": "afbdfb5be347ebf05b91ae6fd1597c769e5dfad94cd3fff3b839efeaf1f6df7f",
+          "fold": "fold_b",
+          "seed": 2027,
+          "passed": true
+        },
+        "fold_a|3407": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_a_seed_3407.parquet",
+          "n": 227699,
+          "sha256": "b5426f8ce0f3675e32dc5d8bd9cf5dc9363e88ea1ff593315ffc7be904d6055a",
+          "fold": "fold_a",
+          "seed": 3407,
+          "passed": true
+        },
+        "fold_b|3407": {
+          "path": "arch/predictions/per_run/G1_no_service/fold_b_seed_3407.parquet",
+          "n": 476493,
+          "sha256": "a372e560e89c632f06c948a159a3939a9fef7974067f494f4c07d09a35ba3d45",
+          "fold": "fold_b",
+          "seed": 3407,
+          "passed": true
+        }
+      }
+    },
+    {
       "name": "technical_verification",
       "command": [
         "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
@@ -10146,7 +10236,7 @@
         "--mode",
         "all",
         "--run-dir",
-        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250"
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500"
       ],
       "returncode": 0,
       "stdout_tail": [
@@ -10160,13 +10250,52 @@
         "-B",
         "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py",
         "--run-dir",
-        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250"
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500"
       ],
-      "returncode": 1,
-      "stdout_tail": []
+      "returncode": 0,
+      "stdout_tail": [
+        "[report] arms mean macro_f1: G1=0.820873, G1_no_service=0.728563, G1_no_graph=0.802717",
+        "[report] primary G1-G1_no_service mean deltas: macro_f1=+0.092310, accuracy=+0.066655, anomaly_recall=+0.023452, normal_fp_rate=-0.014562, attack_to_normal_rate=-0.023452, type_confusion_rate=-0.094010",
+        "[report] tables=['anomaly', 'confusion', 'error_decomposition', 'five_class', 'fold_equal', 'group_equal', 'highlights', 'main', 'paired', 'per_true_class_change', 'roc', 'same_key_2x2', 'stability', 'window_concentration']"
+      ]
+    },
+    {
+      "name": "supplement",
+      "command": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_supplement.py",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "[supplement] param participation: registered=47653 grad_active=39365 non_grad_unused_output=8288",
+        "[supplement] alignment all_ok=True per_fold_min_recall_rows=18",
+        "[supplement] decomposition 120b-convention conserve=True",
+        "[supplement] 120C before/after written"
+      ]
+    },
+    {
+      "name": "independent_review",
+      "command": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python",
+        "-B",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py",
+        "--mode",
+        "review",
+        "--run-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500",
+        "--log-dir",
+        "/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500_review_logs"
+      ],
+      "returncode": 0,
+      "stdout_tail": [
+        "[verify] review all_passed=True new=6/6 baseline=True reuse=True main=True decomp=True log_dir=/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500_review_logs"
+      ]
     }
   ],
-  "post_steps_all_passed": false,
+  "post_steps_all_passed": true,
   "frozen_recheck_after": {
     "m3_run": {
       "returncode": 0,
@@ -10453,7 +10582,7 @@
     "readme": "g3/README.md"
   },
   "revision_122b": {
-    "status": "step1_derived_tables_fixed",
+    "status": "step2_postprocess_unified",
     "generated_at": "2026-12-31T15:04:01+08:00",
     "origin_run": "results/p2/m4b_no_service_20261231_1250",
     "origin_root_checksums_sha256": "0f6de3e289a1e85ce73601ac0fcc3213f3ab568101b3c3d55ddab45ffe81b0a6",
@@ -10464,6 +10593,20 @@
     "step1_summary": "revision_122b/step1_summary.json",
     "negative_results": "revision_122b/negative_tests/negative_results.json",
     "review_all_passed": true,
-    "note": "This is a derived revision directory cloned from the frozen 121 RUN. Original RUN unchanged. Step 1 only; see 122B errata for full context."
-  }
+    "note": "This is a derived revision directory cloned from the frozen 121 RUN. Original RUN unchanged. Step 1 only; see 122B errata for full context.",
+    "step2_generated_at": "2026-12-31T15:16:28+08:00",
+    "step2_summary": "revision_122b/step2_summary.json",
+    "step2_rebuild_evidence": "revision_122b/postprocess/rebuild_evidence.json",
+    "step2_option_guards": "revision_122b/postprocess/official_option_guards.json",
+    "postprocess_entry": "m4b_no_service_common.run_post_steps (shared by training end, --post-only and finalize)",
+    "postprocess_order": [
+      "build_no_service_oof",
+      "technical_verification",
+      "report",
+      "supplement",
+      "independent_review"
+    ],
+    "post_steps_all_passed": true
+  },
+  "postprocessing_entry": "m4b_no_service_train.py --post-only -> shared m4b_no_service_common.run_post_steps"
 }

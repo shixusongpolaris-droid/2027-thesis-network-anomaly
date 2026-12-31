@@ -38,3 +38,48 @@ Traceback (most recent call last):
 FileNotFoundError: [Errno 2] No such file or directory: '/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_20261231_1250/arch/predictions/G1_no_service_seed_42_oof.parquet'
 
 [rc=1]
+
+=== shared postprocess start 2026-12-31T15:15:03+08:00 run_dir=/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500
+=== step build_no_service_oof (OOF merge + alignment validation)
+{"name": "build_no_service_oof", "command": ["internal", "build_no_service_oof"], "returncode": 0, "total_rows": 2112576, "seeds": [{"seed": 42, "n": 704192, "path": "arch/predictions/G1_no_service_seed_42_oof.parquet", "sha256": "614b253b1aead2333c7278a6ef3463b71d0c927c47de4433f8327472b03bbdf1", "y_matches_manifest": true, "macro_f1": 0.7780611636151595, "passed": true}, {"seed": 2027, "n": 704192, "path": "arch/predictions/G1_no_service_seed_2027_oof.parquet", "sha256": "80d8e359e3fbdadfd63539ecfb155975378bd1293e6dd29fb93817fda52b5dec", "y_matches_manifest": true, "macro_f1": 0.7056783365354198, "passed": true}, {"seed": 3407, "n": 704192, "path": "arch/predictions/G1_no_service_seed_3407_oof.parquet", "sha256": "279c003484cb478e066233d03881f5d47e5b62a28307039a57cf55cbbc92217f", "y_matches_manifest": true, "macro_f1": 0.7019497477448515, "passed": true}], "per_run_files": {"fold_a|42": {"path": "arch/predictions/per_run/G1_no_service/fold_a_seed_42.parquet", "n": 227699, "sha256": "2776a970859db08977c761629068a79c539c10dbf870f7fbfc651ed5684d5f7b", "fold": "fold_a", "seed": 42, "passed": true}, "fold_b|42": {"path": "arch/predictions/per_run/G1_no_service/fold_b_seed_42.parquet", "n": 476493, "sha256": "62825833f24f7d9ab7493a29cdde6aad05110e2763ad57c9fc2830562e4b9c4d", "fold": "fold_b", "seed": 42, "passed": true}, "fold_a|2027": {"path": "arch/predictions/per_run/G1_no_service/fold_a_seed_2027.parquet", "n": 227699, "sha256": "321c3ead1d81f505277c31bd38c8dcd65361d904fd8ef414a2be54b1fadac3e1", "fold": "fold_a", "seed": 2027, "passed": true}, "fold_b|2027": {"path": "arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet", "n": 476493, "sha256": "afbdfb5be347ebf05b91ae6fd1597c769e5dfad94cd3fff3b839efeaf1f6df7f", "fold": "fold_b", "seed": 2027, "passed": true}, "fold_a|3407": {"path": "arch/predictions/per_run/G1_no_service/fold_a_seed_3407.parquet", "n": 227699, "sha256": "b5426f8ce0f3675e32dc5d8bd9cf5dc9363e88ea1ff593315ffc7be904d6055a", "fold": "fold_a", "seed": 3407, "passed": true}, "fold_b|3407": {"path": "arch/predictions/per_run/G1_no_service/fold_b_seed_3407.parquet", "n": 476493, "sha256": "a372e560e89c632f06c948a159a3939a9fef7974067f494f4c07d09a35ba3d45", "fold": "fold_b", "seed": 3407, "passed": true}}}
+
+=== post step technical_verification: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py --mode all --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500
+[verify] all_passed=True new=6/6 baseline=True reuse=True
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step report: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_report.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500
+[report] arms mean macro_f1: G1=0.820873, G1_no_service=0.728563, G1_no_graph=0.802717
+[report] primary G1-G1_no_service mean deltas: macro_f1=+0.092310, accuracy=+0.066655, anomaly_recall=+0.023452, normal_fp_rate=-0.014562, attack_to_normal_rate=-0.023452, type_confusion_rate=-0.094010
+[report] tables=['anomaly', 'confusion', 'error_decomposition', 'five_class', 'fold_equal', 'group_equal', 'highlights', 'main', 'paired', 'per_true_class_change', 'roc', 'same_key_2x2', 'stability', 'window_concentration']
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step supplement: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_supplement.py --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500
+[supplement] param participation: registered=47653 grad_active=39365 non_grad_unused_output=8288
+[supplement] alignment all_ok=True per_fold_min_recall_rows=18
+[supplement] decomposition 120b-convention conserve=True
+[supplement] 120C before/after written
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]
+
+=== post step independent_review: /Users/polaris/项目/2027-thesis-network-anomaly/.venv/bin/python -B /Users/polaris/项目/2027-thesis-network-anomaly/scripts/p2/m4b_no_service_verify.py --mode review --run-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500 --log-dir /Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500_review_logs
+[verify] review all_passed=True new=6/6 baseline=True reuse=True main=True decomp=True log_dir=/Users/polaris/项目/2027-thesis-network-anomaly/results/p2/m4b_no_service_122b_20261231_1500_review_logs
+
+STDERR:
+/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+
+[rc=0]

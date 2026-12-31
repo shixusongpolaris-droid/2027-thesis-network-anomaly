@@ -496,26 +496,11 @@ def completed_task_status(run_dir: Path, fold: str, seed: int, data: Mapping[str
 
 
 def run_post_steps(run_dir: Path, cfg_path: Path) -> List[Dict[str, Any]]:
-    steps = []
-    cmds = [
-        ("technical_verification", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
-                                    "--mode", "all", "--run-dir", str(run_dir)]),
-        ("report", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_report.py"),
-                    "--run-dir", str(run_dir)]),
-        ("independent_review", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
-                                "--mode", "review", "--run-dir", str(run_dir)]),
-    ]
-    log_path = run_dir / "post_steps.log"
-    with open(log_path, "a", encoding="utf-8") as lf:
-        for name, cmd in cmds:
-            lf.write(f"\n=== post step {name}: {' '.join(cmd)}\n"); lf.flush()
-            r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
-            lf.write(r.stdout + ("\nSTDERR:\n" + r.stderr if r.stderr else "") + f"\n[rc={r.returncode}]\n"); lf.flush()
-            steps.append({"name": name, "command": cmd, "returncode": r.returncode,
-                          "stdout_tail": r.stdout.strip().splitlines()[-12:]})
-            if r.returncode != 0:
-                break
-    return steps
+    # Shared with recovery: see m4b_no_service_common.run_post_steps.
+    # Training end and `--post-only`/finalize all use the same 5-step entry
+    # (OOF merge + alignment validation -> verify -> report -> review -> supplement).
+    cfg, _ = nsc.load_run_config(Path(run_dir).resolve())
+    return nsc.run_post_steps(Path(run_dir).resolve(), cfg)
 
 
 def main(argv=None) -> int:
@@ -531,6 +516,8 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-preflight-check", action="store_true", help="TEST ONLY")
     ap.add_argument("--skip-post", action="store_true", help="TEST ONLY / manual post control")
     ap.add_argument("--no-snapshots", action="store_true", help="TEST ONLY")
+    ap.add_argument("--post-only", action="store_true",
+                    help="formal post-process entry: rebuild OOF/verify/report/review/supplement from existing fold predictions")
     args = ap.parse_args(argv)
     cfg_path = Path(args.config).resolve()
     cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
@@ -539,8 +526,44 @@ def main(argv=None) -> int:
     run_dir = Path(args.run_dir).resolve() if args.run_dir else official_dir
     arch_dir = run_dir / "arch"
     test_mode = args.test_budget is not None
-    if test_mode and run_dir == official_dir:
-        raise SystemExit("REFUSE: --test-budget is not allowed on the official run directory")
+    # 122A P1: on the official run directory ALL test-only flags are refused
+    # before any write/mkdir.  Test runs must use a non-official --run-dir.
+    test_only_flags = []
+    if args.test_budget is not None:
+        test_only_flags.append("--test-budget")
+    if args.skip_preflight_check:
+        test_only_flags.append("--skip-preflight-check")
+    if args.skip_post:
+        test_only_flags.append("--skip-post")
+    if args.no_snapshots:
+        test_only_flags.append("--no-snapshots")
+    if run_dir == official_dir and test_only_flags:
+        raise SystemExit("REFUSE: test-only options are not allowed on the official run directory: "
+                         + ", ".join(test_only_flags))
+    if args.post_only:
+        if not (run_dir / "config_snapshot.yaml").exists():
+            raise SystemExit(f"REFUSE: --post-only requires an existing run dir/config snapshot: {run_dir}")
+        cfg_post, _protocol_post = nsc.load_run_config(run_dir)
+        t_post = time.perf_counter()
+        steps = nsc.run_post_steps(run_dir, cfg_post)
+        all_ok = bool(len(steps) == 5 and all(s["returncode"] == 0 for s in steps))
+        mp = run_dir / "run_manifest.json"
+        if mp.exists():
+            mn = json.loads(mp.read_text(encoding="utf-8"))
+            mn["post_steps"] = steps
+            mn["post_steps_all_passed"] = all_ok
+            mn["postprocessing_entry"] = ("m4b_no_service_train.py --post-only -> "
+                                          "shared m4b_no_service_common.run_post_steps")
+            mn["last_invocation"] = dict(mn.get("last_invocation", {}))
+            mn["last_invocation"]["post_only_finished_at"] = nsc.now_iso()
+            mn["last_invocation"]["post_only_elapsed_s"] = round(time.perf_counter() - t_post, 3)
+            if all_ok and mn.get("status") in ("failed_post_steps", "partial", "complete", "pilot_complete", None):
+                if mn.get("all_six_complete"):
+                    mn["status"] = "complete"
+            nsc.write_json(mp, mn)
+        print(f"[no_service] post-only all_ok={all_ok} steps={[(s['name'], s['returncode']) for s in steps]} "
+              f"elapsed={round(time.perf_counter()-t_post,2)}s", flush=True)
+        return 0 if all_ok else 1
     if test_mode and args.test_budget < 1:
         raise SystemExit("REFUSE: --test-budget must be >= 1")
     seeds = [int(s) for s in (args.seeds if args.seeds is not None else cfg["recipe"]["seeds"])]
@@ -1053,7 +1076,7 @@ def main(argv=None) -> int:
     if not test_mode and all_six and not args.skip_post:
         post = run_post_steps(run_dir, cfg_path)
         manifest["post_steps"] = post
-        manifest["post_steps_all_passed"] = bool(len(post) == 3 and all(s["returncode"] == 0 for s in post))
+        manifest["post_steps_all_passed"] = bool(len(post) == 5 and all(s["returncode"] == 0 for s in post))
         frozen = {}
         for name, cdir, cfile in [
             ("m3_run", ROOT / cfg["frozen_inputs"]["m3"]["run_dir"], "checksums.txt"),

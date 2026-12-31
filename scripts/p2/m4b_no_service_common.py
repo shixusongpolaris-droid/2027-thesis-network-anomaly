@@ -470,26 +470,95 @@ def reuse_g1_no_graph(data: Mapping[str, Any], cfg: Mapping[str, Any], run_dir: 
 
 
 def build_no_service_oof(run_dir: Path, man: pd.DataFrame, cfg: Mapping[str, Any]) -> Dict[str, Any]:
-    """Merge per-run G1_no_service predictions into per-seed 704,192-row OOF tables."""
-    idx = pd.MultiIndex.from_frame(man[["session", "record"]])
-    out: Dict[str, Any] = {"generated_at": now_iso(), "seeds": [], "total_rows": 0, "all_passed": True}
+    """Merge six per-run fold predictions into three per-seed OOF tables.
+
+    122A P1: the OOF merge and full alignment validation are part of the formal
+    post-process.  Missing/extra/duplicate keys, wrong fold/seed/candidate,
+    metadata mismatch, non-finite probabilities, sum!=1 or argmax!=pred all stop
+    the merge; a missing fold file is named explicitly (fold|seed + path).
+    """
+    man = man.copy()
+    man["session"] = man.session.astype(str); man["record"] = man.record.astype(int)
+    man["fold"] = man.fold.astype(str)
+    out: Dict[str, Any] = {"generated_at": now_iso(), "seeds": [], "total_rows": 0, "all_passed": True,
+                            "validation": {"per_run_files": {}, "missing": []}}
+    expected_rows = int(cfg["expected"]["oof_rows_per_seed"])
+    fold_expected = {k: int(v) for k, v in cfg["expected"]["oof_rows_per_fold"].items()}
+    req_cols = ["session", "record", "fold", "seed", "candidate", "avail_window", "window_key",
+                "y", "activity", "capture_batch"] + PROB_COLS + ["pred"]
+    prob_tol = float(cfg["expected"].get("prob_sum_tolerance", 1e-5))
+    # 0) all six fold files must exist BEFORE any output is written
+    files: Dict[Tuple[str, int], Path] = {}
+    missing = []
+    for seed in SEEDS:
+        for fold in FOLDS:
+            p = run_dir / "arch/predictions/per_run" / ARCH / f"{fold}_seed_{seed}.parquet"
+            files[(fold, seed)] = p
+            if not p.exists():
+                missing.append(f"{fold}|{seed}: {p.relative_to(run_dir)}")
+    if missing:
+        raise RuntimeError("missing per-run fold predictions (stop and locate): " + "; ".join(missing))
     outdir = run_dir / "arch/predictions"; outdir.mkdir(parents=True, exist_ok=True)
     for seed in SEEDS:
         parts = []
         for fold in FOLDS:
-            p = run_dir / "arch/predictions/per_run" / ARCH / f"{fold}_seed_{seed}.parquet"
-            parts.append(pd.read_parquet(p))
+            p = files[(fold, seed)]
+            d = pd.read_parquet(p)
+            miss_cols = [c for c in req_cols if c not in d.columns]
+            if miss_cols:
+                raise RuntimeError(f"fold prediction {fold}|{seed} missing columns: {miss_cols}")
+            d["session"] = d.session.astype(str); d["record"] = d.record.astype(int)
+            if not (d["fold"].astype(str) == fold).all():
+                raise RuntimeError(f"fold prediction {fold}|{seed}: fold column mismatch")
+            if not (d["seed"].astype(int) == int(seed)).all():
+                raise RuntimeError(f"fold prediction {fold}|{seed}: seed column mismatch")
+            if not (d["candidate"].astype(str) == ARCH).all():
+                raise RuntimeError(f"fold prediction {fold}|{seed}: candidate mismatch")
+            if int(d.duplicated(["session", "record"]).sum()) != 0:
+                raise RuntimeError(f"fold prediction {fold}|{seed}: duplicate keys")
+            exp_fold = man[man["fold"] == fold][["session", "record"]].copy()
+            if len(d) != len(exp_fold) or len(exp_fold) != fold_expected[fold]:
+                raise RuntimeError(f"fold prediction {fold}|{seed}: rows {len(d)} vs expected {len(exp_fold)} "
+                                   f"(config {fold_expected[fold]})")
+            idx = pd.MultiIndex.from_frame(exp_fold[["session", "record"]])
+            fd = d.set_index(["session", "record"]).reindex(idx)
+            if fd["y"].isna().any():
+                raise RuntimeError(f"fold prediction {fold}|{seed}: missing keys vs manifest "
+                                   f"({int(fd['y'].isna().sum())})")
+            # metadata must match the manifest exactly (all keys; no extra keys)
+            man_fold = man[man["fold"] == fold].reset_index(drop=True)
+            fd = fd.reset_index().reset_index(drop=True)
+            for c in ("fold", "seed", "candidate", "avail_window", "window_key", "y", "activity", "capture_batch"):
+                if c in man_fold.columns:
+                    a = fd[c].astype(str).to_numpy(); b = man_fold[c].astype(str).to_numpy()
+                    if not np.array_equal(a, b):
+                        bad = int(np.where(a != b)[0][0])
+                        raise RuntimeError(f"fold prediction {fold}|{seed}: metadata mismatch at row {bad} "
+                                           f"field {c}: file={a[bad]!r} manifest={b[bad]!r}")
+            pp = fd[PROB_COLS].to_numpy(dtype=np.float64)
+            if not np.isfinite(pp).all() or pp.min() < 0.0 or pp.max() > 1.0:
+                raise RuntimeError(f"fold prediction {fold}|{seed}: non-finite or out-of-range probabilities")
+            if float(np.abs(pp.sum(axis=1) - 1.0).max()) > prob_tol:
+                raise RuntimeError(f"fold prediction {fold}|{seed}: probabilities do not sum to 1")
+            pred = fd["pred"].to_numpy(dtype=np.int64)
+            if not np.array_equal(pred, pp.argmax(axis=1)):
+                raise RuntimeError(f"fold prediction {fold}|{seed}: pred != argmax(probabilities)")
+            parts.append(fd)
+            out["validation"]["per_run_files"][f"{fold}|{seed}"] = {
+                "path": str(p.relative_to(run_dir)), "n": int(len(fd)), "sha256": sha(p),
+                "fold": fold, "seed": int(seed), "passed": True}
         d = pd.concat(parts, ignore_index=True)
-        d["session"] = d.session.astype(str); d["record"] = d.record.astype(int)
         if int(d.duplicated(["session", "record"]).sum()) != 0:
-            raise RuntimeError(f"G1_no_service duplicate keys for seed {seed}")
-        d = d.set_index(["session", "record"]).reindex(idx)
-        if d["pred"].isna().any():
-            raise RuntimeError(f"G1_no_service OOF missing keys for seed {seed}")
-        y_ok = bool((d["y"].astype(int).to_numpy() == man["y"].to_numpy()).all())
-        d = d.reset_index()
-        d = d.merge(man[["session", "record", "oof_order"]], on=["session", "record"], how="left", validate="one_to_one")
+            raise RuntimeError(f"G1_no_service duplicate keys across folds for seed {seed}")
+        if len(d) != expected_rows:
+            raise RuntimeError(f"G1_no_service OOF rows for seed {seed}: {len(d)} != {expected_rows}")
+        d = d.merge(man[["session", "record", "oof_order"]], on=["session", "record"],
+                    how="left", validate="one_to_one")
+        if d["oof_order"].isna().any():
+            raise RuntimeError(f"G1_no_service OOF missing oof_order for seed {seed}")
         d = d.sort_values("oof_order", kind="stable").reset_index(drop=True)
+        if not (d["y"].astype(int).to_numpy() == man["y"].to_numpy()).all():
+            raise RuntimeError(f"G1_no_service OOF y differs from manifest for seed {seed}")
         cols = ["oof_order", "session", "record", "fold", "seed", "candidate", "avail_window", "window_key",
                 "y", "activity", "capture_batch"] + PROB_COLS + ["pred"]
         d = d[cols]
@@ -497,13 +566,71 @@ def build_no_service_oof(run_dir: Path, man: pd.DataFrame, cfg: Mapping[str, Any
         d.to_parquet(pth, index=False)
         f1 = stats(d["y"].to_numpy(), d["pred"].to_numpy())["macro_f1"]
         rec = {"seed": int(seed), "n": int(len(d)), "path": str(pth.relative_to(run_dir)),
-               "sha256": sha(pth), "y_matches_manifest": y_ok, "macro_f1": f1,
-               "passed": bool(len(d) == int(cfg["expected"]["oof_rows_per_seed"]) and y_ok)}
+               "sha256": sha(pth), "y_matches_manifest": True, "macro_f1": f1,
+               "passed": bool(len(d) == expected_rows)}
         out["seeds"].append(rec); out["total_rows"] += int(len(d))
         out["all_passed"] = bool(out["all_passed"] and rec["passed"])
     out["all_passed"] = bool(out["all_passed"] and out["total_rows"] == int(cfg["expected"]["oof_total_rows"]))
     write_json(run_dir / "m4b_no_service_oof.json", out)
     return out
+
+
+def run_post_steps(run_dir: Path, cfg: Optional[Mapping[str, Any]] = None, *,
+                   log_name: str = "post_steps.log",
+                   review_log_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Single formal post-process entry shared by training end and recovery.
+
+    Order: OOF merge + full alignment validation -> technical verification ->
+    report -> independent review -> supplement.  Any failure stops before
+    downstream steps; the log records the exact failure (e.g. missing fold).
+    No training, weight, log or per-run prediction is modified here.
+    """
+    run_dir = Path(run_dir).resolve()
+    if cfg is None:
+        cfg, _ = load_run_config(run_dir)
+    if review_log_dir is None:
+        review_log_dir = run_dir.parent / f"{run_dir.name}_review_logs"
+    data, man = load_manifest_and_data(cfg)
+    steps: List[Dict[str, Any]] = []
+    log_path = run_dir / log_name
+    with open(log_path, "a", encoding="utf-8") as lf:
+        lf.write(f"\n=== shared postprocess start {now_iso()} run_dir={run_dir}\n")
+        lf.write("=== step build_no_service_oof (OOF merge + alignment validation)\n"); lf.flush()
+        try:
+            oof = build_no_service_oof(run_dir, man, cfg)
+            st = {"name": "build_no_service_oof", "command": ["internal", "build_no_service_oof"],
+                  "returncode": 0 if oof["all_passed"] else 1, "total_rows": oof["total_rows"],
+                  "seeds": oof["seeds"], "per_run_files": oof["validation"].get("per_run_files", {})}
+            lf.write(json.dumps(st, ensure_ascii=False)[:4000] + "\n")
+        except Exception as exc:  # noqa: BLE001
+            st = {"name": "build_no_service_oof", "command": ["internal", "build_no_service_oof"],
+                  "returncode": 1, "error": f"{type(exc).__name__}: {exc}"}
+            lf.write(json.dumps(st, ensure_ascii=False) + "\n")
+        steps.append(st); lf.flush()
+        if st["returncode"] == 0:
+            cmds = [
+                ("technical_verification", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
+                                            "--mode", "all", "--run-dir", str(run_dir)]),
+                ("report", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_report.py"),
+                            "--run-dir", str(run_dir)]),
+                # supplement writes the 120B-convention 63-row table checked by review
+                ("supplement", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_supplement.py"),
+                                "--run-dir", str(run_dir)]),
+                ("independent_review", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
+                                        "--mode", "review", "--run-dir", str(run_dir),
+                                        "--log-dir", str(review_log_dir)]),
+            ]
+            for name, cmd in cmds:
+                lf.write(f"\n=== post step {name}: {' '.join(cmd)}\n"); lf.flush()
+                r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
+                lf.write(r.stdout + ("\nSTDERR:\n" + r.stderr if r.stderr else "") + f"\n[rc={r.returncode}]\n"); lf.flush()
+                steps.append({"name": name, "command": cmd, "returncode": r.returncode,
+                              "stdout_tail": r.stdout.strip().splitlines()[-12:]})
+                if r.returncode != 0:
+                    break
+        else:
+            lf.write("=== stopped: OOF merge/alignment failed; verify/report/review/supplement skipped\n")
+    return steps
 
 
 __all__ = [
@@ -512,5 +639,5 @@ __all__ = [
     "SnapshotMismatch", "sha", "now_iso", "rel_to_root", "write_json", "run_cmd", "env_snapshot",
     "load_run_config", "ensure_config_snapshot", "ensure_snapshots", "dependency_hashes",
     "load_manifest_and_data", "g1_views_for_folds", "no_service_views_for_folds", "verify_manifest_checksums", "stats",
-    "anomaly_stats", "replay_g1_baseline", "reuse_g1_no_graph", "build_no_service_oof",
+    "anomaly_stats", "replay_g1_baseline", "reuse_g1_no_graph", "build_no_service_oof", "run_post_steps",
 ]

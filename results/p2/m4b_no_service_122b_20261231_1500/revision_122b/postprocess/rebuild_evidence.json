@@ -1,0 +1,132 @@
+{
+  "generated_at": "2026-12-31T15:11:47+08:00",
+  "revision_dir": "results/p2/m4b_no_service_122b_20261231_1500",
+  "origin_run": "results/p2/m4b_no_service_20261231_1250",
+  "command": "m4b_no_service_train.py --config configs/p2/m4b_no_service_protocol.yaml --post-only --run-dir <temp copy>",
+  "cases": {
+    "clean_rebuild_two_runs": {
+      "first_rc": 0,
+      "second_rc": 0,
+      "first_stdout_tail": [
+        "[no_service] post-only all_ok=True steps=[('build_no_service_oof', 0), ('technical_verification', 0), ('report', 0), ('supplement', 0), ('independent_review', 0)] elapsed=73.93s"
+      ],
+      "second_stdout_tail": [
+        "[no_service] post-only all_ok=True steps=[('build_no_service_oof', 0), ('technical_verification', 0), ('report', 0), ('supplement', 0), ('independent_review', 0)] elapsed=75.62s"
+      ],
+      "first_stderr_tail": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "  warnings.warn("
+      ],
+      "oof_files_rebuilt": 3,
+      "oof_hashes_equal_revision": true,
+      "oof_hash_details": {
+        "G1_no_service_seed_2027_oof.parquet": "80d8e359e3fbdadfd63539ecfb155975378bd1293e6dd29fb93817fda52b5dec",
+        "G1_no_service_seed_3407_oof.parquet": "279c003484cb478e066233d03881f5d47e5b62a28307039a57cf55cbbc92217f",
+        "G1_no_service_seed_42_oof.parquet": "614b253b1aead2333c7278a6ef3463b71d0c927c47de4433f8327472b03bbdf1"
+      },
+      "report_tables_rebuilt": {
+        "m4b_no_service_main_table.csv": true,
+        "m4b_no_service_paired_deltas.csv": true,
+        "m4b_no_service_fold_equal.csv": true,
+        "m4b_no_service_group_equal.csv": true,
+        "m4b_no_service_confusion_matrices.csv": true,
+        "m4b_no_service_five_class_metrics.csv": true,
+        "m4b_no_service_anomaly_detection.csv": true,
+        "m4b_no_service_highlights.csv": true,
+        "m4b_no_service_error_decomposition.csv": true,
+        "m4b_no_service_same_key_2x2.csv": true,
+        "m4b_no_service_per_true_class_change.csv": true,
+        "m4b_no_service_window_concentration.csv": true,
+        "m4b_no_service_stability.csv": true,
+        "m4b_no_service_roc_diagnostics.csv": true,
+        "m4b_no_service_error_decomposition_120b_convention.csv": true,
+        "m4b_no_service_per_fold_min_recall.csv": true
+      },
+      "report_table_hashes_equal_revision": true,
+      "ed_rows": 63,
+      "ed_labels": [
+        "ALL_ATTACK",
+        "ALL_CLASSES",
+        "BruteForce",
+        "DoS/DDoS",
+        "Normal",
+        "Scan",
+        "WebAttack"
+      ],
+      "weights_unchanged_run1": true,
+      "logs_unchanged_run1": true,
+      "fold_predictions_unchanged_run1": true,
+      "weights_unchanged_run2": true,
+      "logs_unchanged_run2": true,
+      "fold_predictions_unchanged_run2": true,
+      "post_steps_first": [
+        [
+          "build_no_service_oof",
+          0
+        ],
+        [
+          "technical_verification",
+          0
+        ],
+        [
+          "report",
+          0
+        ],
+        [
+          "supplement",
+          0
+        ],
+        [
+          "independent_review",
+          0
+        ]
+      ],
+      "post_steps_second": [
+        [
+          "build_no_service_oof",
+          0
+        ],
+        [
+          "technical_verification",
+          0
+        ],
+        [
+          "report",
+          0
+        ],
+        [
+          "supplement",
+          0
+        ],
+        [
+          "independent_review",
+          0
+        ]
+      ]
+    },
+    "missing_one_fold": {
+      "removed": "arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet",
+      "rc": 1,
+      "stdout_tail": [
+        "[no_service] post-only all_ok=False steps=[('build_no_service_oof', 1)] elapsed=0.74s"
+      ],
+      "stderr_tail": [
+        "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+        "  warnings.warn("
+      ],
+      "post_steps": [
+        [
+          "build_no_service_oof",
+          1,
+          "RuntimeError: missing per-run fold predictions (stop and locate): fold_b|2027: arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet"
+        ]
+      ],
+      "error": "RuntimeError: missing per-run fold predictions (stop and locate): fold_b|2027: arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet",
+      "locates_fold_seed_path": true,
+      "stopped_before_oof_write": true,
+      "weights_unchanged": true,
+      "logs_unchanged": true
+    }
+  },
+  "all_ok": true
+}

@@ -36,39 +36,14 @@ def main(argv=None) -> int:
     cfg, protocol_sha = nsc.load_run_config(run_dir)
     run_id = str(cfg["output"]["run_id"])
     t0 = time.perf_counter()
-    data, man = nsc.load_manifest_and_data(cfg)
     steps = []
-    # 1) merged OOF per seed (fold_a + fold_b -> 704,192)
-    oof = nsc.build_no_service_oof(run_dir, man, cfg)
-    steps.append({"name": "build_no_service_oof", "returncode": 0 if oof["all_passed"] else 1,
-                  "total_rows": oof["total_rows"], "seeds": oof["seeds"]})
-    # 2) technical verification (6 new + 6 G1 replay + 120B reuse)
-    cmds = [
-        ("technical_verification", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
-                                    "--mode", "all", "--run-dir", str(run_dir)]),
-        ("report", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_report.py"),
-                    "--run-dir", str(run_dir)]),
-        ("independent_review", [sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_verify.py"),
-                                "--mode", "review", "--run-dir", str(run_dir), "--log-dir", args.log_dir]),
-    ]
+    # 122A P1: recovery is a thin wrapper around the SAME shared post-process
+    # entry used at training end (OOF merge+alignment -> verify -> report ->
+    # review -> supplement).  No training/weight/log changes.
+    steps = nsc.run_post_steps(run_dir, cfg, log_name="post_steps_recovery.log",
+                               review_log_dir=Path(args.log_dir))
     log_path = run_dir / "post_steps_recovery.log"
-    with open(log_path, "a", encoding="utf-8") as lf:
-        for name, cmd in cmds:
-            lf.write(f"\n=== recovery post step {name}: {' '.join(cmd)}\n"); lf.flush()
-            r = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True)
-            lf.write(r.stdout + ("\nSTDERR:\n" + r.stderr if r.stderr else "") + f"\n[rc={r.returncode}]\n"); lf.flush()
-            steps.append({"name": name, "command": cmd, "returncode": r.returncode,
-                          "stdout_tail": r.stdout.strip().splitlines()[-15:]})
-            if r.returncode != 0 and name == "technical_verification":
-                break
-    # 3) supplement (parameter participation, alignment, 120B-convention decomposition, 120C before/after)
-    r = subprocess.run([sys.executable, "-B", str(ROOT / "scripts/p2/m4b_no_service_supplement.py"),
-                        "--run-dir", str(run_dir)], cwd=str(ROOT), capture_output=True, text=True)
-    with open(log_path, "a", encoding="utf-8") as lf:
-        lf.write(r.stdout + ("\nSTDERR:\n" + r.stderr if r.stderr else "") + f"\n[rc={r.returncode}]\n")
-    steps.append({"name": "supplement", "returncode": r.returncode,
-                  "stdout_tail": r.stdout.strip().splitlines()[-8:]})
-    all_ok = all(s["returncode"] == 0 for s in steps)
+    all_ok = bool(len(steps) == 5 and all(s["returncode"] == 0 for s in steps))
     # 4) manifest status + transparent recovery record
     man_path = run_dir / "run_manifest.json"
     manifest = json.loads(man_path.read_text(encoding="utf-8"))

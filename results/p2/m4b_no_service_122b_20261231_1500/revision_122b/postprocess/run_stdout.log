@@ -1,0 +1,39 @@
+{
+  "all_ok": true,
+  "clean": {
+    "first_rc": 0,
+    "second_rc": 0,
+    "oof_files_rebuilt": 3,
+    "oof_hashes_equal_revision": true,
+    "report_table_hashes_equal_revision": true,
+    "ed_rows": 63,
+    "weights_unchanged_run1": true,
+    "logs_unchanged_run1": true,
+    "weights_unchanged_run2": true,
+    "logs_unchanged_run2": true
+  },
+  "missing": {
+    "removed": "arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet",
+    "rc": 1,
+    "stdout_tail": [
+      "[no_service] post-only all_ok=False steps=[('build_no_service_oof', 1)] elapsed=0.74s"
+    ],
+    "stderr_tail": [
+      "/Users/polaris/项目/2027-thesis-network-anomaly/.venv/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.",
+      "  warnings.warn("
+    ],
+    "post_steps": [
+      [
+        "build_no_service_oof",
+        1,
+        "RuntimeError: missing per-run fold predictions (stop and locate): fold_b|2027: arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet"
+      ]
+    ],
+    "error": "RuntimeError: missing per-run fold predictions (stop and locate): fold_b|2027: arch/predictions/per_run/G1_no_service/fold_b_seed_2027.parquet",
+    "locates_fold_seed_path": true,
+    "stopped_before_oof_write": true,
+    "weights_unchanged": true,
+    "logs_unchanged": true
+  }
+}
+EXIT=0
