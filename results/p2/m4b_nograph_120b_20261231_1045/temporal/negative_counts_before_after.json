@@ -1,0 +1,94 @@
+{
+  "generated_utc": "2026-12-31T02:53:07Z",
+  "task": "120B \u00a7\u4e8c.1 temporal-index context-count correction: before/after negative counts",
+  "original_run": "results/p2/m4b_nograph_20261231_0930",
+  "revised_run": "results/p2/m4b_nograph_120b_20261231_1045",
+  "original_negative_rows": 1129,
+  "original_negative_sum": -51797,
+  "revised_negative_rows": 0,
+  "revised_negative_cells": 0,
+  "columns_checked": [
+    "n_obs",
+    "n_source_hosts",
+    "n_observed_host_pairs",
+    "n_obs_first_in_segment",
+    "n_obs_recurrent_in_segment",
+    "n_supervised",
+    "n_context",
+    "n_supervised_first_in_segment",
+    "n_supervised_recurrent_in_segment",
+    "n_context_first_in_segment",
+    "n_context_recurrent_in_segment",
+    "non_target_first",
+    "non_target_recurrent",
+    "n_oof",
+    "n_oof_first_in_segment",
+    "n_oof_expired",
+    "n_oof_valid"
+  ],
+  "original": {
+    "index_sha256": "5eec87e8e878efacb37f89dc0d1f805f6119db7ac4a115f56dc1d244e5704c4f",
+    "rows": 1481,
+    "columns": 59,
+    "negative_rows": 1129,
+    "negative_cells": 1129,
+    "negative_rows_sum": -51797,
+    "negative_by_column": {
+      "n_context_recurrent_in_segment": 1129
+    },
+    "n_context_first_in_segment": {
+      "negative_rows": 0,
+      "sum": 52572,
+      "nonzero_non_target_rows": 1129,
+      "non_target_sum": 51797
+    },
+    "n_context_recurrent_in_segment": {
+      "negative_rows": 1129,
+      "sum": 80610,
+      "non_target_sum": -51797,
+      "min": -1807
+    },
+    "first_row": {
+      "window_key": "FriDDoS|2017-07-07 15:30:00",
+      "is_target": false,
+      "n_obs": 1579,
+      "n_context": 0,
+      "n_context_first_in_segment": 1579,
+      "n_context_recurrent_in_segment": -1579
+    }
+  },
+  "revised": {
+    "index_sha256": "402dc4c4cee2d6dfb9794c7ba7bd34535feea301ed7e7b1b7798a4a2c438269a",
+    "rows": 1481,
+    "columns": 61,
+    "negative_rows": 0,
+    "negative_cells": 0,
+    "negative_rows_sum": 0,
+    "negative_by_column": {},
+    "n_context_first_in_segment": {
+      "negative_rows": 0,
+      "sum": 775,
+      "non_target_sum": 0,
+      "target_sum": 775
+    },
+    "n_context_recurrent_in_segment": {
+      "negative_rows": 0,
+      "sum": 132407,
+      "non_target_sum": 0,
+      "target_sum": 132407
+    },
+    "non_target_first": 51797,
+    "non_target_recurrent": 931320,
+    "non_target_first_plus_recurrent": 983117,
+    "non_target_n_obs": 983117,
+    "target_context_first": 775,
+    "target_context_recurrent": 132407,
+    "target_context_first_plus_recurrent": 133182,
+    "target_n_context": 133182
+  },
+  "changed_rows": 1129,
+  "changed_existing_cells": 2258,
+  "target_rows_context_identical": 301,
+  "target_rows_all_original_columns_identical": 301,
+  "note": "Counts are conserved without clipping: non-target graph-context counts are 0; non-target observations are split into non_target_first/non_target_recurrent; target graph-context counts are unchanged from the original index."
+}

@@ -1,0 +1,309 @@
+{
+  "original_run_integrity": {
+    "command": "cd results/p2/m4b_nograph_20261231_0930 && shasum -a 256 -c checksums.txt",
+    "returncode": 0,
+    "ok_lines": 261,
+    "fail_lines": 0,
+    "total_lines": 261,
+    "checksums_sha256": "fa2e4f9a027b161754bceb55ab88de1bf59d07a3c2091d1b9c404aef51c43c78",
+    "run_manifest_sha256": "1c7854216fe607d175ffa37961aaa9f762caa2365726cfc2737a1a4644593f33",
+    "passed": true
+  },
+  "report": {
+    "run_dir": "results/p2/m4b_nograph_120b_20261231_1045",
+    "snapshot_manifest_sha256": "0d050f268fe70f7496e6c32986bf2d4545d252b9ecf4958ff557409117c0c315",
+    "report_rc": 0,
+    "tables_written": [
+      "anomaly",
+      "confusion",
+      "context",
+      "cost",
+      "error_decomposition",
+      "error_decomposition_json",
+      "five_class",
+      "fold_equal",
+      "g1_replay",
+      "group_equal",
+      "highlights",
+      "main",
+      "oof",
+      "paired",
+      "per_fold",
+      "same_key",
+      "stability",
+      "task_status"
+    ],
+    "paired_worst_matches_audit_120": true,
+    "error_decomposition_all_expected_match": true
+  },
+  "independent_review": {
+    "all_passed": true,
+    "exit_code": 0,
+    "elapsed_s": 29.66,
+    "tasks_passed": 6,
+    "replay_checkpoints": 6,
+    "baseline_total_rows": 2112576,
+    "baseline_flips": 0,
+    "baseline_max_abs_prob_diff": 0.0,
+    "replay_counts": {
+      "new_verified_unique_checkpoints": 6,
+      "baseline_reused_unique_checkpoints": 6,
+      "unique_verified_checkpoints": 12,
+      "derivation": "unique (checkpoint path, sha256) over passed task records + passed baseline replay checkpoints; computed, not hardcoded"
+    },
+    "oof_passed": 6,
+    "tables": {
+      "main": {
+        "compared": 1200,
+        "mismatches": 0
+      },
+      "paired": {
+        "compared": 822,
+        "mismatches": 0
+      },
+      "per_fold": {
+        "compared": 1386,
+        "mismatches": 0
+      },
+      "confusion": {
+        "compared": 1800,
+        "mismatches": 0
+      },
+      "five_class": {
+        "compared": 1080,
+        "mismatches": 0
+      },
+      "anomaly": {
+        "compared": 576,
+        "mismatches": 0
+      },
+      "highlights": {
+        "compared": 270,
+        "mismatches": 0
+      },
+      "same_key": {
+        "compared": 840,
+        "mismatches": 0
+      },
+      "error_decomposition": {
+        "compared": 1392,
+        "mismatches": 0
+      },
+      "fold_equal": {
+        "compared": 126,
+        "mismatches": 0
+      },
+      "group_equal": {
+        "compared": 234,
+        "mismatches": 0
+      },
+      "stability": {
+        "compared": 174,
+        "mismatches": 0
+      },
+      "g1_replay": {
+        "compared": 42,
+        "mismatches": 0
+      },
+      "context": {
+        "compared": 147,
+        "mismatches": 0
+      },
+      "cost": {
+        "compared": 123,
+        "mismatches": 0
+      },
+      "task_status": {
+        "compared": 26,
+        "mismatches": 0
+      },
+      "audit_120": {
+        "compared": 156,
+        "mismatches": 0
+      }
+    },
+    "total_compared": 10394,
+    "total_mismatches": 0,
+    "failures": 0,
+    "report_snapshot_unchanged": true,
+    "report_snapshot_manifest_sha256": "0d050f268fe70f7496e6c32986bf2d4545d252b9ecf4958ff557409117c0c315"
+  },
+  "technical_verification": {
+    "all_passed": true,
+    "exit_code": 0,
+    "tables_all_match": true,
+    "oof_all_passed": true,
+    "n_tasks_new": 6,
+    "n_replay_checkpoints": 6,
+    "failures": 0
+  },
+  "tests": {
+    "test_m4b_nograph.py": 16,
+    "test_m4b_nograph_temporal.py": 9,
+    "test_m4b_nograph_120b.py": 21,
+    "total": 46,
+    "gate_fault_tests_compat": "6/6 passed (existing preflight gate scenarios, temp dirs only)"
+  },
+  "source": {
+    "files": [
+      {
+        "path": "scripts/p2/m4b_nograph_report.py",
+        "old_sha256": "6a77d75da74ef6b6d88a0187f9b65d4772ef37d0d056878756679c313da2fe64",
+        "new_sha256": "b685202d5a8a262aa324a418def55c0f1acae37b7481648fbc84ff97f38f69a4",
+        "changed": true
+      },
+      {
+        "path": "scripts/p2/m4b_nograph_verify.py",
+        "old_sha256": "6c1dbe7fa3fee6aed26238d14e62cf5876c1e20e4a75101a8537e5498bee4477",
+        "new_sha256": "45ee45ba026bb5121b2d22f1721937ddeffe319360672777912d9cdb78fca7ac",
+        "changed": true
+      },
+      {
+        "path": "scripts/p2/m4b_nograph_train.py",
+        "old_sha256": "e05ea94c9250b1a3e4952e594405b457c5d202df9870cf63872515ac8765bf01",
+        "new_sha256": "819f1252e49ee21d805dc8c7f96df7cc551197643def1ce6e4117632189d4e62",
+        "changed": true
+      },
+      {
+        "path": "scripts/p2/m4b_nograph_common.py",
+        "old_sha256": "ab856692fab099cb7a76eb08707efd80504c02b0f11243ece08a2f75c6e24e7e",
+        "new_sha256": "ab856692fab099cb7a76eb08707efd80504c02b0f11243ece08a2f75c6e24e7e",
+        "changed": false
+      },
+      {
+        "path": "scripts/p2/m4b_nograph_arch.py",
+        "old_sha256": "8a6ec9bf9a7fe0335f0c78eaeb58bf924b8e74b940ce090569b558ebb1bbf2d7",
+        "new_sha256": "8a6ec9bf9a7fe0335f0c78eaeb58bf924b8e74b940ce090569b558ebb1bbf2d7",
+        "changed": false
+      },
+      {
+        "path": "scripts/p2/m4b_nograph_preflight.py",
+        "old_sha256": "c173391e031604175c016b10dad0d52c5c7a891c3df9042ecac0889ed5717ab7",
+        "new_sha256": "c173391e031604175c016b10dad0d52c5c7a891c3df9042ecac0889ed5717ab7",
+        "changed": false
+      },
+      {
+        "path": "tests/p2/test_m4b_nograph_120b.py",
+        "old_sha256": null,
+        "new_sha256": "ddeaeecfe74da320f9f6d5a755ce6baff96281dca5751a2920d75f3b722c926c",
+        "changed": true
+      }
+    ],
+    "changed_scripts": [
+      "scripts/p2/m4b_nograph_report.py",
+      "scripts/p2/m4b_nograph_verify.py",
+      "scripts/p2/m4b_nograph_train.py",
+      "tests/p2/test_m4b_nograph_120b.py"
+    ],
+    "unchanged_active_scripts": [
+      "scripts/p2/m4b_nograph_common.py",
+      "scripts/p2/m4b_nograph_arch.py",
+      "scripts/p2/m4b_nograph_preflight.py"
+    ]
+  },
+  "unchanged_summary": {
+    "model_weights": 6,
+    "predictions": 12,
+    "training_logs": 6,
+    "task_results": 6,
+    "order_traces": 6,
+    "identity": 6,
+    "audits": 7,
+    "main_table_unchanged": true
+  },
+  "unchanged_non_temporal_files": 208,
+  "changed_non_temporal_files": [
+    {
+      "path": "arch/replay/g1_replay.json",
+      "category": "baseline_replay_record",
+      "original_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+      "revised_sha256": "fd04df1c6fc5c42bc0a006637114208c8d6eb2f7ff314fff8a66350c23b01992"
+    },
+    {
+      "path": "independent_review.json",
+      "category": "independent_verification",
+      "original_sha256": "43d61b5a9b909f81281946e35ecf289ab64ec73f630fd967be389dea43021115",
+      "revised_sha256": "f001f67ad7781db28d8dd86fdb907850d819e71b71e3425ca8cf7a8e5be2cd6b"
+    },
+    {
+      "path": "independent_review.md",
+      "category": "independent_verification",
+      "original_sha256": "54ce8f2658625d32a3014f8e5d998e92f55126d6645aed138fc48be5e21b2a42",
+      "revised_sha256": "37d0a65b69211b4192ebff57c810a258c39ced8f9212a3dac7887c36a044ee23"
+    },
+    {
+      "path": "m4b_nograph_g1_replay.json",
+      "category": "baseline_replay_record",
+      "original_sha256": "ec24e1741fd85c02539e6001c171ec08eb478ba580d1d37e375f8bc9d9400bb2",
+      "revised_sha256": "fd04df1c6fc5c42bc0a006637114208c8d6eb2f7ff314fff8a66350c23b01992"
+    },
+    {
+      "path": "m4b_nograph_oof_verification.json",
+      "category": "oof_verification_record",
+      "original_sha256": "027fbb7616fe56140bb92c08e8a71289e5a390f635d6e7acf827cf947e291780",
+      "revised_sha256": "c2e152148bee0cbfd19df8e3f63cd44d93bfbe4422068bb63b85c543ca4da199"
+    },
+    {
+      "path": "m4b_nograph_paired_deltas.csv",
+      "category": "derived_table_corrected",
+      "original_sha256": "30b3f76a74dda0a1993d16781791532e02a07bc641a6db3540491886778e54d2",
+      "revised_sha256": "f0d4035fd1307a7d3fbcaf2ec3d86d7089b2a8c5125e88a028f54ded41b69171"
+    },
+    {
+      "path": "m4b_nograph_same_key_2x2.csv",
+      "category": "derived_table_corrected",
+      "original_sha256": "db4e6df1ab84fcaa98fb07478a40584a0ba75fed7b77e3e85c4d260222a4c50f",
+      "revised_sha256": "a1f79be8d9ffdc164c612cf9817e65d5f2d26967a0741c486bbc137b8390871e"
+    },
+    {
+      "path": "m4b_nograph_summary.json",
+      "category": "derived_table_corrected",
+      "original_sha256": "a0e225cc46108f782fa3f502b5e6f69af18163a1ae1f122df4fa20185fd47461",
+      "revised_sha256": "a48d64a2ab52f9003819264e7ed1c1df3fbfc064d5c4e7deea53f6631a40daa6"
+    },
+    {
+      "path": "m4b_nograph_task_status.csv",
+      "category": "derived_table_path_only",
+      "original_sha256": "5d67bbdc087805b3ad864e89dd20a836fe0c8c36eb551e11633bcca9ba7ee75a",
+      "revised_sha256": "44e0711b66f86b7adf070fcf126b609b1af72f42f9e5867f79d81382c7f843c0"
+    },
+    {
+      "path": "snapshot_manifest_report.json",
+      "category": "report_snapshot_binding",
+      "original_sha256": "e67e116ce0671d160316195406e2bdd7b1d026593d71245d29ea14a5f62aea39",
+      "revised_sha256": "0d050f268fe70f7496e6c32986bf2d4545d252b9ecf4958ff557409117c0c315"
+    },
+    {
+      "path": "snapshots/report/scripts/p2/m4b_nograph_report.py",
+      "category": "report_snapshot_binding",
+      "original_sha256": "6a77d75da74ef6b6d88a0187f9b65d4772ef37d0d056878756679c313da2fe64",
+      "revised_sha256": "b685202d5a8a262aa324a418def55c0f1acae37b7481648fbc84ff97f38f69a4"
+    },
+    {
+      "path": "snapshots/report/scripts/p2/m4b_nograph_verify.py",
+      "category": "report_snapshot_binding",
+      "original_sha256": "6c1dbe7fa3fee6aed26238d14e62cf5876c1e20e4a75101a8537e5498bee4477",
+      "revised_sha256": "45ee45ba026bb5121b2d22f1721937ddeffe319360672777912d9cdb78fca7ac"
+    },
+    {
+      "path": "technical_verification.json",
+      "category": "independent_verification",
+      "original_sha256": "529e6f06dc6516dce3245b8bd3281f1cf3b45823c42318f82ca93bfc293aae56",
+      "revised_sha256": "4acc9916acdc0b4fc3ba80954eb5c12a4a920c6050c0b8659ea4a3c9993cea3d"
+    }
+  ],
+  "new_non_temporal_files": [
+    "m4b_nograph_error_decomposition.csv",
+    "m4b_nograph_error_decomposition.json"
+  ],
+  "expected_changed_set_matches": true,
+  "unexpected_changed": [],
+  "missing_expected_changed": [],
+  "notes": {
+    "temporal": "REV/temporal and temporal_index.csv are owned by another agent; excluded from this comparison and untouched by this work.",
+    "task_status": "m4b_nograph_task_status.csv differs only because checkpoint paths point to the REV directory; hashes/values unchanged.",
+    "derived_timestamps": "baseline replay JSON and OOF verification JSON change generated_at/replay record only; OOF parquet/G1 replay parquet bytes unchanged.",
+    "source_before": "Old report snapshot archived under source_before/snapshots; original run snapshots untouched.",
+    "run_manifest_and_checksums": "REV/run_manifest.json and checksums.txt untouched by this work and still byte-identical to original; lead finalizes after temporal integration."
+  }
+}

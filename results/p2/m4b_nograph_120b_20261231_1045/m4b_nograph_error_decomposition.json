@@ -1,0 +1,105 @@
+{
+  "generated_at": "2026-12-31T10:54:25+08:00",
+  "pair": "G1-G1_no_graph",
+  "run_dir": "m4b_nograph_120b_20261231_1045",
+  "definition": {
+    "both_wrong": "neither G1 nor G1_no_graph predicted the true class",
+    "both_wrong_both_normal": "both predicted Normal (both anomaly miss)",
+    "both_wrong_G1_normal_no_graph_wrong_type": "G1 predicted Normal; G1_no_graph predicted a wrong attack type",
+    "both_wrong_no_graph_normal_G1_wrong_type": "G1_no_graph predicted Normal; G1 predicted a wrong attack type",
+    "both_wrong_both_wrong_attack_type": "both predicted a wrong attack type (neither correct nor Normal)",
+    "both_wrong_normal_truth": "both_wrong rows whose true class is Normal (false positives, not an attack miss)",
+    "note": "the four categories are mutually exclusive and exhaustive for attack truth; category_sum equals both_wrong for attack classes and ALL_ATTACK; for ALL_CLASSES add both_wrong_normal_truth"
+  },
+  "scope": "OOF three-seed mean unless stated; means computed from unrounded counts",
+  "per_seed_oof": {
+    "42": {
+      "both_correct": 657968,
+      "both_wrong_incl_normal": 13948,
+      "both_wrong_attack_only": 13818,
+      "both_wrong_normal_truth": 130,
+      "both_wrong_both_normal": 7313,
+      "both_wrong_G1_normal_no_graph_wrong_type": 5720,
+      "both_wrong_no_graph_normal_G1_wrong_type": 38,
+      "both_wrong_both_wrong_attack_type": 747
+    },
+    "2027": {
+      "both_correct": 662309,
+      "both_wrong_incl_normal": 14623,
+      "both_wrong_attack_only": 13779,
+      "both_wrong_normal_truth": 844,
+      "both_wrong_both_normal": 7118,
+      "both_wrong_G1_normal_no_graph_wrong_type": 5661,
+      "both_wrong_no_graph_normal_G1_wrong_type": 58,
+      "both_wrong_both_wrong_attack_type": 942
+    },
+    "3407": {
+      "both_correct": 631959,
+      "both_wrong_incl_normal": 12951,
+      "both_wrong_attack_only": 12916,
+      "both_wrong_normal_truth": 35,
+      "both_wrong_both_normal": 5814,
+      "both_wrong_G1_normal_no_graph_wrong_type": 3296,
+      "both_wrong_no_graph_normal_G1_wrong_type": 722,
+      "both_wrong_both_wrong_attack_type": 3084
+    }
+  },
+  "mean_over_seeds_oof": {
+    "both_correct": 650745.3333333334,
+    "both_wrong_incl_normal": 13840.666666666666,
+    "both_wrong_attack_only": 13504.333333333334,
+    "both_wrong_normal_truth": 336.3333333333333,
+    "both_wrong_attack_categories_sum": 13504.333333333334,
+    "both_wrong_both_normal": 6748.333333333333,
+    "both_wrong_G1_normal_no_graph_wrong_type": 4892.333333333333,
+    "both_wrong_no_graph_normal_G1_wrong_type": 272.6666666666667,
+    "both_wrong_both_wrong_attack_type": 1591.0
+  },
+  "expected_120a": {
+    "both_wrong_both_normal": 6748.33,
+    "both_wrong_G1_normal_no_graph_wrong_type": 4892.33,
+    "both_wrong_no_graph_normal_G1_wrong_type": 272.67,
+    "both_wrong_both_wrong_attack_type": 1591.0,
+    "both_wrong_attack_only": 13504.33,
+    "both_wrong_incl_normal": 13840.67,
+    "both_correct": 650745.33
+  },
+  "expected_120a_check": {
+    "both_wrong_both_normal": {
+      "expected_120a": 6748.33,
+      "actual": 6748.333333333333,
+      "match": true
+    },
+    "both_wrong_G1_normal_no_graph_wrong_type": {
+      "expected_120a": 4892.33,
+      "actual": 4892.333333333333,
+      "match": true
+    },
+    "both_wrong_no_graph_normal_G1_wrong_type": {
+      "expected_120a": 272.67,
+      "actual": 272.6666666666667,
+      "match": true
+    },
+    "both_wrong_both_wrong_attack_type": {
+      "expected_120a": 1591.0,
+      "actual": 1591.0,
+      "match": true
+    },
+    "both_wrong_attack_only": {
+      "expected_120a": 13504.33,
+      "actual": 13504.333333333334,
+      "match": true
+    },
+    "both_wrong_incl_normal": {
+      "expected_120a": 13840.67,
+      "actual": 13840.666666666666,
+      "match": true
+    },
+    "both_correct": {
+      "expected_120a": 650745.33,
+      "actual": 650745.3333333334,
+      "match": true
+    }
+  },
+  "all_expected_120a_match": true
+}

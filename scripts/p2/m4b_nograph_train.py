@@ -228,8 +228,131 @@ def _current_checkpoint_hashes(arch_dir: Path) -> Dict[str, Optional[str]]:
     return out
 
 
+PILOT_BINDING_REL = "arch/audits/pilot_gate_binding.json"
+BINDING_SCALAR_KEYS = ("run_id", "protocol_sha256", "config_snapshot_sha256",
+                       "pilot_verification_sha256", "pilot_report_sha256",
+                       "train_snapshot_manifest_sha256")
+BINDING_MAP_KEYS = ("dependency_hashes", "train_source_hashes", "input_digests", "pilot_weight_hashes")
+
+
+def _pilot_weight_hashes(arch_dir: Path) -> Dict[str, Optional[str]]:
+    out = {}
+    for fold in FOLDS:
+        p = task_paths(arch_dir, fold, PILOT_SEED)["checkpoint"]
+        out[f"{fold}|{PILOT_SEED}"] = nc.sha(p) if p.exists() else None
+    return out
+
+
+def _source_snapshot_hashes() -> Dict[str, Optional[str]]:
+    """Current hashes of the training source/config snapshot files."""
+    out: Dict[str, Optional[str]] = {}
+    for rel in nc.TRAIN_SNAPSHOT_FILES:
+        p = ROOT / rel
+        out[rel] = nc.sha(p) if p.exists() else None
+    return out
+
+
+def _pilot_binding_values(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any],
+                          input_digests: Optional[Mapping[str, str]]) -> Dict[str, Any]:
+    """Fingerprints that must stay fixed after the pilot gate passed."""
+    ver_path = run_dir / "pilot_verification.json"
+    rep_path = run_dir / "pilot_report.json"
+    snap_path = run_dir / "config_snapshot.yaml"
+    manifest_path = run_dir / "snapshot_manifest_train.json"
+    return {
+        "run_id": str(cfg["output"]["run_id"]),
+        "protocol_sha256": protocol_sha,
+        "config_snapshot_sha256": nc.sha(snap_path) if snap_path.exists() else None,
+        "pilot_verification_sha256": nc.sha(ver_path) if ver_path.exists() else None,
+        "pilot_report_sha256": nc.sha(rep_path) if rep_path.exists() else None,
+        "pilot_weight_hashes": _pilot_weight_hashes(run_dir / "arch"),
+        "dependency_hashes": nc.dependency_hashes(cfg),
+        "train_source_hashes": _source_snapshot_hashes(),
+        "input_digests": dict(input_digests) if input_digests is not None else None,
+        "train_snapshot_manifest_sha256": nc.sha(manifest_path) if manifest_path.exists() else None,
+    }
+
+
+def _binding_differences(saved: Mapping[str, Any], current: Mapping[str, Any]) -> List[str]:
+    reasons: List[str] = []
+    for k in BINDING_SCALAR_KEYS:
+        if saved.get(k) != current.get(k):
+            reasons.append(f"pilot gate binding mismatch: {k} (saved={saved.get(k)}, current={current.get(k)})")
+    for k in BINDING_MAP_KEYS:
+        sm = saved.get(k)
+        cm = current.get(k)
+        if not isinstance(sm, Mapping) or not isinstance(cm, Mapping):
+            reasons.append(f"pilot gate binding mismatch: {k} is not a mapping")
+            continue
+        for name in sorted(set(sm) | set(cm)):
+            if sm.get(name) != cm.get(name):
+                reasons.append(f"pilot gate binding mismatch: {k} changed: {name} "
+                               f"(saved={sm.get(name)}, current={cm.get(name)})")
+    saved_weights = saved.get("pilot_weight_hashes") if isinstance(saved.get("pilot_weight_hashes"), Mapping) else {}
+    for fold in FOLDS:
+        key = f"{fold}|{PILOT_SEED}"
+        if not saved_weights.get(key):
+            reasons.append(f"pilot gate binding missing pilot weight hash: {key}")
+    return reasons
+
+
+def fast_guard_non_first(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any],
+                         input_digests: Optional[Mapping[str, str]],
+                         log_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Fast re-check run before EACH non-first task.
+
+    Compares the current protocol/config snapshot, pilot verification/report
+    files, current pilot weight hashes, dependency hashes, source snapshot
+    hashes and input digests with the values bound when the pilot gate passed.
+    Full replay stays cached in first_batch_gate; this guard is cheap and is
+    executed every time another non-first task is about to start.
+    """
+    binding_path = run_dir / PILOT_BINDING_REL
+    reasons: List[str] = []
+    record: Optional[Dict[str, Any]] = None
+    if not binding_path.exists():
+        reasons.append(f"pilot gate binding missing: {PILOT_BINDING_REL}")
+    else:
+        try:
+            record = json.loads(binding_path.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            reasons.append(f"pilot gate binding unreadable: {type(exc).__name__}: {exc}")
+    current = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests)
+    if record is not None:
+        saved = record.get("values")
+        if not isinstance(saved, Mapping):
+            reasons.append("pilot gate binding malformed: values missing")
+        else:
+            reasons.extend(_binding_differences(saved, current))
+        if record.get("run_id") is not None and record.get("run_id") != current["run_id"]:
+            reasons.append(f"pilot gate binding run_id mismatch: {record.get('run_id')} != {current['run_id']}")
+    out = {
+        "checked_at": nc.now_iso(), "passed": len(reasons) == 0, "reasons": reasons,
+        "binding_path": str(binding_path.relative_to(run_dir)) if binding_path.exists() else None,
+        "binding_sha256": nc.sha(binding_path) if binding_path.exists() else None,
+        "protocol_sha256": protocol_sha,
+        "current": {
+            "run_id": current["run_id"],
+            "protocol_sha256": current["protocol_sha256"],
+            "config_snapshot_sha256": current["config_snapshot_sha256"],
+            "pilot_verification_sha256": current["pilot_verification_sha256"],
+            "pilot_report_sha256": current["pilot_report_sha256"],
+            "pilot_weight_hashes": current["pilot_weight_hashes"],
+            "input_digests": current["input_digests"],
+            "train_snapshot_manifest_sha256": current["train_snapshot_manifest_sha256"],
+            "n_dependency_hashes": len(current["dependency_hashes"]),
+            "n_source_hashes": len(current["train_source_hashes"]),
+        },
+        "rule": "before each non-first task, compare protocol/config, pilot verification/report, pilot weights, dependencies, sources and inputs against the values bound when the pilot gate passed; any missing/mismatch blocks before the task starts",
+    }
+    if log_path is not None:
+        nc.write_json(log_path, out)
+    return out
+
+
 def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], test_mode: bool,
-                     log_path: Optional[Path] = None) -> Dict[str, Any]:
+                     log_path: Optional[Path] = None,
+                     input_digests: Optional[Mapping[str, str]] = None) -> Dict[str, Any]:
     """Gate before ANY non-first task. Checks 42 A+B complete, verification exit
     code 0 / pass flag true, pilot report / dependencies / current weights /
     protocol hashes consistent.  Missing verification triggers re-verification;
@@ -272,6 +395,11 @@ def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], t
             reasons.append("pilot report config snapshot hash mismatch")
         if rep.get("run_id") != run_id:
             reasons.append("pilot report run_id mismatch")
+        if input_digests is not None:
+            saved_in = rep.get("input_digests", {})
+            for fold in FOLDS:
+                if saved_in.get(fold) != input_digests.get(fold):
+                    reasons.append(f"pilot report input digest mismatch for {fold}")
         # dependencies
         cur_deps = nc.dependency_hashes(cfg)
         saved_deps = rep.get("dependencies", {})
@@ -309,13 +437,64 @@ def first_batch_gate(run_dir: Path, protocol_sha: str, cfg: Mapping[str, Any], t
                 reasons.append(f"manifest lacks completed pilot task {fold}|{PILOT_SEED}")
     else:
         reasons.append("run manifest missing")
+    # Bind the fingerprints that every later non-first task must re-check.
+    # Existing binding values are never overwritten silently: a matching
+    # binding is reused; a mismatch blocks unless the full gate just re-ran
+    # pilot verification (explicit re-verification policy); a fresh binding is
+    # written only after all gate checks above passed.
+    binding_path = run_dir / PILOT_BINDING_REL
+    binding_values = _pilot_binding_values(run_dir, protocol_sha, cfg, input_digests)
+    existing_binding: Optional[Dict[str, Any]] = None
+    prior_binding_sha: Optional[str] = None
+    if binding_path.exists():
+        try:
+            existing_binding = json.loads(binding_path.read_text(encoding="utf-8"))
+            prior_binding_sha = nc.sha(binding_path)
+        except Exception as exc:  # noqa: BLE001
+            reasons.append(f"pilot gate binding unreadable: {type(exc).__name__}: {exc}")
+    reverified_now = bool(reverify.get("ran"))
+    rebound = False
+    binding_written = False
+    binding_sha: Optional[str] = None
+    if len(reasons) == 0 and existing_binding is not None and not reverified_now:
+        saved_vals = existing_binding.get("values")
+        if not isinstance(saved_vals, Mapping):
+            reasons.append("pilot gate binding malformed: values missing")
+        else:
+            reasons.extend(_binding_differences(saved_vals, binding_values))
+        if existing_binding.get("run_id") is not None and existing_binding.get("run_id") != str(cfg["output"]["run_id"]):
+            reasons.append("pilot gate binding run_id mismatch")
+    elif len(reasons) == 0 and existing_binding is not None and reverified_now:
+        rebound = True
+    if len(reasons) == 0:
+        if existing_binding is not None and not reverified_now:
+            binding_sha = prior_binding_sha
+        else:
+            record = {"generated_at": nc.now_iso(), "run_id": str(cfg["output"]["run_id"]),
+                      "protocol_sha256": protocol_sha,
+                      "values": binding_values,
+                      "prior_binding_sha256": prior_binding_sha if rebound else None,
+                      "rebound_after_reverify": bool(rebound),
+                      "rule": "bound when the pilot gate passed; every non-first task re-checks protocol/config, pilot verification/report, pilot weights, dependency/source/input fingerprints before starting"}
+            nc.write_json(binding_path, record)
+            binding_sha = nc.sha(binding_path)
+            binding_written = True
     passed = len(reasons) == 0
     out = {"checked_at": nc.now_iso(), "passed": bool(passed), "reasons": reasons,
            "reverified": reverify, "verification_exit_code": (ver or {}).get("exit_code"),
            "verification_all_passed": (ver or {}).get("all_passed"),
            "pilot_report_present": rep is not None, "pilot_verification_present": ver is not None,
            "current_weight_hashes": _current_checkpoint_hashes(run_dir / "arch"),
-           "protocol_sha256": protocol_sha}
+           "protocol_sha256": protocol_sha,
+           "binding": {"path": str(binding_path.relative_to(run_dir)) if binding_path.exists() else None,
+                       "sha256": binding_sha, "written": bool(binding_written),
+                       "rebound_after_reverify": bool(rebound),
+                       "prior_binding_sha256": prior_binding_sha if rebound else None,
+                       "scalar_values": {k: binding_values[k] for k in BINDING_SCALAR_KEYS},
+                       "pilot_weight_hashes": binding_values["pilot_weight_hashes"],
+                       "input_digests": binding_values["input_digests"],
+                       "n_dependency_hashes": len(binding_values["dependency_hashes"]),
+                       "n_source_hashes": len(binding_values["train_source_hashes"])}}
     if log_path is not None:
         nc.write_json(log_path, out)
     return out
@@ -555,7 +734,9 @@ def main(argv=None) -> int:
     # If ONLY non-first tasks are requested (no pilot task in this invocation), gate BEFORE doing any work.
     # A normal all-seeds entry runs the pilot tasks first, then gates before its first non-first task.
     if non_pilot_requested and not any(int(t["seed"]) == PILOT_SEED for t in tasks):
-        gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode, run_dir / "arch/audits/first_batch_gate.json")
+        gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
+                                       run_dir / "arch/audits/first_batch_gate.json",
+                                       input_digests=input_digests)
         manifest["first_batch_gate"] = gate_result
         if not gate_result["passed"]:
             return block_gate("first_batch_gate")
@@ -566,24 +747,36 @@ def main(argv=None) -> int:
         fold, seed = task["fold"], task["seed"]
         tkey = na.task_key(fold, seed, protocol_sha, run_id)
         vf, vv = views[fold]
-        # gate before every non-first task (cached after first pass)
-        if seed != PILOT_SEED and not pilot_verified:
-            gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode, run_dir / "arch/audits/first_batch_gate.json")
-            manifest["first_batch_gate"] = gate_result
-            if not gate_result["passed"]:
-                return block_gate("first_batch_gate")
-            pilot_verified = True
+        # Gate before EVERY non-first task. The expensive full pilot replay is
+        # cached in first_batch_gate after its first pass, but the cheap guard
+        # below re-checks protocol/config, pilot verification/report hashes,
+        # current pilot weights and dependency/source/input fingerprints every
+        # time a non-first task is about to start (normal transition, later
+        # seeds/folds, rest-only entry and --resume all reach this point).
+        if seed != PILOT_SEED:
+            if not pilot_verified:
+                gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
+                                               run_dir / "arch/audits/first_batch_gate.json",
+                                               input_digests=input_digests)
+                manifest["first_batch_gate"] = gate_result
+                if not gate_result["passed"]:
+                    return block_gate("first_batch_gate")
+                pilot_verified = True
+            guard_log = run_dir / "arch/audits/fast_guard" / f"{fold}_seed_{seed}.json"
+            fg = fast_guard_non_first(run_dir, protocol_sha, cfg, input_digests, guard_log)
+            manifest["fast_guard_before_non_first_task"] = fg
+            if not fg["passed"]:
+                gate_result = {"checked_at": fg["checked_at"], "passed": False, "reasons": fg["reasons"],
+                               "fast_guard": fg, "protocol_sha256": protocol_sha}
+                manifest["first_batch_gate"] = gate_result
+                return block_gate("fast_guard_before_non_first_task")
+            nc.write_json(manifest_path, manifest)
+            print(f"[nograph] fast guard passed before {fold} seed={seed} binding={fg.get('binding_sha256')}", flush=True)
         # completed / invalid check (full re-verification incl. replay)
         st = completed_task_status(run_dir, fold, seed, cfg, vf, vv, man, protocol_sha, run_id)
         if st["state"] == "complete":
             if not args.resume and not test_mode:
                 raise SystemExit(f"REFUSE: task artifacts exist without --resume: {fold} seed={seed}")
-            if seed != PILOT_SEED and not pilot_verified:
-                gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode, run_dir / "arch/audits/first_batch_gate.json")
-                manifest["first_batch_gate"] = gate_result
-                if not gate_result["passed"]:
-                    return block_gate("first_batch_gate")
-                pilot_verified = True
             print(f"[nograph {i}/{len(tasks)}] SKIP verified complete {fold} seed={seed} best_epoch={st.get('best_epoch')} "
                   f"replay_diff={st.get('max_abs_prob_diff')} flips={st.get('class_flips')}", flush=True)
             completed.add((fold, seed))
@@ -778,7 +971,9 @@ def main(argv=None) -> int:
         pilot_done = all((f, PILOT_SEED) in done for f in FOLDS)
         remaining_requested = any(int(t["seed"]) != PILOT_SEED for t in tasks)
         if not test_mode and pilot_done and (remaining_requested or args.phase == "pilot") and not pilot_verified:
-            gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode, run_dir / "arch/audits/first_batch_gate.json")
+            gate_result = first_batch_gate(run_dir, protocol_sha, cfg, test_mode,
+                                           run_dir / "arch/audits/first_batch_gate.json",
+                                           input_digests=input_digests)
             manifest["first_batch_gate"] = gate_result
             nc.write_json(manifest_path, manifest)
             if not gate_result["passed"]:

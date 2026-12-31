@@ -1,0 +1,79 @@
+{
+  "task": "119 \u00a76 + 120B \u00a7\u4e8c.1 temporal deliverables (G1_no_graph run; corrected context counts)",
+  "run_id": "m4b_nograph_120b_20261231_1045",
+  "generated_utc": "2026-12-31T02:53:28Z",
+  "project_root": "/Users/polaris/\u9879\u76ee/2027-thesis-network-anomaly",
+  "python": ".venv/bin/python",
+  "baseline_commit": "d156e66a7e24fd5dc738daadbc20a459d8d30d41",
+  "commands": [
+    {
+      "step": "build_full_grid_temporal_index",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_120b_20261231_1045/temporal/build_temporal_index.py",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/index_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/index_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "replay_last_seen_full_vs_truncated_and_cold_start",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_120b_20261231_1045/temporal/replay_last_seen.py",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/replay_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/replay_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "synthetic_state_semantics_tests",
+      "command": ".venv/bin/python -B tests/p2/test_m4b_nograph_temporal.py -v",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/test_output.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/test_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "revision_120b_regression_tests",
+      "command": ".venv/bin/python -B tests/p2/test_m4b_nograph_temporal_120b.py -v",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/test_120b_output.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/test_120b_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "verify_revision_120b_original_vs_rev",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_120b_20261231_1045/temporal/verify_revision_120b.py",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/verification_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/verification_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "consolidate_checks_and_summary",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_120b_20261231_1045/temporal/build_summary.py",
+      "stdout": "results/p2/m4b_nograph_120b_20261231_1045/temporal/summary_stdout.txt",
+      "exit_code_file": "results/p2/m4b_nograph_120b_20261231_1045/temporal/summary_exit_code.txt",
+      "exit_code": 0
+    },
+    {
+      "step": "write_commands_and_checksums",
+      "command": ".venv/bin/python -B results/p2/m4b_nograph_120b_20261231_1045/temporal/finalize_manifest.py",
+      "stdout": null,
+      "exit_code_file": null,
+      "exit_code": 0,
+      "note": "manifest writer; this run exited 0 after writing commands.json and checksums.txt"
+    }
+  ],
+  "checksums": "results/p2/m4b_nograph_120b_20261231_1045/temporal/checksums.txt",
+  "scope": [
+    "results/p2/m4b_nograph_120b_20261231_1045/temporal/",
+    "results/p2/m4b_nograph_120b_20261231_1045/temporal_index.csv",
+    "tests/p2/test_m4b_nograph_temporal.py",
+    "tests/p2/test_m4b_nograph_temporal_120b.py"
+  ],
+  "revision_120b": {
+    "fix": "non-target graph-context counts are 0; non_target_first/non_target_recurrent added; target context counts unchanged; negatives never clipped",
+    "evidence": [
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/negative_counts_before_after.json",
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/changed_rows.csv",
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/target_unchanged.csv",
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/original_vs_rev_checks.json",
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/real_data_verification.json",
+      "results/p2/m4b_nograph_120b_20261231_1045/temporal/revision_verification.json"
+    ]
+  },
+  "not_trained": "No GRU/G1/GAT model was trained; no temporal performance metric exists."
+}

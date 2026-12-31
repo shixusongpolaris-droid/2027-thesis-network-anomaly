@@ -39,6 +39,20 @@ PAIR = "G1-G1_no_graph"
 METRICS = ["macro_f1", "accuracy", "anomaly_recall", "attack_to_normal_rate", "normal_fp_rate",
            "type_confusion_rate", "DoS_recall", "BruteForce_recall", "FTP_recall", "SSH_recall"]
 LOWER_BETTER = {"attack_to_normal_rate", "normal_fp_rate", "type_confusion_rate"}
+WORST_SCOPES = ("oof_mean_of_seeds", "fold_a", "fold_b", "all_6_cells")
+FOUR_BOTH_WRONG_CATEGORIES = (
+    "both_wrong_both_normal",
+    "both_wrong_G1_normal_no_graph_wrong_type",
+    "both_wrong_no_graph_normal_G1_wrong_type",
+    "both_wrong_both_wrong_attack_type",
+)
+SAME_KEY_FIELDS = (
+    "support", "both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
+    *FOUR_BOTH_WRONG_CATEGORIES,
+    "both_wrong_anomaly_miss",
+    "only_G1_correct_other_anomaly_miss", "only_G1_correct_other_type_confusion",
+    "only_G1_no_graph_correct_other_anomaly_miss", "only_G1_no_graph_correct_other_type_confusion",
+)
 TABLE_FILES = {
     "main": "m4b_nograph_main_table.csv",
     "paired": "m4b_nograph_paired_deltas.csv",
@@ -48,6 +62,8 @@ TABLE_FILES = {
     "anomaly": "m4b_nograph_anomaly_detection.csv",
     "highlights": "m4b_nograph_highlights.csv",
     "same_key": "m4b_nograph_same_key_2x2.csv",
+    "error_decomposition": "m4b_nograph_error_decomposition.csv",
+    "error_decomposition_json": "m4b_nograph_error_decomposition.json",
     "fold_equal": "m4b_nograph_fold_equal.csv",
     "group_equal": "m4b_nograph_group_equal.csv",
     "stability": "m4b_nograph_stability.csv",
@@ -82,6 +98,98 @@ def _masks(man: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray, Dict[str, np.ndar
     ftp = (fold == "fold_a") & (act == "FTP-Patator")
     ssh = (fold == "fold_b") & (act == "SSH-Patator")
     return y, fold, masks, act, ftp, ssh
+
+
+def worst_cell(cells, metric: str):
+    """Select the worst paired cell of G1 - G1_no_graph for a metric direction.
+
+    Lower-is-better metrics (attack_to_normal_rate, normal_fp_rate,
+    type_confusion_rate) have their worst outcome at the MAXIMUM delta; all
+    higher-is-better metrics at the MINIMUM delta.  The sign is preserved.
+    Ties keep the first cell in canonical order (seed 42/2027/3407 x
+    fold_a/fold_b).  This is the direction-aware selector used for worst_*.
+    """
+    if not cells:
+        raise ValueError("worst_cell requires at least one cell")
+    if metric in LOWER_BETTER:
+        chosen = cells[0]
+        for c in cells[1:]:
+            if c[4] > chosen[4]:
+                chosen = c
+        return chosen
+    chosen = cells[0]
+    for c in cells[1:]:
+        if c[4] < chosen[4]:
+            chosen = c
+    return chosen
+
+
+def numeric_min_cell(cells):
+    """Numeric minimum delta regardless of metric direction (old reported value).
+
+    Kept only as clearly named min_delta/min_seed/min_fold audit fields; it is
+    NOT the worst outcome for lower-is-better metrics.
+    """
+    if not cells:
+        raise ValueError("numeric_min_cell requires at least one cell")
+    chosen = cells[0]
+    for c in cells[1:]:
+        if c[4] < chosen[4]:
+            chosen = c
+    return chosen
+
+
+def same_key_counts(y: np.ndarray, p1: np.ndarray, p2: np.ndarray, ci: int, mask: np.ndarray) -> Dict[str, Any]:
+    """Four-cell correctness plus mutually exclusive both-wrong attack categories.
+
+    p1 = G1, p2 = G1_no_graph.  For attack truth (ci != 0), rows where neither
+    model predicts the true attack class are partitioned into exactly four
+    disjoint cases:
+      * both predicted Normal (both miss);
+      * G1 predicted Normal, G1_no_graph predicted a wrong attack type;
+      * G1_no_graph predicted Normal, G1 predicted a wrong attack type;
+      * both predicted a wrong attack type (neither correct, neither Normal).
+    The old flawed subtraction both_wrong - both_wrong_anomaly_miss (which
+    mixed the two single-Normal cases into "type confusion") is not used.
+    """
+    m = mask & (y == ci)
+    n = int(m.sum())
+    both = int((m & (p1 == ci) & (p2 == ci)).sum())
+    onlyg = int((m & (p1 == ci) & (p2 != ci)).sum())
+    onlyn = int((m & (p1 != ci) & (p2 == ci)).sum())
+    bothw = int((m & (p1 != ci) & (p2 != ci)).sum())
+    out: Dict[str, Any] = {"support": n, "both_correct": both, "only_G1_correct": onlyg,
+                           "only_G1_no_graph_correct": onlyn, "both_wrong": bothw}
+    if ci != 0:
+        both_normal = int((m & (p1 == 0) & (p2 == 0)).sum())
+        g1_normal = int((m & (p1 == 0) & (p2 != 0) & (p2 != ci)).sum())
+        nograph_normal = int((m & (p2 == 0) & (p1 != 0) & (p1 != ci)).sum())
+        both_type = int((m & (p1 != 0) & (p2 != 0) & (p1 != ci) & (p2 != ci)).sum())
+        if both_normal + g1_normal + nograph_normal + both_type != bothw:
+            raise RuntimeError(f"both-wrong categories do not sum to both_wrong for class {ci}: "
+                               f"{both_normal}+{g1_normal}+{nograph_normal}+{both_type} != {bothw}")
+        out.update({
+            "both_wrong_both_normal": both_normal,
+            "both_wrong_G1_normal_no_graph_wrong_type": g1_normal,
+            "both_wrong_no_graph_normal_G1_wrong_type": nograph_normal,
+            "both_wrong_both_wrong_attack_type": both_type,
+            "both_wrong_anomaly_miss": both_normal,  # alias only; no subtraction
+            "only_G1_correct_other_anomaly_miss": int((m & (p1 == ci) & (p2 != ci) & (p2 == 0)).sum()),
+            "only_G1_correct_other_type_confusion": int((m & (p1 == ci) & (p2 != ci) & (p2 != 0)).sum()),
+            "only_G1_no_graph_correct_other_anomaly_miss": int((m & (p1 != ci) & (p2 == ci) & (p1 == 0)).sum()),
+            "only_G1_no_graph_correct_other_type_confusion": int((m & (p1 != ci) & (p2 == ci) & (p1 != 0)).sum()),
+        })
+        if (out["only_G1_correct_other_anomaly_miss"] + out["only_G1_correct_other_type_confusion"] != onlyg
+                or out["only_G1_no_graph_correct_other_anomaly_miss"]
+                + out["only_G1_no_graph_correct_other_type_confusion"] != onlyn):
+            raise RuntimeError(f"only-one-correct split does not sum for class {ci}")
+    else:
+        for k in FOUR_BOTH_WRONG_CATEGORIES + (
+                "both_wrong_anomaly_miss", "only_G1_correct_other_anomaly_miss",
+                "only_G1_correct_other_type_confusion", "only_G1_no_graph_correct_other_anomaly_miss",
+                "only_G1_no_graph_correct_other_type_confusion"):
+            out[k] = None
+    return out
 
 
 def build_oof(run_dir: Path, man: pd.DataFrame) -> Dict[str, Any]:
@@ -310,21 +418,24 @@ def build_paired(run_dir, y, fold, masks, act, ftp, ssh, preds):
 
     def add(metric, scope, seed, A, B, *, aggregation="per_seed", mean_delta=None, sample_std=None,
             worst_seed=None, worst_fold=None, worst_delta=None, n_pos=None, n_neg=None, n_zero=None,
-            direction_consistent=None, n_cells=None):
+            direction_consistent=None, n_cells=None, min_seed=None, min_fold=None, min_delta=None):
         rows.append({"comparison": PAIR, "metric": metric, "direction": "lower_better" if metric in LOWER_BETTER else "higher_better",
                      "scope": scope, "seed": seed, "aggregation": aggregation, "A_value": A, "B_value": B,
                      "delta": None if A is None or B is None else float(A - B), "mean_delta": mean_delta,
                      "sample_std": sample_std, "worst_seed": worst_seed, "worst_fold": worst_fold,
-                     "worst_delta": worst_delta, "n_positive": n_pos, "n_negative": n_neg, "n_zero": n_zero,
+                     "worst_delta": worst_delta, "min_seed": min_seed, "min_fold": min_fold, "min_delta": min_delta,
+                     "n_positive": n_pos, "n_negative": n_neg, "n_zero": n_zero,
                      "direction_consistent": direction_consistent, "n_cells": n_cells})
 
     def summarize(cells, metric, scope, n_cells):
         # cells: list of (seed, fold_or_None, A, B, delta)
         ds = [c[4] for c in cells]
-        w = min(cells, key=lambda x: x[4])
+        w = worst_cell(cells, metric)
+        mn = numeric_min_cell(cells)
         add(metric, scope, "mean", float(np.mean([c[2] for c in cells])), float(np.mean([c[3] for c in cells])),
             aggregation="mean_of_cells", mean_delta=float(np.mean(ds)), sample_std=float(np.std(ds, ddof=1)),
             worst_seed=w[0], worst_fold=w[1], worst_delta=float(w[4]),
+            min_seed=mn[0], min_fold=mn[1], min_delta=float(mn[4]),
             n_pos=int(sum(d > 0 for d in ds)), n_neg=int(sum(d < 0 for d in ds)), n_zero=int(sum(d == 0 for d in ds)),
             direction_consistent=bool(all(d > 0 for d in ds) or all(d < 0 for d in ds)), n_cells=n_cells)
 
@@ -515,42 +626,157 @@ def build_same_key(run_dir, y, masks, preds):
         for seed in SEEDS:
             p1 = preds[("G1", seed)]; p2 = preds[(ARCH, seed)]
             for ci, c in enumerate(CLASSES):
-                m = masks[scope] & (y == ci)
-                n = int(m.sum())
-                both = int((m & (p1 == ci) & (p2 == ci)).sum())
-                onlyg = int((m & (p1 == ci) & (p2 != ci)).sum())
-                onlyn = int((m & (p1 != ci) & (p2 == ci)).sum())
-                bothw = int((m & (p1 != ci) & (p2 != ci)).sum())
-                if ci != 0:
-                    bothw_miss = int((m & (p1 != ci) & (p2 != ci) & (p1 == 0) & (p2 == 0)).sum())
-                    bothw_type = bothw - bothw_miss
-                    onlyg_miss = int((m & (p1 == ci) & (p2 != ci) & (p2 == 0)).sum())
-                    onlyg_type = onlyg - onlyg_miss
-                    onlyn_miss = int((m & (p1 != ci) & (p2 == ci) & (p1 == 0)).sum())
-                    onlyn_type = onlyn - onlyn_miss
-                else:
-                    bothw_miss = bothw_type = onlyg_miss = onlyg_type = onlyn_miss = onlyn_type = None
-                rows.append({"pair": PAIR, "scope": scope, "seed": seed, "true_class": c, "support": n,
-                             "both_correct": both, "only_G1_correct": onlyg, "only_G1_no_graph_correct": onlyn,
-                             "both_wrong": bothw, "both_wrong_anomaly_miss": bothw_miss,
-                             "both_wrong_type_confusion": bothw_type,
-                             "only_G1_correct_other_anomaly_miss": onlyg_miss,
-                             "only_G1_correct_other_type_confusion": onlyg_type,
-                             "only_G1_no_graph_correct_other_anomaly_miss": onlyn_miss,
-                             "only_G1_no_graph_correct_other_type_confusion": onlyn_type})
+                counts = same_key_counts(y, p1, p2, ci, masks[scope])
+                row = {"pair": PAIR, "scope": scope, "seed": seed, "true_class": c}
+                for k in SAME_KEY_FIELDS:
+                    row[k] = counts[k]
+                rows.append(row)
         # mean rows over seeds
         for ci, c in enumerate(CLASSES):
             sub = [r for r in rows if r["scope"] == scope and r["true_class"] == c and r["seed"] != "mean"]
             row = {"pair": PAIR, "scope": scope, "seed": "mean", "true_class": c,
                    "support": int(np.mean([r["support"] for r in sub]))}
-            for k in ("both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
-                      "both_wrong_anomaly_miss", "both_wrong_type_confusion",
-                      "only_G1_correct_other_anomaly_miss", "only_G1_correct_other_type_confusion",
-                      "only_G1_no_graph_correct_other_anomaly_miss", "only_G1_no_graph_correct_other_type_confusion"):
+            for k in SAME_KEY_FIELDS:
+                if k == "support":
+                    continue
                 vals = [r[k] for r in sub if r[k] is not None]
                 row[k] = float(np.mean(vals)) if vals else None
             rows.append(row)
     pd.DataFrame(rows).to_csv(run_dir / TABLE_FILES["same_key"], index=False)
+
+
+def _decomp_row(scope, seed, true_class, n_support, both_correct, onlyg, onlyn, bothw,
+                cats: Mapping[str, int], normal_truth: int) -> Dict[str, Any]:
+    cats = {k: int(cats.get(k, 0)) for k in FOUR_BOTH_WRONG_CATEGORIES}
+    catsum = int(sum(cats.values()))
+    return {"pair": PAIR, "scope": scope, "seed": seed, "true_class": true_class,
+            "n_support": int(n_support), "both_correct": int(both_correct),
+            "only_G1_correct": int(onlyg), "only_G1_no_graph_correct": int(onlyn),
+            "both_wrong": int(bothw),
+            "both_wrong_both_normal": cats["both_wrong_both_normal"],
+            "both_wrong_G1_normal_no_graph_wrong_type": cats["both_wrong_G1_normal_no_graph_wrong_type"],
+            "both_wrong_no_graph_normal_G1_wrong_type": cats["both_wrong_no_graph_normal_G1_wrong_type"],
+            "both_wrong_both_wrong_attack_type": cats["both_wrong_both_wrong_attack_type"],
+            "both_wrong_attack_categories_sum": catsum,
+            "both_wrong_normal_truth": int(normal_truth),
+            "category_sum_plus_normal_truth_equals_both_wrong": bool(catsum + int(normal_truth) == int(bothw))}
+
+
+def build_error_decomposition(run_dir, y, masks, preds):
+    """Per seed/fold/class export of the four mutually exclusive both-wrong cases.
+
+    Rows cover each attack class, ALL_ATTACK (attack classes only), and
+    ALL_CLASSES (including Normal) for fold_a, fold_b and OOF, per seed and as
+    three-seed means.  For attack truth, the four categories sum to both_wrong.
+    For ALL_CLASSES, attack categories + both_wrong_normal_truth == both_wrong.
+    """
+    attack_idx = list(range(1, 5))
+    rows: List[Dict[str, Any]] = []
+
+    def counts_for(scope, seed, ci):
+        return same_key_counts(y, preds[("G1", seed)], preds[(ARCH, seed)], ci, masks[scope])
+
+    def add_class_row(scope, seed, ci, cc):
+        cats = {k: cc[k] for k in FOUR_BOTH_WRONG_CATEGORIES} if ci != 0 else {}
+        normal_truth = cc["both_wrong"] if ci == 0 else 0
+        rows.append(_decomp_row(scope, seed, CLASSES[ci], cc["support"], cc["both_correct"],
+                                cc["only_G1_correct"], cc["only_G1_no_graph_correct"],
+                                cc["both_wrong"], cats, normal_truth))
+
+    def add_aggregate_row(scope, seed, label, ccs, attack_only):
+        support = sum(c["support"] for _, c in ccs)
+        both = sum(c["both_correct"] for _, c in ccs)
+        onlyg = sum(c["only_G1_correct"] for _, c in ccs)
+        onlyn = sum(c["only_G1_no_graph_correct"] for _, c in ccs)
+        bothw = sum(c["both_wrong"] for _, c in ccs)
+        # ccs is list of (ci, counts)
+        cats = {k: sum(c[k] for ci, c in ccs if ci != 0) for k in FOUR_BOTH_WRONG_CATEGORIES}
+        normal_truth = sum(c["both_wrong"] for ci, c in ccs if ci == 0)
+        rows.append(_decomp_row(scope, seed, label, support, both, onlyg, onlyn, bothw, cats, normal_truth))
+
+    for scope in ("fold_a", "fold_b", "OOF"):
+        for seed in SEEDS:
+            per_ci = {ci: counts_for(scope, seed, ci) for ci in range(5)}
+            for ci in range(5):
+                add_class_row(scope, seed, ci, per_ci[ci])
+            add_aggregate_row(scope, seed, "ALL_ATTACK", [(ci, per_ci[ci]) for ci in attack_idx], True)
+            add_aggregate_row(scope, seed, "ALL_CLASSES", [(ci, per_ci[ci]) for ci in range(5)], False)
+        for label in [CLASSES[ci] for ci in range(5)] + ["ALL_ATTACK", "ALL_CLASSES"]:
+            sub = [r for r in rows if r["scope"] == scope and r["true_class"] == label and r["seed"] != "mean"]
+            row: Dict[str, Any] = {"pair": PAIR, "scope": scope, "seed": "mean", "true_class": label}
+            for k in ("n_support", "both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
+                      "both_wrong_both_normal", "both_wrong_G1_normal_no_graph_wrong_type",
+                      "both_wrong_no_graph_normal_G1_wrong_type", "both_wrong_both_wrong_attack_type",
+                      "both_wrong_attack_categories_sum", "both_wrong_normal_truth"):
+                vals = [float(r[k]) for r in sub]
+                row[k] = float(np.mean(vals)) if vals else None
+            row["category_sum_plus_normal_truth_equals_both_wrong"] = bool(
+                all(r["category_sum_plus_normal_truth_equals_both_wrong"] for r in sub))
+            rows.append(row)
+
+    cols = ["pair", "scope", "seed", "true_class", "n_support", "both_correct", "only_G1_correct",
+            "only_G1_no_graph_correct", "both_wrong", *FOUR_BOTH_WRONG_CATEGORIES,
+            "both_wrong_attack_categories_sum", "both_wrong_normal_truth",
+            "category_sum_plus_normal_truth_equals_both_wrong"]
+    df = pd.DataFrame(rows)[cols]
+    df.to_csv(run_dir / TABLE_FILES["error_decomposition"], index=False)
+
+    def rget(scope, seed, true_class):
+        return next(r for r in rows if r["scope"] == scope and str(r["seed"]) == str(seed)
+                    and r["true_class"] == true_class)
+
+    mean_all = rget("OOF", "mean", "ALL_CLASSES")
+    mean_attack = rget("OOF", "mean", "ALL_ATTACK")
+    per_seed = {}
+    for seed in SEEDS:
+        allc = rget("OOF", seed, "ALL_CLASSES")
+        atk = rget("OOF", seed, "ALL_ATTACK")
+        per_seed[str(seed)] = {
+            "both_correct": allc["both_correct"],
+            "both_wrong_incl_normal": allc["both_wrong"],
+            "both_wrong_attack_only": atk["both_wrong"],
+            "both_wrong_normal_truth": allc["both_wrong_normal_truth"],
+            **{k: atk[k] for k in FOUR_BOTH_WRONG_CATEGORIES},
+        }
+    mean = {
+        "both_correct": mean_all["both_correct"],
+        "both_wrong_incl_normal": mean_all["both_wrong"],
+        "both_wrong_attack_only": mean_attack["both_wrong"],
+        "both_wrong_normal_truth": mean_all["both_wrong_normal_truth"],
+        "both_wrong_attack_categories_sum": mean_attack["both_wrong_attack_categories_sum"],
+        **{k: mean_attack[k] for k in FOUR_BOTH_WRONG_CATEGORIES},
+    }
+    expected_120a = {
+        "both_wrong_both_normal": 6748.33,
+        "both_wrong_G1_normal_no_graph_wrong_type": 4892.33,
+        "both_wrong_no_graph_normal_G1_wrong_type": 272.67,
+        "both_wrong_both_wrong_attack_type": 1591.00,
+        "both_wrong_attack_only": 13504.33,
+        "both_wrong_incl_normal": 13840.67,
+        "both_correct": 650745.33,
+    }
+    expected_check = {k: {"expected_120a": v, "actual": float(mean[k]), "match": bool(abs(float(mean[k]) - v) <= 0.01)}
+                      for k, v in expected_120a.items()}
+    doc = {
+        "generated_at": nc.now_iso(), "pair": PAIR, "run_dir": run_dir.name,
+        "definition": {
+            "both_wrong": "neither G1 nor G1_no_graph predicted the true class",
+            "both_wrong_both_normal": "both predicted Normal (both anomaly miss)",
+            "both_wrong_G1_normal_no_graph_wrong_type": "G1 predicted Normal; G1_no_graph predicted a wrong attack type",
+            "both_wrong_no_graph_normal_G1_wrong_type": "G1_no_graph predicted Normal; G1 predicted a wrong attack type",
+            "both_wrong_both_wrong_attack_type": "both predicted a wrong attack type (neither correct nor Normal)",
+            "both_wrong_normal_truth": "both_wrong rows whose true class is Normal (false positives, not an attack miss)",
+            "note": "the four categories are mutually exclusive and exhaustive for attack truth; category_sum equals both_wrong for attack classes and ALL_ATTACK; for ALL_CLASSES add both_wrong_normal_truth",
+        },
+        "scope": "OOF three-seed mean unless stated; means computed from unrounded counts",
+        "per_seed_oof": per_seed,
+        "mean_over_seeds_oof": mean,
+        "expected_120a": expected_120a,
+        "expected_120a_check": expected_check,
+        "all_expected_120a_match": bool(all(v["match"] for v in expected_check.values())),
+    }
+    nc.write_json(run_dir / TABLE_FILES["error_decomposition_json"], doc)
+    return df
 
 
 def build_fold_equal(run_dir, y, masks, preds):
@@ -785,7 +1011,10 @@ def build_summary(run_dir, cfg, table_dfs: Dict[str, pd.DataFrame], n_groups: in
     out: Dict[str, Any] = {"generated_at": nc.now_iso(), "run_id": nc.RUN_ID, "protocol_sha256": nc.sha(run_dir / "config_snapshot.yaml"),
                            "primary_contrast": "G1 - G1_no_graph", "arms": {"G1": ROLES["G1"], "G1_no_graph": ROLES["G1_no_graph"], "G0": ROLES["G0"]},
                            "read_from": "per-row predictions from saved/reloaded weights; G0 background from frozen M3 predictions",
-                           "direction_note": "lower_better: attack_to_normal_rate, normal_fp_rate, type_confusion_rate; all others higher_better"}
+                           "direction_note": "lower_better: attack_to_normal_rate, normal_fp_rate, type_confusion_rate; all others higher_better",
+                           "worst_direction_rule": "For G1 - G1_no_graph, lower-is-better metrics select the MAXIMUM delta as worst; higher-is-better metrics select the MINIMUM delta as worst; the delta sign is preserved. Ties keep the first cell in seed order [42, 2027, 3407] x fold order [fold_a, fold_b]. Numeric minima independent of direction are retained as min_delta/min_seed/min_fold only.",
+                           "revision": {"id": "120b", "run_dir": run_dir.name,
+                                        "note": "errata revision per 120A; derived tables regenerated from unchanged weights/predictions; no formal training"}}
     # key values
     def row_of(df, **kw):
         m = np.ones(len(df), dtype=bool)
@@ -808,11 +1037,13 @@ def build_summary(run_dir, cfg, table_dfs: Dict[str, pd.DataFrame], n_groups: in
     out["key_metrics"] = key
     out["primary_paired_deltas"] = {}
     for metric in METRICS + ["macro_f1"]:
-        for scope in ("oof_mean_of_seeds", "all_6_cells", "all_3_cells", "fold_equal_mean_of_seeds", "group_equal_mean_of_seeds"):
+        for scope in ("oof_mean_of_seeds", "fold_a", "fold_b", "all_6_cells", "all_3_cells",
+                      "fold_equal_mean_of_seeds", "group_equal_mean_of_seeds"):
             r = row_of(paired, metric=metric, scope=scope, seed="mean")
             if r:
                 out["primary_paired_deltas"][f"{metric}|{scope}"] = {k: r.get(k) for k in (
                     "A_value", "B_value", "mean_delta", "sample_std", "worst_seed", "worst_fold", "worst_delta",
+                    "min_seed", "min_fold", "min_delta",
                     "n_positive", "n_negative", "n_zero", "direction_consistent", "n_cells", "direction")}
     out["highlights"] = {"fold_a_DoS": "see m4b_nograph_highlights.csv", "fold_a_FTP": "see m4b_nograph_highlights.csv",
                          "fold_b_DoS": "see m4b_nograph_highlights.csv", "fold_b_SSH": "see m4b_nograph_highlights.csv",
@@ -824,6 +1055,20 @@ def build_summary(run_dir, cfg, table_dfs: Dict[str, pd.DataFrame], n_groups: in
     out["context_only"] = {"source": "results/audit_118/inference_only.csv", "changed_rate": cfg["expected"]["context_inference_only_changed_rate"],
                            "in_ranking": False, "note": "G1 inference-time graph-off sensitivity from 118A; same weights with branch switched off at inference, NOT the trained G1_no_graph arm"}
     out["stability"] = {"note": "any supported fold x seed DoS/DDoS or BruteForce zero recall fails the stability check; see m4b_nograph_stability.csv"}
+    ed_path = run_dir / TABLE_FILES["error_decomposition_json"]
+    if ed_path.exists():
+        ed = json.loads(ed_path.read_text(encoding="utf-8"))
+        out["error_decomposition"] = {
+            "source": TABLE_FILES["error_decomposition_json"],
+            "csv": TABLE_FILES["error_decomposition"],
+            "scope": ed.get("scope"),
+            "definition": ed.get("definition"),
+            "mean_over_seeds_oof": ed.get("mean_over_seeds_oof"),
+            "expected_120a": ed.get("expected_120a"),
+            "expected_120a_check": ed.get("expected_120a_check"),
+            "all_expected_120a_match": ed.get("all_expected_120a_match"),
+            "note": "four mutually exclusive both-wrong categories replace the old both_wrong - both_wrong_anomaly_miss subtraction",
+        }
     out["interpretation_limits"] = [
         "Three seeds same direction is descriptive only; no significance test and no independent-generalization claim.",
         "Both folds share sessions/hosts/services and validation labels participate in early stopping; conclusions limited to the two-fold development set.",
@@ -831,7 +1076,8 @@ def build_summary(run_dir, cfg, table_dfs: Dict[str, pd.DataFrame], n_groups: in
         "Registered parameter counts are equal (91,109) but actual participating capacity is 3,429 vs full G1; effective capacity is not equal.",
         "G1 inference-time graph-off is context only, not a trained no-graph arm.",
     ]
-    out["files"] = {k: {"path": v, "sha256": nc.sha(run_dir / v)} for k, v in TABLE_FILES.items() if (run_dir / v).exists()}
+    out["files"] = {k: {"path": v, "sha256": nc.sha(run_dir / v)} for k, v in TABLE_FILES.items()
+                    if k != "summary" and (run_dir / v).exists()}
     nc.write_json(run_dir / TABLE_FILES["summary"], out)
 
 
@@ -869,6 +1115,7 @@ def main(argv=None) -> int:
     build_anomaly(run_dir, y, masks, preds)
     build_highlights(run_dir, y, fold, act, masks, ftp, ssh, preds)
     build_same_key(run_dir, y, masks, preds)
+    build_error_decomposition(run_dir, y, masks, preds)
     build_fold_equal(run_dir, y, masks, preds)
     n_groups = build_group_equal(run_dir, man, y, masks, preds)
     build_stability(run_dir, y, masks, preds)

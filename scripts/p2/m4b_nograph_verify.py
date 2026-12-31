@@ -49,6 +49,141 @@ PROB_COLS = na.PROB_COLS
 SEEDS = nc.SEEDS
 FOLDS = nc.FOLDS
 PROB_TOL = 1e-5
+LOWER_BETTER = {"attack_to_normal_rate", "normal_fp_rate", "type_confusion_rate"}
+FOUR_BOTH_WRONG_CATEGORIES = (
+    "both_wrong_both_normal",
+    "both_wrong_G1_normal_no_graph_wrong_type",
+    "both_wrong_no_graph_normal_G1_wrong_type",
+    "both_wrong_both_wrong_attack_type",
+)
+SAME_KEY_FIELDS = (
+    "support", "both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
+    *FOUR_BOTH_WRONG_CATEGORIES,
+    "both_wrong_anomaly_miss",
+    "only_G1_correct_other_anomaly_miss", "only_G1_correct_other_type_confusion",
+    "only_G1_no_graph_correct_other_anomaly_miss", "only_G1_no_graph_correct_other_type_confusion",
+)
+
+
+def _select_worst_cell(cells, metric: str):
+    """Independent expected worst cell for G1 - G1_no_graph.
+
+    Written separately from the report helper: for lower-is-better metrics the
+    expected worst outcome is the maximum delta; for higher-is-better metrics
+    it is the minimum delta.  Sign is preserved and ties keep the first cell in
+    canonical order.  The audit_120/worst.csv cross-check below pins these
+    expected values independently of both report and review code paths.
+    """
+    if metric in LOWER_BETTER:
+        best = cells[0]
+        for c in cells[1:]:
+            if c[4] > best[4]:
+                best = c
+        return best
+    best = cells[0]
+    for c in cells[1:]:
+        if c[4] < best[4]:
+            best = c
+    return best
+
+
+def _select_numeric_min_cell(cells):
+    """Numeric-minimum delta regardless of direction (retained audit fields)."""
+    best = cells[0]
+    for c in cells[1:]:
+        if c[4] < best[4]:
+            best = c
+    return best
+
+
+def _same_key_expected(p1: np.ndarray, p2: np.ndarray, mask: np.ndarray, ci: int) -> Dict[str, Any]:
+    """Expected counts for same-key 2x2 and the four both-wrong categories."""
+    m = mask
+    exp: Dict[str, Any] = {
+        "support": int(m.sum()),
+        "both_correct": int((m & (p1 == ci) & (p2 == ci)).sum()),
+        "only_G1_correct": int((m & (p1 == ci) & (p2 != ci)).sum()),
+        "only_G1_no_graph_correct": int((m & (p1 != ci) & (p2 == ci)).sum()),
+        "both_wrong": int((m & (p1 != ci) & (p2 != ci)).sum()),
+    }
+    if ci != 0:
+        both_normal = int((m & (p1 == 0) & (p2 == 0)).sum())
+        g1_normal = int((m & (p1 == 0) & (p2 != 0) & (p2 != ci)).sum())
+        nograph_normal = int((m & (p2 == 0) & (p1 != 0) & (p1 != ci)).sum())
+        both_type = int((m & (p1 != 0) & (p2 != 0) & (p1 != ci) & (p2 != ci)).sum())
+        exp.update({
+            "both_wrong_both_normal": both_normal,
+            "both_wrong_G1_normal_no_graph_wrong_type": g1_normal,
+            "both_wrong_no_graph_normal_G1_wrong_type": nograph_normal,
+            "both_wrong_both_wrong_attack_type": both_type,
+            "both_wrong_anomaly_miss": both_normal,
+            "only_G1_correct_other_anomaly_miss": int((m & (p1 == ci) & (p2 != ci) & (p2 == 0)).sum()),
+            "only_G1_correct_other_type_confusion": int((m & (p1 == ci) & (p2 != ci) & (p2 != 0)).sum()),
+            "only_G1_no_graph_correct_other_anomaly_miss": int((m & (p1 != ci) & (p2 == ci) & (p1 == 0)).sum()),
+            "only_G1_no_graph_correct_other_type_confusion": int((m & (p1 != ci) & (p2 == ci) & (p1 != 0)).sum()),
+        })
+    else:
+        for k in FOUR_BOTH_WRONG_CATEGORIES + (
+                "both_wrong_anomaly_miss", "only_G1_correct_other_anomaly_miss",
+                "only_G1_correct_other_type_confusion", "only_G1_no_graph_correct_other_anomaly_miss",
+                "only_G1_no_graph_correct_other_type_confusion"):
+            exp[k] = None
+    return exp
+
+
+def _decomp_row_expected(scope: str, seed, true_class: str, n_support, both, onlyg, onlyn, bothw,
+                         cats: Mapping[str, int], normal_truth: int) -> Dict[str, Any]:
+    cats = {k: int(cats.get(k, 0)) for k in FOUR_BOTH_WRONG_CATEGORIES}
+    catsum = int(sum(cats.values()))
+    return {"pair": "G1-G1_no_graph", "scope": scope, "seed": seed, "true_class": true_class,
+            "n_support": n_support, "both_correct": int(both), "only_G1_correct": int(onlyg),
+            "only_G1_no_graph_correct": int(onlyn), "both_wrong": int(bothw),
+            "both_wrong_both_normal": cats["both_wrong_both_normal"],
+            "both_wrong_G1_normal_no_graph_wrong_type": cats["both_wrong_G1_normal_no_graph_wrong_type"],
+            "both_wrong_no_graph_normal_G1_wrong_type": cats["both_wrong_no_graph_normal_G1_wrong_type"],
+            "both_wrong_both_wrong_attack_type": cats["both_wrong_both_wrong_attack_type"],
+            "both_wrong_attack_categories_sum": catsum,
+            "both_wrong_normal_truth": int(normal_truth),
+            "category_sum_plus_normal_truth_equals_both_wrong": bool(catsum + int(normal_truth) == int(bothw))}
+
+
+def _expected_decomposition_rows(y: np.ndarray, masks, preds) -> List[Dict[str, Any]]:
+    """Recompute the error-decomposition CSV from per-row predictions."""
+    attack_idx = list(range(1, 5))
+    rows: List[Dict[str, Any]] = []
+    for scope in ("fold_a", "fold_b", "OOF"):
+        for seed in SEEDS:
+            p1 = preds[("G1", seed)]; p2 = preds[(ARCH, seed)]
+            per_ci = {ci: _same_key_expected(p1, p2, masks[scope] & (y == ci), ci) for ci in range(5)}
+            for ci in range(5):
+                cc = per_ci[ci]
+                cats = {k: cc[k] for k in FOUR_BOTH_WRONG_CATEGORIES} if ci != 0 else {}
+                nt = cc["both_wrong"] if ci == 0 else 0
+                rows.append(_decomp_row_expected(scope, seed, CLASSES[ci], cc["support"], cc["both_correct"],
+                                                 cc["only_G1_correct"], cc["only_G1_no_graph_correct"],
+                                                 cc["both_wrong"], cats, nt))
+            for label, idxs in (("ALL_ATTACK", attack_idx), ("ALL_CLASSES", list(range(5)))):
+                ccs = [per_ci[ci] for ci in idxs]
+                cats = {k: sum(per_ci[ci][k] for ci in attack_idx) for k in FOUR_BOTH_WRONG_CATEGORIES}
+                normal_truth = 0 if label == "ALL_ATTACK" else per_ci[0]["both_wrong"]
+                rows.append(_decomp_row_expected(
+                    scope, seed, label, sum(c["support"] for c in ccs),
+                    sum(c["both_correct"] for c in ccs), sum(c["only_G1_correct"] for c in ccs),
+                    sum(c["only_G1_no_graph_correct"] for c in ccs), sum(c["both_wrong"] for c in ccs),
+                    cats, normal_truth))
+        for label in [CLASSES[ci] for ci in range(5)] + ["ALL_ATTACK", "ALL_CLASSES"]:
+            sub = [r for r in rows if r["scope"] == scope and r["true_class"] == label and r["seed"] != "mean"]
+            row: Dict[str, Any] = {"pair": "G1-G1_no_graph", "scope": scope, "seed": "mean", "true_class": label}
+            for k in ("n_support", "both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
+                      "both_wrong_both_normal", "both_wrong_G1_normal_no_graph_wrong_type",
+                      "both_wrong_no_graph_normal_G1_wrong_type", "both_wrong_both_wrong_attack_type",
+                      "both_wrong_attack_categories_sum", "both_wrong_normal_truth"):
+                vals = [float(r[k]) for r in sub]
+                row[k] = float(np.mean(vals)) if vals else None
+            row["category_sum_plus_normal_truth_equals_both_wrong"] = bool(
+                all(r["category_sum_plus_normal_truth_equals_both_wrong"] for r in sub))
+            rows.append(row)
+    return rows
 
 
 def _isna(x) -> bool:
@@ -587,8 +722,8 @@ def review_tables(run_dir: Path, man: pd.DataFrame, preds: Dict[Tuple[str, int],
     an = {(a, s, sc): nc.anomaly_stats(y[m], preds[(a, s)][m]) for a in ("G1", ARCH, "G0") for s in SEEDS for sc, m in masks.items()}
     gst = {(a, s, sc): _gstats(y, preds[(a, s)], m, gid, w) for a in ("G1", ARCH, "G0") for s in SEEDS for sc, m in masks.items()}
     C = {k: Compare(k) for k in ("main", "paired", "per_fold", "confusion", "five_class", "anomaly", "highlights",
-                                 "same_key", "fold_equal", "group_equal", "stability", "g1_replay", "context",
-                                 "cost", "task_status")}
+                                 "same_key", "error_decomposition", "fold_equal", "group_equal", "stability",
+                                 "g1_replay", "context", "cost", "task_status", "audit_120")}
 
     def fstats(arm, seed, mask):
         return nc.stats(y[mask], preds[(arm, seed)][mask])
@@ -704,16 +839,7 @@ def review_tables(run_dir: Path, man: pd.DataFrame, preds: Dict[Tuple[str, int],
             else:
                 cells = [(s, scope, mval("G1", s, scope, metric), mval(ARCH, s, scope, metric),
                           mval("G1", s, scope, metric) - mval(ARCH, s, scope, metric)) for s in SEEDS]
-                C["paired"].check(key, "A_value", row["A_value"], float(np.mean([c[2] for c in cells])))
-                C["paired"].check(key, "B_value", row["B_value"], float(np.mean([c[3] for c in cells])))
-                ds = [c[4] for c in cells]; wc = min(cells, key=lambda x: x[4])
-                C["paired"].check(key, "mean_delta", row["mean_delta"], float(np.mean(ds)))
-                C["paired"].check(key, "sample_std", row["sample_std"], float(np.std(ds, ddof=1)))
-                C["paired"].check(key, "worst_seed", row["worst_seed"], wc[0])
-                C["paired"].check(key, "worst_delta", row["worst_delta"], float(wc[4]))
-                C["paired"].check(key, "n_positive", row["n_positive"], int(sum(d > 0 for d in ds)))
-                C["paired"].check(key, "n_negative", row["n_negative"], int(sum(d < 0 for d in ds)))
-                C["paired"].check(key, "n_zero", row["n_zero"], int(sum(d == 0 for d in ds)))
+                _cmp_summary(C["paired"], key, row, cells)
         elif scope == "oof_mean_of_seeds":
             cells = [(s, None, mval("G1", s, "OOF", metric), mval(ARCH, s, "OOF", metric),
                       mval("G1", s, "OOF", metric) - mval(ARCH, s, "OOF", metric)) for s in SEEDS]
@@ -891,32 +1017,105 @@ def review_tables(run_dir: Path, man: pd.DataFrame, preds: Dict[Tuple[str, int],
         scope = row["scope"]; seed = row["seed"]; c = row["true_class"]; ci = CLASSES.index(c)
         key = {"table": "same_key", "scope": scope, "seed": seed, "true_class": c}
         if seed != "mean":
-            si = int(seed); p1 = preds[("G1", si)]; p2 = preds[(ARCH, si)]; m = masks[scope] & (y == ci)
-            exp = {"support": int(m.sum()),
-                   "both_correct": int((m & (p1 == ci) & (p2 == ci)).sum()),
-                   "only_G1_correct": int((m & (p1 == ci) & (p2 != ci)).sum()),
-                   "only_G1_no_graph_correct": int((m & (p1 != ci) & (p2 == ci)).sum()),
-                   "both_wrong": int((m & (p1 != ci) & (p2 != ci)).sum())}
-            if ci != 0:
-                bw = exp["both_wrong"]
-                exp["both_wrong_anomaly_miss"] = int((m & (p1 != ci) & (p2 != ci) & (p1 == 0) & (p2 == 0)).sum())
-                exp["both_wrong_type_confusion"] = bw - exp["both_wrong_anomaly_miss"]
-                og = exp["only_G1_correct"]; on = exp["only_G1_no_graph_correct"]
-                exp["only_G1_correct_other_anomaly_miss"] = int((m & (p1 == ci) & (p2 != ci) & (p2 == 0)).sum())
-                exp["only_G1_correct_other_type_confusion"] = og - exp["only_G1_correct_other_anomaly_miss"]
-                exp["only_G1_no_graph_correct_other_anomaly_miss"] = int((m & (p1 != ci) & (p2 == ci) & (p1 == 0)).sum())
-                exp["only_G1_no_graph_correct_other_type_confusion"] = on - exp["only_G1_no_graph_correct_other_anomaly_miss"]
-            for fld, v in exp.items():
+            si = int(seed)
+            exp = _same_key_expected(preds[("G1", si)], preds[(ARCH, si)], masks[scope] & (y == ci), ci)
+            for fld in SAME_KEY_FIELDS:
+                v = exp[fld]
                 C["same_key"].check(key, fld, row[fld], v)
         else:
             subs = [r for _, r in sdf[(sdf["scope"] == scope) & (sdf["true_class"] == c) & (sdf["seed"] != "mean")].iterrows()]
-            C["same_key"].check(key, "support", row["support"], int(np.mean([r["support"] for r in subs])))
-            for fld in ("both_correct", "only_G1_correct", "only_G1_no_graph_correct", "both_wrong",
-                        "both_wrong_anomaly_miss", "both_wrong_type_confusion",
-                        "only_G1_correct_other_anomaly_miss", "only_G1_correct_other_type_confusion",
-                        "only_G1_no_graph_correct_other_anomaly_miss", "only_G1_no_graph_correct_other_type_confusion"):
+            for fld in SAME_KEY_FIELDS:
                 vals = [r[fld] for r in subs if not _isna(r[fld])]
                 C["same_key"].check(key, fld, row[fld], float(np.mean(vals)) if vals else None)
+
+    # ---- error decomposition: four mutually exclusive both-wrong categories
+    ed_rows = _expected_decomposition_rows(y, masks, preds)
+    ed_df = pd.read_csv(run_dir / "m4b_nograph_error_decomposition.csv")
+    C["error_decomposition"].check({"table": "error_decomposition"}, "n_rows", len(ed_df), len(ed_rows))
+    saved_keys = {(str(r["scope"]), str(r["seed"]), str(r["true_class"])): r for _, r in ed_df.iterrows()}
+    exp_keys = {(str(r["scope"]), str(r["seed"]), str(r["true_class"])): r for r in ed_rows}
+    for kt, exp in exp_keys.items():
+        key = {"table": "error_decomposition", "scope": kt[0], "seed": kt[1], "true_class": kt[2]}
+        if kt not in saved_keys:
+            C["error_decomposition"].check(key, "row_present", False, True)
+            continue
+        saved = saved_keys[kt]
+        for fld, v in exp.items():
+            C["error_decomposition"].check(key, fld, saved[fld], v)
+    for kt in saved_keys:
+        if kt not in exp_keys:
+            C["error_decomposition"].check({"table": "error_decomposition", "scope": kt[0], "seed": kt[1],
+                                            "true_class": kt[2]}, "row_present", True, False)
+    edj = json.loads((run_dir / "m4b_nograph_error_decomposition.json").read_text(encoding="utf-8"))
+    mean_exp = {r["true_class"]: r for r in ed_rows if r["scope"] == "OOF" and str(r["seed"]) == "mean"}
+    mean_saved = edj.get("mean_over_seeds_oof", {})
+    json_map = {
+        "both_correct": ("ALL_CLASSES", "both_correct"),
+        "both_wrong_incl_normal": ("ALL_CLASSES", "both_wrong"),
+        "both_wrong_attack_only": ("ALL_ATTACK", "both_wrong"),
+        "both_wrong_normal_truth": ("ALL_CLASSES", "both_wrong_normal_truth"),
+        "both_wrong_attack_categories_sum": ("ALL_ATTACK", "both_wrong_attack_categories_sum"),
+        **{c: ("ALL_ATTACK", c) for c in FOUR_BOTH_WRONG_CATEGORIES},
+    }
+    jkey = {"table": "error_decomposition", "json": "mean_over_seeds_oof"}
+    for jk, (lbl, fld) in json_map.items():
+        C["error_decomposition"].check(jkey, jk, mean_saved.get(jk), mean_exp[lbl][fld])
+    for seed in SEEDS:
+        allc = next(r for r in ed_rows if r["scope"] == "OOF" and str(r["seed"]) == str(seed)
+                    and r["true_class"] == "ALL_CLASSES")
+        atk = next(r for r in ed_rows if r["scope"] == "OOF" and str(r["seed"]) == str(seed)
+                   and r["true_class"] == "ALL_ATTACK")
+        pj = edj.get("per_seed_oof", {}).get(str(seed), {})
+        skey = {"table": "error_decomposition", "json": "per_seed_oof", "seed": seed}
+        C["error_decomposition"].check(skey, "both_correct", pj.get("both_correct"), allc["both_correct"])
+        C["error_decomposition"].check(skey, "both_wrong_incl_normal", pj.get("both_wrong_incl_normal"), allc["both_wrong"])
+        C["error_decomposition"].check(skey, "both_wrong_attack_only", pj.get("both_wrong_attack_only"), atk["both_wrong"])
+        C["error_decomposition"].check(skey, "both_wrong_normal_truth", pj.get("both_wrong_normal_truth"),
+                                       allc["both_wrong_normal_truth"])
+        for c in FOUR_BOTH_WRONG_CATEGORIES:
+            C["error_decomposition"].check(skey, c, pj.get(c), atk[c])
+    exp_actual_map = {
+        "both_wrong_both_normal": ("ALL_ATTACK", "both_wrong_both_normal"),
+        "both_wrong_G1_normal_no_graph_wrong_type": ("ALL_ATTACK", "both_wrong_G1_normal_no_graph_wrong_type"),
+        "both_wrong_no_graph_normal_G1_wrong_type": ("ALL_ATTACK", "both_wrong_no_graph_normal_G1_wrong_type"),
+        "both_wrong_both_wrong_attack_type": ("ALL_ATTACK", "both_wrong_both_wrong_attack_type"),
+        "both_wrong_attack_only": ("ALL_ATTACK", "both_wrong"),
+        "both_wrong_incl_normal": ("ALL_CLASSES", "both_wrong"),
+        "both_correct": ("ALL_CLASSES", "both_correct"),
+    }
+    for k, rec in (edj.get("expected_120a_check") or {}).items():
+        ekey = {"table": "error_decomposition", "json": "expected_120a_check", "field": k}
+        lbl, fld = exp_actual_map[k]
+        C["error_decomposition"].check(ekey, "actual", rec.get("actual"), mean_exp[lbl][fld])
+        C["error_decomposition"].check(ekey, "match", rec.get("match"), True)
+
+    # ---- audit_120 fixed expectations (independent of report/verify formulas)
+    aw = pd.read_csv(ROOT / "results/audit_120/worst.csv")
+    for _, arow in aw.iterrows():
+        metric = arow["metric"]; scope = arow["scope"]
+        match = pdf[(pdf["metric"] == metric) & (pdf["scope"] == scope) & (pdf["seed"].astype(str) == "mean")]
+        akey = {"table": "audit_120_worst", "scope": scope, "metric": metric}
+        if len(match) != 1:
+            C["audit_120"].check(akey, "row_present", len(match), 1)
+            continue
+        prow = match.iloc[0]
+        C["audit_120"].check(akey, "worst_seed", prow["worst_seed"], arow["worst_seed"])
+        C["audit_120"].check(akey, "worst_delta", prow["worst_delta"], arow["worst_delta"], tol=1e-12)
+        saved_fold = "OOF" if _isna(prow["worst_fold"]) else str(prow["worst_fold"])
+        C["audit_120"].check(akey, "worst_fold", saved_fold, arow["worst_fold"])
+        C["audit_120"].check(akey, "min_seed_is_old_numeric_min", prow.get("min_seed"), arow["reported_seed"])
+        C["audit_120"].check(akey, "min_delta_is_old_numeric_min", prow.get("min_delta"), arow["reported_delta"], tol=1e-12)
+    ec = pd.read_csv(ROOT / "results/audit_120/error_cells.csv")
+    ec_map = {"both_miss": "both_wrong_both_normal",
+              "only_G1_miss": "both_wrong_G1_normal_no_graph_wrong_type",
+              "only_no_graph_miss": "both_wrong_no_graph_normal_G1_wrong_type",
+              "both_wrong_attack_type": "both_wrong_both_wrong_attack_type"}
+    for _, erow in ec.iterrows():
+        seed = int(erow["seed"]); fold = str(erow["fold"]); ci = int(erow["label"])
+        exp = _same_key_expected(preds[("G1", seed)], preds[(ARCH, seed)], masks[fold] & (y == ci), ci)
+        ekey = {"table": "audit_120_error_cells", "seed": seed, "fold": fold, "label": ci}
+        for ec_col, our_fld in ec_map.items():
+            C["audit_120"].check(ekey, ec_col, int(erow[ec_col]), exp[our_fld])
 
     # ---- fold-equal
     fed = pd.read_csv(run_dir / "m4b_nograph_fold_equal.csv")
@@ -1096,7 +1295,10 @@ def review_tables(run_dir: Path, man: pd.DataFrame, preds: Dict[Tuple[str, int],
 
 def _cmp_summary(C: Compare, key: Dict[str, Any], row, cells: List[Tuple[Any, Any, float, float, float]]) -> None:
     A = float(np.mean([c[2] for c in cells])); B = float(np.mean([c[3] for c in cells]))
-    ds = [c[4] for c in cells]; w = min(cells, key=lambda x: x[4])
+    ds = [c[4] for c in cells]
+    metric = str(row["metric"])
+    w = _select_worst_cell(cells, metric)
+    mn = _select_numeric_min_cell(cells)
     C.check(key, "A_value", row["A_value"], A)
     C.check(key, "B_value", row["B_value"], B)
     C.check(key, "mean_delta", row["mean_delta"], float(np.mean(ds)))
@@ -1104,6 +1306,9 @@ def _cmp_summary(C: Compare, key: Dict[str, Any], row, cells: List[Tuple[Any, An
     C.check(key, "worst_seed", row["worst_seed"], w[0])
     C.check(key, "worst_fold", row["worst_fold"], w[1])
     C.check(key, "worst_delta", row["worst_delta"], float(w[4]))
+    C.check(key, "min_seed", row["min_seed"], mn[0])
+    C.check(key, "min_fold", row["min_fold"], mn[1])
+    C.check(key, "min_delta", row["min_delta"], float(mn[4]))
     C.check(key, "n_positive", row["n_positive"], int(sum(d > 0 for d in ds)))
     C.check(key, "n_negative", row["n_negative"], int(sum(d < 0 for d in ds)))
     C.check(key, "n_zero", row["n_zero"], int(sum(d == 0 for d in ds)))
@@ -1218,6 +1423,37 @@ def verify_review(data, cfg, views, run_dir: Path, protocol_sha: str, run_id: st
                 sv = (summary.get("key_metrics", {}).get(k) or {}).get("macro_f1")
                 if not close(sv, exp_macro):
                     failures.append({"scope": "summary", "key": k, "field": "macro_f1", "saved": sv, "recomputed": exp_macro})
+        # summary must carry the corrected worst values and the new error decomposition
+        aw = pd.read_csv(ROOT / "results/audit_120/worst.csv")
+        for _, arow in aw.iterrows():
+            sk = f"{arow['metric']}|{arow['scope']}"
+            sd = (summary.get("primary_paired_deltas") or {}).get(sk, {})
+            for fld, exp in (("worst_delta", arow["worst_delta"]), ("worst_seed", arow["worst_seed"])):
+                if not close(sd.get(fld), exp, 1e-12):
+                    failures.append({"scope": "summary", "key": sk, "field": fld,
+                                     "saved": sd.get(fld), "expected_audit_120": exp})
+        ed_rows = _expected_decomposition_rows(y, masks, preds)
+        mean_rows = {r["true_class"]: r for r in ed_rows if r["scope"] == "OOF" and str(r["seed"]) == "mean"}
+        ed_saved = ((summary.get("error_decomposition") or {}).get("mean_over_seeds_oof") or {})
+        ed_exp = {
+            "both_correct": mean_rows["ALL_CLASSES"]["both_correct"],
+            "both_wrong_incl_normal": mean_rows["ALL_CLASSES"]["both_wrong"],
+            "both_wrong_attack_only": mean_rows["ALL_ATTACK"]["both_wrong"],
+            **{c: mean_rows["ALL_ATTACK"][c] for c in FOUR_BOTH_WRONG_CATEGORIES},
+        }
+        for fld, exp in ed_exp.items():
+            if not close(ed_saved.get(fld), exp):
+                failures.append({"scope": "summary", "key": "error_decomposition", "field": fld,
+                                 "saved": ed_saved.get(fld), "recomputed": exp})
+        for fld, rec in (summary.get("error_decomposition") or {}).get("expected_120a_check", {}).items():
+            if rec.get("match") is not True:
+                failures.append({"scope": "summary", "key": "expected_120a_check", "field": fld, "saved": rec})
+        for fk, fv in (summary.get("files") or {}).items():
+            fp = run_dir / fv.get("path", "")
+            cur = nc.sha(fp) if fp.exists() else None
+            if cur != fv.get("sha256"):
+                failures.append({"scope": "summary", "key": "files", "field": fk,
+                                 "saved": fv.get("sha256"), "current": cur})
         for k, v in (tables.get("_phase_summary") or {}).items():
             pass
     else:
@@ -1244,7 +1480,7 @@ def verify_review(data, cfg, views, run_dir: Path, protocol_sha: str, run_id: st
         "tables": tables,
         "failures": failures, "first_difference": failures[0] if failures else None,
         "minimal_rerun_set": sorted({f"{f['architecture']}|{f['fold']}|{f['seed']}" for f in failures if f.get("scope") == "task"}),
-        "reproduction": {"command": ".venv/bin/python -B scripts/p2/m4b_nograph_verify.py --mode review --run-dir results/p2/m4b_nograph_20261231_0930",
+        "reproduction": {"command": f".venv/bin/python -B scripts/p2/m4b_nograph_verify.py --mode review --run-dir {nc.rel_to_root(run_dir)}",
                          "note": "No retraining. Reloads 6 new + 6 reused checkpoints, replays validation, recomputes tables from per-row predictions; G0 is frozen background only."},
     }
     nc.write_json(run_dir / "independent_review.json", review)
@@ -1267,7 +1503,7 @@ def verify_review(data, cfg, views, run_dir: Path, protocol_sha: str, run_id: st
                           for k, t in tables.items() if not k.startswith("_")},
         "failures": failures, "first_difference": failures[0] if failures else None,
         "minimal_rerun_set": review["minimal_rerun_set"],
-        "note": "Reload 6 new + 6 reused checkpoints; per-key replay tolerance 1e-5; recompute main/paired/per-fold/confusion/five-class/anomaly/highlights/same-key/fold-equal/group-equal/stability/g1-replay/context/cost/task-status from per-row predictions.",
+        "note": "Reload 6 new + 6 reused checkpoints; per-key replay tolerance 1e-5; recompute main/paired/per-fold/confusion/five-class/anomaly/highlights/same-key/error-decomposition/fold-equal/group-equal/stability/g1-replay/context/cost/task-status from per-row predictions; audit_120 worst/error_cells used as independent fixed expectations.",
     }
     nc.write_json(run_dir / "technical_verification.json", tech)
     md = ["# G1_no_graph independent review", "",

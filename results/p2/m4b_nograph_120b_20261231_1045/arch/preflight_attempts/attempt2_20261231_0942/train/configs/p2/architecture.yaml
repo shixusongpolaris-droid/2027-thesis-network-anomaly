@@ -1,0 +1,271 @@
+# P2 首轮架构配置：G0 / G1a / G1 / G1_no_graph / G2a / G2b（仅接口、模型代码与小图测试；不训练）
+# 依据 docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md §3、§4D、§7（2026-12-30 09:52，187 行）。
+# 训练配方（Adam lr=0.005、wd=1e-4、最多 61 轮、耐心 6、交叉熵直接接收 logits）在 M3 冻结后执行；
+# 本文件与 architecture.yaml 只固定模型结构与预登记容差，不授权 M3/M4 训练。
+version: p2-architecture-v1
+created_at: "2026-12-30T10:02:00+08:00"
+status: first_round_G0_G1_G2_implemented_not_trained
+scope:
+  implemented: [G0, G1a, G1, G1_no_graph, G2a, G2b]
+  gated_not_run: [G3]
+  deferred_formal_experiment: [G4]
+  training: "not_started; first round only interfaces, model code, configs and synthetic small-graph tests"
+  note: "G3 only if development-set flow/graph branches show complementary errors; G4 remains the formal-experiment structure control (mean aggregation + rewiring), not an active first-round candidate."
+guide:
+  path: docs/P2-DeepSeek架构重建与独立泛化验证工作指南.md
+  sha256: a4926a5b2050bc12351a4d36e2924ed92fb49776e93d17fed1900c7139be20a9
+  lines: 187
+
+# 预登记容差（与 configs/p2/protocol.yaml architecture_first_round.pre_registered_tolerances 一致）。
+# 必须在运行比较之前写入；本文件写入后不再根据结果调整。
+pre_registered_tolerances:
+  g0_vs_old:
+    dtype: float32
+    atol: 1.0e-6
+    rtol: 1.0e-5
+    device: cpu
+    report: [max_abs_error, max_abs_rel_error, class_flips, n_flows, n_windows]
+    rule: "same device/precision, load old state_dict into G0, compare per-flow logits against old scripts/_activity_repair_lib.HeteroGAT on identical inputs"
+  node_permutation_and_batch_split:
+    dtype: float32
+    atol: 1.0e-5
+    rtol: 1.0e-5
+    device: cpu
+    scope: [G0, G1a, G1, G1_no_graph, G2a, G2b]
+    rule: "eval mode, dropout off; permute node numbering consistently and invert, or merge two independent windows then split; per-flow logits must match within tolerance"
+  gradient_check:
+    rule: "non-empty multi-neighbour graph; finite non-zero gradients must reach flow path (G1/G2/G1_no_graph) and graph path (G1a/G1/G2); graph encoder gets no gradient under G1_no_graph"
+  non_finite_policy: "fail fast: non-finite x_dict values raise ValueError; pipeline imputation/standardization is upstream"
+
+interface:
+  factory: "build_model(config, metadata)"
+  forward: "forward(x_dict, edge_index_dict, debug=None) -> [N, C] raw logits (torch.Tensor); debug mode returns dict with 'logits' plus branch tensors"
+  debug_activation: "per-call debug=True or config debug: true (or model.debug = True)"
+  metadata:
+    required: [architecture, dataset, flow_dim]
+    optional: [host_dim, service_dim, node_dims, num_classes, class_names, label_mapping, edge_types]
+    architecture_values: [G0, G1a, G1, G1_no_graph, G2a, G2b]
+    dataset_values: [public_5class, vm_4class]
+    note: "architecture may be supplied by config['architecture'] instead of metadata['architecture']; dataset defaults to public_5class; dims default to flow=99, host=2, service=3; metadata num_classes/class_names must agree with config dataset entry"
+  inputs:
+    node_types: [flow, host, service]
+    x_dict:
+      flow: "[N, D] float32; 76 base + 23 history already concatenated once by the loader; D read from metadata/config; never concatenate twice"
+      host: "[H, 2] float32; [log1p(degree), degree]; standardized on the training fold upstream"
+      service: "[S, 3] float32; [log1p(port), protocol, log1p(degree)]; standardized on the training fold upstream"
+    forbidden: "IP index as a continuous feature; raw host/service inputs participate in first-layer target attention as provided (standardized)"
+  edge_indices:
+    dtype: int64
+    shape: "[2, E]"
+    order: "edge_index[0] = source node index, edge_index[1] = destination node index"
+    reverse_edges: "graph must already contain reverse edges exactly once; forward validates reverse symmetry and never adds/deduplicates edges"
+    roles: "source/destination host roles come from original flow endpoints; never infer from cached edge order"
+  output: "[N, C] raw logits; class order fixed by dataset config; public order read from original label mapping and asserted; VM 4-class head configured separately"
+
+# 类别顺序：公开集从原始 label_mapping.csv 的 label7 首次出现顺序推导（DDoS/DoS -> DoS/DDoS），
+# 并在 build_model 中逐次断言；VM 四分类单独配置，不复用公开集分类头。
+class_order:
+  public_5class:
+    num_classes: 5
+    class_names: [Normal, Scan, DoS/DDoS, BruteForce, WebAttack]
+    source: datasets/CICIDS2017_clean/label_mapping.csv
+    source_sha256: b1f3ab51783fe8c80bfa3ac7ca9c5247b6a2c2625004e4322fadb16f9a878c06
+    derivation: "read raw_label,label7; map Normal->Normal, Scan->Scan, DoS/DDoS->DoS/DDoS, BruteForce->BruteForce, WebAttack->WebAttack; ignore Botnet/Other; preserve first-occurrence order; assert equals class_names"
+    note: "matches old scripts/_activity_repair_lib.CLASSES and results/activity_clock/activity/fit_scope.json classes"
+  vm_4class:
+    num_classes: 4
+    class_names: [Normal, Scan, DoS/DDoS, BruteForce]
+    source_ref: "lab/vm_multiclass_gnn.py:91 CLASSES; initial VM audit class mapping may constrain order, recorded by M1"
+    note: "separate 4-class head; never merge public/VM accuracy or reuse public 5-class head"
+
+datasets:
+  public_5class:
+    num_classes: 5
+    class_names: [Normal, Scan, DoS/DDoS, BruteForce, WebAttack]
+    class_order_source: datasets/CICIDS2017_clean/label_mapping.csv
+    flow_dim_default: 99
+    base_flow_dim: 76
+    history_dim: 23
+    node_dims: {flow: 99, host: 2, service: 3}
+    graph_mode: legacy
+  vm_4class:
+    num_classes: 4
+    class_names: [Normal, Scan, DoS/DDoS, BruteForce]
+    class_order_source: "lab/vm_multiclass_gnn.py:91"
+    flow_dim_default: 99
+    node_dims: {flow: 99, host: 2, service: 3}
+    graph_mode: legacy_or_roles
+    note: "VM graph relation mode and feature width to be fixed by VM audit/M3; classifier head is independent of public 5-class"
+
+# 结构超参与原 G0 对齐：hidden=32, layer1 heads=4 (concat 128), layer2 heads=1 (32), attention dropout 0.2,
+# dropout after layer1 0.3, no automatic self-loops, relation output sum, 2-layer GATConv per relation.
+defaults:
+  hidden: 32
+  heads: 4
+  layer2_heads: 1
+  attention_dropout: 0.2
+  negative_slope: 0.2
+  dropout: 0.3
+  add_self_loops: false
+  normalization_eps: 1.0e-5
+  classifier_bias: true
+  debug: false
+  strict_validation: true
+
+architectures:
+  G0:
+    family: G0
+    description: "original two-layer heterogeneous GAT; preserves old parameter names (conv1/conv2/lin) and old load_state_dict method"
+    graph_encoder: "per-relation GATConv via HeteroConv(aggr=sum); layer1 4 heads x 32 concat = 128, ELU, dropout 0.3; layer2 1 head x 32, ELU; attention dropout 0.2; add_self_loops=false"
+    graph_encoder_lazy: true
+    flow_path: false
+    graph_branch: true
+    graph_projection: null
+    classifier: "Linear(32, C)"
+    h_graph: "ELU(conv2 output of flow nodes); classifier receives h_graph"
+    debug_branches: [logits, h_graph]
+  G1a:
+    family: G1
+    description: "G0 h_graph -> bias-free Linear(32,32) -> LayerNorm(32) -> classifier; projection/normalization control"
+    graph_encoder: "same architecture and parameter names as G0 graph encoder, explicit input dims from metadata; can load conv1/conv2 weights from old G0 checkpoints"
+    graph_encoder_lazy: false
+    flow_path: false
+    graph_branch: true
+    graph_projection: {in: 32, out: 32, bias: false}
+    normalization: {type: LayerNorm, normalized_shape: 32, eps: 1.0e-5, elementwise_affine: true}
+    classifier: "Linear(32, C)"
+    debug_branches: [logits, h_graph, graph_proj, normalized]
+  G1:
+    family: G1
+    description: "flow residual: LayerNorm(ELU(Linear(D,32)(x_flow)) + Linear(32,32)(G0 h_graph)) -> classifier; isolated flows zero graph branch"
+    graph_encoder: "same as G1a"
+    graph_encoder_lazy: false
+    flow_path: true
+    graph_branch: true
+    flow_encoder: {in: D, out: 32, bias: true, activation: ELU}
+    graph_projection: {in: 32, out: 32, bias: false}
+    normalization: {type: LayerNorm, normalized_shape: 32, eps: 1.0e-5, elementwise_affine: true}
+    no_incoming_policy: "flows with no incoming edge (no host->flow and no service->flow edge) have the projected graph branch explicitly set to zero; flow path is preserved"
+    classifier: "Linear(32, C)"
+    debug_branches: [logits, h_graph, h_flow, incoming_mask, graph_proj, fused, normalized, graph_branch_enabled]
+  G1_no_graph:
+    family: G1
+    description: "same-head control for G1 with graph branch disabled (g=0 for every flow); graph encoder parameters exist but are not executed"
+    graph_encoder: "same as G1a (constructed, not run in forward)"
+    graph_encoder_lazy: false
+    flow_path: true
+    graph_branch: false
+    flow_encoder: {in: D, out: 32, bias: true, activation: ELU}
+    graph_projection: {in: 32, out: 32, bias: false}
+    normalization: {type: LayerNorm, normalized_shape: 32, eps: 1.0e-5, elementwise_affine: true}
+    classifier: "Linear(32, C)"
+    debug_branches: [logits, h_graph, h_flow, incoming_mask, graph_proj, fused, normalized, graph_branch_enabled]
+  G2a:
+    family: G2
+    description: "directional relations on top of G1: host relations split into source/destination; two flow->host relations share one parameter set, two host->flow relations share another; forward/reverse independent; per-relation softmax attention; outputs summed; service relations independent"
+    graph_encoder: "custom two-layer G2Layer; layer1 a=4 heads x 32 concat = 128, ELU, dropout 0.3; layer2 1 head x 32, ELU; attention dropout 0.2; add_self_loops=false; per relation GATConv call and sum"
+    graph_encoder_lazy: false
+    flow_path: true
+    graph_branch: true
+    shared_directions: true
+    flow_encoder: {in: D, out: 32, bias: true, activation: ELU}
+    graph_projection: {in: 32, out: 32, bias: false}
+    normalization: {type: LayerNorm, normalized_shape: 32, eps: 1.0e-5, elementwise_affine: true}
+    no_incoming_policy: "flows with no incoming edge (host->flow src, host->flow dst and service->flow all absent) have projected graph branch zeroed"
+    classifier: "Linear(32, C)"
+    debug_branches: [logits, h_graph, h_flow, incoming_mask, graph_proj, fused, normalized, graph_branch_enabled, relation_outputs]
+  G2b:
+    family: G2
+    description: "G2a with source/destination parameter sharing removed: separate flow->src_host, flow->dst_host, src_host->flow, dst_host->flow GATConv per layer; service relations independent"
+    graph_encoder: "custom two-layer G2Layer with unshared host-direction convs"
+    graph_encoder_lazy: false
+    flow_path: true
+    graph_branch: true
+    shared_directions: false
+    flow_encoder: {in: D, out: 32, bias: true, activation: ELU}
+    graph_projection: {in: 32, out: 32, bias: false}
+    normalization: {type: LayerNorm, normalized_shape: 32, eps: 1.0e-5, elementwise_affine: true}
+    no_incoming_policy: "same as G2a"
+    classifier: "Linear(32, C)"
+    debug_branches: [logits, h_graph, h_flow, incoming_mask, graph_proj, fused, normalized, graph_branch_enabled, relation_outputs]
+  G3:
+    family: G3
+    status: gated_not_run
+    gate: "only when development-set flow path and graph path show complementary errors; compare concat projection Linear(64,32)([f,g]) vs gate z=sigmoid(Linear(64,32)([f,g])), z*f+(1-z)*g, same normalization/classifier; isolated flows use f directly"
+  G4:
+    family: G4
+    status: deferred_formal_experiment
+    note: "formal-experiment structure control: keep same flow path and relation set, replace attention with per-relation neighbour mean then linear mapping (output widths 128, 32), plus degree-preserving rewiring control; not an active first-round candidate"
+
+# 图关系契约与 scripts/p2/graph.py 一致（只读依赖，不在本任务修改）。
+graphs:
+  node_types: [flow, host, service]
+  micro_graph:
+    flows: ["A->B", "B->A", "A->A"]
+    services: "first two same service; third another service"
+    expected_nodes: {flow: 3, host: 2, service: 2}
+    legacy_expected_edges: {"flow->to->host": 6, "host->rev_to->flow": 6, "flow->to->service": 3, "service->rev_to->flow": 3}
+    roles_expected_edges: {"flow->to_src_host->host": 3, "host->rev_to_src_host->flow": 3, "flow->to_dst_host->host": 3, "host->rev_to_dst_host->flow": 3, "flow->to_service->service": 3, "service->rev_to_service->flow": 3}
+    A_to_A: "keeps both source-role and destination-role edges; legacy shared relation therefore has two edges for flow A->A"
+  relation_names:
+    legacy:
+      - [flow, to, host]
+      - [host, rev_to, flow]
+      - [flow, to, service]
+      - [service, rev_to, flow]
+    roles:
+      - [flow, to_src_host, host]
+      - [host, rev_to_src_host, flow]
+      - [flow, to_dst_host, host]
+      - [host, rev_to_dst_host, flow]
+      - [flow, to_service, service]
+      - [service, rev_to_service, flow]
+  mapping:
+    G0: legacy
+    G1a: legacy
+    G1: legacy
+    G1_no_graph: legacy
+    G2a: roles
+    G2b: roles
+  reverse_policy: "reverse edges are supplied by graph.py (explicit [::-1] row swap once); models verify reverse multiset equality and never add edges; ToUndirected is not called in models"
+  validation:
+    - "required relations present; int64 [2,E]; bounds valid for source/target node counts; device matches flow features"
+    - "reverse relation multiset equals transposed forward relation"
+    - "G0/G1: per-flow outgoing host edges in {0,2} (source+destination; A->A contributes two edges), service edges in {0,1}"
+    - "G2: per-flow source-role and destination-role counts equal and in {0,1}; service count in {0,1}; A->A keeps both roles"
+    - "G2: if legacy shared host relation is also present, its multiset must equal union of source-role and destination-role forward edges (cross-check)"
+    - "host/service raw inputs are validated finite and width [H,2]/[S,3]; non-finite values raise ValueError"
+
+# G0 old-weight compatibility. Old state_dict keys of results/activity_clock/activity/temporal_*.pt:
+# conv1.convs.<flow___to___host>.{att_src,att_dst,bias,lin_src.weight,lin_dst.weight}
+# conv1.convs.<flow___to___service>..., conv1.convs.<host___rev_to___flow>..., conv1.convs.<service___rev_to___flow>...
+# conv2.convs.<same relations>..., lin.{weight,bias}
+old_weight_compat:
+  reference_impl: scripts/_activity_repair_lib.py#L88-L108 HeteroGAT
+  reference_graphs: results/activity_clock/activity/graphs.pt (via _activity_repair_lib.load_graphs, temporal -> 99 dims)
+  old_weights: results/activity_clock/activity/temporal_{42,2027,3407}.pt
+  expected_state_dict_keys: "exactly the 42 tensors of the old HeteroGAT (conv1 20 + conv2 20 + lin 2; see parameter_shapes.json)"
+  loading: "G0 = HeteroConv/GATConv with lazy in_channels=(-1,-1), conv1/conv2/lin names, torch.load(weights_only=True) -> model.load_state_dict(strict=True)"
+  tolerance: "pre_registered_tolerances.g0_vs_old"
+  note: "new architectures G1/G2 are not required to match old predictions"
+
+# 首轮测试/复现命令（M3/M4 训练未运行）。
+test_contract:
+  framework: unittest
+  test_file: tests/p2/test_models.py
+  command: ".venv/bin/python -B tests/p2/test_models.py -v"
+  discover_command: ".venv/bin/python -B -m unittest discover -s tests/p2 -p 'test_models.py' -v"
+  exit_code: "nonzero on failure"
+  helper: scripts/p2/synthetic_graph.py
+  integration: "tests import scripts/p2/graph.py read-only and require relation names/edge counts to agree; models do not import graph.py at runtime"
+  results_dir: results/p2/arch_<run_id>/
+  reproduce: "results/p2/arch_<run_id>/reproduce.sh <new_results_dir>"
+training_recipe_for_M3_M4:
+  optimizer: Adam
+  lr: 0.005
+  weight_decay: 1.0e-4
+  max_epochs: 61
+  early_stopping_patience: 6
+  loss: "cross entropy directly on raw logits; empty window returns [0,C] and skips loss; check original class weights/order/selection params before M4"
+  selection: "validation only; original run selection macro_f1_fixed5 (see docs/98, docs/99); M3 freezes recipe before M4 comparisons"
+  note: "not executed in first round; no M3/M4 results or claims in this deliverable"

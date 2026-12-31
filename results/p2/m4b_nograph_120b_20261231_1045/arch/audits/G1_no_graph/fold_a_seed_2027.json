@@ -1,0 +1,286 @@
+{
+  "generated_at": "2026-12-31T09:51:41+08:00",
+  "architecture": "G1_no_graph",
+  "architecture_class": "G1Model",
+  "graph_branch": false,
+  "flow_path": "ELU(Linear(99,32)) -> LayerNorm(32) -> Linear(32,5)",
+  "fold": "fold_a",
+  "seed": 2027,
+  "task_key": "4f93b76c18087133d4b49e3a1c677b36c43ca83c0a0e3505f1ab354c8ca5e932",
+  "protocol_sha256": "83f21b72ac34444502edc08e25e17885ceb110f4c3954bed2c6f4e8460af2f1c",
+  "input_digest": "f48ebe0d19aea0d6928765f4d4a93b43a23daedadf250bd1b556f2592244ceb9",
+  "identity": {
+    "architecture": "G1_no_graph",
+    "class": "G1Model",
+    "graph_branch": false,
+    "task_identity": {
+      "dataset": "public_5class",
+      "class_names": [
+        "Normal",
+        "Scan",
+        "DoS/DDoS",
+        "BruteForce",
+        "WebAttack"
+      ],
+      "num_classes": 5,
+      "flow_dim": 99
+    },
+    "n_params_registered": 91109,
+    "n_params_participating": 3429,
+    "n_params_unused_graph_branch": 87680,
+    "param_partition": {
+      "flow_encoder": 3200,
+      "norm": 64,
+      "classifier": 165,
+      "graph_branch": 87680,
+      "registered_total": 91109
+    },
+    "n_state_tensors": 47,
+    "state_keys_sha256": "95c5f0fbff67afcb2ae2c8fc2d4f902b78a3cf6ed2784eefdc3f84e511203fe8",
+    "flow_path": "ELU(Linear(99,32)) -> LayerNorm(32) -> Linear(32,5)",
+    "flow_param_names": [
+      "flow_encoder.weight",
+      "flow_encoder.bias",
+      "norm.weight",
+      "norm.bias",
+      "classifier.weight",
+      "classifier.bias"
+    ],
+    "graph_param_names": [
+      "conv1.convs.<flow___to___host>.att_src",
+      "conv1.convs.<flow___to___host>.att_dst",
+      "conv1.convs.<flow___to___host>.bias",
+      "conv1.convs.<flow___to___host>.lin_src.weight",
+      "conv1.convs.<flow___to___host>.lin_dst.weight",
+      "conv1.convs.<flow___to___service>.att_src",
+      "conv1.convs.<flow___to___service>.att_dst",
+      "conv1.convs.<flow___to___service>.bias",
+      "conv1.convs.<flow___to___service>.lin_src.weight",
+      "conv1.convs.<flow___to___service>.lin_dst.weight",
+      "conv1.convs.<host___rev_to___flow>.att_src",
+      "conv1.convs.<host___rev_to___flow>.att_dst",
+      "conv1.convs.<host___rev_to___flow>.bias",
+      "conv1.convs.<host___rev_to___flow>.lin_src.weight",
+      "conv1.convs.<host___rev_to___flow>.lin_dst.weight",
+      "conv1.convs.<service___rev_to___flow>.att_src",
+      "conv1.convs.<service___rev_to___flow>.att_dst",
+      "conv1.convs.<service___rev_to___flow>.bias",
+      "conv1.convs.<service___rev_to___flow>.lin_src.weight",
+      "conv1.convs.<service___rev_to___flow>.lin_dst.weight",
+      "conv2.convs.<flow___to___host>.att_src",
+      "conv2.convs.<flow___to___host>.att_dst",
+      "conv2.convs.<flow___to___host>.bias",
+      "conv2.convs.<flow___to___host>.lin_src.weight",
+      "conv2.convs.<flow___to___host>.lin_dst.weight",
+      "conv2.convs.<flow___to___service>.att_src",
+      "conv2.convs.<flow___to___service>.att_dst",
+      "conv2.convs.<flow___to___service>.bias",
+      "conv2.convs.<flow___to___service>.lin_src.weight",
+      "conv2.convs.<flow___to___service>.lin_dst.weight",
+      "conv2.convs.<host___rev_to___flow>.att_src",
+      "conv2.convs.<host___rev_to___flow>.att_dst",
+      "conv2.convs.<host___rev_to___flow>.bias",
+      "conv2.convs.<host___rev_to___flow>.lin_src.weight",
+      "conv2.convs.<host___rev_to___flow>.lin_dst.weight",
+      "conv2.convs.<service___rev_to___flow>.att_src",
+      "conv2.convs.<service___rev_to___flow>.att_dst",
+      "conv2.convs.<service___rev_to___flow>.bias",
+      "conv2.convs.<service___rev_to___flow>.lin_src.weight",
+      "conv2.convs.<service___rev_to___flow>.lin_dst.weight",
+      "graph_proj.weight"
+    ]
+  },
+  "hook_counts_actual": {
+    "GATConv": {
+      "train": 0,
+      "val": 0
+    },
+    "graph_encoder_conv": {
+      "train": 0,
+      "val": 0
+    },
+    "graph_proj": {
+      "train": 0,
+      "val": 0
+    },
+    "flow_encoder": {
+      "train": 2130,
+      "val": 2544
+    },
+    "norm": {
+      "train": 2130,
+      "val": 2544
+    },
+    "classifier": {
+      "train": 2130,
+      "val": 2544
+    },
+    "model_forward": {
+      "train": 2130,
+      "val": 2544
+    }
+  },
+  "hook_counts_expected": {
+    "model_forward": {
+      "train": 2130,
+      "val": 2544
+    },
+    "flow_encoder": {
+      "train": 2130,
+      "val": 2544
+    },
+    "norm": {
+      "train": 2130,
+      "val": 2544
+    },
+    "classifier": {
+      "train": 2130,
+      "val": 2544
+    },
+    "GATConv": {
+      "train": 0,
+      "val": 0
+    },
+    "graph_encoder_conv": {
+      "train": 0,
+      "val": 0
+    },
+    "graph_proj": {
+      "train": 0,
+      "val": 0
+    }
+  },
+  "hook_counts_match": true,
+  "graph_calls_zero": true,
+  "first_real_training_batch_update": {
+    "step_taken": true,
+    "lr": 0.005,
+    "weight_decay": 0.0001,
+    "registered_params": 91109,
+    "n_params_with_grad_tensor": 3429,
+    "n_params_with_nonzero_grad": 3429,
+    "flow_grad_norms": {
+      "flow_encoder.weight": 4.309883752929359,
+      "flow_encoder.bias": 0.7628047325246732,
+      "norm.weight": 0.26494774930904375,
+      "norm.bias": 0.4363185361411367,
+      "classifier.weight": 2.54750116531893,
+      "classifier.bias": 0.7643438786315386
+    },
+    "graph_grad_norms": {
+      "conv1.convs.<flow___to___host>.att_src": null,
+      "conv1.convs.<flow___to___host>.att_dst": null,
+      "conv1.convs.<flow___to___host>.bias": null,
+      "conv1.convs.<flow___to___host>.lin_src.weight": null,
+      "conv1.convs.<flow___to___host>.lin_dst.weight": null,
+      "conv1.convs.<flow___to___service>.att_src": null,
+      "conv1.convs.<flow___to___service>.att_dst": null,
+      "conv1.convs.<flow___to___service>.bias": null,
+      "conv1.convs.<flow___to___service>.lin_src.weight": null,
+      "conv1.convs.<flow___to___service>.lin_dst.weight": null,
+      "conv1.convs.<host___rev_to___flow>.att_src": null,
+      "conv1.convs.<host___rev_to___flow>.att_dst": null,
+      "conv1.convs.<host___rev_to___flow>.bias": null,
+      "conv1.convs.<host___rev_to___flow>.lin_src.weight": null,
+      "conv1.convs.<host___rev_to___flow>.lin_dst.weight": null,
+      "conv1.convs.<service___rev_to___flow>.att_src": null,
+      "conv1.convs.<service___rev_to___flow>.att_dst": null,
+      "conv1.convs.<service___rev_to___flow>.bias": null,
+      "conv1.convs.<service___rev_to___flow>.lin_src.weight": null,
+      "conv1.convs.<service___rev_to___flow>.lin_dst.weight": null,
+      "conv2.convs.<flow___to___host>.att_src": null,
+      "conv2.convs.<flow___to___host>.att_dst": null,
+      "conv2.convs.<flow___to___host>.bias": null,
+      "conv2.convs.<flow___to___host>.lin_src.weight": null,
+      "conv2.convs.<flow___to___host>.lin_dst.weight": null,
+      "conv2.convs.<flow___to___service>.att_src": null,
+      "conv2.convs.<flow___to___service>.att_dst": null,
+      "conv2.convs.<flow___to___service>.bias": null,
+      "conv2.convs.<flow___to___service>.lin_src.weight": null,
+      "conv2.convs.<flow___to___service>.lin_dst.weight": null,
+      "conv2.convs.<host___rev_to___flow>.att_src": null,
+      "conv2.convs.<host___rev_to___flow>.att_dst": null,
+      "conv2.convs.<host___rev_to___flow>.bias": null,
+      "conv2.convs.<host___rev_to___flow>.lin_src.weight": null,
+      "conv2.convs.<host___rev_to___flow>.lin_dst.weight": null,
+      "conv2.convs.<service___rev_to___flow>.att_src": null,
+      "conv2.convs.<service___rev_to___flow>.att_dst": null,
+      "conv2.convs.<service___rev_to___flow>.bias": null,
+      "conv2.convs.<service___rev_to___flow>.lin_src.weight": null,
+      "conv2.convs.<service___rev_to___flow>.lin_dst.weight": null,
+      "graph_proj.weight": null
+    },
+    "flow_grads_all_present_nonzero_finite": true,
+    "graph_grads_all_none_or_zero": true,
+    "flow_max_abs_delta": {
+      "flow_encoder.weight": 0.005000002682209015,
+      "flow_encoder.bias": 0.005000002682209015,
+      "norm.weight": 0.004999995231628418,
+      "norm.bias": 0.004999999888241291,
+      "classifier.weight": 0.005000002682209015,
+      "classifier.bias": 0.005000002682209015
+    },
+    "graph_max_abs_delta": {
+      "conv1.convs.<flow___to___host>.att_src": 0.0,
+      "conv1.convs.<flow___to___host>.att_dst": 0.0,
+      "conv1.convs.<flow___to___host>.bias": 0.0,
+      "conv1.convs.<flow___to___host>.lin_src.weight": 0.0,
+      "conv1.convs.<flow___to___host>.lin_dst.weight": 0.0,
+      "conv1.convs.<flow___to___service>.att_src": 0.0,
+      "conv1.convs.<flow___to___service>.att_dst": 0.0,
+      "conv1.convs.<flow___to___service>.bias": 0.0,
+      "conv1.convs.<flow___to___service>.lin_src.weight": 0.0,
+      "conv1.convs.<flow___to___service>.lin_dst.weight": 0.0,
+      "conv1.convs.<host___rev_to___flow>.att_src": 0.0,
+      "conv1.convs.<host___rev_to___flow>.att_dst": 0.0,
+      "conv1.convs.<host___rev_to___flow>.bias": 0.0,
+      "conv1.convs.<host___rev_to___flow>.lin_src.weight": 0.0,
+      "conv1.convs.<host___rev_to___flow>.lin_dst.weight": 0.0,
+      "conv1.convs.<service___rev_to___flow>.att_src": 0.0,
+      "conv1.convs.<service___rev_to___flow>.att_dst": 0.0,
+      "conv1.convs.<service___rev_to___flow>.bias": 0.0,
+      "conv1.convs.<service___rev_to___flow>.lin_src.weight": 0.0,
+      "conv1.convs.<service___rev_to___flow>.lin_dst.weight": 0.0,
+      "conv2.convs.<flow___to___host>.att_src": 0.0,
+      "conv2.convs.<flow___to___host>.att_dst": 0.0,
+      "conv2.convs.<flow___to___host>.bias": 0.0,
+      "conv2.convs.<flow___to___host>.lin_src.weight": 0.0,
+      "conv2.convs.<flow___to___host>.lin_dst.weight": 0.0,
+      "conv2.convs.<flow___to___service>.att_src": 0.0,
+      "conv2.convs.<flow___to___service>.att_dst": 0.0,
+      "conv2.convs.<flow___to___service>.bias": 0.0,
+      "conv2.convs.<flow___to___service>.lin_src.weight": 0.0,
+      "conv2.convs.<flow___to___service>.lin_dst.weight": 0.0,
+      "conv2.convs.<host___rev_to___flow>.att_src": 0.0,
+      "conv2.convs.<host___rev_to___flow>.att_dst": 0.0,
+      "conv2.convs.<host___rev_to___flow>.bias": 0.0,
+      "conv2.convs.<host___rev_to___flow>.lin_src.weight": 0.0,
+      "conv2.convs.<host___rev_to___flow>.lin_dst.weight": 0.0,
+      "conv2.convs.<service___rev_to___flow>.att_src": 0.0,
+      "conv2.convs.<service___rev_to___flow>.att_dst": 0.0,
+      "conv2.convs.<service___rev_to___flow>.bias": 0.0,
+      "conv2.convs.<service___rev_to___flow>.lin_src.weight": 0.0,
+      "conv2.convs.<service___rev_to___flow>.lin_dst.weight": 0.0,
+      "graph_proj.weight": 0.0
+    },
+    "flow_params_changed": {
+      "flow_encoder.weight": true,
+      "flow_encoder.bias": true,
+      "norm.weight": true,
+      "norm.bias": true,
+      "classifier.weight": true,
+      "classifier.bias": true
+    },
+    "flow_params_any_changed": true,
+    "graph_params_bitwise_unchanged": true,
+    "graph_params_unchanged_after_adam_incl_weight_decay": true,
+    "param_digest_before": "2bb124c1fe7f0d33bb2284fb0830f192f8415b36fbb5d3f98c982f78e057ef26",
+    "param_digest_after": "b7217bc2d9fd254f2827fa25a9a080ab758a119bad209aba5972f71a7e612133"
+  },
+  "first_real_training_batch_ok": true,
+  "order_all_epochs_match": true,
+  "n_fit_items": 142,
+  "n_val_items": 159,
+  "epochs_run": 15,
+  "note": "forward hooks attached to the actual trained model; counts cover every train epoch forward and every validation forward incl. final reload; first Adam step audit includes weight decay"
+}
