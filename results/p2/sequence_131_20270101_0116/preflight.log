@@ -1,0 +1,33 @@
+start 2027-01-01T01:16:28+0800 run_dir=results/p2/sequence_131_20270101_0116
+task manifest: 18 tasks, pilot=6
+hash code/config/docs and verify 122D freeze guard + prepared cache
+verify prepared data via 122D load, build four complete task batches
+  fold_a/fit: 142 windows, nodes=523249, sup=476493
+  fold_a/val: 159 windows, nodes=314125, sup=227699
+  fold_b/fit: 159 windows, nodes=314125, sup=227699
+  fold_b/val: 142 windows, nodes=523249, sup=476493
+run training-entry probes: 4 original + 4 extra negatives, legal positives
+  legal positive forwards: {'fold_a_val': {'window_key': 'Tue|2017-07-04 09:19:00', 'pre_forward_calls': 1, 'optimizer_steps': 0, 'finite': True, 'passed': True}, 'fold_b_val': {'window_key': 'Tue|2017-07-04 14:09:00', 'pre_forward_calls': 1, 'optimizer_steps': 0, 'finite': True, 'passed': True}}
+  negatives rejected: [('supervised_mask', 'supervised_slice'), ('context_host_swap', 'flow_host_mapping'), ('history_count', 'history_counts_sha'), ('forward_order', 'forward_order'), ('other_fold_fit_as_val', 'task_scope'), ('fold_fields_only', 'task_bound_components'), ('order_metadata_wrong_fold', 'task_schedule'), ('fractional_sup_idx', 'dtype_sup_idx')]
+validate three-seed base weights, post-base CPU RNG and two consecutive zero-history forwards
+  factory seed=42 arm=T passed=True rng=37f55b066c2a init=fdbd6d0d0067
+  factory seed=42 arm=S passed=True rng=37f55b066c2a init=fdbd6d0d0067
+  factory seed=42 arm=U passed=True rng=37f55b066c2a init=fdbd6d0d0067
+  factory seed=2027 arm=T passed=True rng=3e660e2ab157 init=692a262b11e9
+  factory seed=2027 arm=S passed=True rng=3e660e2ab157 init=692a262b11e9
+  factory seed=2027 arm=U passed=True rng=3e660e2ab157 init=692a262b11e9
+  factory seed=3407 arm=T passed=True rng=766dcaa991a5 init=bbe82732e4a4
+  factory seed=3407 arm=S passed=True rng=766dcaa991a5 init=bbe82732e4a4
+  factory seed=3407 arm=U passed=True rng=766dcaa991a5 init=bbe82732e4a4
+verify and align six 122D baseline prediction files (hashes already guarded)
+  baseline P seed=42: 704192 rows, hash_ok=True
+  baseline N seed=42: 704192 rows, hash_ok=True
+  baseline P seed=2027: 704192 rows, hash_ok=True
+  baseline N seed=2027: 704192 rows, hash_ok=True
+  baseline P seed=3407: 704192 rows, hash_ok=True
+  baseline N seed=3407: 704192 rows, hash_ok=True
+write sample_keys.csv.gz (704,192 M3 OOF keys, no host names)
+run regression tests
+regression tests passed
+preregistration written; freezing code/config/input/baseline/prereg hashes
+writing preflight.log and freeze.json

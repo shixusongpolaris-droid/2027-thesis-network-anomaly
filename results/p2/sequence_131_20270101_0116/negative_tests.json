@@ -1,0 +1,208 @@
+{
+  "cases": [
+    {
+      "case": "supervised_mask",
+      "detector": "supervised_slice",
+      "expected_detector": "supervised_slice",
+      "message": "supervised_slice [Tue|2017-07-04 09:19:00]: view supervised count differs from expected",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {},
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true
+    },
+    {
+      "case": "context_host_swap",
+      "detector": "flow_host_mapping",
+      "expected_detector": "flow_host_mapping",
+      "message": "flow_host_mapping [Tue|2017-07-04 09:19:00]: local history row fingerprint mismatch",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {
+        "expected_local": "43313e204ea049ac27fb984e262a763f54b1bad03bbb1972b047b2dc80dbdafa",
+        "actual_local": "669530f12385684656c3d16d51e55950a656847d5efcf0e831614bc8be6f7497",
+        "expected_global": "6187c6989a1f1677b7ab6e61ec73e4a313fc4210d4735c0f0f9194a426191264",
+        "actual_global": "401fca993ae76663528bf2ba5e19ea5a459b02e3dabcc958b9ec0d33c0acbcc7"
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true,
+      "swap": {
+        "flow_a": 0,
+        "flow_b": 1,
+        "host_node_a": 106,
+        "host_node_b": 107
+      }
+    },
+    {
+      "case": "history_count",
+      "detector": "history_counts_sha",
+      "expected_detector": "history_counts_sha",
+      "message": "history_counts_sha [Tue|2017-07-04 09:19:00]: history count fingerprint mismatch",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {
+        "expected": "968f161f1ffcadb216babad3fb608f8614ed7732b4b9ff15acabc3f8397986a0",
+        "actual": "4c5585c2839ec80575f3c5a2a7c25af6372e883339e96f09c60655f3e5322cae"
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true,
+      "count_change": {
+        "row": 0,
+        "col": 0,
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case": "forward_order",
+      "detector": "forward_order",
+      "expected_detector": "forward_order",
+      "message": "forward_order [Tue|2017-07-04 09:20:00]: binding position/window/target_order differs from actual forward position",
+      "window_key": "Tue|2017-07-04 09:20:00",
+      "detail": {
+        "expected_position": 0,
+        "binding_position": 1
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true
+    },
+    {
+      "case": "other_fold_fit_as_val",
+      "detector": "task_scope",
+      "expected_detector": "task_scope",
+      "message": "task_scope [Tue|2017-07-04 09:19:00]: binding fold/split/OOF fold differs from external task",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {
+        "expected": [
+          "fold_a",
+          "val",
+          "fold_a"
+        ],
+        "actual": [
+          "fold_b",
+          "fit",
+          "fold_a"
+        ]
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true,
+      "full_batch_detector": "task_scope",
+      "full_batch_rejected": true
+    },
+    {
+      "case": "fold_fields_only",
+      "detector": "task_bound_components",
+      "expected_detector": "task_bound_components",
+      "message": "task_bound_components [Tue|2017-07-04 09:19:00]: binding components differ from frozen task components",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {},
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true
+    },
+    {
+      "case": "order_metadata_wrong_fold",
+      "detector": "task_schedule",
+      "expected_detector": "task_schedule",
+      "message": "task_schedule: order fold/split metadata differs from external task",
+      "window_key": null,
+      "detail": {
+        "expected": [
+          "fold_a",
+          "fit"
+        ],
+        "actual": [
+          "fold_b",
+          "val"
+        ]
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true
+    },
+    {
+      "case": "fractional_sup_idx",
+      "detector": "dtype_sup_idx",
+      "expected_detector": "dtype_sup_idx",
+      "message": "dtype_sup_idx [Tue|2017-07-04 09:19:00]: item sup_idx must be a 1-D torch.long tensor",
+      "window_key": "Tue|2017-07-04 09:19:00",
+      "detail": {
+        "dtype": "torch.float64",
+        "ndim": 1
+      },
+      "pre_forward_calls": 0,
+      "optimizer_steps": 0,
+      "passed": true
+    }
+  ],
+  "legal_positive": {
+    "complete_batches": [
+      {
+        "fold": "fold_a",
+        "split": "fit",
+        "n_windows": 142,
+        "nodes": 523249,
+        "supervised": 476493,
+        "context": 46756,
+        "hosts": 12182,
+        "order_sha256": "8fb2193bdfdb4fa7a70026e65098541b049a7ac4c03543cc5afcf11e02e8ef7c",
+        "all_valid": true
+      },
+      {
+        "fold": "fold_a",
+        "split": "val",
+        "n_windows": 159,
+        "nodes": 314125,
+        "supervised": 227699,
+        "context": 86426,
+        "hosts": 16750,
+        "order_sha256": "ac396879f9ed5d9b03f70818cf2afd8bd3846890cfa8390f8d88652d6631d171",
+        "all_valid": true
+      },
+      {
+        "fold": "fold_b",
+        "split": "fit",
+        "n_windows": 159,
+        "nodes": 314125,
+        "supervised": 227699,
+        "context": 86426,
+        "hosts": 16750,
+        "order_sha256": "ac396879f9ed5d9b03f70818cf2afd8bd3846890cfa8390f8d88652d6631d171",
+        "all_valid": true
+      },
+      {
+        "fold": "fold_b",
+        "split": "val",
+        "n_windows": 142,
+        "nodes": 523249,
+        "supervised": 476493,
+        "context": 46756,
+        "hosts": 12182,
+        "order_sha256": "8fb2193bdfdb4fa7a70026e65098541b049a7ac4c03543cc5afcf11e02e8ef7c",
+        "all_valid": true
+      }
+    ],
+    "positive_forwards": {
+      "fold_a_val": {
+        "window_key": "Tue|2017-07-04 09:19:00",
+        "pre_forward_calls": 1,
+        "optimizer_steps": 0,
+        "finite": true,
+        "passed": true
+      },
+      "fold_b_val": {
+        "window_key": "Tue|2017-07-04 14:09:00",
+        "pre_forward_calls": 1,
+        "optimizer_steps": 0,
+        "finite": true,
+        "passed": true
+      }
+    },
+    "all_batches_accepted": true
+  },
+  "optimizer_step_calls": 0,
+  "training_runs": 0,
+  "note": "probe model/optimizer only; all eight rejections had zero pre-forward calls and zero optimizer steps"
+}
