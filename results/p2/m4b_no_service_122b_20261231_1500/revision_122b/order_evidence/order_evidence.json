@@ -1,0 +1,151 @@
+{
+  "generated_at": "2026-12-31T19:12:59+08:00",
+  "no_formal_training": true,
+  "cases": {
+    "new_run_per_epoch_trace": {
+      "train_rc": 0,
+      "train_stdout_tail": [
+        "[no_service 1/1] fold_a seed=42 best_epoch=1 sel=0.5111637834120588 epochs=1 hooks_ok=True first_step_ok=True no_service=True replay_diff=0.0 flips=0 elapsed=7.889s",
+        "[no_service] test done tasks=1 status=test_complete elapsed=12.88s"
+      ],
+      "trace_exists": true,
+      "order_evidence_version": 2,
+      "epochs_run": 1,
+      "n_train": 142,
+      "actual_epochs_len": 1,
+      "all_sequences_fixed_order": true,
+      "all_matches_plan": true,
+      "actual_epochs_sha256_binds": true,
+      "audit_version": 2,
+      "audit_digest_matches_trace": true,
+      "epoch_evidence_schema": "per-epoch actual window_index_sequence (indices into planned_train_order), window_sequence_digest, fingerprint_digest, expected_fingerprint_digest; from read-only forward hook",
+      "epoch0_window_index_sequence_first_last": [
+        0,
+        1,
+        2,
+        "...",
+        139,
+        140,
+        141
+      ]
+    },
+    "clean_v2_verify": {
+      "rc": 0,
+      "passed": true,
+      "order_epoch_evidence": {
+        "passed": true,
+        "legacy": false,
+        "version": 2,
+        "n_epochs": 1,
+        "n_issues": 0,
+        "issues": [],
+        "actual_epochs_sha256": "8b6f549a1f51ea24570287293732aebfc54ccce70f538bf70ed0b0c5567b28c3",
+        "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"
+      }
+    },
+    "tamper_permutation": {
+      "rc": 1,
+      "passed": false,
+      "failed_checks": [
+        "order_epoch_evidence"
+      ],
+      "order_epoch_evidence": {
+        "passed": false,
+        "legacy": false,
+        "version": 2,
+        "n_epochs": 1,
+        "n_issues": 5,
+        "issues": [
+          "epoch[0] actual window order differs from fixed planned order",
+          "epoch[0] fingerprint_digest does not match reconstructed sequence",
+          "epoch[0] reconstructed fingerprint digest != expected planned epoch digest",
+          "epoch[0] window_sequence_digest does not match sequence",
+          "actual_epochs_sha256 does not bind actual_epochs"
+        ],
+        "actual_epochs_sha256": "8b6f549a1f51ea24570287293732aebfc54ccce70f538bf70ed0b0c5567b28c3",
+        "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"
+      }
+    },
+    "tamper_truncation": {
+      "rc": 1,
+      "passed": false,
+      "failed_checks": [
+        "order_epoch_evidence"
+      ],
+      "order_epoch_evidence": {
+        "passed": false,
+        "legacy": false,
+        "version": 2,
+        "n_epochs": 0,
+        "n_issues": 2,
+        "issues": [
+          "actual_epochs length 0 != epochs_run 1",
+          "actual_epochs_sha256 does not bind actual_epochs"
+        ],
+        "actual_epochs_sha256": "8b6f549a1f51ea24570287293732aebfc54ccce70f538bf70ed0b0c5567b28c3",
+        "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"
+      }
+    },
+    "tamper_fingerprint_digest": {
+      "rc": 1,
+      "passed": false,
+      "failed_checks": [
+        "order_epoch_evidence"
+      ],
+      "order_epoch_evidence": {
+        "passed": false,
+        "legacy": false,
+        "version": 2,
+        "n_epochs": 1,
+        "n_issues": 2,
+        "issues": [
+          "epoch[0] fingerprint_digest does not match reconstructed sequence",
+          "actual_epochs_sha256 does not bind actual_epochs"
+        ],
+        "actual_epochs_sha256": "8b6f549a1f51ea24570287293732aebfc54ccce70f538bf70ed0b0c5567b28c3",
+        "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"
+      }
+    },
+    "tamper_sequence_digest": {
+      "rc": 1,
+      "passed": false,
+      "failed_checks": [
+        "order_epoch_evidence"
+      ],
+      "order_epoch_evidence": {
+        "passed": false,
+        "legacy": false,
+        "version": 2,
+        "n_epochs": 1,
+        "n_issues": 2,
+        "issues": [
+          "epoch[0] window_sequence_digest does not match sequence",
+          "actual_epochs_sha256 does not bind actual_epochs"
+        ],
+        "actual_epochs_sha256": "8b6f549a1f51ea24570287293732aebfc54ccce70f538bf70ed0b0c5567b28c3",
+        "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"
+      }
+    },
+    "legacy_121_trace": {
+      "passed": true,
+      "failed": [],
+      "order_epoch_evidence": {
+        "passed": null,
+        "legacy": true,
+        "version": 1,
+        "note": "legacy trace (121): per-epoch actual sequence not recorded; plan/first-last3/aggregate flags only"
+      },
+      "trace_version": null
+    }
+  },
+  "legacy_order_traces_unchanged_origin_vs_revision": true,
+  "legacy_trace_sha256": {
+    "arch/order_traces/G1_no_service/fold_a_seed_42.json": "acf88e01f654754845765294e054f88bb87215d7c1ed3452fa20722e932883a8",
+    "arch/order_traces/G1_no_service/fold_b_seed_42.json": "43074deef25717ac6678bd347fe820eb4888a1a0d52082f49616652f3badeb1a",
+    "arch/order_traces/G1_no_service/fold_a_seed_2027.json": "df91bbe4243a8ad2459e84063f14fa46d778c0c2aff9bc5f025d5670b992601a",
+    "arch/order_traces/G1_no_service/fold_b_seed_2027.json": "61241232d289e93720883126aa1f4e34bf0071a26bb15e7cae4c606b4405c85f",
+    "arch/order_traces/G1_no_service/fold_a_seed_3407.json": "0788ea1ab98b95879819a7430693c522935662452a34864b51f2fd8430dfec56",
+    "arch/order_traces/G1_no_service/fold_b_seed_3407.json": "c80f77e0b1c6154e4d19465dcaf2a87adeb511865089cdcd5f5baea479efa043"
+  },
+  "all_ok": true
+}

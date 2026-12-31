@@ -53,6 +53,75 @@ def task_paths(run_dir: Path, fold: str, seed: int) -> Dict[str, Path]:
     }
 
 
+def verify_epoch_order_evidence(trace: Mapping[str, Any], plan: Mapping[str, Any],
+                                epochs_run: Any) -> Dict[str, Any]:
+    """Recompute per-epoch actual order evidence from disk (122A P2).
+
+    The compact window-index sequence is indices into the verified plan order;
+    the verifier rebuilds each epoch's fingerprint digest from that sequence and
+    the expected plan fingerprints, then checks the stored digests and the
+    expected plan digest.  Old 121 traces (no order_evidence_version>=2) are
+    legacy evidence and are not required to contain per-epoch records.
+    """
+    ver = int(trace.get("order_evidence_version", 1) or 1)
+    if ver < 2:
+        return {"passed": None, "legacy": True, "version": ver,
+                "note": "legacy trace (121): per-epoch actual sequence not recorded; plan/first-last3/aggregate flags only"}
+    fps = list(plan.get("fingerprints", []))
+    n = len(fps); exp_digest = plan.get("epoch_digest")
+    issues: List[str] = []
+    actual = trace.get("actual_epochs")
+    try:
+        n_epochs = int(epochs_run)
+    except Exception:  # noqa: BLE001
+        n_epochs = -1
+    if not isinstance(actual, list):
+        issues.append("missing actual_epochs list")
+    elif len(actual) != n_epochs:
+        issues.append(f"actual_epochs length {len(actual)} != epochs_run {n_epochs}")
+    if isinstance(actual, list):
+        for i, ep in enumerate(actual):
+            if not isinstance(ep, Mapping):
+                issues.append(f"epoch[{i}] not an object"); continue
+            if int(ep.get("epoch", -1)) != i + 1:
+                issues.append(f"epoch[{i}] epoch number {ep.get('epoch')} != {i + 1}")
+            if int(ep.get("n_forwards", -1)) != n:
+                issues.append(f"epoch[{i}] n_forwards {ep.get('n_forwards')} != {n}")
+            seq = ep.get("window_index_sequence")
+            if not isinstance(seq, list) or len(seq) != n:
+                issues.append(f"epoch[{i}] window_index_sequence length/type invalid")
+                continue
+            if any((not isinstance(x, int)) or x < 0 or x >= n for x in seq):
+                issues.append(f"epoch[{i}] window_index_sequence has out-of-range/non-int values")
+                continue
+            if seq != list(range(n)):
+                issues.append(f"epoch[{i}] actual window order differs from fixed planned order")
+            rec_fps = [fps[j] for j in seq]
+            rec_digest = hashlib.sha256("\n".join(rec_fps).encode()).hexdigest()
+            rec_seq_digest = hashlib.sha256(",".join(map(str, seq)).encode()).hexdigest()
+            if rec_digest != ep.get("fingerprint_digest"):
+                issues.append(f"epoch[{i}] fingerprint_digest does not match reconstructed sequence")
+            if rec_digest != exp_digest:
+                issues.append(f"epoch[{i}] reconstructed fingerprint digest != expected planned epoch digest")
+            if rec_seq_digest != ep.get("window_sequence_digest"):
+                issues.append(f"epoch[{i}] window_sequence_digest does not match sequence")
+            if ep.get("expected_fingerprint_digest") != exp_digest:
+                issues.append(f"epoch[{i}] stored expected_fingerprint_digest != plan epoch digest")
+            if ep.get("matches_plan") is not True:
+                issues.append(f"epoch[{i}] matches_plan is not True")
+        try:
+            ev_sha = adapter.epochs_evidence_digest(actual)
+            if trace.get("actual_epochs_sha256") != ev_sha:
+                issues.append("actual_epochs_sha256 does not bind actual_epochs")
+        except Exception as exc:  # noqa: BLE001
+            issues.append(f"failed to digest actual_epochs: {type(exc).__name__}: {exc}")
+    return {"passed": bool(not issues), "legacy": False, "version": ver,
+            "n_epochs": len(actual) if isinstance(actual, list) else None,
+            "n_issues": len(issues), "issues": issues[:10],
+            "actual_epochs_sha256": trace.get("actual_epochs_sha256"),
+            "note": "per-epoch actual order recomputed from compact window_index_sequence + expected plan fingerprints"}
+
+
 def _reload_log(path: Path) -> Dict[str, Any]:
     recs = [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
     return {"n": len(recs), "records": recs}
@@ -188,6 +257,24 @@ def verify_task(fold: str, seed: int, run_dir: Path, data: Mapping[str, Any], cf
         failed.append("forward_order")
     if not trace.get("all_epochs_match"):
         failed.append("order_trace")
+    # 122A P2: per-epoch actual order evidence for new runs; legacy 121 traces
+    # keep the old evidence boundary and pass only the old checks.
+    trace_ver = int(trace.get("order_evidence_version", 1) or 1)
+    if trace_ver >= 2:
+        plan = adapter.expected_forward_plan(v["views_fit"])
+        ev = verify_epoch_order_evidence(trace, plan, rj.get("epochs_run"))
+        if not ev.get("passed"):
+            failed.append("order_epoch_evidence")
+            first_diff = first_diff or {"key": "order_epoch_evidence", "issues": ev.get("issues", [])[:3]}
+        if int(audit.get("order_evidence_version", 1) or 1) != trace_ver:
+            failed.append("order_evidence_version_mismatch")
+        if audit.get("actual_epochs_sha256") and audit.get("actual_epochs_sha256") != trace.get("actual_epochs_sha256"):
+            failed.append("order_epoch_evidence_audit_mismatch")
+        if trace.get("order_epoch_evidence_passed") is not True or audit.get("order_epoch_evidence_passed") is not True:
+            failed.append("order_epoch_flag")
+        summary["order_epoch_evidence"] = ev
+    else:
+        summary["order_epoch_evidence"] = verify_epoch_order_evidence(trace, {}, rj.get("epochs_run"))
     summary["forward_order_all_epochs_match"] = bool(audit.get("actual_forward_order_all_epochs_match"))
     summary["first_real_training_batch_ok"] = bool(audit.get("first_real_training_batch_ok"))
     summary["no_service_gat_modules"] = bool(audit.get("no_service_gat_modules"))

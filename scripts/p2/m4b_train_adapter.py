@@ -327,8 +327,20 @@ def assert_first_step_inputs() -> Dict[str, Any]:
     return {"checked": True, "n_forwarded": len(actual), "first_forward_match": True}
 
 
+def epochs_evidence_digest(actual_epochs: Sequence[Mapping[str, Any]]) -> str:
+    """Canonical digest binding the per-epoch actual-order evidence."""
+    return hashlib.sha256(json.dumps(list(actual_epochs), sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
 def check_full_forward_sequence(epochs_run: int) -> Dict[str, Any]:
-    """Compare actual training forwards with plan * epochs_run; returns audit."""
+    """Compare actual training forwards with plan * epochs_run; returns audit.
+
+    122A P2: besides the aggregate flags, record for EVERY epoch the actual
+    fingerprint digest and a compact window-index sequence (indices into the
+    verified plan order) so a later verifier can recompute the order from disk.
+    These are derived from real forward-hook records, never from the plan.
+    """
     if _EXPECTED_PLAN is None:
         return {"passed": False, "error": "no expected plan registered"}
     fps = _EXPECTED_PLAN["fingerprints"]; n = len(fps)
@@ -350,6 +362,27 @@ def check_full_forward_sequence(epochs_run: int) -> Dict[str, Any]:
         first_diff = {"key": "n_train_forwards", "expected": expected_len, "actual": len(actual)}
     actual_epoch_digest = hashlib.sha256("\n".join(r["fingerprint"] for r in actual[:n]).encode()).hexdigest() if len(actual) >= n else None
     ok = bool(ok_len and match and actual_epoch_digest == _EXPECTED_PLAN["epoch_digest"])
+    plan_order = _EXPECTED_PLAN.get("order", [])
+    key_to_idx: Dict[Any, int] = {}
+    for i, o in enumerate(plan_order):
+        key = (str(o.get("window_key")), int(o.get("target_order", -1)))
+        if key not in key_to_idx:
+            key_to_idx[key] = i
+    actual_epochs: List[Dict[str, Any]] = []
+    for e in range(int(epochs_run)):
+        recs = actual[e * n:(e + 1) * n] if ok_len else []
+        seq = [key_to_idx.get((str(r.get("window_key")), int(r.get("target_order", -1))), -1)
+               for r in recs]
+        fd = hashlib.sha256("\n".join(r["fingerprint"] for r in recs).encode()).hexdigest() if recs else None
+        wd = hashlib.sha256(",".join(map(str, seq)).encode()).hexdigest() if recs else None
+        actual_epochs.append({
+            "epoch": e + 1, "n_forwards": len(recs),
+            "window_index_sequence": seq, "window_sequence_digest": wd,
+            "fingerprint_digest": fd,
+            "expected_fingerprint_digest": _EXPECTED_PLAN["epoch_digest"],
+            "matches_plan": bool(ok_len and seq == list(range(n)) and fd == _EXPECTED_PLAN["epoch_digest"]),
+        })
+    ev_sha = epochs_evidence_digest(actual_epochs)
     return {"passed": ok, "n_train": n, "epochs_run": int(epochs_run),
             "expected_forward_count": expected_len, "actual_forward_count": len(actual),
             "all_epochs_match": bool(match and ok_len),
@@ -360,7 +393,12 @@ def check_full_forward_sequence(epochs_run: int) -> Dict[str, Any]:
             "actual_order_first3": [{"window_key": r["window_key"], "target_order": r["target_order"]}
                                     for r in actual[:3]],
             "actual_order_last3": [{"window_key": r["window_key"], "target_order": r["target_order"]}
-                                   for r in actual[-3:]]}
+                                   for r in actual[-3:]],
+            "order_evidence_version": 2,
+            "actual_epochs": actual_epochs,
+            "actual_epochs_sha256": ev_sha,
+            "order_epoch_evidence_passed": bool(len(actual_epochs) == int(epochs_run)
+                                                and all(x["matches_plan"] for x in actual_epochs))}
 
 
 # ---------------------------------------------------------------------------
@@ -477,6 +515,10 @@ def verified_task(task: Mapping[str, Any], arch_module: Any, data: Mapping[str, 
         "actual_forward_count": seq["actual_forward_count"],
         "expected_forward_count": seq["expected_forward_count"],
         "forward_order_first_diff": seq["first_diff"],
+        "order_evidence_version": seq.get("order_evidence_version", 2),
+        "actual_epochs": seq.get("actual_epochs", []),
+        "actual_epochs_sha256": seq.get("actual_epochs_sha256"),
+        "order_epoch_evidence_passed": seq.get("order_epoch_evidence_passed"),
         "first_optimizer_step_audit": "checked in AuditedAdam.step before super().step()",
     })
     audit["passed"] = bool(seq["passed"] and seq["trainer_input_digest_matches_verified_views"])

@@ -929,9 +929,15 @@ def main(argv=None) -> int:
                  "planned_train_order": input_audit["planned_train_order"],
                  "actual_records_first3": adapter.get_forward_records()[:3],
                  "actual_records_last3": adapter.get_forward_records()[-3:],
-                 "note": "actual order/fingerprints recorded by read-only wrapper of m3_models._forward_item during training"}
+                 "order_evidence_version": 2,
+                 "actual_epochs": input_audit.get("actual_epochs", []),
+                 "actual_epochs_sha256": input_audit.get("actual_epochs_sha256"),
+                 "order_epoch_evidence_passed": input_audit.get("order_epoch_evidence_passed"),
+                 "epoch_evidence_schema": "per-epoch actual window_index_sequence (indices into planned_train_order), window_sequence_digest, fingerprint_digest, expected_fingerprint_digest; from read-only forward hook",
+                 "note": "actual order/fingerprints recorded by read-only wrapper of m3_models._forward_item during training; planned_train_order is the verified plan and is not copied into actual_epochs"}
         nsc.write_json(paths["order_trace"], trace)
-        if not input_audit["actual_forward_order_all_epochs_match"]:
+        if not (input_audit["actual_forward_order_all_epochs_match"]
+                and input_audit.get("order_epoch_evidence_passed")):
             failures.append({"fold": fold, "seed": seed, "task_key": tkey,
                              "error": "actual fixed training order/inputs do not match verified plan",
                              "first_diff": input_audit.get("forward_order_first_diff"),
@@ -952,6 +958,9 @@ def main(argv=None) -> int:
                  "trainer_input_digest_first_epoch": input_audit["trainer_input_digest_actual_first_epoch"],
                  "trainer_input_digest_matches_verified_views": input_audit["trainer_input_digest_matches_verified_views"],
                  "actual_forward_order_all_epochs_match": input_audit["actual_forward_order_all_epochs_match"],
+                 "order_evidence_version": input_audit.get("order_evidence_version", 2),
+                 "order_epoch_evidence_passed": input_audit.get("order_epoch_evidence_passed"),
+                 "actual_epochs_sha256": input_audit.get("actual_epochs_sha256"),
                  "init_equivalence": init_info,
                  "identity": ns.verify_model_identity(ns.build_model(seed=int(seed))),
                  "hook_counts_actual": hook_counts, "hook_counts_expected": expected_counts,
