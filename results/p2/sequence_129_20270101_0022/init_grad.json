@@ -1,0 +1,298 @@
+{
+  "synthetic_graph": {
+    "flows": 7,
+    "hosts": 3,
+    "services": 3
+  },
+  "synthetic_history_shape": [
+    3,
+    60
+  ],
+  "initial_identity": {
+    "arms": [
+      "S",
+      "T",
+      "U"
+    ],
+    "base_state_keys": 47,
+    "new_state_keys": 5,
+    "base_all_equal": true,
+    "new_all_equal": true,
+    "base_equal": {
+      "base.conv1.convs.<flow___to___host>.att_src": true,
+      "base.conv1.convs.<flow___to___host>.att_dst": true,
+      "base.conv1.convs.<flow___to___host>.bias": true,
+      "base.conv1.convs.<flow___to___host>.lin_src.weight": true,
+      "base.conv1.convs.<flow___to___host>.lin_dst.weight": true,
+      "base.conv1.convs.<flow___to___service>.att_src": true,
+      "base.conv1.convs.<flow___to___service>.att_dst": true,
+      "base.conv1.convs.<flow___to___service>.bias": true,
+      "base.conv1.convs.<flow___to___service>.lin_src.weight": true,
+      "base.conv1.convs.<flow___to___service>.lin_dst.weight": true,
+      "base.conv1.convs.<host___rev_to___flow>.att_src": true,
+      "base.conv1.convs.<host___rev_to___flow>.att_dst": true,
+      "base.conv1.convs.<host___rev_to___flow>.bias": true,
+      "base.conv1.convs.<host___rev_to___flow>.lin_src.weight": true,
+      "base.conv1.convs.<host___rev_to___flow>.lin_dst.weight": true,
+      "base.conv1.convs.<service___rev_to___flow>.att_src": true,
+      "base.conv1.convs.<service___rev_to___flow>.att_dst": true,
+      "base.conv1.convs.<service___rev_to___flow>.bias": true,
+      "base.conv1.convs.<service___rev_to___flow>.lin_src.weight": true,
+      "base.conv1.convs.<service___rev_to___flow>.lin_dst.weight": true,
+      "base.conv2.convs.<flow___to___host>.att_src": true,
+      "base.conv2.convs.<flow___to___host>.att_dst": true,
+      "base.conv2.convs.<flow___to___host>.bias": true,
+      "base.conv2.convs.<flow___to___host>.lin_src.weight": true,
+      "base.conv2.convs.<flow___to___host>.lin_dst.weight": true,
+      "base.conv2.convs.<flow___to___service>.att_src": true,
+      "base.conv2.convs.<flow___to___service>.att_dst": true,
+      "base.conv2.convs.<flow___to___service>.bias": true,
+      "base.conv2.convs.<flow___to___service>.lin_src.weight": true,
+      "base.conv2.convs.<flow___to___service>.lin_dst.weight": true,
+      "base.conv2.convs.<host___rev_to___flow>.att_src": true,
+      "base.conv2.convs.<host___rev_to___flow>.att_dst": true,
+      "base.conv2.convs.<host___rev_to___flow>.bias": true,
+      "base.conv2.convs.<host___rev_to___flow>.lin_src.weight": true,
+      "base.conv2.convs.<host___rev_to___flow>.lin_dst.weight": true,
+      "base.conv2.convs.<service___rev_to___flow>.att_src": true,
+      "base.conv2.convs.<service___rev_to___flow>.att_dst": true,
+      "base.conv2.convs.<service___rev_to___flow>.bias": true,
+      "base.conv2.convs.<service___rev_to___flow>.lin_src.weight": true,
+      "base.conv2.convs.<service___rev_to___flow>.lin_dst.weight": true,
+      "base.graph_proj.weight": true,
+      "base.norm.weight": true,
+      "base.norm.bias": true,
+      "base.classifier.weight": true,
+      "base.classifier.bias": true,
+      "base.flow_encoder.weight": true,
+      "base.flow_encoder.bias": true
+    },
+    "new_equal": {
+      "gru.weight_ih_l0": true,
+      "gru.weight_hh_l0": true,
+      "gru.bias_ih_l0": true,
+      "gru.bias_hh_l0": true,
+      "proj.weight": true
+    },
+    "max_base_diff_T_S": 0.0,
+    "max_new_diff_T_S": 0.0,
+    "params": {
+      "T": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      },
+      "S": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      },
+      "U": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      }
+    },
+    "note": "T/S share G1; U uses G1_no_graph; all 47 base tensors are compared, not only flow features.",
+    "against_reference_bases": {
+      "T": {
+        "n_common": 47,
+        "all_equal": true,
+        "max_abs_diff": 0.0
+      },
+      "U": {
+        "n_common": 47,
+        "all_equal": true,
+        "max_abs_diff": 0.0
+      }
+    }
+  },
+  "arms": {
+    "T": {
+      "params": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      },
+      "graph_call_counts": {
+        "conv1.convs.<flow___to___host>": 1,
+        "conv1.convs.<flow___to___service>": 1,
+        "conv1.convs.<host___rev_to___flow>": 1,
+        "conv1.convs.<service___rev_to___flow>": 1,
+        "conv1": 1,
+        "conv2.convs.<flow___to___host>": 1,
+        "conv2.convs.<flow___to___service>": 1,
+        "conv2.convs.<host___rev_to___flow>": 1,
+        "conv2.convs.<service___rev_to___flow>": 1,
+        "conv2": 1,
+        "graph_proj": 1
+      },
+      "graph_branch_calls_zero": false,
+      "forward_shape": [
+        7,
+        5
+      ],
+      "all_finite": true,
+      "zero_history_vs_base": {
+        "arm": "T",
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "zero_history_vs_reference_base": {
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "gradients": {
+        "sequence": {
+          "gru.weight_ih_l0": 0.1171036884188652,
+          "gru.weight_hh_l0": 0.03328077867627144,
+          "proj.weight": 0.1636086255311966
+        },
+        "sequence_all_finite_nonzero": true,
+        "graph_nonzero_count": 25,
+        "graph_all_none_or_zero": false,
+        "training_mode": "train",
+        "optimizer_instantiated": false,
+        "optimizer_step_calls": 0
+      }
+    },
+    "S": {
+      "params": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      },
+      "graph_call_counts": {
+        "conv1.convs.<flow___to___host>": 1,
+        "conv1.convs.<flow___to___service>": 1,
+        "conv1.convs.<host___rev_to___flow>": 1,
+        "conv1.convs.<service___rev_to___flow>": 1,
+        "conv1": 1,
+        "conv2.convs.<flow___to___host>": 1,
+        "conv2.convs.<flow___to___service>": 1,
+        "conv2.convs.<host___rev_to___flow>": 1,
+        "conv2.convs.<service___rev_to___flow>": 1,
+        "conv2": 1,
+        "graph_proj": 1
+      },
+      "graph_branch_calls_zero": false,
+      "forward_shape": [
+        7,
+        5
+      ],
+      "all_finite": true,
+      "zero_history_vs_base": {
+        "arm": "S",
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "zero_history_vs_reference_base": {
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "gradients": {
+        "sequence": {
+          "gru.weight_ih_l0": 0.14267069101333618,
+          "gru.weight_hh_l0": 0.03028334304690361,
+          "proj.weight": 0.15291929244995117
+        },
+        "sequence_all_finite_nonzero": true,
+        "graph_nonzero_count": 25,
+        "graph_all_none_or_zero": false,
+        "training_mode": "train",
+        "optimizer_instantiated": false,
+        "optimizer_step_calls": 0
+      }
+    },
+    "U": {
+      "params": {
+        "base": 91109,
+        "gru": 264,
+        "projection": 256,
+        "new_total": 520,
+        "total": 91629
+      },
+      "graph_call_counts": {},
+      "graph_branch_calls_zero": true,
+      "forward_shape": [
+        7,
+        5
+      ],
+      "all_finite": true,
+      "zero_history_vs_base": {
+        "arm": "U",
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "zero_history_vs_reference_base": {
+        "max_abs_prob_diff": 0.0,
+        "class_flips": 0,
+        "passed": true
+      },
+      "gradients": {
+        "sequence": {
+          "gru.weight_ih_l0": 0.1025715097784996,
+          "gru.weight_hh_l0": 0.03178850933909416,
+          "proj.weight": 0.16684330999851227
+        },
+        "sequence_all_finite_nonzero": true,
+        "graph_nonzero_count": 0,
+        "graph_all_none_or_zero": true,
+        "training_mode": "train",
+        "optimizer_instantiated": false,
+        "optimizer_step_calls": 0
+      }
+    }
+  },
+  "no_incoming_with_history": {
+    "T": {
+      "arm": "T",
+      "incoming_false": true,
+      "g_zero": true,
+      "m_nonzero": true,
+      "f_norm": 2.784291982650757,
+      "with_vs_zero_history_logit_diff": 0.14187276363372803,
+      "retains_f_and_m": true
+    },
+    "S": {
+      "arm": "S",
+      "incoming_false": true,
+      "g_zero": true,
+      "m_nonzero": true,
+      "f_norm": 2.784291982650757,
+      "with_vs_zero_history_logit_diff": 0.14666223526000977,
+      "retains_f_and_m": true
+    },
+    "U": {
+      "arm": "U",
+      "incoming_false": true,
+      "g_zero": true,
+      "m_nonzero": true,
+      "f_norm": 2.784291982650757,
+      "with_vs_zero_history_logit_diff": 0.14187276363372803,
+      "retains_f_and_m": true
+    }
+  },
+  "order_control": {
+    "S_inputs_equal_for_permutations": true,
+    "T_inputs_differ_for_permutations": true,
+    "T_S_identical_on_same_sorted_input_max_diff": 0.0
+  },
+  "optimizer_instantiated": false,
+  "optimizer_step_calls": 0
+}
