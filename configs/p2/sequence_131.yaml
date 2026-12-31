@@ -1,0 +1,51 @@
+version: 131
+scope: development only; no deployment, no threshold search, no seed/model selection by performance
+docs:
+  plan: docs/128-下一阶段计划-G1跨窗时序增量验证.md
+  acceptance: docs/130A-训练前输入校验与随机状态独立验收.md
+  task: docs/131-DeepSeek任务书-跨窗模型配对训练与开跑条件.md
+tasks: configs/p2/sequence_131_tasks.json
+prepared: results/p2/m3_20261230_1400/prepared
+oof_manifest: results/p2/m3_20261230_1400/prepared/oof_manifest.csv.gz
+history_counts: results/p2/sequence_129_20270101_0025/history_counts.npy
+expected: results/audit_129/expected.json
+bound: results/p2/g3_122d/bound.json
+freeze_122d: results/p2/g3_122d/freeze.json
+baseline_root: results/p2/m4b_no_service_122b_20261231_1500
+baseline_files:
+  P:
+    pattern: arch/replay/g1_predictions/G1_seed_{seed}_oof.parquet
+  N:
+    pattern: arch/predictions/G1_no_graph_seed_{seed}_oof.parquet
+recipe:
+  device: cpu
+  dtype: float32
+  torch_threads: 4
+  optimizer: Adam
+  lr: 0.005
+  weight_decay: 0.0001
+  dropout: 0.3
+  attention_dropout: 0.2
+  gru_dropout: 0.0
+  max_epochs: 61
+  patience: 6
+  improvement: 0.00001
+  selector: macro_f1_fixed5
+  training_order: fixed
+  batch: per_target_window
+  loss: mean_ce_supervised
+  grad_clip: null
+  seeds: [42, 2027, 3407]
+  folds: [fold_a, fold_b]
+  models: [T, S, U]
+  total_tasks: 18
+  pilot_batch: pilot
+acceptance:
+  replay_max_prob_diff: 0.00001
+  replay_class_flips: 0
+  probability_sum_error: 0.00001
+  per_model_seed_oof_rows: 704192
+  per_fold_rows: {fold_a: 227699, fold_b: 476493}
+  train_val_key_intersection: 0
+  optimizer_steps_rule: "n_fit_target_windows * epochs_run"
+  technical_only: true
