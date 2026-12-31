@@ -1,0 +1,49 @@
+PASS 8 same configs except output, completed versions 2320-2340 prediction and decision agreement
+Hulk windows improved/tied/worse 42 1 17 0
+PASS 42
+Hulk windows improved/tied/worse 2027 3 15 0
+PASS 2027
+Hulk windows improved/tied/worse 3407 11 7 0
+PASS 3407
+WARN missing summary field normal_correct 16
+WARN missing fold_equal field normal_correct 2
+per seed rows combined: metrics, classes, detection, five-class [48, 240, 81, 117]
+ seed  flips  triggers  miss_reduction  fp_increase  net_correct
+   42   7499    497516            6985         -398         7422
+ 2027   3468    378494             642         1074         -998
+ 3407  28219    411357           28021          193        27824
+pooled triggered quantiles              s  ratio_before  ratio_after
+0.00  0.010303      1.000002          1.0
+0.05  0.119579      1.072149          1.0
+0.50  0.497713      2.009191          1.0
+0.95  0.932707      8.362660          1.0
+1.00  0.999998     97.062126          1.0
+activity          arm
+DoS Slowhttptest  A      0.496059
+                  C      0.447678
+DoS slowloris     A      0.107752
+                  C      0.111322
+SSH-Patator       A      0.382511
+                  C      0.407834
+Name: recall, dtype: float64
+pp              macro_f1  accuracy  anomaly_recall  normal_fp_rate   Normal     Scan  DoS/DDoS  BruteForce  WebAttack
+scope  seed                                                                                                       
+oof    42     0.98924   1.05397         1.95936        -0.11447  0.99406  0.00946   1.24383     1.94348    0.75538
+       2027  -0.67795  -0.14172         0.18009         0.30889 -0.06905 -0.51385  -0.17102     0.29785   -2.93370
+       3407   1.78871   3.95120         7.86016         0.05551  3.47113  0.00134   5.46686    -0.01735    0.02159
+fold_a 42     0.50994   0.19895        -0.01092        -0.22979  0.11372  0.03690   1.33101     0.00000    1.06806
+       2027  -3.09131  -0.34958        -0.49787         0.00000 -0.05943 -0.73407 -10.94786     0.00000   -3.71517
+       3407   0.10750   0.02635         0.13102         0.00000  0.01597  0.00000   0.52152     0.00000    0.00000
+fold_b 42     1.99203   1.46256         2.24977         0.01206  1.87750 -0.05335   1.18692     7.15697   -0.20787
+       2027   0.22340  -0.04239         0.28001         0.64779 -0.08595  0.00000  -0.03666     1.18378    0.05581
+       3407   2.41339   5.82674         8.99939         0.11641  6.48502  0.00446   5.56993    -0.03993    0.04746
+mean diffs pp         macro_f1  accuracy  anomaly_recall  normal_fp_rate    Normal      Scan  DoS/DDoS  BruteForce  WebAttack
+scope                                                                                                          
+oof     0.700000  1.621149        3.333202        0.083310  1.465380 -0.167684  2.179891    0.741325  -0.718913
+fold_a -0.824624 -0.041429       -0.125923       -0.076597  0.023418 -0.232392 -3.031778    0.000000  -0.882368
+fold_b  1.542938  2.415635        3.843055        0.258755  2.758856 -0.016298  2.240062    2.766939  -0.034870
+2027 OOF                   Normal      Scan  DoS/DDoS  BruteForce  WebAttack
+arm scope seed                                                     
+A   oof   2027  0.962486  0.978517  0.963633    0.693756   0.773068
+C   oof   2027  0.961795  0.973379  0.961923    0.696735   0.743731
+PASS decisions {'macro': False, 'accuracy': np.True_, 'anomaly_recall': np.True_, 'normal_fp_rate': np.True_, 'type_confusion_rate': np.True_, 'minority': np.True_, 'concentration': np.True_, 'trigger': True} fold_equal 0.35915685133696695 worst -0.6779549770695281
